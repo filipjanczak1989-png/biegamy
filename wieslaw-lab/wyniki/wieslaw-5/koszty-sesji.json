@@ -1,0 +1,468 @@
+{
+ "uwaga": "Policzone z tekstów żądań do atrapy, bez wywołań modelu. Kolumny „ZCache” to prognoza, niepotwierdzona na żywo. To nie jest miara jakości odpowiedzi.",
+ "zalozenia": {
+  "wejscie": 0.1,
+  "wyjscie": 0.5,
+  "zapis": 1.25,
+  "odczyt": 0.1,
+  "ttlMs": 300000,
+  "minTokenow": 512,
+  "ZNAKOW_NA_TOKEN": 2.2,
+  "TOKENOW_ODPOWIEDZI": 60,
+  "sekundNaWymiane": 40,
+  "kazdaWymianaDoModelu": true,
+  "sesjiNaUzytkownikaDziennie": 1,
+  "dniWMiesiacu": 30,
+  "model": "claude-haiku-5-5",
+  "cenyUSDzaMilionTokenow": {
+   "wejscie": 0.1,
+   "wyjscie": 0.5
+  }
+ },
+ "sesje": {
+  "dluga": {
+   "5": {
+    "wywolan": 8,
+    "znakowWejscia": 47851,
+    "tokenowWejscia": 21750,
+    "usdBezCache": 0.002415,
+    "usdZCachePrognoza": 0.000986
+   },
+   "15": {
+    "wywolan": 23,
+    "znakowWejscia": 149646,
+    "tokenowWejscia": 68021,
+    "usdBezCache": 0.007492,
+    "usdZCachePrognoza": 0.002941
+   },
+   "30": {
+    "wywolan": 45,
+    "znakowWejscia": 311829,
+    "tokenowWejscia": 141740,
+    "usdBezCache": 0.015524,
+    "usdZCachePrognoza": 0.006573
+   },
+   "60": {
+    "wywolan": 90,
+    "znakowWejscia": 646775,
+    "tokenowWejscia": 293989,
+    "usdBezCache": 0.032099,
+    "usdZCachePrognoza": 0.014149
+   }
+  },
+  "oszczedna": {
+   "5": {
+    "wywolan": 8,
+    "znakowWejscia": 39301,
+    "tokenowWejscia": 17864,
+    "usdBezCache": 0.002026,
+    "usdZCachePrognoza": 0.000884
+   },
+   "15": {
+    "wywolan": 23,
+    "znakowWejscia": 124791,
+    "tokenowWejscia": 56723,
+    "usdBezCache": 0.006362,
+    "usdZCachePrognoza": 0.002563
+   },
+   "30": {
+    "wywolan": 45,
+    "znakowWejscia": 261327,
+    "tokenowWejscia": 118785,
+    "usdBezCache": 0.013229,
+    "usdZCachePrognoza": 0.005528
+   },
+   "60": {
+    "wywolan": 90,
+    "znakowWejscia": 542640,
+    "tokenowWejscia": 246655,
+    "usdBezCache": 0.027365,
+    "usdZCachePrognoza": 0.01167
+   }
+  },
+  "zwiezla": {
+   "5": {
+    "wywolan": 8,
+    "znakowWejscia": 29561,
+    "tokenowWejscia": 13437,
+    "usdBezCache": 0.001584,
+    "usdZCachePrognoza": 0.000772
+   },
+   "15": {
+    "wywolan": 23,
+    "znakowWejscia": 92774,
+    "tokenowWejscia": 42170,
+    "usdBezCache": 0.004907,
+    "usdZCachePrognoza": 0.002276
+   },
+   "30": {
+    "wywolan": 45,
+    "znakowWejscia": 197224,
+    "tokenowWejscia": 89647,
+    "usdBezCache": 0.010315,
+    "usdZCachePrognoza": 0.005002
+   },
+   "60": {
+    "wywolan": 90,
+    "znakowWejscia": 410862,
+    "tokenowWejscia": 186755,
+    "usdBezCache": 0.021376,
+    "usdZCachePrognoza": 0.010602
+   }
+  }
+ },
+ "redukcjaZwiezlaWobecDlugiejProcent": {
+  "5": {
+   "bezCache_znakiWejscia": 38.2,
+   "bezCache_koszt": 34.4,
+   "zCachePrognoza_koszt": 21.7
+  },
+  "15": {
+   "bezCache_znakiWejscia": 38,
+   "bezCache_koszt": 34.5,
+   "zCachePrognoza_koszt": 22.6
+  },
+  "30": {
+   "bezCache_znakiWejscia": 36.8,
+   "bezCache_koszt": 33.6,
+   "zCachePrognoza_koszt": 23.9
+  },
+  "60": {
+   "bezCache_znakiWejscia": 36.5,
+   "bezCache_koszt": 33.4,
+   "zCachePrognoza_koszt": 25.1
+  }
+ },
+ "skala": {
+  "dluga": {
+   "5": {
+    "2": {
+     "dziennieBezCache": 0.00483,
+     "miesiecznieBezCache": 0.1449,
+     "miesiecznieZCachePrognoza": 0.05916
+    },
+    "10": {
+     "dziennieBezCache": 0.02415,
+     "miesiecznieBezCache": 0.7245,
+     "miesiecznieZCachePrognoza": 0.2958
+    },
+    "100": {
+     "dziennieBezCache": 0.2415,
+     "miesiecznieBezCache": 7.245,
+     "miesiecznieZCachePrognoza": 2.958
+    },
+    "500": {
+     "dziennieBezCache": 1.2075,
+     "miesiecznieBezCache": 36.225,
+     "miesiecznieZCachePrognoza": 14.79
+    },
+    "1000": {
+     "dziennieBezCache": 2.415,
+     "miesiecznieBezCache": 72.45,
+     "miesiecznieZCachePrognoza": 29.58
+    }
+   },
+   "15": {
+    "2": {
+     "dziennieBezCache": 0.014984,
+     "miesiecznieBezCache": 0.44952,
+     "miesiecznieZCachePrognoza": 0.17646
+    },
+    "10": {
+     "dziennieBezCache": 0.07492,
+     "miesiecznieBezCache": 2.2476,
+     "miesiecznieZCachePrognoza": 0.8823
+    },
+    "100": {
+     "dziennieBezCache": 0.7492,
+     "miesiecznieBezCache": 22.476,
+     "miesiecznieZCachePrognoza": 8.823
+    },
+    "500": {
+     "dziennieBezCache": 3.746,
+     "miesiecznieBezCache": 112.38,
+     "miesiecznieZCachePrognoza": 44.115
+    },
+    "1000": {
+     "dziennieBezCache": 7.492,
+     "miesiecznieBezCache": 224.76,
+     "miesiecznieZCachePrognoza": 88.23
+    }
+   },
+   "30": {
+    "2": {
+     "dziennieBezCache": 0.031048,
+     "miesiecznieBezCache": 0.93144,
+     "miesiecznieZCachePrognoza": 0.39438
+    },
+    "10": {
+     "dziennieBezCache": 0.15524,
+     "miesiecznieBezCache": 4.6572,
+     "miesiecznieZCachePrognoza": 1.9719
+    },
+    "100": {
+     "dziennieBezCache": 1.5524,
+     "miesiecznieBezCache": 46.572,
+     "miesiecznieZCachePrognoza": 19.719
+    },
+    "500": {
+     "dziennieBezCache": 7.762,
+     "miesiecznieBezCache": 232.86,
+     "miesiecznieZCachePrognoza": 98.595
+    },
+    "1000": {
+     "dziennieBezCache": 15.524,
+     "miesiecznieBezCache": 465.72,
+     "miesiecznieZCachePrognoza": 197.19
+    }
+   },
+   "60": {
+    "2": {
+     "dziennieBezCache": 0.064198,
+     "miesiecznieBezCache": 1.92594,
+     "miesiecznieZCachePrognoza": 0.84894
+    },
+    "10": {
+     "dziennieBezCache": 0.32099,
+     "miesiecznieBezCache": 9.6297,
+     "miesiecznieZCachePrognoza": 4.2447
+    },
+    "100": {
+     "dziennieBezCache": 3.2099,
+     "miesiecznieBezCache": 96.297,
+     "miesiecznieZCachePrognoza": 42.447
+    },
+    "500": {
+     "dziennieBezCache": 16.0495,
+     "miesiecznieBezCache": 481.485,
+     "miesiecznieZCachePrognoza": 212.235
+    },
+    "1000": {
+     "dziennieBezCache": 32.099,
+     "miesiecznieBezCache": 962.97,
+     "miesiecznieZCachePrognoza": 424.47
+    }
+   }
+  },
+  "oszczedna": {
+   "5": {
+    "2": {
+     "dziennieBezCache": 0.004052,
+     "miesiecznieBezCache": 0.12156,
+     "miesiecznieZCachePrognoza": 0.05304
+    },
+    "10": {
+     "dziennieBezCache": 0.02026,
+     "miesiecznieBezCache": 0.6078,
+     "miesiecznieZCachePrognoza": 0.2652
+    },
+    "100": {
+     "dziennieBezCache": 0.2026,
+     "miesiecznieBezCache": 6.078,
+     "miesiecznieZCachePrognoza": 2.652
+    },
+    "500": {
+     "dziennieBezCache": 1.013,
+     "miesiecznieBezCache": 30.39,
+     "miesiecznieZCachePrognoza": 13.26
+    },
+    "1000": {
+     "dziennieBezCache": 2.026,
+     "miesiecznieBezCache": 60.78,
+     "miesiecznieZCachePrognoza": 26.52
+    }
+   },
+   "15": {
+    "2": {
+     "dziennieBezCache": 0.012724,
+     "miesiecznieBezCache": 0.38172,
+     "miesiecznieZCachePrognoza": 0.15378
+    },
+    "10": {
+     "dziennieBezCache": 0.06362,
+     "miesiecznieBezCache": 1.9086,
+     "miesiecznieZCachePrognoza": 0.7689
+    },
+    "100": {
+     "dziennieBezCache": 0.6362,
+     "miesiecznieBezCache": 19.086,
+     "miesiecznieZCachePrognoza": 7.689
+    },
+    "500": {
+     "dziennieBezCache": 3.181,
+     "miesiecznieBezCache": 95.43,
+     "miesiecznieZCachePrognoza": 38.445
+    },
+    "1000": {
+     "dziennieBezCache": 6.362,
+     "miesiecznieBezCache": 190.86,
+     "miesiecznieZCachePrognoza": 76.89
+    }
+   },
+   "30": {
+    "2": {
+     "dziennieBezCache": 0.026458,
+     "miesiecznieBezCache": 0.79374,
+     "miesiecznieZCachePrognoza": 0.33168
+    },
+    "10": {
+     "dziennieBezCache": 0.13229,
+     "miesiecznieBezCache": 3.9687,
+     "miesiecznieZCachePrognoza": 1.6584
+    },
+    "100": {
+     "dziennieBezCache": 1.3229,
+     "miesiecznieBezCache": 39.687,
+     "miesiecznieZCachePrognoza": 16.584
+    },
+    "500": {
+     "dziennieBezCache": 6.6145,
+     "miesiecznieBezCache": 198.435,
+     "miesiecznieZCachePrognoza": 82.92
+    },
+    "1000": {
+     "dziennieBezCache": 13.229,
+     "miesiecznieBezCache": 396.87,
+     "miesiecznieZCachePrognoza": 165.84
+    }
+   },
+   "60": {
+    "2": {
+     "dziennieBezCache": 0.05473,
+     "miesiecznieBezCache": 1.6419,
+     "miesiecznieZCachePrognoza": 0.7002
+    },
+    "10": {
+     "dziennieBezCache": 0.27365,
+     "miesiecznieBezCache": 8.2095,
+     "miesiecznieZCachePrognoza": 3.501
+    },
+    "100": {
+     "dziennieBezCache": 2.7365,
+     "miesiecznieBezCache": 82.095,
+     "miesiecznieZCachePrognoza": 35.01
+    },
+    "500": {
+     "dziennieBezCache": 13.6825,
+     "miesiecznieBezCache": 410.475,
+     "miesiecznieZCachePrognoza": 175.05
+    },
+    "1000": {
+     "dziennieBezCache": 27.365,
+     "miesiecznieBezCache": 820.95,
+     "miesiecznieZCachePrognoza": 350.1
+    }
+   }
+  },
+  "zwiezla": {
+   "5": {
+    "2": {
+     "dziennieBezCache": 0.003168,
+     "miesiecznieBezCache": 0.09504,
+     "miesiecznieZCachePrognoza": 0.04632
+    },
+    "10": {
+     "dziennieBezCache": 0.01584,
+     "miesiecznieBezCache": 0.4752,
+     "miesiecznieZCachePrognoza": 0.2316
+    },
+    "100": {
+     "dziennieBezCache": 0.1584,
+     "miesiecznieBezCache": 4.752,
+     "miesiecznieZCachePrognoza": 2.316
+    },
+    "500": {
+     "dziennieBezCache": 0.792,
+     "miesiecznieBezCache": 23.76,
+     "miesiecznieZCachePrognoza": 11.58
+    },
+    "1000": {
+     "dziennieBezCache": 1.584,
+     "miesiecznieBezCache": 47.52,
+     "miesiecznieZCachePrognoza": 23.16
+    }
+   },
+   "15": {
+    "2": {
+     "dziennieBezCache": 0.009814,
+     "miesiecznieBezCache": 0.29442,
+     "miesiecznieZCachePrognoza": 0.13656
+    },
+    "10": {
+     "dziennieBezCache": 0.04907,
+     "miesiecznieBezCache": 1.4721,
+     "miesiecznieZCachePrognoza": 0.6828
+    },
+    "100": {
+     "dziennieBezCache": 0.4907,
+     "miesiecznieBezCache": 14.721,
+     "miesiecznieZCachePrognoza": 6.828
+    },
+    "500": {
+     "dziennieBezCache": 2.4535,
+     "miesiecznieBezCache": 73.605,
+     "miesiecznieZCachePrognoza": 34.14
+    },
+    "1000": {
+     "dziennieBezCache": 4.907,
+     "miesiecznieBezCache": 147.21,
+     "miesiecznieZCachePrognoza": 68.28
+    }
+   },
+   "30": {
+    "2": {
+     "dziennieBezCache": 0.02063,
+     "miesiecznieBezCache": 0.6189,
+     "miesiecznieZCachePrognoza": 0.30012
+    },
+    "10": {
+     "dziennieBezCache": 0.10315,
+     "miesiecznieBezCache": 3.0945,
+     "miesiecznieZCachePrognoza": 1.5006
+    },
+    "100": {
+     "dziennieBezCache": 1.0315,
+     "miesiecznieBezCache": 30.945,
+     "miesiecznieZCachePrognoza": 15.006
+    },
+    "500": {
+     "dziennieBezCache": 5.1575,
+     "miesiecznieBezCache": 154.725,
+     "miesiecznieZCachePrognoza": 75.03
+    },
+    "1000": {
+     "dziennieBezCache": 10.315,
+     "miesiecznieBezCache": 309.45,
+     "miesiecznieZCachePrognoza": 150.06
+    }
+   },
+   "60": {
+    "2": {
+     "dziennieBezCache": 0.042752,
+     "miesiecznieBezCache": 1.28256,
+     "miesiecznieZCachePrognoza": 0.63612
+    },
+    "10": {
+     "dziennieBezCache": 0.21376,
+     "miesiecznieBezCache": 6.4128,
+     "miesiecznieZCachePrognoza": 3.1806
+    },
+    "100": {
+     "dziennieBezCache": 2.1376,
+     "miesiecznieBezCache": 64.128,
+     "miesiecznieZCachePrognoza": 31.806
+    },
+    "500": {
+     "dziennieBezCache": 10.688,
+     "miesiecznieBezCache": 320.64,
+     "miesiecznieZCachePrognoza": 159.03
+    },
+    "1000": {
+     "dziennieBezCache": 21.376,
+     "miesiecznieBezCache": 641.28,
+     "miesiecznieZCachePrognoza": 318.06
+    }
+   }
+  }
+ }
+}

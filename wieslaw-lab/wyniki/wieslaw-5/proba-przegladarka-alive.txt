@@ -6,7 +6,7 @@ OK   Alive III: zgoda cofnięta w trakcie: spóźniona odpowiedź nie jest pokaz
 OK   W4-01 (Astra II, view.mjs): po unieważnionej turze widok wraca do gotowości bez odświeżania strony | Jestem tutaj
 OK   Alive III: zmiana konta w trakcie: Kasia nie widzi ani nie słyszy odpowiedzi dla Filipa
 OK   Alive III: ochrona działa lokalnie i jest widoczna
-OK   Alive III: STOP pokazuje potwierdzenie albo jego brak | STOP · Zatrzymanie treningu nie jest jeszcze potwierdzone.
+OK   Alive III: STOP pokazuje potwierdzenie albo jego brak | Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.
 OK   zmiana konta w trakcie: brak odpowiedzi na ekranie, w historii i w głośniku; konto Kasi | Gotowy do rozmowy
 OK   zmiana konta: po powrocie na Filipa spóźniona odpowiedź nie wraca
 OK   cofnięcie zgody w trakcie: tura unieważniona od razu, bez głosu i bez wpisu | Gotowy do rozmowy

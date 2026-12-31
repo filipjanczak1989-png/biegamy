@@ -1,4 +1,6 @@
-# THE REAL WIESŁAW IV • ONE BUTTON IV
+# THE REAL WIESŁAW V • ONE BUTTON
+
+**Najnowsze:** `WIESLAW-5.md` (pamięć przez 365 dni, charakter `dna-3`, Sports Brain II, koszty, PRZED i PO) oraz `GLOS.md` (rozmowa głosowa, trzy tryby, próba sprzętowa). Reszta tego pliku opisuje podstawę z wydania IV.
 
 Jeden produkt laboratoryjny: sterownik rozmowy głosowej, charakter i pamięć Wiesława, ochrona, diagnostyka, Sports Brain Cloud II 1.4.6 i widok Alive III Astry II, pod jednym serwerem i jednym launcherem. Symulator działa bez klucza. Żywy Claude Haiku tylko po świadomej aktywacji i z limitem.
 
@@ -33,6 +35,7 @@ Baza: ONE BUTTON III `5a907db40aaf6aa55e4ce9df214033a46cc40292`. Wszystko leży 
 
 ## Dokumenty
 
+- `WIESLAW-5.md`: dostawa V: PRZED i PO, pamięć, charakter, Sports Brain II, koszty, kontrakty, ograniczenia.
 - `GLOS.md`: rozmowa głosowa na Windows: trzy tryby, test lektora, instrukcja diagnostyczna, kontrakty dla Astry II i III, próba sprzętowa (`Start-Glos.cmd`).
 - `INSTRUKCJE.md`: odbiór krok po kroku dla Astry Lokalnej.
 - `PRZED-PO.md`: macierz BEFORE/AFTER i dowody HTTP.

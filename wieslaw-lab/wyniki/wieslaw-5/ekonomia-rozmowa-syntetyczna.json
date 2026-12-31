@@ -1,0 +1,173 @@
+{
+ "uwaga": "Szacunek z tekstów żądań, bez wywołań modelu. Pamięć podręczna dostawcy niepotwierdzona na żywo.",
+ "zalozenia": {
+  "wejscie": 0.1,
+  "wyjscie": 0.5,
+  "zapis": 1.25,
+  "odczyt": 0.1,
+  "ttlMs": 300000,
+  "minTokenow": 512,
+  "ZNAKOW_NA_TOKEN": 2.2,
+  "TOKENOW_ODPOWIEDZI": 60
+ },
+ "warianty": {
+  "krotka": {
+   "drogi": {
+    "model": 162,
+    "pamiec": 4,
+    "one": 5
+   },
+   "sondy": "24/30",
+   "bezCache": {
+    "wywolan": 162,
+    "znakow": 1045458,
+    "system": 817614,
+    "historia": 40895,
+    "ostatnia": 186949,
+    "odczyt": 0,
+    "zapis": 0,
+    "zwykle": 1045458,
+    "rownowazne": 1045458,
+    "usdBezCache": 0.052380818181818174,
+    "usdZCache": 0.052380818181818174
+   },
+   "zCache": {
+    "wywolan": 162,
+    "znakow": 1045458,
+    "system": 817614,
+    "historia": 40895,
+    "ostatnia": 186949,
+    "odczyt": 791805,
+    "zapis": 66704,
+    "zwykle": 186949,
+    "rownowazne": 349510,
+    "usdBezCache": 0.052380818181818174,
+    "usdZCache": 0.020746795454545455
+   }
+  },
+  "dluga": {
+   "drogi": {
+    "model": 162,
+    "pamiec": 4,
+    "one": 5
+   },
+   "sondy": "29/30",
+   "bezCache": {
+    "wywolan": 162,
+    "znakow": 1143335,
+    "system": 817614,
+    "historia": 73096,
+    "ostatnia": 252625,
+    "odczyt": 0,
+    "zapis": 0,
+    "zwykle": 1143335,
+    "rownowazne": 1143335,
+    "usdBezCache": 0.05682977272727273,
+    "usdZCache": 0.05682977272727273
+   },
+   "zCache": {
+    "wywolan": 162,
+    "znakow": 1143335,
+    "system": 817614,
+    "historia": 73096,
+    "ostatnia": 252625,
+    "odczyt": 802963,
+    "zapis": 87747,
+    "zwykle": 252625,
+    "rownowazne": 442605,
+    "usdBezCache": 0.05682977272727273,
+    "usdZCache": 0.024978411363636363
+   }
+  },
+  "oszczedna": {
+   "drogi": {
+    "model": 162,
+    "pamiec": 4,
+    "one": 5
+   },
+   "sondy": "29/30",
+   "bezCache": {
+    "wywolan": 162,
+    "znakow": 936186,
+    "system": 648972,
+    "historia": 56972,
+    "ostatnia": 230242,
+    "odczyt": 0,
+    "zapis": 0,
+    "zwykle": 936186,
+    "rownowazne": 936186,
+    "usdBezCache": 0.04741390909090909,
+    "usdZCache": 0.04741390909090909
+   },
+   "zCache": {
+    "wywolan": 162,
+    "znakow": 936186,
+    "system": 648972,
+    "historia": 56972,
+    "ostatnia": 230242,
+    "odczyt": 670692,
+    "zapis": 35252,
+    "zwykle": 230242,
+    "rownowazne": 341376,
+    "usdBezCache": 0.04741390909090909,
+    "usdZCache": 0.0203771
+   }
+  },
+  "zwiezla": {
+   "drogi": {
+    "model": 162,
+    "pamiec": 4,
+    "one": 5
+   },
+   "sondy": "29/30",
+   "bezCache": {
+    "wywolan": 162,
+    "znakow": 708774,
+    "system": 482436,
+    "historia": 23654,
+    "ostatnia": 202684,
+    "odczyt": 0,
+    "zapis": 0,
+    "zwykle": 708774,
+    "rownowazne": 708774,
+    "usdBezCache": 0.037077,
+    "usdZCache": 0.037077
+   },
+   "zCache": {
+    "wywolan": 162,
+    "znakow": 708774,
+    "system": 482436,
+    "historia": 23654,
+    "ostatnia": 202684,
+    "odczyt": 471151,
+    "zapis": 34939,
+    "zwykle": 202684,
+    "rownowazne": 293473,
+    "usdBezCache": 0.037077,
+    "usdZCache": 0.018199674999999995
+   }
+  }
+ },
+ "czuloscNaProg": {
+  "dluga": {
+   "512": "56 %",
+   "1024": "56 %",
+   "2048": "56 %",
+   "4096": "0 %"
+  },
+  "oszczedna": {
+   "512": "64.1 %",
+   "1024": "64.1 %",
+   "2048": "20.4 %",
+   "4096": "16.6 %"
+  }
+ },
+ "porownanie": {
+  "odniesienie": "dluga bez pamięci podręcznej (stan ONE BUTTON III)",
+  "oszczednaZnakiSurowe": "18.1 %",
+  "oszczednaZnakiRownowazne": "70.1 %",
+  "oszczednaKosztBezCache": "16.6 %",
+  "oszczednaKosztZCache": "64.1 %",
+  "dlugaKosztZCache": "56 %"
+ }
+}

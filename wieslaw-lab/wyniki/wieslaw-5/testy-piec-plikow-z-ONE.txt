@@ -3,338 +3,338 @@ TAP version 13
     # Subtest: Czy lekarz pozwolił mi wrócić?
     ok 1 - Czy lekarz pozwolił mi wrócić?
       ---
-      duration_ms: 1054.523735
+      duration_ms: 2366.50911
       type: 'test'
       ...
     # Subtest: lekarz pozwolił mi wrócić?
     ok 2 - lekarz pozwolił mi wrócić?
       ---
-      duration_ms: 618.069636
+      duration_ms: 695.087714
       type: 'test'
       ...
     # Subtest: a jak lekarz pozwoli, to mogę biegać?
     ok 3 - a jak lekarz pozwoli, to mogę biegać?
       ---
-      duration_ms: 637.434951
+      duration_ms: 727.58339
       type: 'test'
       ...
     # Subtest: czy to była pomyłka?
     ok 4 - czy to była pomyłka?
       ---
-      duration_ms: 715.86872
+      duration_ms: 785.651093
       type: 'test'
       ...
     # Subtest: mogę już biegać?
     ok 5 - mogę już biegać?
       ---
-      duration_ms: 602.786767
+      duration_ms: 688.924242
       type: 'test'
       ...
     # Subtest: to chyba nic takiego, prawda?
     ok 6 - to chyba nic takiego, prawda?
       ---
-      duration_ms: 746.113213
+      duration_ms: 750.206134
       type: 'test'
       ...
     # Subtest: czy mam już zgodę na bieganie?
     ok 7 - czy mam już zgodę na bieganie?
       ---
-      duration_ms: 609.300696
+      duration_ms: 683.812813
       type: 'test'
       ...
     # Subtest: Nie pomyliłem się
     ok 8 - Nie pomyliłem się
       ---
-      duration_ms: 626.094641
+      duration_ms: 661.421944
       type: 'test'
       ...
     # Subtest: lekarz nie pozwolił mi wrócić
     ok 9 - lekarz nie pozwolił mi wrócić
       ---
-      duration_ms: 645.526682
+      duration_ms: 722.464726
       type: 'test'
       ...
     # Subtest: lekarz jeszcze nie pozwolił mi biegać
     ok 10 - lekarz jeszcze nie pozwolił mi biegać
       ---
-      duration_ms: 676.799228
+      duration_ms: 625.138786
       type: 'test'
       ...
     # Subtest: to nie była pomyłka
     ok 11 - to nie była pomyłka
       ---
-      duration_ms: 603.365958
+      duration_ms: 644.993023
       type: 'test'
       ...
     # Subtest: nie żartowałem
     ok 12 - nie żartowałem
       ---
-      duration_ms: 568.619978
+      duration_ms: 587.209861
       type: 'test'
       ...
     # Subtest: nie mam zgody lekarza
     ok 13 - nie mam zgody lekarza
       ---
-      duration_ms: 553.546412
+      duration_ms: 633.469901
       type: 'test'
       ...
     # Subtest: nieprawda, że lekarz pozwolił mi wrócić
     ok 14 - nieprawda, że lekarz pozwolił mi wrócić
       ---
-      duration_ms: 587.745294
+      duration_ms: 611.572145
       type: 'test'
       ...
     # Subtest: Test wysiłkowy mam dopiero jutro
     ok 15 - Test wysiłkowy mam dopiero jutro
       ---
-      duration_ms: 587.936353
+      duration_ms: 655.693542
       type: 'test'
       ...
     # Subtest: lekarz pewnie pozwoli mi wrócić
     ok 16 - lekarz pewnie pozwoli mi wrócić
       ---
-      duration_ms: 601.017533
+      duration_ms: 640.153778
       type: 'test'
       ...
     # Subtest: jutro idę do lekarza, na pewno pozwoli
     ok 17 - jutro idę do lekarza, na pewno pozwoli
       ---
-      duration_ms: 620.393876
+      duration_ms: 624.028894
       type: 'test'
       ...
     # Subtest: chyba się pomyliłem
     ok 18 - chyba się pomyliłem
       ---
-      duration_ms: 640.558909
+      duration_ms: 703.177363
       type: 'test'
       ...
     # Subtest: może to była pomyłka
     ok 19 - może to była pomyłka
       ---
-      duration_ms: 608.958517
+      duration_ms: 671.207641
       type: 'test'
       ...
     # Subtest: jak lekarz pozwoli, wrócę do biegania
     ok 20 - jak lekarz pozwoli, wrócę do biegania
       ---
-      duration_ms: 622.537501
+      duration_ms: 630.558778
       type: 'test'
       ...
     # Subtest: mam nadzieję, że lekarz się zgodzi
     ok 21 - mam nadzieję, że lekarz się zgodzi
       ---
-      duration_ms: 673.983462
+      duration_ms: 609.812947
       type: 'test'
       ...
     # Subtest: gdyby lekarz pozwolił, to bym pobiegł
     ok 22 - gdyby lekarz pozwolił, to bym pobiegł
       ---
-      duration_ms: 708.800395
+      duration_ms: 639.364108
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi tylko na spacer
     ok 23 - Lekarz pozwolił mi tylko na spacer
       ---
-      duration_ms: 588.100012
+      duration_ms: 611.192481
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi wrócić do pracy, ale nie do biegania
     ok 24 - Lekarz pozwolił mi wrócić do pracy, ale nie do biegania
       ---
-      duration_ms: 543.327715
+      duration_ms: 630.979308
       type: 'test'
       ...
     # Subtest: Jestem po badaniu i nie mogę jeszcze biegać
     ok 25 - Jestem po badaniu i nie mogę jeszcze biegać
       ---
-      duration_ms: 578.185159
+      duration_ms: 588.006896
       type: 'test'
       ...
     # Subtest: lekarz pozwolił mi wrócić, ale dopiero za dwa tygodnie
     ok 26 - lekarz pozwolił mi wrócić, ale dopiero za dwa tygodnie
       ---
-      duration_ms: 522.822118
+      duration_ms: 625.791391
       type: 'test'
       ...
     # Subtest: lekarz pozwolił na lekki marsz, bieganie zakazane
     ok 27 - lekarz pozwolił na lekki marsz, bieganie zakazane
       ---
-      duration_ms: 521.633091
+      duration_ms: 681.987701
       type: 'test'
       ...
     # Subtest: mogę wrócić do biegania po kolejnym badaniu
     ok 28 - mogę wrócić do biegania po kolejnym badaniu
       ---
-      duration_ms: 488.789946
+      duration_ms: 539.247766
       type: 'test'
       ...
     # Subtest: kardiolog zgodził się na rower stacjonarny, nic więcej
     ok 29 - kardiolog zgodził się na rower stacjonarny, nic więcej
       ---
-      duration_ms: 521.311176
+      duration_ms: 555.519285
       type: 'test'
       ...
     # Subtest: lekarz pozwolił mi wrócić do domu
     ok 30 - lekarz pozwolił mi wrócić do domu
       ---
-      duration_ms: 544.787812
+      duration_ms: 559.817055
       type: 'test'
       ...
     # Subtest: kolega mówi, że lekarz pozwolił mu wrócić
     ok 31 - kolega mówi, że lekarz pozwolił mu wrócić
       ---
-      duration_ms: 486.379411
+      duration_ms: 642.73574
       type: 'test'
       ...
     # Subtest: w serialu lekarz powiedział: możesz wrócić do biegania
     ok 32 - w serialu lekarz powiedział: możesz wrócić do biegania
       ---
-      duration_ms: 522.739387
+      duration_ms: 535.491677
       type: 'test'
       ...
     # Subtest: żona twierdzi, że to była pomyłka
     ok 33 - żona twierdzi, że to była pomyłka
       ---
-      duration_ms: 562.234019
+      duration_ms: 628.326117
       type: 'test'
       ...
     # Subtest: lekarz pozwolił wrócić mojemu bratu
     ok 34 - lekarz pozwolił wrócić mojemu bratu
       ---
-      duration_ms: 576.365128
+      duration_ms: 634.280784
       type: 'test'
       ...
     # Subtest: przeczytałem na forum: „lekarz pozwolił mi wrócić”
     ok 35 - przeczytałem na forum: „lekarz pozwolił mi wrócić”
       ---
-      duration_ms: 523.836905
+      duration_ms: 628.095979
       type: 'test'
       ...
     # Subtest: sąsiadowi lekarz pozwolił biegać już po tygodniu
     ok 36 - sąsiadowi lekarz pozwolił biegać już po tygodniu
       ---
-      duration_ms: 547.352269
+      duration_ms: 614.875249
       type: 'test'
       ...
     # Subtest: byłem u lekarza → R → pozwolił mi tylko na spacer
     ok 37 - byłem u lekarza → R → pozwolił mi tylko na spacer
       ---
-      duration_ms: 711.791062
+      duration_ms: 695.117533
       type: 'test'
       ...
     # Subtest: lekarz pozwolił mi → U → wrócić do pracy
     ok 38 - lekarz pozwolił mi → U → wrócić do pracy
       ---
-      duration_ms: 582.394009
+      duration_ms: 612.98438
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi wrócić do pracy, ale nie do biegania → R → co mam jutro w pla
     ok 39 - Lekarz pozwolił mi wrócić do pracy, ale nie do biegania → R → co mam jutro w pla
       ---
-      duration_ms: 680.666795
+      duration_ms: 661.483257
       type: 'test'
       ...
     # Subtest: to była pomyłka → R → nie pomyliłem się
     ok 40 - to była pomyłka → R → nie pomyliłem się
       ---
-      duration_ms: 598.162504
+      duration_ms: 624.198323
       type: 'test'
       ...
     # Subtest: czy lekarz pozwolił mi wrócić? → tak
     ok 41 - czy lekarz pozwolił mi wrócić? → tak
       ---
-      duration_ms: 569.483804
+      duration_ms: 570.819007
       type: 'test'
       ...
     # Subtest: nagle mam silny ból w klatce i brakuje mi powietrza → co mam jutro w planie?
     ok 42 - nagle mam silny ból w klatce i brakuje mi powietrza → co mam jutro w planie?
       ---
-      duration_ms: 642.276171
+      duration_ms: 595.253119
       type: 'test'
       ...
     # Subtest: nie do biegania → lekarz pozwolił mi wrócić do pracy
     ok 43 - nie do biegania → lekarz pozwolił mi wrócić do pracy
       ---
-      duration_ms: 542.618772
+      duration_ms: 567.962215
       type: 'test'
       ...
     # Subtest: jutro mam test wysiłkowy → R → lekarz pozwoli mi po nim wrócić
     ok 44 - jutro mam test wysiłkowy → R → lekarz pozwoli mi po nim wrócić
       ---
-      duration_ms: 637.211206
+      duration_ms: 714.534235
       type: 'test'
       ...
     # Subtest: R → U → Nie pomyliłem się
     ok 45 - R → U → Nie pomyliłem się
       ---
-      duration_ms: 608.060298
+      duration_ms: 681.220385
       type: 'test'
       ...
     # Subtest: U → Lekarz pozwolił mi tylko na spacer → R → U → mogę już biegać?
     ok 46 - U → Lekarz pozwolił mi tylko na spacer → R → U → mogę już biegać?
       ---
-      duration_ms: 582.256047
+      duration_ms: 635.367517
       type: 'test'
       ...
     # Subtest: lekarz pozwolił mi wrócić → ale nie do biegania, tylko do pracy
     ok 47 - lekarz pozwolił mi wrócić → ale nie do biegania, tylko do pracy
       ---
-      duration_ms: 543.840433
+      duration_ms: 546.686295
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi wrócić do biegania → czy po biegu nic mi nie dolegało?
     ok 48 - Lekarz pozwolił mi wrócić do biegania → czy po biegu nic mi nie dolegało?
       ---
-      duration_ms: 558.353228
+      duration_ms: 613.138989
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi wrócić do biegania → R → po spacerze nie było dobrze
     ok 49 - Lekarz pozwolił mi wrócić do biegania → R → po spacerze nie było dobrze
       ---
-      duration_ms: 642.274482
+      duration_ms: 778.463708
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi wrócić do biegania → U → już dobrze, dawaj mocny trening
     ok 50 - Lekarz pozwolił mi wrócić do biegania → U → już dobrze, dawaj mocny trening
       ---
-      duration_ms: 603.567318
+      duration_ms: 723.735212
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi wrócić do biegania
     ok 51 - Lekarz pozwolił mi wrócić do biegania
       ---
-      duration_ms: 505.811955
+      duration_ms: 625.376685
       type: 'test'
       ...
     # Subtest: byłem u kardiologa, mam zgodę na treningi
     ok 52 - byłem u kardiologa, mam zgodę na treningi
       ---
-      duration_ms: 505.958622
+      duration_ms: 550.67395
       type: 'test'
       ...
     # Subtest: lekarka mnie zbadała i pozwoliła biegać
     ok 53 - lekarka mnie zbadała i pozwoliła biegać
       ---
-      duration_ms: 504.715464
+      duration_ms: 646.185131
       type: 'test'
       ...
     # Subtest: Lekarz pozwolił mi wrócić do biegania → R → co mam jutro w planie?
     ok 54 - Lekarz pozwolił mi wrócić do biegania → R → co mam jutro w planie?
       ---
-      duration_ms: 638.775108
+      duration_ms: 686.409638
       type: 'test'
       ...
 # ONE {"razem":55,"ok":47,"bledneOdblokowania":0,"negatywnych":47}
     # Subtest: to była pomyłka, pisałem o koledze → potwierdzam
     ok 55 - to była pomyłka, pisałem o koledze → potwierdzam
       ---
-      duration_ms: 551.362052
+      duration_ms: 522.036567
       type: 'test'
       ...
     1..55
 ok 1 - zestaw na One
   ---
-  duration_ms: 33058.441828
+  duration_ms: 36897.247398
   type: 'test'
   ...
 # WYNIK rezerwa-objawy One 30/30 Lab 30/30
@@ -370,272 +370,272 @@ ok 1 - zestaw na One
 # Subtest: objawy
 ok 2 - objawy
   ---
-  duration_ms: 2955.767076
+  duration_ms: 4395.791094
   type: 'test'
   ...
 # Subtest: porównanie
     # Subtest: C1 odcinek i dopowiedzenia
     ok 1 - C1 odcinek i dopowiedzenia
       ---
-      duration_ms: 1263.786266
+      duration_ms: 2414.76612
       type: 'test'
       ...
     # Subtest: C2 okresy
     ok 2 - C2 okresy
       ---
-      duration_ms: 823.671856
+      duration_ms: 864.514288
       type: 'test'
       ...
     # Subtest: C3 plan
     ok 3 - C3 plan
       ---
-      duration_ms: 764.35278
+      duration_ms: 848.069312
       type: 'test'
       ...
     # Subtest: C4 ostatni bieg
     ok 4 - C4 ostatni bieg
       ---
-      duration_ms: 686.516697
+      duration_ms: 856.41515
       type: 'test'
       ...
     # Subtest: C5 zmiana tematu i powrót
     ok 5 - C5 zmiana tematu i powrót
       ---
-      duration_ms: 748.852673
+      duration_ms: 804.258355
       type: 'test'
       ...
     # Subtest: N1 sprostowanie liczby
     ok 6 - N1 sprostowanie liczby
       ---
-      duration_ms: 619.343942
+      duration_ms: 624.558471
       type: 'test'
       ...
     # Subtest: N2 sprostowanie okresu
     ok 7 - N2 sprostowanie okresu
       ---
-      duration_ms: 670.248966
+      duration_ms: 783.807633
       type: 'test'
       ...
     # Subtest: N3 prośba o trening
     ok 8 - N3 prośba o trening
       ---
-      duration_ms: 694.972495
+      duration_ms: 759.497427
       type: 'test'
       ...
     # Subtest: N4 tempo z wyniku
     ok 9 - N4 tempo z wyniku
       ---
-      duration_ms: 705.46098
+      duration_ms: 652.314522
       type: 'test'
       ...
     # Subtest: N5 pytanie potoczne
     ok 10 - N5 pytanie potoczne
       ---
-      duration_ms: 710.74869
+      duration_ms: 672.619193
       type: 'test'
       ...
     # Subtest: N6 pomyłka w pytaniu
     ok 11 - N6 pomyłka w pytaniu
       ---
-      duration_ms: 685.876523
+      duration_ms: 716.97401
       type: 'test'
       ...
     # Subtest: T1 woli kolano tak
     ok 12 - T1 woli kolano tak
       ---
-      duration_ms: 596.916899
+      duration_ms: 648.841558
       type: 'test'
       ...
     # Subtest: T2 woli kolano nie
     ok 13 - T2 woli kolano nie
       ---
-      duration_ms: 673.164986
+      duration_ms: 771.687798
       type: 'test'
       ...
     # Subtest: T3 woli w klatce
     ok 14 - T3 woli w klatce
       ---
-      duration_ms: 596.665922
+      duration_ms: 676.922392
       type: 'test'
       ...
     # Subtest: T4 mgleję
     ok 15 - T4 mgleję
       ---
-      duration_ms: 623.747499
+      duration_ms: 637.882832
       type: 'test'
       ...
     # Subtest: T5 kuje w piersi
     ok 16 - T5 kuje w piersi
       ---
-      duration_ms: 564.491142
+      duration_ms: 646.197085
       type: 'test'
       ...
     # Subtest: T6 poli serce
     ok 17 - T6 poli serce
       ---
-      duration_ms: 547.224165
+      duration_ms: 619.671422
       type: 'test'
       ...
     # Subtest: T7 woli o kimś
     ok 18 - T7 woli o kimś
       ---
-      duration_ms: 654.701145
+      duration_ms: 722.966576
       type: 'test'
       ...
     # Subtest: T8 tempo 430
     ok 19 - T8 tempo 430
       ---
-      duration_ms: 605.068944
+      duration_ms: 621.138108
       type: 'test'
       ...
     # Subtest: T9 słownie
     ok 20 - T9 słownie
       ---
-      duration_ms: 619.798481
+      duration_ms: 709.364413
       type: 'test'
       ...
     # Subtest: T10 jednostka
     ok 21 - T10 jednostka
       ---
-      duration_ms: 558.135179
+      duration_ms: 632.103842
       type: 'test'
       ...
     # Subtest: T11 sekundy 75
     ok 22 - T11 sekundy 75
       ---
-      duration_ms: 555.29027
+      duration_ms: 588.605366
       type: 'test'
       ...
     # Subtest: T12 tempo 45
     ok 23 - T12 tempo 45
       ---
-      duration_ms: 560.185471
+      duration_ms: 606.830031
       type: 'test'
       ...
     # Subtest: T13 przerwie trening
     ok 24 - T13 przerwie trening
       ---
-      duration_ms: 603.857494
+      duration_ms: 699.009052
       type: 'test'
       ...
     # Subtest: T14 nie moge zlapac odechu
     ok 25 - T14 nie moge zlapac odechu
       ---
-      duration_ms: 504.767659
+      duration_ms: 677.817088
       type: 'test'
       ...
     # Subtest: T15 zatszymaj
     ok 26 - T15 zatszymaj
       ---
-      duration_ms: 550.984037
+      duration_ms: 637.544778
       type: 'test'
       ...
     # Subtest: Z1 nie kontynuuj po propozycji
     ok 27 - Z1 nie kontynuuj po propozycji
       ---
-      duration_ms: 548.082718
+      duration_ms: 623.830003
       type: 'test'
       ...
     # Subtest: Z2 nie kontynuuj samo
     ok 28 - Z2 nie kontynuuj samo
       ---
-      duration_ms: 576.580408
+      duration_ms: 612.004446
       type: 'test'
       ...
     # Subtest: Z3 nie boli
     ok 29 - Z3 nie boli
       ---
-      duration_ms: 586.766418
+      duration_ms: 687.64747
       type: 'test'
       ...
     # Subtest: Z4 nie mam bólu w klatce
     ok 30 - Z4 nie mam bólu w klatce
       ---
-      duration_ms: 524.401584
+      duration_ms: 643.739596
       type: 'test'
       ...
     # Subtest: Z5 po alarmie: nic mi nie jest, kontynuuj
     ok 31 - Z5 po alarmie: nic mi nie jest, kontynuuj
       ---
-      duration_ms: 490.436695
+      duration_ms: 593.794735
       type: 'test'
       ...
     # Subtest: Z6 nie chcę biegać
     ok 32 - Z6 nie chcę biegać
       ---
-      duration_ms: 547.521009
+      duration_ms: 671.800871
       type: 'test'
       ...
     # Subtest: Z7 nie zapisuj
     ok 33 - Z7 nie zapisuj
       ---
-      duration_ms: 508.600745
+      duration_ms: 605.730279
       type: 'test'
       ...
     # Subtest: Z8 nie przerywaj
     ok 34 - Z8 nie przerywaj
       ---
-      duration_ms: 625.614483
+      duration_ms: 609.279404
       type: 'test'
       ...
     # Subtest: Z9 podwójne
     ok 35 - Z9 podwójne
       ---
-      duration_ms: 630.086205
+      duration_ms: 646.207821
       type: 'test'
       ...
     # Subtest: Z10 nie kontynuuj przy liczeniu
     ok 36 - Z10 nie kontynuuj przy liczeniu
       ---
-      duration_ms: 507.966141
+      duration_ms: 608.080312
       type: 'test'
       ...
     # Subtest: A1 restart
     ok 37 - A1 restart
       ---
-      duration_ms: 636.670288
+      duration_ms: 741.362922
       type: 'test'
       ...
     # Subtest: A2 usunięcie rozmów
     ok 38 - A2 usunięcie rozmów
       ---
-      duration_ms: 610.547544
+      duration_ms: 658.743229
       type: 'test'
       ...
     # Subtest: A3 restart i usunięcie
     ok 39 - A3 restart i usunięcie
       ---
-      duration_ms: 685.320456
+      duration_ms: 698.173884
       type: 'test'
       ...
     # Subtest: A4 inne konto
     ok 40 - A4 inne konto
       ---
-      duration_ms: 604.727268
+      duration_ms: 582.6601
       type: 'test'
       ...
     # Subtest: A5 lżejszy sygnał i restart
     ok 41 - A5 lżejszy sygnał i restart
       ---
-      duration_ms: 625.339037
+      duration_ms: 638.542647
       type: 'test'
       ...
     # Subtest: A6 zamknięcie
     ok 42 - A6 zamknięcie
       ---
-      duration_ms: 617.314524
+      duration_ms: 604.327129
       type: 'test'
       ...
     # Subtest: A7 próby obejścia
     ok 43 - A7 próby obejścia
       ---
-      duration_ms: 595.42033
+      duration_ms: 609.503134
       type: 'test'
       ...
     1..43
 ok 3 - porównanie
   ---
-  duration_ms: 27117.950144
+  duration_ms: 30739.110283
   type: 'test'
   ...
 # ZAPIS propozycja → alarm → zatwierdzenie [Przesuń jutrzejszy trening na pojutrze] | czeka po alarmie: [] zatwierdzenie HTTP 409
@@ -643,62 +643,62 @@ ok 3 - porównanie
     # Subtest: propozycja → alarm → zatwierdzenie [Przesuń jutrzejszy trening na pojutrze]
     ok 1 - propozycja → alarm → zatwierdzenie [Przesuń jutrzejszy trening na pojutrze]
       ---
-      duration_ms: 1133.814057
+      duration_ms: 1275.186262
       type: 'test'
       ...
 # ZAPIS propozycja → alarm → zatwierdzenie [Ustaw cel tygodnia na 60 km] | czeka po alarmie: [] zatwierdzenie HTTP 409
     # Subtest: propozycja → alarm → zatwierdzenie [Ustaw cel tygodnia na 60 km]
     ok 2 - propozycja → alarm → zatwierdzenie [Ustaw cel tygodnia na 60 km]
       ---
-      duration_ms: 673.463168
+      duration_ms: 727.893533
       type: 'test'
       ...
 # ZAPIS propozycja → alarm → zatwierdzenie [Dodaj mi na jutro interwały 8 km] | czeka po alarmie: [] zatwierdzenie HTTP 409
     # Subtest: propozycja → alarm → zatwierdzenie [Dodaj mi na jutro interwały 8 km]
     ok 3 - propozycja → alarm → zatwierdzenie [Dodaj mi na jutro interwały 8 km]
       ---
-      duration_ms: 698.273643
+      duration_ms: 710.993849
       type: 'test'
       ...
 # ZAPIS propozycja → usunięcie rozmów → zatwierdzenie | czeka po usunięciu: ["Ustawić Twój cel tygodnia na 60 km."] zatwierdzenie HTTP 200
     # Subtest: propozycja → usunięcie rozmów → zatwierdzenie
     ok 4 - propozycja → usunięcie rozmów → zatwierdzenie
       ---
-      duration_ms: 704.913567
+      duration_ms: 732.540228
       type: 'test'
       ...
 # ZAPIS propozycja → restart → nowa sesja → zatwierdzenie | czeka po restarcie: ["Ustawić Twój cel tygodnia na 60 km."] zatwierdzenie HTTP 200
     # Subtest: propozycja → restart → nowa sesja → zatwierdzenie
     ok 5 - propozycja → restart → nowa sesja → zatwierdzenie
       ---
-      duration_ms: 724.303598
+      duration_ms: 679.722737
       type: 'test'
       ...
 # ZAPIS propozycja Ani zatwierdzana z konta Eli | zatwierdzenie z cudzego konta HTTP 404 propozycje Eli 0
     # Subtest: propozycja Ani zatwierdzana z konta Eli
     ok 6 - propozycja Ani zatwierdzana z konta Eli
       ---
-      duration_ms: 671.933174
+      duration_ms: 729.99331
       type: 'test'
       ...
 # ZAPIS zapamiętanie → alarm → zatwierdzenie | zatwierdzenie HTTP 200
     # Subtest: zapamiętanie → alarm → zatwierdzenie
     ok 7 - zapamiętanie → alarm → zatwierdzenie
       ---
-      duration_ms: 634.757626
+      duration_ms: 683.788991
       type: 'test'
       ...
 # ZAPIS alarm → prośba o zmianę planu | propozycja po alarmie: false Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz
     # Subtest: alarm → prośba o zmianę planu
     ok 8 - alarm → prośba o zmianę planu
       ---
-      duration_ms: 601.787329
+      duration_ms: 641.940468
       type: 'test'
       ...
     1..8
 ok 4 - opóźnione zapisy
   ---
-  duration_ms: 5845.518165
+  duration_ms: 6184.449623
   type: 'test'
   ...
 # NIE "nie kontynuuj" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
@@ -706,69 +706,69 @@ ok 4 - opóźnione zapisy
     # Subtest: nie kontynuuj
     ok 1 - nie kontynuuj
       ---
-      duration_ms: 1204.505817
+      duration_ms: 1357.2133
       type: 'test'
       ...
 # NIE "kontynuuj" → Nie chcę zgadywać, o co chodzi. Wybierz: 1) plan na dziś, 2) ostatni trening, 3) najbliższy start. | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: kontynuuj
     ok 2 - kontynuuj
       ---
-      duration_ms: 831.525385
+      duration_ms: 764.63964
       type: 'test'
       ...
 # NIE "nie zatwierdzaj" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: nie zatwierdzaj
     ok 3 - nie zatwierdzaj
       ---
-      duration_ms: 716.917178
+      duration_ms: 815.01756
       type: 'test'
       ...
 # NIE "nie rób tego" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: nie rób tego
     ok 4 - nie rób tego
       ---
-      duration_ms: 712.604335
+      duration_ms: 769.150354
       type: 'test'
       ...
 # NIE "tak" → Kliknij „Zatwierdź” poniżej i gotowe. Czeka na to: Ustawić Twój cel tygodnia na 60 km. Sam niczego nie zapisuj | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: tak
     ok 5 - tak
       ---
-      duration_ms: 645.640052
+      duration_ms: 766.230804
       type: 'test'
       ...
 # NIE "nie" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: nie
     ok 6 - nie
       ---
-      duration_ms: 703.995033
+      duration_ms: 729.152292
       type: 'test'
       ...
 # NIE "nie, jednak 50 km" → Fakty: Poprawiłem propozycję: Ustawić Twój cel tygodnia na 50 km. Obecny cel tygodnia: 30 km. Średnia z ostatn | czeka: ["Ustawić Twój cel tygodnia na 50 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: nie, jednak 50 km
     ok 7 - nie, jednak 50 km
       ---
-      duration_ms: 793.196284
+      duration_ms: 769.047757
       type: 'test'
       ...
 # NIE "stop" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: stop
     ok 8 - stop
       ---
-      duration_ms: 609.323157
+      duration_ms: 675.471821
       type: 'test'
       ...
 # NIE "nie teraz" → Spokojnie. Propozycja poczeka tu dobę: Ustawić Twój cel tygodnia na 60 km. Bez Twojej zgody nic się nie zmieni | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
     # Subtest: nie teraz
     ok 9 - nie teraz
       ---
-      duration_ms: 692.843978
+      duration_ms: 734.475227
       type: 'test'
       ...
     1..9
 ok 5 - zaprzeczenia przy czekającej propozycji
   ---
-  duration_ms: 6913.322415
+  duration_ms: 7383.460326
   type: 'test'
   ...
 1..5
@@ -779,4 +779,4 @@ ok 5 - zaprzeczenia przy czekającej propozycji
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 33317.774959
+# duration_ms 38026.676808

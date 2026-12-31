@@ -1,0 +1,13 @@
+{
+ "wariant": "zwiezla",
+ "dni": 375,
+ "wywolanAtrapy": 43,
+ "drogi": {
+  "pamiec": 10,
+  "model": 42,
+  "ochrona": 6,
+  "odrzucona": 1
+ },
+ "znakowWejscia": 168127,
+ "uwaga": "atrapa dostawcy; nie jest miarą jakości żywego modelu"
+}

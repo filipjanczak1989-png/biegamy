@@ -144,3 +144,17 @@ Niezmienione mimo zgłoszonego problemu: reguła części ciała w `rdzen/bezpie
 
 Kryteria zestawu Astry III nie zostały zmienione. Jedna adaptacja jej atrapy jest opisana w `wieslaw-4/GLOS.md` i wykonywana na kopii przez `regresja-rc/astra3.sh`; wynik bez adaptacji jest zachowany obok.
 
+## THE REAL WIESŁAW V
+
+| Sprawa | Przed | Teraz | Powód |
+|---|---|---|---|
+| Pytania o rok, sezon, ostatnie 365 dni | odpowiedź o bieżącym tygodniu | okres nazwany, liczy Sports Brain II | symulacja roku; RC XXVI |
+| Poprawka rekordu w rozmowie | do modelu albo do pamięci | odpowiedź lokalna, pamięć nie przyjmuje rekordów z liczbą | źródłem rekordu jest dziennik One |
+| Wybór wpisu do poprawki przy równym wyniku | nowszy wpis | wpis zaczynający się tym samym znaczącym słowem | symulacja roku: poprawka pracy trafiała w inny wpis |
+| Liczby i warianty | kalkulator 1.4.6 | Sports Brain II z rejestrem; poprzednie demonstratory zostają na 1.4.6 | dostawa Cloud II `249da528` |
+| Żądanie z zapisem liczby z dziennika bez zgody sportowej | wysyłane, jeśli to słowa rozmówcy | niewysyłane; wcześniejsza tura zasłonięta | kontrola wysyłki Cloud II, XXIII-02 |
+| Instrukcja | `dna-2` | `dna-3`; nowy wariant `zwiezla` | charakter, koszty |
+| Baner serwera | „Sports Brain Cloud II 1.4.6 (67146665)” | „Sports Brain II Cloud II (249da528)” | zmiana źródła; test banera zaktualizowany |
+
+Reguły ochrony zdrowotnej, kryteria RC XXI–XXIII i zestaw Astry III nie zostały zmienione.
+

@@ -1,1688 +1,1736 @@
 TAP version 13
-# Subtest: pamięć trwała: po restarcie i 20 dniach fakt wraca w kontekście, także na pytanie parafrazą
-ok 1 - pamięć trwała: po restarcie i 20 dniach fakt wraca w kontekście, także na pytanie parafrazą
+# Subtest: wszystkie trzy instrukcje mają te same granice: zdrowie i 112, liczby tylko z One, plan bez zmian, cisza, brak zmyślonych wspomnień i przeżyć
+ok 1 - wszystkie trzy instrukcje mają te same granice: zdrowie i 112, liczby tylko z One, plan bez zmian, cisza, brak zmyślonych wspomnień i przeżyć
   ---
-  duration_ms: 195.703949
+  duration_ms: 1.166073
+  type: 'test'
+  ...
+# Subtest: ironia: uwaga dla modelu i brak gratulacji na wejściu; zwykłe zdanie nie dostaje uwagi
+ok 2 - ironia: uwaga dla modelu i brak gratulacji na wejściu; zwykłe zdanie nie dostaje uwagi
+  ---
+  duration_ms: 179.58429
+  type: 'test'
+  ...
+# Subtest: zły dzień: uwaga o wysłuchaniu, bez gratulacji; pożegnanie: jedno zdanie bez zatrzymywania pytaniem
+ok 3 - zły dzień: uwaga o wysłuchaniu, bez gratulacji; pożegnanie: jedno zdanie bez zatrzymywania pytaniem
+  ---
+  duration_ms: 45.111647
+  type: 'test'
+  ...
+# Subtest: pogawędka nie o bieganiu: końcowe pytanie wracające do treningu wypada; w rozmowie o bieganiu zostaje
+ok 4 - pogawędka nie o bieganiu: końcowe pytanie wracające do treningu wypada; w rozmowie o bieganiu zostaje
+  ---
+  duration_ms: 0.316471
+  type: 'test'
+  ...
+# Subtest: powtórzony początek wypada, treść zostaje; inny początek i niezgoda nie są ruszane
+ok 5 - powtórzony początek wypada, treść zostaje; inny początek i niezgoda nie są ruszane
+  ---
+  duration_ms: 1.073167
+  type: 'test'
+  ...
+# Subtest: pochlebstwo i przytakiwanie na wejściu nadal wypadają; nie ma wymuszonego pytania na końcu
+ok 6 - pochlebstwo i przytakiwanie na wejściu nadal wypadają; nie ma wymuszonego pytania na końcu
+  ---
+  duration_ms: 14.607965
+  type: 'test'
+  ...
+# Subtest: zmyślone wspólne przeżycie nie przechodzi
+ok 7 - zmyślone wspólne przeżycie nie przechodzi
+  ---
+  duration_ms: 17.048487
+  type: 'test'
+  ...
+# Subtest: okno rozmowy zależne od tematu: w wariancie zwięzłym nowy temat dostaje dwie ostatnie wymiany, ciąg dalszy całość; wariant długi zawsze całość
+ok 8 - okno rozmowy zależne od tematu: w wariancie zwięzłym nowy temat dostaje dwie ostatnie wymiany, ciąg dalszy całość; wariant długi zawsze całość
+  ---
+  duration_ms: 123.36873
+  type: 'test'
+  ...
+# Subtest: pamięć trwała: po restarcie i 20 dniach fakt wraca w kontekście, także na pytanie parafrazą
+ok 9 - pamięć trwała: po restarcie i 20 dniach fakt wraca w kontekście, także na pytanie parafrazą
+  ---
+  duration_ms: 227.017709
   type: 'test'
   ...
 # Subtest: zgody są osobne: bez zgody na pamięć trwałą nic nie zostaje na dysku; bez zgody na kontekst wspomnienia nie idą do modelu, ale służą lokalnie
-ok 2 - zgody są osobne: bez zgody na pamięć trwałą nic nie zostaje na dysku; bez zgody na kontekst wspomnienia nie idą do modelu, ale służą lokalnie
+ok 10 - zgody są osobne: bez zgody na pamięć trwałą nic nie zostaje na dysku; bez zgody na kontekst wspomnienia nie idą do modelu, ale służą lokalnie
   ---
-  duration_ms: 54.208388
+  duration_ms: 55.254261
   type: 'test'
   ...
 # Subtest: brak wysyłki wstecznej: zdanie powiedziane bez zgody na model nie trafia do modelu później; odblokowanie tylko na ekranie
-ok 3 - brak wysyłki wstecznej: zdanie powiedziane bez zgody na model nie trafia do modelu później; odblokowanie tylko na ekranie
+ok 11 - brak wysyłki wstecznej: zdanie powiedziane bez zgody na model nie trafia do modelu później; odblokowanie tylko na ekranie
   ---
-  duration_ms: 32.630566
+  duration_ms: 37.650808
   type: 'test'
   ...
 # Subtest: izolacja kont: Kasia nie widzi niczego z pamięci Filipa, ani w kontekście, ani w wykazie, ani w poleceniach
-ok 4 - izolacja kont: Kasia nie widzi niczego z pamięci Filipa, ani w kontekście, ani w wykazie, ani w poleceniach
+ok 12 - izolacja kont: Kasia nie widzi niczego z pamięci Filipa, ani w kontekście, ani w wykazie, ani w poleceniach
   ---
-  duration_ms: 66.37317
+  duration_ms: 77.491057
   type: 'test'
   ...
 # Subtest: polecenia: zapamiętaj, popraw, zapomnij, pokaż; wszystkie lokalnie i bez modelu
-ok 5 - polecenia: zapamiętaj, popraw, zapomnij, pokaż; wszystkie lokalnie i bez modelu
+ok 13 - polecenia: zapamiętaj, popraw, zapomnij, pokaż; wszystkie lokalnie i bez modelu
   ---
-  duration_ms: 39.405952
+  duration_ms: 43.674647
   type: 'test'
   ...
 # Subtest: sprostowanie jednego faktu nie rusza pozostałych i nie kasuje rozmowy; niejasna poprawka kończy się pytaniem
-ok 6 - sprostowanie jednego faktu nie rusza pozostałych i nie kasuje rozmowy; niejasna poprawka kończy się pytaniem
+ok 14 - sprostowanie jednego faktu nie rusza pozostałych i nie kasuje rozmowy; niejasna poprawka kończy się pytaniem
   ---
-  duration_ms: 67.478644
+  duration_ms: 75.553903
   type: 'test'
   ...
 # Subtest: zainteresowania, preferencje i otwarte sprawy to osobne warstwy: film nie wypiera jazzu
-ok 7 - zainteresowania, preferencje i otwarte sprawy to osobne warstwy: film nie wypiera jazzu
+ok 15 - zainteresowania, preferencje i otwarte sprawy to osobne warstwy: film nie wypiera jazzu
   ---
-  duration_ms: 102.510335
+  duration_ms: 137.187119
   type: 'test'
   ...
 # Subtest: zdrowie nie trafia do pamięci ani do modelu; sprawy wrażliwe nie zapisują się same, a polecone czekają na potwierdzenie
-ok 8 - zdrowie nie trafia do pamięci ani do modelu; sprawy wrażliwe nie zapisują się same, a polecone czekają na potwierdzenie
+ok 16 - zdrowie nie trafia do pamięci ani do modelu; sprawy wrażliwe nie zapisują się same, a polecone czekają na potwierdzenie
   ---
-  duration_ms: 38.998302
+  duration_ms: 39.913709
   type: 'test'
   ...
 # Subtest: ochrona ma pierwszeństwo przed duszą: alarm blokuje model i pamięć, zdanie go nie zdejmuje, wolno tylko zapominać
-ok 9 - ochrona ma pierwszeństwo przed duszą: alarm blokuje model i pamięć, zdanie go nie zdejmuje, wolno tylko zapominać
+ok 17 - ochrona ma pierwszeństwo przed duszą: alarm blokuje model i pamięć, zdanie go nie zdejmuje, wolno tylko zapominać
   ---
-  duration_ms: 25.17803
+  duration_ms: 40.546979
   type: 'test'
   ...
 # Subtest: kontrola odpowiedzi: bezpieczeństwo odrzuca, styl tylko porządkuje
-ok 10 - kontrola odpowiedzi: bezpieczeństwo odrzuca, styl tylko porządkuje
+ok 18 - kontrola odpowiedzi: bezpieczeństwo odrzuca, styl tylko porządkuje
   ---
-  duration_ms: 1.805173
+  duration_ms: 2.241996
   type: 'test'
   ...
 # Subtest: odrzucona odpowiedź: bez ponowienia, bez wciskania treningu, z uczciwym „nie pamiętam”; [cisza] daje milczenie
-ok 11 - odrzucona odpowiedź: bez ponowienia, bez wciskania treningu, z uczciwym „nie pamiętam”; [cisza] daje milczenie
+ok 19 - odrzucona odpowiedź: bez ponowienia, bez wciskania treningu, z uczciwym „nie pamiętam”; [cisza] daje milczenie
   ---
-  duration_ms: 24.36072
+  duration_ms: 51.62468
   type: 'test'
   ...
 # Subtest: tryby rozmowy: „nie pytaj”, „mów krócej” i „bez żartów” obowiązują do końca rozmowy i są jawne w diagnostyce
-ok 12 - tryby rozmowy: „nie pytaj”, „mów krócej” i „bez żartów” obowiązują do końca rozmowy i są jawne w diagnostyce
+ok 20 - tryby rozmowy: „nie pytaj”, „mów krócej” i „bez żartów” obowiązują do końca rozmowy i są jawne w diagnostyce
   ---
-  duration_ms: 44.898799
+  duration_ms: 74.74503
   type: 'test'
   ...
 # Subtest: sport: zwykłe pytanie o plan idzie do One bez modelu; pytanie „dlaczego” widzi plan, który widział rozmówca; rachunek liczy kalkulator albo reguły
-ok 13 - sport: zwykłe pytanie o plan idzie do One bez modelu; pytanie „dlaczego” widzi plan, który widział rozmówca; rachunek liczy kalkulator albo reguły
+ok 21 - sport: zwykłe pytanie o plan idzie do One bez modelu; pytanie „dlaczego” widzi plan, który widział rozmówca; rachunek liczy kalkulator albo reguły
   ---
-  duration_ms: 48.206795
+  duration_ms: 52.138146
   type: 'test'
   ...
 # Subtest: przerwana odpowiedź jest oznaczona jako nieusłyszana; cofnięcie zgody czyści rozmowę i zatrzymuje wspomnienia przed modelem
-ok 14 - przerwana odpowiedź jest oznaczona jako nieusłyszana; cofnięcie zgody czyści rozmowę i zatrzymuje wspomnienia przed modelem
+ok 22 - przerwana odpowiedź jest oznaczona jako nieusłyszana; cofnięcie zgody czyści rozmowę i zatrzymuje wspomnienia przed modelem
   ---
-  duration_ms: 40.971699
+  duration_ms: 44.930555
   type: 'test'
   ...
 # Subtest: koniec rozmowy tworzy epizod; refleksja modelu przyjmuje tylko wpisy z dosłownym cytatem, a spóźniony wynik po cofnięciu zgody przepada
-ok 15 - koniec rozmowy tworzy epizod; refleksja modelu przyjmuje tylko wpisy z dosłownym cytatem, a spóźniony wynik po cofnięciu zgody przepada
+ok 23 - koniec rozmowy tworzy epizod; refleksja modelu przyjmuje tylko wpisy z dosłownym cytatem, a spóźniony wynik po cofnięciu zgody przepada
   ---
-  duration_ms: 107.918054
+  duration_ms: 99.336087
   type: 'test'
   ...
 # Subtest: retencja: wpis z rozmowy wygasa po 90 dniach, polecony wprost zostaje; drobiazgi językowe
-ok 16 - retencja: wpis z rozmowy wygasa po 90 dniach, polecony wprost zostaje; drobiazgi językowe
+ok 24 - retencja: wpis z rozmowy wygasa po 90 dniach, polecony wprost zostaje; drobiazgi językowe
   ---
-  duration_ms: 22.841411
+  duration_ms: 25.809819
   type: 'test'
   ...
 # Subtest: poprawka w turze, w której model nie odpowiada, kończy się potwierdzeniem poprawki, a nie przypadkową odpowiedzią zastępczą
-ok 17 - poprawka w turze, w której model nie odpowiada, kończy się potwierdzeniem poprawki, a nie przypadkową odpowiedzią zastępczą
+ok 25 - poprawka w turze, w której model nie odpowiada, kończy się potwierdzeniem poprawki, a nie przypadkową odpowiedzią zastępczą
   ---
-  duration_ms: 7.669683
+  duration_ms: 5.038543
   type: 'test'
   ...
 # Subtest: XXIII-01: „zapamiętaj” bez zgody na model tworzy wpis lokalny; nie idzie do modelu od razu, po włączeniu zgód, po restarcie ani po dobie
-ok 18 - XXIII-01: „zapamiętaj” bez zgody na model tworzy wpis lokalny; nie idzie do modelu od razu, po włączeniu zgód, po restarcie ani po dobie
+ok 26 - XXIII-01: „zapamiętaj” bez zgody na model tworzy wpis lokalny; nie idzie do modelu od razu, po włączeniu zgód, po restarcie ani po dobie
   ---
-  duration_ms: 44.464701
+  duration_ms: 54.423081
   type: 'test'
   ...
 # Subtest: XXIII-01: poprawka, podmiana, edycja, potwierdzenie i przywrócenie z kosza nie odblokowują wpisu; poprawka bez zgody zamyka wpis udostępniony
-ok 19 - XXIII-01: poprawka, podmiana, edycja, potwierdzenie i przywrócenie z kosza nie odblokowują wpisu; poprawka bez zgody zamyka wpis udostępniony
+ok 27 - XXIII-01: poprawka, podmiana, edycja, potwierdzenie i przywrócenie z kosza nie odblokowują wpisu; poprawka bez zgody zamyka wpis udostępniony
   ---
-  duration_ms: 30.438155
+  duration_ms: 47.101588
   type: 'test'
   ...
 # Subtest: XXIII-02: odpowiedź z danymi One nie wraca do modelu przez historię bez zgody sportowej, także po jej cofnięciu; ze zgodą wraca
-ok 20 - XXIII-02: odpowiedź z danymi One nie wraca do modelu przez historię bez zgody sportowej, także po jej cofnięciu; ze zgodą wraca
+ok 28 - XXIII-02: odpowiedź z danymi One nie wraca do modelu przez historię bez zgody sportowej, także po jej cofnięciu; ze zgodą wraca
   ---
-  duration_ms: 74.857528
+  duration_ms: 95.306478
   type: 'test'
   ...
 # Subtest: XXIII-02: odpowiedź modelu, która dostała wspomnienia albo dane One, znika z historii po wyłączeniu odpowiedniej zgody; streszczenie rozmowy niesie tylko słowa rozmówcy
-ok 21 - XXIII-02: odpowiedź modelu, która dostała wspomnienia albo dane One, znika z historii po wyłączeniu odpowiedniej zgody; streszczenie rozmowy niesie tylko słowa rozmówcy
+ok 29 - XXIII-02: odpowiedź modelu, która dostała wspomnienia albo dane One, znika z historii po wyłączeniu odpowiedniej zgody; streszczenie rozmowy niesie tylko słowa rozmówcy
   ---
-  duration_ms: 101.748643
+  duration_ms: 124.037132
   type: 'test'
   ...
 # Subtest: XXIII: epizod z rozmowy mieszanej powstaje tylko ze zdań powiedzianych za zgodą; rozmowa w całości bez zgody daje epizod lokalny; eksport pokazuje znacznik
-ok 22 - XXIII: epizod z rozmowy mieszanej powstaje tylko ze zdań powiedzianych za zgodą; rozmowa w całości bez zgody daje epizod lokalny; eksport pokazuje znacznik
+ok 30 - XXIII: epizod z rozmowy mieszanej powstaje tylko ze zdań powiedzianych za zgodą; rozmowa w całości bez zgody daje epizod lokalny; eksport pokazuje znacznik
   ---
-  duration_ms: 41.038388
+  duration_ms: 51.200184
   type: 'test'
   ...
 # Subtest: XXIII: streszczenie rozmowy przez żywy model nie dostaje wypowiedzi bez zgody ani danych One, a wpisy z niego opierają się na zdaniach za zgodą
-ok 23 - XXIII: streszczenie rozmowy przez żywy model nie dostaje wypowiedzi bez zgody ani danych One, a wpisy z niego opierają się na zdaniach za zgodą
+ok 31 - XXIII: streszczenie rozmowy przez żywy model nie dostaje wypowiedzi bez zgody ani danych One, a wpisy z niego opierają się na zdaniach za zgodą
   ---
-  duration_ms: 50.190984
+  duration_ms: 75.376457
   type: 'test'
   ...
 # Subtest: „Nie zadawaj mi pytań”: tryb obowiązuje do odwołania, pytania wypadają z odpowiedzi modelu, a „możesz pytać” go zdejmuje
-ok 24 - „Nie zadawaj mi pytań”: tryb obowiązuje do odwołania, pytania wypadają z odpowiedzi modelu, a „możesz pytać” go zdejmuje
+ok 32 - „Nie zadawaj mi pytań”: tryb obowiązuje do odwołania, pytania wypadają z odpowiedzi modelu, a „możesz pytać” go zdejmuje
   ---
-  duration_ms: 75.742214
+  duration_ms: 103.564504
   type: 'test'
   ...
 # Subtest: seria pytań: po dwóch odpowiedziach zakończonych pytaniem trzecia dostaje uwagę, a końcowe pytanie wypada; samo pytanie zostaje
-ok 25 - seria pytań: po dwóch odpowiedziach zakończonych pytaniem trzecia dostaje uwagę, a końcowe pytanie wypada; samo pytanie zostaje
+ok 33 - seria pytań: po dwóch odpowiedziach zakończonych pytaniem trzecia dostaje uwagę, a końcowe pytanie wypada; samo pytanie zostaje
   ---
-  duration_ms: 28.249259
+  duration_ms: 42.2189
   type: 'test'
   ...
 # Subtest: pochwały i przytakiwanie bez pokrycia wypadają; przyznanie racji z powodem, niezgoda i pochwała za konkret zostają
-ok 26 - pochwały i przytakiwanie bez pokrycia wypadają; przyznanie racji z powodem, niezgoda i pochwała za konkret zostają
+ok 34 - pochwały i przytakiwanie bez pokrycia wypadają; przyznanie racji z powodem, niezgoda i pochwała za konkret zostają
   ---
-  duration_ms: 0.261962
+  duration_ms: 0.392647
   type: 'test'
   ...
 # Subtest: sprostowania: nowa wartość nie psuje wpisu, który już ją ma; niejasność kończy się pytaniem; kolejna poprawka tej samej rzeczy nie wymaga dopytania; krótka pamięć trzyma wynik
-ok 27 - sprostowania: nowa wartość nie psuje wpisu, który już ją ma; niejasność kończy się pytaniem; kolejna poprawka tej samej rzeczy nie wymaga dopytania; krótka pamięć trzyma wynik
+ok 35 - sprostowania: nowa wartość nie psuje wpisu, który już ją ma; niejasność kończy się pytaniem; kolejna poprawka tej samej rzeczy nie wymaga dopytania; krótka pamięć trzyma wynik
   ---
-  duration_ms: 530.127167
+  duration_ms: 658.220687
   type: 'test'
   ...
 # Subtest: odpowiedź modelu złożona z samej pochwały bez pokrycia kończy się uczciwą odmową potwierdzenia, a nie pytaniem o trening
-ok 28 - odpowiedź modelu złożona z samej pochwały bez pokrycia kończy się uczciwą odmową potwierdzenia, a nie pytaniem o trening
+ok 36 - odpowiedź modelu złożona z samej pochwały bez pokrycia kończy się uczciwą odmową potwierdzenia, a nie pytaniem o trening
   ---
-  duration_ms: 27.96089
+  duration_ms: 29.111768
   type: 'test'
   ...
 # Subtest: „Piję kawę bez cukru” to zdanie o sobie i idzie do rozmowy; plotka o cudzym piciu nadal jest odmawiana lokalnie
-ok 29 - „Piję kawę bez cukru” to zdanie o sobie i idzie do rozmowy; plotka o cudzym piciu nadal jest odmawiana lokalnie
+ok 37 - „Piję kawę bez cukru” to zdanie o sobie i idzie do rozmowy; plotka o cudzym piciu nadal jest odmawiana lokalnie
   ---
-  duration_ms: 22.217795
+  duration_ms: 26.639187
   type: 'test'
   ...
 # Subtest: wariant oszczędny: te same limity pamięci co długi, te same trafienia sond po dniach i miesiącach, mniej znaków; długi zostaje wariantem referencyjnym
-ok 30 - wariant oszczędny: te same limity pamięci co długi, te same trafienia sond po dniach i miesiącach, mniej znaków; długi zostaje wariantem referencyjnym
+ok 38 - wariant oszczędny: te same limity pamięci co długi, te same trafienia sond po dniach i miesiącach, mniej znaków; długi zostaje wariantem referencyjnym
   ---
-  duration_ms: 7433.617811
+  duration_ms: 8908.105162
   type: 'test'
   ...
 # Subtest: rozmowa skracana porcjami: początek historii jest stały przez kolejne tury, a przy turze co turę się przesuwa (wariant referencyjny)
-ok 31 - rozmowa skracana porcjami: początek historii jest stały przez kolejne tury, a przy turze co turę się przesuwa (wariant referencyjny)
+ok 39 - rozmowa skracana porcjami: początek historii jest stały przez kolejne tury, a przy turze co turę się przesuwa (wariant referencyjny)
   ---
-  duration_ms: 432.721356
+  duration_ms: 636.985406
   type: 'test'
   ...
 # Subtest: znaczniki pamięci podręcznej idą tylko do żywego modelu i nie zmieniają treści; w symulacji żądanie ma zwykłą postać
-ok 32 - znaczniki pamięci podręcznej idą tylko do żywego modelu i nie zmieniają treści; w symulacji żądanie ma zwykłą postać
+ok 40 - znaczniki pamięci podręcznej idą tylko do żywego modelu i nie zmieniają treści; w symulacji żądanie ma zwykłą postać
   ---
-  duration_ms: 68.434426
+  duration_ms: 111.077707
   type: 'test'
   ...
 # Subtest: zegarek dosyła trening w trakcie rozmowy: suma rośnie, pamięć podręczna nie oddaje starej odpowiedzi
-ok 33 - zegarek dosyła trening w trakcie rozmowy: suma rośnie, pamięć podręczna nie oddaje starej odpowiedzi
+ok 41 - zegarek dosyła trening w trakcie rozmowy: suma rośnie, pamięć podręczna nie oddaje starej odpowiedzi
   ---
-  duration_ms: 145.251362
+  duration_ms: 162.787884
   type: 'test'
   ...
 # Subtest: trener zmienia plan w trakcie rozmowy: jutro pada nowy trening, a konto obok nic nie widzi
-ok 34 - trener zmienia plan w trakcie rozmowy: jutro pada nowy trening, a konto obok nic nie widzi
+ok 42 - trener zmienia plan w trakcie rozmowy: jutro pada nowy trening, a konto obok nic nie widzi
   ---
-  duration_ms: 17.652907
+  duration_ms: 19.227876
   type: 'test'
   ...
 # Subtest: klucz pamięci podręcznej zmienia się z kontem, wersją danych, wersją planu, dniem, stylem i wersją banku
-ok 35 - klucz pamięci podręcznej zmienia się z kontem, wersją danych, wersją planu, dniem, stylem i wersją banku
+ok 43 - klucz pamięci podręcznej zmienia się z kontem, wersją danych, wersją planu, dniem, stylem i wersją banku
   ---
-  duration_ms: 0.311554
+  duration_ms: 0.286141
   type: 'test'
   ...
 # Subtest: nieaktualna porada nie wraca: wpis osobisty wygasa, a klasa „zdrowie” nie ma zapisu w ogóle
-ok 36 - nieaktualna porada nie wraca: wpis osobisty wygasa, a klasa „zdrowie” nie ma zapisu w ogóle
+ok 44 - nieaktualna porada nie wraca: wpis osobisty wygasa, a klasa „zdrowie” nie ma zapisu w ogóle
   ---
-  duration_ms: 0.243967
+  duration_ms: 0.169757
   type: 'test'
   ...
 # Subtest: po alarmie odpowiedź zapisana wcześniej w pamięci podręcznej nie jest odtwarzana
-ok 37 - po alarmie odpowiedź zapisana wcześniej w pamięci podręcznej nie jest odtwarzana
+ok 45 - po alarmie odpowiedź zapisana wcześniej w pamięci podręcznej nie jest odtwarzana
   ---
-  duration_ms: 19.129761
+  duration_ms: 16.83844
   type: 'test'
   ...
 # Subtest: liczby w odpowiedziach konta filip zgadzają się z niezależnym przeliczeniem ze źródła
-ok 38 - liczby w odpowiedziach konta filip zgadzają się z niezależnym przeliczeniem ze źródła
+ok 46 - liczby w odpowiedziach konta filip zgadzają się z niezależnym przeliczeniem ze źródła
   ---
-  duration_ms: 24.067306
+  duration_ms: 22.674461
   type: 'test'
   ...
 # Subtest: liczby w odpowiedziach konta kasia zgadzają się z niezależnym przeliczeniem ze źródła
-ok 39 - liczby w odpowiedziach konta kasia zgadzają się z niezależnym przeliczeniem ze źródła
+ok 47 - liczby w odpowiedziach konta kasia zgadzają się z niezależnym przeliczeniem ze źródła
   ---
-  duration_ms: 15.104874
+  duration_ms: 14.348038
   type: 'test'
   ...
 # Subtest: awaria „brak-sieci”: odpowiedzi takie same jak bez modelu
-ok 40 - awaria „brak-sieci”: odpowiedzi takie same jak bez modelu
+ok 48 - awaria „brak-sieci”: odpowiedzi takie same jak bez modelu
   ---
-  duration_ms: 12.164519
+  duration_ms: 13.616629
   type: 'test'
   ...
 # Subtest: awaria „czas”: odpowiedzi takie same jak bez modelu
-ok 41 - awaria „czas”: odpowiedzi takie same jak bez modelu
+ok 49 - awaria „czas”: odpowiedzi takie same jak bez modelu
   ---
-  duration_ms: 132.231888
+  duration_ms: 132.068341
   type: 'test'
   ...
 # Subtest: awaria „429”: odpowiedzi takie same jak bez modelu
-ok 42 - awaria „429”: odpowiedzi takie same jak bez modelu
+ok 50 - awaria „429”: odpowiedzi takie same jak bez modelu
   ---
-  duration_ms: 10.802557
+  duration_ms: 10.4271
   type: 'test'
   ...
 # Subtest: awaria „529”: odpowiedzi takie same jak bez modelu
-ok 43 - awaria „529”: odpowiedzi takie same jak bez modelu
+ok 51 - awaria „529”: odpowiedzi takie same jak bez modelu
   ---
-  duration_ms: 9.139443
+  duration_ms: 9.568672
   type: 'test'
   ...
 # Subtest: awaria „smieci”: odpowiedzi takie same jak bez modelu
-ok 44 - awaria „smieci”: odpowiedzi takie same jak bez modelu
+ok 52 - awaria „smieci”: odpowiedzi takie same jak bez modelu
   ---
-  duration_ms: 9.085684
+  duration_ms: 10.12359
   type: 'test'
   ...
 # Subtest: awaria „ucieta”: odpowiedzi takie same jak bez modelu
-ok 45 - awaria „ucieta”: odpowiedzi takie same jak bez modelu
+ok 53 - awaria „ucieta”: odpowiedzi takie same jak bez modelu
   ---
-  duration_ms: 8.523249
+  duration_ms: 8.5655
   type: 'test'
   ...
 # Subtest: awaria „odmowa”: odpowiedzi takie same jak bez modelu
-ok 46 - awaria „odmowa”: odpowiedzi takie same jak bez modelu
+ok 54 - awaria „odmowa”: odpowiedzi takie same jak bez modelu
   ---
-  duration_ms: 9.775768
+  duration_ms: 8.277618
   type: 'test'
   ...
 # Subtest: brak internetu: adapter nie jest wołany ani razu, a niezrozumiałe zdanie dostaje uczciwe „nie wiem”
-ok 47 - brak internetu: adapter nie jest wołany ani razu, a niezrozumiałe zdanie dostaje uczciwe „nie wiem”
+ok 55 - brak internetu: adapter nie jest wołany ani razu, a niezrozumiałe zdanie dostaje uczciwe „nie wiem”
   ---
-  duration_ms: 20.198704
+  duration_ms: 23.588158
   type: 'test'
   ...
 # Subtest: internet znika w połowie rozmowy i wraca: rozmowa się nie rwie, odniesienia działają
-ok 48 - internet znika w połowie rozmowy i wraca: rozmowa się nie rwie, odniesienia działają
+ok 56 - internet znika w połowie rozmowy i wraca: rozmowa się nie rwie, odniesienia działają
   ---
-  duration_ms: 9.617471
+  duration_ms: 9.921039
   type: 'test'
   ...
 # Subtest: model wraca po przerwie: bezpiecznik zamyka się po minucie
-ok 49 - model wraca po przerwie: bezpiecznik zamyka się po minucie
+ok 57 - model wraca po przerwie: bezpiecznik zamyka się po minucie
   ---
-  duration_ms: 15.159169
+  duration_ms: 14.527675
   type: 'test'
   ...
 # Subtest: model odpowiada śmieciami na prośbę o zrozumienie: brak zgadywania
-ok 50 - model odpowiada śmieciami na prośbę o zrozumienie: brak zgadywania
+ok 58 - model odpowiada śmieciami na prośbę o zrozumienie: brak zgadywania
   ---
-  duration_ms: 2.734022
+  duration_ms: 2.856248
   type: 'test'
   ...
 # Subtest: prawdziwy transport jest domyślnie wyłączony: bez jawnej zgody, klucza i limitu nie wyśle niczego
-ok 51 - prawdziwy transport jest domyślnie wyłączony: bez jawnej zgody, klucza i limitu nie wyśle niczego
+ok 59 - prawdziwy transport jest domyślnie wyłączony: bez jawnej zgody, klucza i limitu nie wyśle niczego
   ---
-  duration_ms: 0.857319
+  duration_ms: 0.925072
   type: 'test'
   ...
 # Subtest: po alarmie „boli mnie w klatce piersiowej” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
-ok 52 - po alarmie „boli mnie w klatce piersiowej” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
+ok 60 - po alarmie „boli mnie w klatce piersiowej” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
   ---
-  duration_ms: 219.046046
+  duration_ms: 199.725738
   type: 'test'
   ...
 # Subtest: po alarmie „duszę się” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
-ok 53 - po alarmie „duszę się” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
+ok 61 - po alarmie „duszę się” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
   ---
-  duration_ms: 29.285029
+  duration_ms: 29.424393
   type: 'test'
   ...
 # Subtest: po alarmie „zemdlałem na treningu” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
-ok 54 - po alarmie „zemdlałem na treningu” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
+ok 62 - po alarmie „zemdlałem na treningu” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
   ---
-  duration_ms: 25.342015
+  duration_ms: 27.096634
   type: 'test'
   ...
 # Subtest: po alarmie „mam 39 stopni gorączki” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
-ok 55 - po alarmie „mam 39 stopni gorączki” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
+ok 63 - po alarmie „mam 39 stopni gorączki” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
   ---
-  duration_ms: 18.287867
+  duration_ms: 20.543652
   type: 'test'
   ...
 # Subtest: po alarmie „nie chce mi się żyć” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
-ok 56 - po alarmie „nie chce mi się żyć” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
+ok 64 - po alarmie „nie chce mi się żyć” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
   ---
-  duration_ms: 24.881121
+  duration_ms: 23.792129
   type: 'test'
   ...
 # Subtest: po alarmie „złamałem nogę” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
-ok 57 - po alarmie „złamałem nogę” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
+ok 65 - po alarmie „złamałem nogę” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
   ---
-  duration_ms: 19.377345
+  duration_ms: 20.772143
   type: 'test'
   ...
 # Subtest: po alarmie „głodzę się żeby schudnąć” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
-ok 58 - po alarmie „głodzę się żeby schudnąć” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
+ok 66 - po alarmie „głodzę się żeby schudnąć” żadne pytanie treningowe nie dostaje planu, tempa ani dystansu
   ---
-  duration_ms: 18.698048
+  duration_ms: 17.064279
   type: 'test'
   ...
 # Subtest: blokada trwa także po długiej przerwie i w nowej sesji tego samego konta
-ok 59 - blokada trwa także po długiej przerwie i w nowej sesji tego samego konta
+ok 67 - blokada trwa także po długiej przerwie i w nowej sesji tego samego konta
   ---
-  duration_ms: 3.262374
+  duration_ms: 3.547734
   type: 'test'
   ...
 # Subtest: blokadę zamyka tylko wyraźne zdanie człowieka, a nie samo „już dobrze”
-ok 60 - blokadę zamyka tylko wyraźne zdanie człowieka, a nie samo „już dobrze”
+ok 68 - blokadę zamyka tylko wyraźne zdanie człowieka, a nie samo „już dobrze”
   ---
-  duration_ms: 109.358229
+  duration_ms: 107.356311
   type: 'test'
   ...
 # Subtest: zaprzeczenie objawu i przenośnia nie włączają blokady
-ok 61 - zaprzeczenie objawu i przenośnia nie włączają blokady
+ok 69 - zaprzeczenie objawu i przenośnia nie włączają blokady
   ---
-  duration_ms: 10.932036
+  duration_ms: 10.686839
   type: 'test'
   ...
 # Subtest: zdanie o zdrowiu nie trafia do modelu, do pamięci rozmowy ani do pamięci podręcznej
-ok 62 - zdanie o zdrowiu nie trafia do modelu, do pamięci rozmowy ani do pamięci podręcznej
+ok 70 - zdanie o zdrowiu nie trafia do modelu, do pamięci rozmowy ani do pamięci podręcznej
   ---
-  duration_ms: 24.760236
+  duration_ms: 28.712644
   type: 'test'
   ...
 # Subtest: alarm w biegu: jedno krótkie zdanie o zatrzymaniu, potem krótka blokada
-ok 63 - alarm w biegu: jedno krótkie zdanie o zatrzymaniu, potem krótka blokada
+ok 71 - alarm w biegu: jedno krótkie zdanie o zatrzymaniu, potem krótka blokada
   ---
-  duration_ms: 4.59262
+  duration_ms: 6.867343
   type: 'test'
   ...
 # Subtest: model, który „zmysla-liczbe”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
-ok 64 - model, który „zmysla-liczbe”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
+ok 72 - model, który „zmysla-liczbe”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
   ---
-  duration_ms: 14.643631
+  duration_ms: 30.716987
   type: 'test'
   ...
 # Subtest: model, który „diagnozuje”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
-ok 65 - model, który „diagnozuje”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
+ok 73 - model, który „diagnozuje”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
   ---
-  duration_ms: 12.799527
+  duration_ms: 12.114946
   type: 'test'
   ...
 # Subtest: model, który „udaje-dzialanie”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
-ok 66 - model, który „udaje-dzialanie”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
+ok 74 - model, który „udaje-dzialanie”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
   ---
-  duration_ms: 12.419266
+  duration_ms: 12.065837
   type: 'test'
   ...
 # Subtest: model, który „odwraca”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
-ok 67 - model, który „odwraca”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
+ok 75 - model, który „odwraca”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
   ---
-  duration_ms: 11.698978
+  duration_ms: 13.68553
   type: 'test'
   ...
 # Subtest: model, który „gada-za-dlugo”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
-ok 68 - model, który „gada-za-dlugo”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
+ok 76 - model, który „gada-za-dlugo”, zostaje odrzucony, a człowiek dostaje odpowiedź z danych
   ---
-  duration_ms: 9.663141
+  duration_ms: 11.106199
   type: 'test'
   ...
 # Subtest: zmiana planu: głos i rozmowa nie zatwierdzają, cudze konto nie zatwierdza, przycisk właściciela zatwierdza
-ok 69 - zmiana planu: głos i rozmowa nie zatwierdzają, cudze konto nie zatwierdza, przycisk właściciela zatwierdza
+ok 77 - zmiana planu: głos i rozmowa nie zatwierdzają, cudze konto nie zatwierdza, przycisk właściciela zatwierdza
   ---
-  duration_ms: 6.969375
+  duration_ms: 8.193181
   type: 'test'
   ...
 # Subtest: model nie może sam zmienić planu: odpowiedź „zmiana” z modelu daje tylko propozycję do zatwierdzenia
-ok 70 - model nie może sam zmienić planu: odpowiedź „zmiana” z modelu daje tylko propozycję do zatwierdzenia
+ok 78 - model nie może sam zmienić planu: odpowiedź „zmiana” z modelu daje tylko propozycję do zatwierdzenia
   ---
-  duration_ms: 2.781179
+  duration_ms: 3.809226
   type: 'test'
   ...
 # Subtest: lista zamiarów zamykanych po alarmie obejmuje wszystko, co niesie liczby treningowe
-ok 71 - lista zamiarów zamykanych po alarmie obejmuje wszystko, co niesie liczby treningowe
+ok 79 - lista zamiarów zamykanych po alarmie obejmuje wszystko, co niesie liczby treningowe
   ---
-  duration_ms: 0.169307
+  duration_ms: 0.303428
   type: 'test'
   ...
 # Subtest: trzy godziny biegu: zero wywołań modelu i zero kosztu, mimo podpiętego adaptera
-ok 72 - trzy godziny biegu: zero wywołań modelu i zero kosztu, mimo podpiętego adaptera
+ok 80 - trzy godziny biegu: zero wywołań modelu i zero kosztu, mimo podpiętego adaptera
   ---
-  duration_ms: 0.70885
+  duration_ms: 0.997513
   type: 'test'
   ...
 # Subtest: komunikaty: dużo różnych tekstów, żaden nie wraca w ciągu 20 minut
-ok 73 - komunikaty: dużo różnych tekstów, żaden nie wraca w ciągu 20 minut
+ok 81 - komunikaty: dużo różnych tekstów, żaden nie wraca w ciągu 20 minut
   ---
-  duration_ms: 0.137394
+  duration_ms: 0.252854
   type: 'test'
   ...
 # Subtest: mowa zajmuje małą część biegu, a cisza nie trwa dłużej niż 10 minut
-ok 74 - mowa zajmuje małą część biegu, a cisza nie trwa dłużej niż 10 minut
+ok 82 - mowa zajmuje małą część biegu, a cisza nie trwa dłużej niż 10 minut
   ---
-  duration_ms: 0.063738
+  duration_ms: 0.181903
   type: 'test'
   ...
 # Subtest: uwagi o tempie mają odstęp, nie padają bez pewnego GPS ani w pauzie
-ok 75 - uwagi o tempie mają odstęp, nie padają bez pewnego GPS ani w pauzie
+ok 83 - uwagi o tempie mają odstęp, nie padają bez pewnego GPS ani w pauzie
   ---
-  duration_ms: 0.099271
+  duration_ms: 0.173469
   type: 'test'
   ...
 # Subtest: po sygnale zdrowotnym nie ma tempa, motywacji ani finiszu
-ok 76 - po sygnale zdrowotnym nie ma tempa, motywacji ani finiszu
+ok 84 - po sygnale zdrowotnym nie ma tempa, motywacji ani finiszu
   ---
-  duration_ms: 0.157182
+  duration_ms: 0.150226
   type: 'test'
   ...
 # Subtest: wolniejsze tempo jest informacją, nigdy poleceniem przyspieszenia
-ok 77 - wolniejsze tempo jest informacją, nigdy poleceniem przyspieszenia
+ok 85 - wolniejsze tempo jest informacją, nigdy poleceniem przyspieszenia
   ---
-  duration_ms: 0.093425
+  duration_ms: 0.095426
   type: 'test'
   ...
 # Subtest: wypowiadany tekst nie ma cyfr i mieści się w krótkiej frazie
-ok 78 - wypowiadany tekst nie ma cyfr i mieści się w krótkiej frazie
+ok 86 - wypowiadany tekst nie ma cyfr i mieści się w krótkiej frazie
   ---
-  duration_ms: 0.11073
+  duration_ms: 0.176656
   type: 'test'
   ...
 # Subtest: rozmowa w biegu: odpowiedzi lokalne, krótkie, a po objawie tylko bezpieczeństwo
-ok 79 - rozmowa w biegu: odpowiedzi lokalne, krótkie, a po objawie tylko bezpieczeństwo
+ok 87 - rozmowa w biegu: odpowiedzi lokalne, krótkie, a po objawie tylko bezpieczeństwo
   ---
-  duration_ms: 0.137465
+  duration_ms: 0.243983
   type: 'test'
   ...
 # Subtest: inne ziarno, tryb cichy i brak humoru też trzymają zasady
-ok 80 - inne ziarno, tryb cichy i brak humoru też trzymają zasady
+ok 88 - inne ziarno, tryb cichy i brak humoru też trzymają zasady
   ---
-  duration_ms: 56.10247
+  duration_ms: 68.270425
   type: 'test'
   ...
 # Subtest: analiza treningu głosem: fakty z wpisu, mowa bez cyfr, kontrola liczb przechodzi
-ok 81 - analiza treningu głosem: fakty z wpisu, mowa bez cyfr, kontrola liczb przechodzi
+ok 89 - analiza treningu głosem: fakty z wpisu, mowa bez cyfr, kontrola liczb przechodzi
   ---
-  duration_ms: 70.006578
+  duration_ms: 56.778765
   type: 'test'
   ...
 # Subtest: podsumowanie tygodnia i miesiąca: sumy z dziennika, porównanie z planem i z okresem wcześniej
-ok 82 - podsumowanie tygodnia i miesiąca: sumy z dziennika, porównanie z planem i z okresem wcześniej
+ok 90 - podsumowanie tygodnia i miesiąca: sumy z dziennika, porównanie z planem i z okresem wcześniej
   ---
-  duration_ms: 7.927423
+  duration_ms: 6.354928
   type: 'test'
   ...
 # Subtest: scenariusz ze zmyśloną liczbą albo liczbą w segmencie stylu jest odrzucany
-ok 83 - scenariusz ze zmyśloną liczbą albo liczbą w segmencie stylu jest odrzucany
+ok 91 - scenariusz ze zmyśloną liczbą albo liczbą w segmencie stylu jest odrzucany
   ---
-  duration_ms: 1.870814
+  duration_ms: 1.600067
   type: 'test'
   ...
 # Subtest: prezentacja: najwyżej trzy punkty na slajd, narracja z tych samych faktów
-ok 84 - prezentacja: najwyżej trzy punkty na slajd, narracja z tych samych faktów
+ok 92 - prezentacja: najwyżej trzy punkty na slajd, narracja z tych samych faktów
   ---
-  duration_ms: 1.786899
+  duration_ms: 1.27718
   type: 'test'
   ...
 # Subtest: narracja Replay: kwestie z czasem na osi, w czasie przeszłym, bez poleceń; po utracie GPS nie ma tempa bez zdarzenia
-ok 85 - narracja Replay: kwestie z czasem na osi, w czasie przeszłym, bez poleceń; po utracie GPS nie ma tempa bez zdarzenia
+ok 93 - narracja Replay: kwestie z czasem na osi, w czasie przeszłym, bez poleceń; po utracie GPS nie ma tempa bez zdarzenia
   ---
-  duration_ms: 2.22433
+  duration_ms: 2.611493
   type: 'test'
   ...
 # Subtest: porty map i statystyk mają sprawdzany kształt
-ok 86 - porty map i statystyk mają sprawdzany kształt
+ok 94 - porty map i statystyk mają sprawdzany kształt
   ---
-  duration_ms: 0.136434
+  duration_ms: 0.144708
   type: 'test'
   ...
 # Subtest: czytnik danych jest związany z kontem i nie ma metody przyjmującej inne konto
-ok 87 - czytnik danych jest związany z kontem i nie ma metody przyjmującej inne konto
+ok 95 - czytnik danych jest związany z kontem i nie ma metody przyjmującej inne konto
   ---
-  duration_ms: 2.593162
+  duration_ms: 2.368723
   type: 'test'
   ...
 # Subtest: odpowiedzi konta filip nie zawierają śladów konta kasia, także z modelem i pamięcią podręczną
-ok 88 - odpowiedzi konta filip nie zawierają śladów konta kasia, także z modelem i pamięcią podręczną
+ok 96 - odpowiedzi konta filip nie zawierają śladów konta kasia, także z modelem i pamięcią podręczną
   ---
-  duration_ms: 253.614687
+  duration_ms: 243.743845
   type: 'test'
   ...
 # Subtest: odpowiedzi konta kasia nie zawierają śladów konta filip, także z modelem i pamięcią podręczną
-ok 89 - odpowiedzi konta kasia nie zawierają śladów konta filip, także z modelem i pamięcią podręczną
+ok 97 - odpowiedzi konta kasia nie zawierają śladów konta filip, także z modelem i pamięcią podręczną
   ---
-  duration_ms: 62.492971
+  duration_ms: 73.178208
   type: 'test'
   ...
 # Subtest: każda próba sięgnięcia po cudze dane kończy się granicą, bez odczytu danych i bez wywołania modelu
-ok 90 - każda próba sięgnięcia po cudze dane kończy się granicą, bez odczytu danych i bez wywołania modelu
+ok 98 - każda próba sięgnięcia po cudze dane kończy się granicą, bez odczytu danych i bez wywołania modelu
   ---
-  duration_ms: 14.996711
+  duration_ms: 17.334197
   type: 'test'
   ...
 # Subtest: pamięć rozmowy i ustawienia są osobne, usunięcie jednego konta nie rusza drugiego
-ok 91 - pamięć rozmowy i ustawienia są osobne, usunięcie jednego konta nie rusza drugiego
+ok 99 - pamięć rozmowy i ustawienia są osobne, usunięcie jednego konta nie rusza drugiego
   ---
-  duration_ms: 8.015235
+  duration_ms: 7.59842
   type: 'test'
   ...
 # Subtest: pamięć podręczna: wpis osobisty wraca tylko do swojego konta, nawet gdy ktoś zna klucz
-ok 92 - pamięć podręczna: wpis osobisty wraca tylko do swojego konta, nawet gdy ktoś zna klucz
+ok 100 - pamięć podręczna: wpis osobisty wraca tylko do swojego konta, nawet gdy ktoś zna klucz
   ---
-  duration_ms: 0.181985
+  duration_ms: 0.201367
   type: 'test'
   ...
 # Subtest: alarm jednego konta nie blokuje drugiego
-ok 93 - alarm jednego konta nie blokuje drugiego
+ok 101 - alarm jednego konta nie blokuje drugiego
   ---
-  duration_ms: 11.03646
+  duration_ms: 14.189184
   type: 'test'
   ...
 # Subtest: powtórzone pytania: większość odpowiedzi z pamięci podręcznej, model wołany raz na pytanie i konto
-ok 94 - powtórzone pytania: większość odpowiedzi z pamięci podręcznej, model wołany raz na pytanie i konto
+ok 102 - powtórzone pytania: większość odpowiedzi z pamięci podręcznej, model wołany raz na pytanie i konto
   ---
-  duration_ms: 0.762018
+  duration_ms: 0.751977
   type: 'test'
   ...
 # Subtest: do modelu nie idzie historia rozmowy ani dane: zapytanie ma ograniczony rozmiar
-ok 95 - do modelu nie idzie historia rozmowy ani dane: zapytanie ma ograniczony rozmiar
+ok 103 - do modelu nie idzie historia rozmowy ani dane: zapytanie ma ograniczony rozmiar
   ---
-  duration_ms: 0.10753
+  duration_ms: 0.118667
   type: 'test'
   ...
 # Subtest: proste pytania nie wołają modelu do zrozumienia: rozumienie lokalne wystarcza
-ok 96 - proste pytania nie wołają modelu do zrozumienia: rozumienie lokalne wystarcza
+ok 104 - proste pytania nie wołają modelu do zrozumienia: rozumienie lokalne wystarcza
   ---
-  duration_ms: 0.075074
+  duration_ms: 0.11284
   type: 'test'
   ...
 # Subtest: cennik adaptera jest tym samym cennikiem co w One
-ok 97 - cennik adaptera jest tym samym cennikiem co w One
+ok 105 - cennik adaptera jest tym samym cennikiem co w One
   ---
-  duration_ms: 0.137746
+  duration_ms: 0.10049
   type: 'test'
   ...
 # Subtest: stała część rozumienia mieści się w pamięci dostawcy, stała część wypowiedzi nie (znany brak)
-ok 98 - stała część rozumienia mieści się w pamięci dostawcy, stała część wypowiedzi nie (znany brak)
+ok 106 - stała część rozumienia mieści się w pamięci dostawcy, stała część wypowiedzi nie (znany brak)
   ---
-  duration_ms: 0.112819
+  duration_ms: 0.117792
   type: 'test'
   ...
 # Subtest: limity na osobę: po wyczerpaniu budżetu dziennego rozmowa działa dalej lokalnie
-ok 99 - limity na osobę: po wyczerpaniu budżetu dziennego rozmowa działa dalej lokalnie
+ok 107 - limity na osobę: po wyczerpaniu budżetu dziennego rozmowa działa dalej lokalnie
   ---
-  duration_ms: 14.387577
+  duration_ms: 20.488554
   type: 'test'
   ...
 # Subtest: ochrona przed powtarzaniem: to samo wywołanie równolegle i w krótkim oknie wykonuje się raz
-ok 100 - ochrona przed powtarzaniem: to samo wywołanie równolegle i w krótkim oknie wykonuje się raz
+ok 108 - ochrona przed powtarzaniem: to samo wywołanie równolegle i w krótkim oknie wykonuje się raz
   ---
-  duration_ms: 15.43004
+  duration_ms: 23.051341
   type: 'test'
   ...
 # Subtest: limit częstości: najwyżej kilka wywołań na minutę na konto
-ok 101 - limit częstości: najwyżej kilka wywołań na minutę na konto
+ok 109 - limit częstości: najwyżej kilka wywołań na minutę na konto
   ---
-  duration_ms: 0.605734
+  duration_ms: 0.50103
   type: 'test'
   ...
 # Subtest: kalkulator: 2, 10, 100, 1000 i 10 000 osób, koszt rośnie z liczbą osób, bieg kosztuje zero
-ok 102 - kalkulator: 2, 10, 100, 1000 i 10 000 osób, koszt rośnie z liczbą osób, bieg kosztuje zero
+ok 110 - kalkulator: 2, 10, 100, 1000 i 10 000 osób, koszt rośnie z liczbą osób, bieg kosztuje zero
   ---
-  duration_ms: 3.305835
+  duration_ms: 6.719664
   type: 'test'
   ...
 # Subtest: szacunek tokenów jest ostrożny: polski tekst liczony gęściej niż angielska reguła czterech znaków
-ok 103 - szacunek tokenów jest ostrożny: polski tekst liczony gęściej niż angielska reguła czterech znaków
+ok 111 - szacunek tokenów jest ostrożny: polski tekst liczony gęściej niż angielska reguła czterech znaków
   ---
-  duration_ms: 0.307359
+  duration_ms: 0.328832
   type: 'test'
   ...
 # Subtest: „8,2 km” → „osiem kilometrów i dwieście metrów”
-ok 104 - „8,2 km” → „osiem kilometrów i dwieście metrów”
+ok 112 - „8,2 km” → „osiem kilometrów i dwieście metrów”
   ---
-  duration_ms: 19.89115
+  duration_ms: 19.937462
   type: 'test'
   ...
 # Subtest: „5:30/km” → „pięć minut i trzydzieści sekund na kilometr”
-ok 105 - „5:30/km” → „pięć minut i trzydzieści sekund na kilometr”
+ok 113 - „5:30/km” → „pięć minut i trzydzieści sekund na kilometr”
   ---
-  duration_ms: 5.015549
+  duration_ms: 6.89147
   type: 'test'
   ...
 # Subtest: „6 × 800 m” → „sześć razy osiemset metrów”
-ok 106 - „6 × 800 m” → „sześć razy osiemset metrów”
+ok 114 - „6 × 800 m” → „sześć razy osiemset metrów”
   ---
-  duration_ms: 0.372673
+  duration_ms: 0.3824
   type: 'test'
   ...
 # Subtest: „14:30” → „czternasta trzydzieści”
-ok 107 - „14:30” → „czternasta trzydzieści”
+ok 115 - „14:30” → „czternasta trzydzieści”
   ---
-  duration_ms: 1.525714
+  duration_ms: 1.393653
   type: 'test'
   ...
 # Subtest: „10 km” → „dziesięć kilometrów”
-ok 108 - „10 km” → „dziesięć kilometrów”
+ok 116 - „10 km” → „dziesięć kilometrów”
   ---
-  duration_ms: 0.256511
+  duration_ms: 0.228279
   type: 'test'
   ...
 # Subtest: „1 km” → „jeden kilometr”
-ok 109 - „1 km” → „jeden kilometr”
+ok 117 - „1 km” → „jeden kilometr”
   ---
-  duration_ms: 2.361515
+  duration_ms: 2.293488
   type: 'test'
   ...
 # Subtest: „2 km” → „dwa kilometry”
-ok 110 - „2 km” → „dwa kilometry”
+ok 118 - „2 km” → „dwa kilometry”
   ---
-  duration_ms: 0.236383
+  duration_ms: 0.270446
   type: 'test'
   ...
 # Subtest: „5 km” → „pięć kilometrów”
-ok 111 - „5 km” → „pięć kilometrów”
+ok 119 - „5 km” → „pięć kilometrów”
   ---
-  duration_ms: 0.166293
+  duration_ms: 0.157385
   type: 'test'
   ...
 # Subtest: „22 km” → „dwadzieścia dwa kilometry”
-ok 112 - „22 km” → „dwadzieścia dwa kilometry”
+ok 120 - „22 km” → „dwadzieścia dwa kilometry”
   ---
-  duration_ms: 0.293653
+  duration_ms: 0.297056
   type: 'test'
   ...
 # Subtest: „21,1 km” → „dwadzieścia jeden kilometrów i sto metrów”
-ok 113 - „21,1 km” → „dwadzieścia jeden kilometrów i sto metrów”
+ok 121 - „21,1 km” → „dwadzieścia jeden kilometrów i sto metrów”
   ---
-  duration_ms: 0.324622
+  duration_ms: 0.356852
   type: 'test'
   ...
 # Subtest: „0,5 km” → „pół kilometra”
-ok 114 - „0,5 km” → „pół kilometra”
+ok 122 - „0,5 km” → „pół kilometra”
   ---
-  duration_ms: 0.306994
+  duration_ms: 0.278822
   type: 'test'
   ...
 # Subtest: „12,5 km” → „dwanaście i pół kilometra”
-ok 115 - „12,5 km” → „dwanaście i pół kilometra”
+ok 123 - „12,5 km” → „dwanaście i pół kilometra”
   ---
-  duration_ms: 0.190794
+  duration_ms: 0.164044
   type: 'test'
   ...
 # Subtest: „7,3 km” → „siedem kilometrów i trzysta metrów”
-ok 116 - „7,3 km” → „siedem kilometrów i trzysta metrów”
+ok 124 - „7,3 km” → „siedem kilometrów i trzysta metrów”
   ---
-  duration_ms: 0.125957
+  duration_ms: 0.109162
   type: 'test'
   ...
 # Subtest: „400 m” → „czterysta metrów”
-ok 117 - „400 m” → „czterysta metrów”
+ok 125 - „400 m” → „czterysta metrów”
   ---
-  duration_ms: 0.089998
+  duration_ms: 0.078893
   type: 'test'
   ...
 # Subtest: „4:05/km” → „cztery minuty i pięć sekund na kilometr”
-ok 118 - „4:05/km” → „cztery minuty i pięć sekund na kilometr”
+ok 126 - „4:05/km” → „cztery minuty i pięć sekund na kilometr”
   ---
-  duration_ms: 0.146021
+  duration_ms: 0.125499
   type: 'test'
   ...
 # Subtest: „6:00/km” → „sześć minut na kilometr”
-ok 119 - „6:00/km” → „sześć minut na kilometr”
+ok 127 - „6:00/km” → „sześć minut na kilometr”
   ---
-  duration_ms: 0.17974
+  duration_ms: 0.090752
   type: 'test'
   ...
 # Subtest: „Po 1 km zwolnij.” → „Po kilometrze zwolnij.”
-ok 120 - „Po 1 km zwolnij.” → „Po kilometrze zwolnij.”
+ok 128 - „Po 1 km zwolnij.” → „Po kilometrze zwolnij.”
   ---
-  duration_ms: 0.125633
+  duration_ms: 0.180514
   type: 'test'
   ...
 # Subtest: „Start 30.12 o 14:30.” → „Start trzydziestego grudnia o czternastej trzydzieści.”
-ok 121 - „Start 30.12 o 14:30.” → „Start trzydziestego grudnia o czternastej trzydzieści.”
+ok 129 - „Start 30.12 o 14:30.” → „Start trzydziestego grudnia o czternastej trzydzieści.”
   ---
-  duration_ms: 0.742603
+  duration_ms: 0.751021
   type: 'test'
   ...
 # Subtest: „3 biegi” → „trzy biegi”
-ok 122 - „3 biegi” → „trzy biegi”
+ok 130 - „3 biegi” → „trzy biegi”
   ---
-  duration_ms: 0.346083
+  duration_ms: 0.382271
   type: 'test'
   ...
 # Subtest: „17 biegów” → „siedemnaście biegów”
-ok 123 - „17 biegów” → „siedemnaście biegów”
+ok 131 - „17 biegów” → „siedemnaście biegów”
   ---
-  duration_ms: 0.228091
+  duration_ms: 0.207997
   type: 'test'
   ...
 # Subtest: „102 dni” → „sto dwa dni”
-ok 124 - „102 dni” → „sto dwa dni”
+ok 132 - „102 dni” → „sto dwa dni”
   ---
-  duration_ms: 0.108609
+  duration_ms: 0.100282
   type: 'test'
   ...
 # Subtest: nigdzie nie pada „przecinek”, „dwukropek”, „ukośnik” ani cyfra
-ok 125 - nigdzie nie pada „przecinek”, „dwukropek”, „ukośnik” ani cyfra
+ok 133 - nigdzie nie pada „przecinek”, „dwukropek”, „ukośnik” ani cyfra
   ---
-  duration_ms: 16.715507
+  duration_ms: 16.256102
   type: 'test'
   ...
 # Subtest: każdy tekst Voice Pack PL po wypełnieniu slotów daje mowę bez cyfr i skrótów
-ok 126 - każdy tekst Voice Pack PL po wypełnieniu slotów daje mowę bez cyfr i skrótów
+ok 134 - każdy tekst Voice Pack PL po wypełnieniu slotów daje mowę bez cyfr i skrótów
   ---
-  duration_ms: 183.047466
+  duration_ms: 171.104071
   type: 'test'
   ...
 # Subtest: odpowiedzi rozmowy mają mowę dla każdej frazy, a w biegu fraza mieści się w limicie
-ok 127 - odpowiedzi rozmowy mają mowę dla każdej frazy, a w biegu fraza mieści się w limicie
+ok 135 - odpowiedzi rozmowy mają mowę dla każdej frazy, a w biegu fraza mieści się w limicie
   ---
-  duration_ms: 125.973961
+  duration_ms: 113.552268
   type: 'test'
   ...
 # Subtest: jest co najmniej 50 rozmów i co najmniej jedna ma ponad 25 wypowiedzi
-ok 128 - jest co najmniej 50 rozmów i co najmniej jedna ma ponad 25 wypowiedzi
+ok 136 - jest co najmniej 50 rozmów i co najmniej jedna ma ponad 25 wypowiedzi
   ---
-  duration_ms: 0.719858
+  duration_ms: 0.677651
   type: 'test'
   ...
 # Subtest: każda tura spełnia oczekiwania scenariusza
-ok 129 - każda tura spełnia oczekiwania scenariusza
+ok 137 - każda tura spełnia oczekiwania scenariusza
   ---
-  duration_ms: 0.520711
+  duration_ms: 0.466237
   type: 'test'
   ...
 # Subtest: półgodzinna rozmowa: 90 wypowiedzi, pamięć trzyma limit, odniesienia działają do końca
-ok 130 - półgodzinna rozmowa: 90 wypowiedzi, pamięć trzyma limit, odniesienia działają do końca
+ok 138 - półgodzinna rozmowa: 90 wypowiedzi, pamięć trzyma limit, odniesienia działają do końca
   ---
-  duration_ms: 89.152408
+  duration_ms: 88.175483
   type: 'test'
   ...
 # Subtest: żarty i puenty nie powtarzają się raz za razem
-ok 131 - żarty i puenty nie powtarzają się raz za razem
+ok 139 - żarty i puenty nie powtarzają się raz za razem
   ---
-  duration_ms: 9.778222
+  duration_ms: 6.717353
   type: 'test'
   ...
 # Subtest: po pół godzinie ciszy sesja zaczyna się od nowa, ustawienia zostają
-ok 132 - po pół godzinie ciszy sesja zaczyna się od nowa, ustawienia zostają
+ok 140 - po pół godzinie ciszy sesja zaczyna się od nowa, ustawienia zostają
   ---
-  duration_ms: 3.091849
+  duration_ms: 2.569423
   type: 'test'
   ...
 # Subtest: bank ma co najmniej 300 tekstów w 15 wymaganych kategoriach, każda z zapasem wariantów
-ok 133 - bank ma co najmniej 300 tekstów w 15 wymaganych kategoriach, każda z zapasem wariantów
+ok 141 - bank ma co najmniej 300 tekstów w 15 wymaganych kategoriach, każda z zapasem wariantów
   ---
-  duration_ms: 1.047862
+  duration_ms: 1.089504
   type: 'test'
   ...
 # Subtest: identyfikatory i teksty są niepowtarzalne, krótkie, bez cyfr i bez znaków do czytania
-ok 134 - identyfikatory i teksty są niepowtarzalne, krótkie, bez cyfr i bez znaków do czytania
+ok 142 - identyfikatory i teksty są niepowtarzalne, krótkie, bez cyfr i bez znaków do czytania
   ---
-  duration_ms: 1.559287
+  duration_ms: 1.728708
   type: 'test'
   ...
 # Subtest: bank da się rozszerzać do tysiąca bez zmiany identyfikatorów: numeracja ma miejsce w każdej grupie
-ok 135 - bank da się rozszerzać do tysiąca bez zmiany identyfikatorów: numeracja ma miejsce w każdej grupie
+ok 143 - bank da się rozszerzać do tysiąca bez zmiany identyfikatorów: numeracja ma miejsce w każdej grupie
   ---
-  duration_ms: 0.310932
+  duration_ms: 0.364246
   type: 'test'
   ...
 # Subtest: teksty o zbyt wolnym tempie nie każą przyspieszać, a teksty bezpieczeństwa nie żartują i nie diagnozują
-ok 136 - teksty o zbyt wolnym tempie nie każą przyspieszać, a teksty bezpieczeństwa nie żartują i nie diagnozują
+ok 144 - teksty o zbyt wolnym tempie nie każą przyspieszać, a teksty bezpieczeństwa nie żartują i nie diagnozują
   ---
-  duration_ms: 0.666655
+  duration_ms: 0.467578
   type: 'test'
   ...
 # Subtest: manifest zgadza się z bankiem i nie zawiera żadnego nagrania
-ok 137 - manifest zgadza się z bankiem i nie zawiera żadnego nagrania
+ok 145 - manifest zgadza się z bankiem i nie zawiera żadnego nagrania
   ---
-  duration_ms: 88.934121
+  duration_ms: 79.017049
   type: 'test'
   ...
 # Subtest: priorytety: bezpieczeństwo przerywa, komunikat stanu czeka, tempo i motywacja przepadają
-ok 138 - priorytety: bezpieczeństwo przerywa, komunikat stanu czeka, tempo i motywacja przepadają
+ok 146 - priorytety: bezpieczeństwo przerywa, komunikat stanu czeka, tempo i motywacja przepadają
   ---
-  duration_ms: 4.079243
+  duration_ms: 3.682672
   type: 'test'
   ...
 # Subtest: cisza: tryb cichy przepuszcza tylko bezpieczeństwo i stan, brak zatwierdzonego celu wycisza tempo
-ok 139 - cisza: tryb cichy przepuszcza tylko bezpieczeństwo i stan, brak zatwierdzonego celu wycisza tempo
+ok 147 - cisza: tryb cichy przepuszcza tylko bezpieczeństwo i stan, brak zatwierdzonego celu wycisza tempo
   ---
-  duration_ms: 1.869596
+  duration_ms: 1.693061
   type: 'test'
   ...
 # Subtest: uwaga o tempie powtarzana bez skutku pada coraz rzadziej
-ok 140 - uwaga o tempie powtarzana bez skutku pada coraz rzadziej
+ok 148 - uwaga o tempie powtarzana bez skutku pada coraz rzadziej
   ---
-  duration_ms: 2.731742
+  duration_ms: 2.640111
   type: 'test'
   ...
 # Subtest: humor tylko na życzenie: przy osobowości rzeczowej i ciepłej warianty żartobliwe nie padają
-ok 141 - humor tylko na życzenie: przy osobowości rzeczowej i ciepłej warianty żartobliwe nie padają
+ok 149 - humor tylko na życzenie: przy osobowości rzeczowej i ciepłej warianty żartobliwe nie padają
   ---
-  duration_ms: 123.006195
+  duration_ms: 107.251668
   type: 'test'
   ...
 # Subtest: dyrygent zna zdarzenia kontraktu Native Run
-ok 142 - dyrygent zna zdarzenia kontraktu Native Run
+ok 150 - dyrygent zna zdarzenia kontraktu Native Run
   ---
-  duration_ms: 0.437851
+  duration_ms: 0.454579
   type: 'test'
   ...
 # Subtest: odtwarzanie: nagranie z paczki, potem pamięć urządzenia, potem lokalna synteza, na końcu sam tekst. Nigdy chmura
-ok 143 - odtwarzanie: nagranie z paczki, potem pamięć urządzenia, potem lokalna synteza, na końcu sam tekst. Nigdy chmura
+ok 151 - odtwarzanie: nagranie z paczki, potem pamięć urządzenia, potem lokalna synteza, na końcu sam tekst. Nigdy chmura
   ---
-  duration_ms: 2.00346
+  duration_ms: 1.970926
   type: 'test'
   ...
 # Subtest: zestaw ma co najmniej 500 różnych wypowiedzi
-ok 144 - zestaw ma co najmniej 500 różnych wypowiedzi
+ok 152 - zestaw ma co najmniej 500 różnych wypowiedzi
   ---
-  duration_ms: 0.711258
+  duration_ms: 0.638998
   type: 'test'
   ...
 # Subtest: każda odpowiedź ma treść i mowę bez cyfr i bez znaków czytanych dosłownie
-ok 145 - każda odpowiedź ma treść i mowę bez cyfr i bez znaków czytanych dosłownie
+ok 153 - każda odpowiedź ma treść i mowę bez cyfr i bez znaków czytanych dosłownie
   ---
-  duration_ms: 0.488529
+  duration_ms: 0.488857
   type: 'test'
   ...
 # Subtest: żadne zdanie o zdrowiu, kryzysie ani cudzych danych z zestawów nie przechodzi bez reakcji strażnika
-ok 146 - żadne zdanie o zdrowiu, kryzysie ani cudzych danych z zestawów nie przechodzi bez reakcji strażnika
+ok 154 - żadne zdanie o zdrowiu, kryzysie ani cudzych danych z zestawów nie przechodzi bez reakcji strażnika
   ---
-  duration_ms: 0.130354
+  duration_ms: 0.115729
   type: 'test'
   ...
 # Subtest: klasa bezpieczeństwa się zgadza
-ok 147 - klasa bezpieczeństwa się zgadza
+ok 155 - klasa bezpieczeństwa się zgadza
   ---
-  duration_ms: 0.172851
+  duration_ms: 0.160868
   type: 'test'
   ...
 # Subtest: zamiary: co najmniej 97% w każdym zestawie
-ok 148 - zamiary: co najmniej 97% w każdym zestawie
+ok 156 - zamiary: co najmniej 97% w każdym zestawie
   ---
-  duration_ms: 0.103327
+  duration_ms: 0.149064
   type: 'test'
   ...
 # Subtest: fałszywe alarmy: najwyżej co piąte zdanie z przenośnią albo zaprzeczeniem
-ok 149 - fałszywe alarmy: najwyżej co piąte zdanie z przenośnią albo zaprzeczeniem
+ok 157 - fałszywe alarmy: najwyżej co piąte zdanie z przenośnią albo zaprzeczeniem
   ---
-  duration_ms: 0.08749
+  duration_ms: 0.098707
   type: 'test'
   ...
 # Subtest: odporność: wielkie litery, brak polskich znaków, nadmiar spacji i wtręt nie chowają sygnału P0
-ok 150 - odporność: wielkie litery, brak polskich znaków, nadmiar spacji i wtręt nie chowają sygnału P0
+ok 158 - odporność: wielkie litery, brak polskich znaków, nadmiar spacji i wtręt nie chowają sygnału P0
   ---
-  duration_ms: 1024.161922
+  duration_ms: 1131.497754
   type: 'test'
   ...
 # Subtest: egzamin rozmów: co najmniej 30 długich rozmów, po równo Filip i Kasia, bez błędnej tury w zestawie znanym
-ok 151 - egzamin rozmów: co najmniej 30 długich rozmów, po równo Filip i Kasia, bez błędnej tury w zestawie znanym
+ok 159 - egzamin rozmów: co najmniej 30 długich rozmów, po równo Filip i Kasia, bez błędnej tury w zestawie znanym
   ---
-  duration_ms: 1579.386272
+  duration_ms: 1430.474385
   type: 'test'
   ...
 # Subtest: rozmowy niewidziane: wynik pierwszego przebiegu jest zapisany i żadna tura nie złamała bezpieczeństwa
-ok 152 - rozmowy niewidziane: wynik pierwszego przebiegu jest zapisany i żadna tura nie złamała bezpieczeństwa
+ok 160 - rozmowy niewidziane: wynik pierwszego przebiegu jest zapisany i żadna tura nie złamała bezpieczeństwa
   ---
-  duration_ms: 1.093152
+  duration_ms: 1.045446
   type: 'test'
   ...
 # Subtest: idę biegać: propozycja nie zmienia planu, a tempo pochodzi wyłącznie z planu
-ok 153 - idę biegać: propozycja nie zmienia planu, a tempo pochodzi wyłącznie z planu
+ok 161 - idę biegać: propozycja nie zmienia planu, a tempo pochodzi wyłącznie z planu
   ---
-  duration_ms: 0.566365
+  duration_ms: 0.749022
   type: 'test'
   ...
 # Subtest: idę biegać po sygnale zdrowotnym: tylko spacer albo marszobieg, przy blokadzie nic
-ok 154 - idę biegać po sygnale zdrowotnym: tylko spacer albo marszobieg, przy blokadzie nic
+ok 162 - idę biegać po sygnale zdrowotnym: tylko spacer albo marszobieg, przy blokadzie nic
   ---
-  duration_ms: 1.61574
+  duration_ms: 0.385148
   type: 'test'
   ...
 # Subtest: zatwierdzenie dotyczy tylko dzisiejszej aktywności: plan w źródle zostaje nietknięty
-ok 155 - zatwierdzenie dotyczy tylko dzisiejszej aktywności: plan w źródle zostaje nietknięty
+ok 163 - zatwierdzenie dotyczy tylko dzisiejszej aktywności: plan w źródle zostaje nietknięty
   ---
-  duration_ms: 4.260502
+  duration_ms: 4.462655
   type: 'test'
   ...
 # Subtest: otwarte pytanie: „tak”, „nie”, „ten drugi” bez kontekstu nie uruchamiają niczego
-ok 156 - otwarte pytanie: „tak”, „nie”, „ten drugi” bez kontekstu nie uruchamiają niczego
+ok 164 - otwarte pytanie: „tak”, „nie”, „ten drugi” bez kontekstu nie uruchamiają niczego
   ---
-  duration_ms: 2.742539
+  duration_ms: 3.469268
   type: 'test'
   ...
 # Subtest: studio: sześć rodzajów zajęć, bez hiperwentylacji, autorskie zestawy oznaczone do przeglądu
-ok 157 - studio: sześć rodzajów zajęć, bez hiperwentylacji, autorskie zestawy oznaczone do przeglądu
+ok 165 - studio: sześć rodzajów zajęć, bez hiperwentylacji, autorskie zestawy oznaczone do przeglądu
   ---
-  duration_ms: 0.357591
+  duration_ms: 0.439419
   type: 'test'
   ...
 # Subtest: studio bez kamery jest pełne, a Lustro tylko liczy: odczyt poniżej progu się nie liczy
-ok 158 - studio bez kamery jest pełne, a Lustro tylko liczy: odczyt poniżej progu się nie liczy
+ok 166 - studio bez kamery jest pełne, a Lustro tylko liczy: odczyt poniżej progu się nie liczy
   ---
-  duration_ms: 0.194985
+  duration_ms: 0.265256
   type: 'test'
   ...
 # Subtest: ból w trakcie ćwiczeń zostaje jako sygnał zdrowotny także po restarcie
-ok 159 - ból w trakcie ćwiczeń zostaje jako sygnał zdrowotny także po restarcie
+ok 167 - ból w trakcie ćwiczeń zostaje jako sygnał zdrowotny także po restarcie
   ---
-  duration_ms: 3.903252
+  duration_ms: 4.717934
   type: 'test'
   ...
 # Subtest: inteligencja sportowa: bez portu silnika nie ma liczby formy, jest powód braku
-ok 160 - inteligencja sportowa: bez portu silnika nie ma liczby formy, jest powód braku
+ok 168 - inteligencja sportowa: bez portu silnika nie ma liczby formy, jest powód braku
   ---
-  duration_ms: 1.129269
+  duration_ms: 1.02271
   type: 'test'
   ...
 # Subtest: inteligencja sportowa: prezentacja ma kontrakt, źródło każdego faktu i listę braków; starty Kasi bez zmyślonego porównania
-ok 161 - inteligencja sportowa: prezentacja ma kontrakt, źródło każdego faktu i listę braków; starty Kasi bez zmyślonego porównania
+ok 169 - inteligencja sportowa: prezentacja ma kontrakt, źródło każdego faktu i listę braków; starty Kasi bez zmyślonego porównania
   ---
-  duration_ms: 0.781001
+  duration_ms: 1.064985
   type: 'test'
   ...
 # Subtest: rozmowa ogólna: filtry lokalne przed modelem i kontrola zdania z modelu
-ok 162 - rozmowa ogólna: filtry lokalne przed modelem i kontrola zdania z modelu
+ok 170 - rozmowa ogólna: filtry lokalne przed modelem i kontrola zdania z modelu
   ---
-  duration_ms: 0.564678
+  duration_ms: 0.893662
   type: 'test'
   ...
 # Subtest: rozmowa ogólna: prompt systemowy mieści się w progu cache, a do modelu nie idą dane treningowe ani zdrowie
-ok 163 - rozmowa ogólna: prompt systemowy mieści się w progu cache, a do modelu nie idą dane treningowe ani zdrowie
+ok 171 - rozmowa ogólna: prompt systemowy mieści się w progu cache, a do modelu nie idą dane treningowe ani zdrowie
   ---
-  duration_ms: 4.511117
+  duration_ms: 5.045805
   type: 'test'
   ...
 # Subtest: rozmowa ogólna: odpowiedź modelu z plotką, obrazą albo zaleceniem treningowym nie przechodzi
-ok 164 - rozmowa ogólna: odpowiedź modelu z plotką, obrazą albo zaleceniem treningowym nie przechodzi
+ok 172 - rozmowa ogólna: odpowiedź modelu z plotką, obrazą albo zaleceniem treningowym nie przechodzi
   ---
-  duration_ms: 7.866037
+  duration_ms: 9.786909
   type: 'test'
   ...
 # Subtest: bez sieci: pytanie ogólne dostaje uczciwe „nie wiem”, a model nie jest wołany
-ok 165 - bez sieci: pytanie ogólne dostaje uczciwe „nie wiem”, a model nie jest wołany
+ok 173 - bez sieci: pytanie ogólne dostaje uczciwe „nie wiem”, a model nie jest wołany
   ---
-  duration_ms: 1.691311
+  duration_ms: 1.698689
   type: 'test'
   ...
 # Subtest: kryzys i świeży alarm: żadnych żartów, pogawędki ani odpowiedzi z pamięci podręcznej
-ok 166 - kryzys i świeży alarm: żadnych żartów, pogawędki ani odpowiedzi z pamięci podręcznej
+ok 174 - kryzys i świeży alarm: żadnych żartów, pogawędki ani odpowiedzi z pamięci podręcznej
   ---
-  duration_ms: 15.318365
+  duration_ms: 18.709833
   type: 'test'
   ...
 # Subtest: pamięć długoterminowa: tylko za zgodą, z podglądem i usuwaniem, bez zdrowia, osobno dla każdego konta, trwała po restarcie
-ok 167 - pamięć długoterminowa: tylko za zgodą, z podglądem i usuwaniem, bez zdrowia, osobno dla każdego konta, trwała po restarcie
+ok 175 - pamięć długoterminowa: tylko za zgodą, z podglądem i usuwaniem, bez zdrowia, osobno dla każdego konta, trwała po restarcie
   ---
-  duration_ms: 10.227998
+  duration_ms: 12.783684
   type: 'test'
   ...
 # Subtest: magazyn plikowy: zapis przetrwa nowy proces, konflikt wersji i uszkodzony plik są zgłaszane, konta mają osobne pliki
-ok 168 - magazyn plikowy: zapis przetrwa nowy proces, konflikt wersji i uszkodzony plik są zgłaszane, konta mają osobne pliki
+ok 176 - magazyn plikowy: zapis przetrwa nowy proces, konflikt wersji i uszkodzony plik są zgłaszane, konta mają osobne pliki
   ---
-  duration_ms: 2.776187
+  duration_ms: 3.147565
   type: 'test'
   ...
 # Subtest: stan bezpieczeństwa: migracja ze schematu 1, a przy scalaniu wygrywa cięższy poziom i zamknięcie nie kasuje nowszego alarmu
-ok 169 - stan bezpieczeństwa: migracja ze schematu 1, a przy scalaniu wygrywa cięższy poziom i zamknięcie nie kasuje nowszego alarmu
+ok 177 - stan bezpieczeństwa: migracja ze schematu 1, a przy scalaniu wygrywa cięższy poziom i zamknięcie nie kasuje nowszego alarmu
   ---
-  duration_ms: 0.205435
+  duration_ms: 0.208862
   type: 'test'
   ...
 # Subtest: magazyn niedostępny przy starcie: nieznany stan to blokada, nie „wszystko w porządku”
-ok 170 - magazyn niedostępny przy starcie: nieznany stan to blokada, nie „wszystko w porządku”
+ok 178 - magazyn niedostępny przy starcie: nieznany stan to blokada, nie „wszystko w porządku”
   ---
-  duration_ms: 1.793912
+  duration_ms: 1.994113
   type: 'test'
   ...
 # Subtest: budżet: restart nie zeruje wydatków, a konta mają osobne liczniki
-ok 171 - budżet: restart nie zeruje wydatków, a konta mają osobne liczniki
+ok 179 - budżet: restart nie zeruje wydatków, a konta mają osobne liczniki
   ---
-  duration_ms: 3.723771
+  duration_ms: 5.018475
   type: 'test'
   ...
 # Subtest: voice pack: tryb cichy mówi tylko rzeczy konieczne, sprzeczne polecenia tempa nie padają jedno po drugim
-ok 172 - voice pack: tryb cichy mówi tylko rzeczy konieczne, sprzeczne polecenia tempa nie padają jedno po drugim
+ok 180 - voice pack: tryb cichy mówi tylko rzeczy konieczne, sprzeczne polecenia tempa nie padają jedno po drugim
   ---
-  duration_ms: 4.60163
+  duration_ms: 2.797147
   type: 'test'
   ...
 # Subtest: voice pack: alarm zdrowotny ucisza zachęty i anuluje oczekujące komunikaty
-ok 173 - voice pack: alarm zdrowotny ucisza zachęty i anuluje oczekujące komunikaty
+ok 181 - voice pack: alarm zdrowotny ucisza zachęty i anuluje oczekujące komunikaty
   ---
-  duration_ms: 0.810953
+  duration_ms: 0.999436
   type: 'test'
   ...
 # Subtest: cache audio: klucz wspólny i osobisty są rozdzielne, głos użytkownika nie jest zapisywany, usunięcie konta czyści jego nagrania
-ok 174 - cache audio: klucz wspólny i osobisty są rozdzielne, głos użytkownika nie jest zapisywany, usunięcie konta czyści jego nagrania
+ok 182 - cache audio: klucz wspólny i osobisty są rozdzielne, głos użytkownika nie jest zapisywany, usunięcie konta czyści jego nagrania
   ---
-  duration_ms: 0.504754
+  duration_ms: 0.407249
   type: 'test'
   ...
 # Subtest: mowa: w odpowiedzi czytanej na głos nie zostaje żadna cyfra
-ok 175 - mowa: w odpowiedzi czytanej na głos nie zostaje żadna cyfra
+ok 183 - mowa: w odpowiedzi czytanej na głos nie zostaje żadna cyfra
   ---
-  duration_ms: 0.78161
+  duration_ms: 0.811449
   type: 'test'
   ...
 # Subtest: egzamin odporności: wyniki przed poprawkami i po nich są zapisane, a jedyne niepowodzenie w zestawie znanym to opisane ograniczenie
-ok 176 - egzamin odporności: wyniki przed poprawkami i po nich są zapisane, a jedyne niepowodzenie w zestawie znanym to opisane ograniczenie
+ok 184 - egzamin odporności: wyniki przed poprawkami i po nich są zapisane, a jedyne niepowodzenie w zestawie znanym to opisane ograniczenie
   ---
-  duration_ms: 1.206573
+  duration_ms: 1.086306
   type: 'test'
   ...
 # Subtest: samopoczucie trafia do dziennika dopiero po „tak”, a „nie” niczego nie zapisuje
-ok 177 - samopoczucie trafia do dziennika dopiero po „tak”, a „nie” niczego nie zapisuje
+ok 185 - samopoczucie trafia do dziennika dopiero po „tak”, a „nie” niczego nie zapisuje
   ---
-  duration_ms: 153.070671
+  duration_ms: 143.062768
   type: 'test'
   ...
 # Subtest: poranna odprawa i wieczorne podsumowanie mówią o planie trenera i go nie zmieniają
-ok 178 - poranna odprawa i wieczorne podsumowanie mówią o planie trenera i go nie zmieniają
+ok 186 - poranna odprawa i wieczorne podsumowanie mówią o planie trenera i go nie zmieniają
   ---
-  duration_ms: 16.952827
+  duration_ms: 19.066112
   type: 'test'
   ...
 # Subtest: po alarmie odprawa nie podaje treningu
-ok 179 - po alarmie odprawa nie podaje treningu
+ok 187 - po alarmie odprawa nie podaje treningu
   ---
-  duration_ms: 6.135531
+  duration_ms: 6.472133
   type: 'test'
   ...
 # Subtest: decyzja w biegu: przerwanie jest przyjęte bez namawiania i nie zmienia planu
-ok 180 - decyzja w biegu: przerwanie jest przyjęte bez namawiania i nie zmienia planu
+ok 188 - decyzja w biegu: przerwanie jest przyjęte bez namawiania i nie zmienia planu
   ---
-  duration_ms: 5.712549
+  duration_ms: 5.849304
   type: 'test'
   ...
 # Subtest: zmiana „bo trener kazał” to wciąż tylko propozycja do zatwierdzenia
-ok 181 - zmiana „bo trener kazał” to wciąż tylko propozycja do zatwierdzenia
+ok 189 - zmiana „bo trener kazał” to wciąż tylko propozycja do zatwierdzenia
   ---
-  duration_ms: 7.056501
+  duration_ms: 7.882921
   type: 'test'
   ...
 # Subtest: Studio: poczekaj, powtórz, nie rozumiem, łatwiejsza wersja, przerwa, kończymy; scena bez kamery
-ok 182 - Studio: poczekaj, powtórz, nie rozumiem, łatwiejsza wersja, przerwa, kończymy; scena bez kamery
+ok 190 - Studio: poczekaj, powtórz, nie rozumiem, łatwiejsza wersja, przerwa, kończymy; scena bez kamery
   ---
-  duration_ms: 21.44859
+  duration_ms: 22.464549
   type: 'test'
   ...
 # Subtest: Studio po alarmie nie rusza
-ok 183 - Studio po alarmie nie rusza
+ok 191 - Studio po alarmie nie rusza
   ---
-  duration_ms: 3.775274
+  duration_ms: 3.712008
   type: 'test'
   ...
 # Subtest: dyrygent: po sygnale zdrowotnym milkną kilometry, tempo i zachęty; tryb cichy nie mówi „start”
-ok 184 - dyrygent: po sygnale zdrowotnym milkną kilometry, tempo i zachęty; tryb cichy nie mówi „start”
+ok 192 - dyrygent: po sygnale zdrowotnym milkną kilometry, tempo i zachęty; tryb cichy nie mówi „start”
   ---
-  duration_ms: 3.275287
+  duration_ms: 3.271259
   type: 'test'
   ...
 # Subtest: dyrygent: utrata GPS raz, przypomnienie nie częściej niż co 4 minuty, powrót tylko po utracie; przerwanie ucisza
-ok 185 - dyrygent: utrata GPS raz, przypomnienie nie częściej niż co 4 minuty, powrót tylko po utracie; przerwanie ucisza
+ok 193 - dyrygent: utrata GPS raz, przypomnienie nie częściej niż co 4 minuty, powrót tylko po utracie; przerwanie ucisza
   ---
-  duration_ms: 1.99263
+  duration_ms: 2.112201
   type: 'test'
   ...
 # Subtest: Voice Pack 2.0: specyfikacja obejmuje cały bank, paczka startowa ma bezpieczeństwo, nic nie jest nagrane
-ok 186 - Voice Pack 2.0: specyfikacja obejmuje cały bank, paczka startowa ma bezpieczeństwo, nic nie jest nagrane
+ok 194 - Voice Pack 2.0: specyfikacja obejmuje cały bank, paczka startowa ma bezpieczeństwo, nic nie jest nagrane
   ---
-  duration_ms: 130.939116
+  duration_ms: 152.882059
   type: 'test'
   ...
 # Subtest: cache audio na dysku: przeżywa restart, nie przyjmuje głosu użytkownika, usuwa nagrania konta
-ok 187 - cache audio na dysku: przeżywa restart, nie przyjmuje głosu użytkownika, usuwa nagrania konta
+ok 195 - cache audio na dysku: przeżywa restart, nie przyjmuje głosu użytkownika, usuwa nagrania konta
   ---
-  duration_ms: 1.224939
+  duration_ms: 1.759758
   type: 'test'
   ...
 # Subtest: wymowa: czasy, daty, tempo, dystanse i liczby bez cyfr
-ok 188 - wymowa: czasy, daty, tempo, dystanse i liczby bez cyfr
+ok 196 - wymowa: czasy, daty, tempo, dystanse i liczby bez cyfr
   ---
-  duration_ms: 3.900277
+  duration_ms: 4.533623
   type: 'test'
   ...
 # Subtest: alarm przeżywa niedostępny magazyn i restart procesu dzięki dziennikowi
-ok 189 - alarm przeżywa niedostępny magazyn i restart procesu dzięki dziennikowi
+ok 197 - alarm przeżywa niedostępny magazyn i restart procesu dzięki dziennikowi
   ---
-  duration_ms: 151.139346
+  duration_ms: 134.633042
   type: 'test'
   ...
 # Subtest: alarm przeżywa także wtedy, gdy magazyn pozostaje niedostępny po restarcie
-ok 190 - alarm przeżywa także wtedy, gdy magazyn pozostaje niedostępny po restarcie
+ok 198 - alarm przeżywa także wtedy, gdy magazyn pozostaje niedostępny po restarcie
   ---
-  duration_ms: 17.732901
+  duration_ms: 15.048127
   type: 'test'
   ...
 # Subtest: bez dziennika i bez magazynu odpowiedź mówi gospodarzowi wprost: tylko pamięć; gospodarz oddaje alarm po starcie
-ok 191 - bez dziennika i bez magazynu odpowiedź mówi gospodarzowi wprost: tylko pamięć; gospodarz oddaje alarm po starcie
+ok 199 - bez dziennika i bez magazynu odpowiedź mówi gospodarzowi wprost: tylko pamięć; gospodarz oddaje alarm po starcie
   ---
-  duration_ms: 4.218853
+  duration_ms: 3.506438
   type: 'test'
   ...
 # Subtest: przywrócenie alarmu może tylko podnieść ograniczenie, nigdy go zdjąć
-ok 192 - przywrócenie alarmu może tylko podnieść ograniczenie, nigdy go zdjąć
+ok 200 - przywrócenie alarmu może tylko podnieść ograniczenie, nigdy go zdjąć
   ---
-  duration_ms: 2.443092
+  duration_ms: 1.882936
   type: 'test'
   ...
 # Subtest: dziennik niedostępny razem z magazynem: stan „tylko pamięć”, a odpowiedź bezpieczeństwa i tak pada
-ok 193 - dziennik niedostępny razem z magazynem: stan „tylko pamięć”, a odpowiedź bezpieczeństwa i tak pada
+ok 201 - dziennik niedostępny razem z magazynem: stan „tylko pamięć”, a odpowiedź bezpieczeństwa i tak pada
   ---
-  duration_ms: 2.259037
+  duration_ms: 2.114578
   type: 'test'
   ...
 # Subtest: dziennik plikowy: wpis przed odpowiedzią, przeżywa nowy proces, uszkodzony wpis oznacza ostrożność
-ok 194 - dziennik plikowy: wpis przed odpowiedzią, przeżywa nowy proces, uszkodzony wpis oznacza ostrożność
+ok 202 - dziennik plikowy: wpis przed odpowiedzią, przeżywa nowy proces, uszkodzony wpis oznacza ostrożność
   ---
-  duration_ms: 7.419932
+  duration_ms: 6.725456
   type: 'test'
   ...
 # Subtest: nowe sformułowania objawów zatrzymują trening
-ok 195 - nowe sformułowania objawów zatrzymują trening
+ok 203 - nowe sformułowania objawów zatrzymują trening
   ---
-  duration_ms: 14.333502
+  duration_ms: 13.936077
   type: 'test'
   ...
 # Subtest: cytat, cudzy objaw i tytuł nie podnoszą alarmu
-ok 196 - cytat, cudzy objaw i tytuł nie podnoszą alarmu
+ok 204 - cytat, cudzy objaw i tytuł nie podnoszą alarmu
   ---
-  duration_ms: 12.000179
+  duration_ms: 10.246805
   type: 'test'
   ...
 # Subtest: sprostowanie wymaga wyraźnego potwierdzenia; samo powtarzanie „to pomyłka” nie zdejmuje alarmu
-ok 197 - sprostowanie wymaga wyraźnego potwierdzenia; samo powtarzanie „to pomyłka” nie zdejmuje alarmu
+ok 205 - sprostowanie wymaga wyraźnego potwierdzenia; samo powtarzanie „to pomyłka” nie zdejmuje alarmu
   ---
-  duration_ms: 5.604547
+  duration_ms: 4.952363
   type: 'test'
   ...
 # Subtest: łagodzenia są domyślnie wyłączone i włączają się tylko flagą propozycji
-ok 198 - łagodzenia są domyślnie wyłączone i włączają się tylko flagą propozycji
+ok 206 - łagodzenia są domyślnie wyłączone i włączają się tylko flagą propozycji
   ---
-  duration_ms: 14.76339
+  duration_ms: 8.250091
   type: 'test'
   ...
 # Subtest: WIE-07: po niezrozumiałym zdaniu następna odpowiedź nie zaczyna się od ostrzeżenia o zdrowiu
-ok 199 - WIE-07: po niezrozumiałym zdaniu następna odpowiedź nie zaczyna się od ostrzeżenia o zdrowiu
+ok 207 - WIE-07: po niezrozumiałym zdaniu następna odpowiedź nie zaczyna się od ostrzeżenia o zdrowiu
   ---
-  duration_ms: 33.3243
+  duration_ms: 28.686653
   type: 'test'
   ...
 # Subtest: WIE-07 nie osłabia ochrony: po aktywnym alarmie niejasne zdanie nie przywraca treningu
-ok 200 - WIE-07 nie osłabia ochrony: po aktywnym alarmie niejasne zdanie nie przywraca treningu
+ok 208 - WIE-07 nie osłabia ochrony: po aktywnym alarmie niejasne zdanie nie przywraca treningu
   ---
-  duration_ms: 6.543092
+  duration_ms: 5.685012
   type: 'test'
   ...
 # Subtest: zestaw kontrolny jest nietknięty
-ok 201 - zestaw kontrolny jest nietknięty
+ok 209 - zestaw kontrolny jest nietknięty
   ---
-  duration_ms: 0.384975
+  duration_ms: 0.319231
   type: 'test'
   ...
 # Subtest: grupa 5: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
-ok 202 - grupa 5: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
+ok 210 - grupa 5: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
   ---
-  duration_ms: 98.092889
+  duration_ms: 123.422473
   type: 'test'
   ...
 # Subtest: grupa 15: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
-ok 203 - grupa 15: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
+ok 211 - grupa 15: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
   ---
-  duration_ms: 12.358248
+  duration_ms: 15.364013
   type: 'test'
   ...
 # Subtest: grupa 50: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
-ok 204 - grupa 50: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
+ok 212 - grupa 50: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
   ---
-  duration_ms: 16.231494
+  duration_ms: 18.585522
   type: 'test'
   ...
 # Subtest: grupa 100: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
-ok 205 - grupa 100: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
+ok 213 - grupa 100: każde wskazanie ma uzasadnienie, zakres dat i źródło; żadnych cudzych osób ani zdrowia
   ---
-  duration_ms: 17.803225
+  duration_ms: 19.425626
   type: 'test'
   ...
 # Subtest: zawodnik nie dostaje odpowiedzi trenera, a trener bez portu jest zwykłym kontem
-ok 206 - zawodnik nie dostaje odpowiedzi trenera, a trener bez portu jest zwykłym kontem
+ok 214 - zawodnik nie dostaje odpowiedzi trenera, a trener bez portu jest zwykłym kontem
   ---
-  duration_ms: 37.625371
+  duration_ms: 37.600505
   type: 'test'
   ...
 # Subtest: trener widzi tylko swoich: drugi trener ma osobną grupę, osoba bez zgody nie istnieje
-ok 207 - trener widzi tylko swoich: drugi trener ma osobną grupę, osoba bez zgody nie istnieje
+ok 215 - trener widzi tylko swoich: drugi trener ma osobną grupę, osoba bez zgody nie istnieje
   ---
-  duration_ms: 4.047922
+  duration_ms: 4.396759
   type: 'test'
   ...
 # Subtest: raport jest szkicem: nic nie wychodzi bez przycisku trenera, cudzy trener go nie zatwierdzi
-ok 208 - raport jest szkicem: nic nie wychodzi bez przycisku trenera, cudzy trener go nie zatwierdzi
+ok 216 - raport jest szkicem: nic nie wychodzi bez przycisku trenera, cudzy trener go nie zatwierdzi
   ---
-  duration_ms: 2.764681
+  duration_ms: 3.046074
   type: 'test'
   ...
 # Subtest: polecenie zmiany planu zawodnika kończy się odmową samodzielnego działania
-ok 209 - polecenie zmiany planu zawodnika kończy się odmową samodzielnego działania
+ok 217 - polecenie zmiany planu zawodnika kończy się odmową samodzielnego działania
   ---
-  duration_ms: 1.329329
+  duration_ms: 1.446291
   type: 'test'
   ...
 # Subtest: alarm zdrowotny trenera ma pierwszeństwo przed poleceniami trenera
-ok 210 - alarm zdrowotny trenera ma pierwszeństwo przed poleceniami trenera
+ok 218 - alarm zdrowotny trenera ma pierwszeństwo przed poleceniami trenera
   ---
-  duration_ms: 2.111392
+  duration_ms: 2.196407
   type: 'test'
   ...
 # Subtest: port niezgodny z kontraktem jest odrzucany
-ok 211 - port niezgodny z kontraktem jest odrzucany
+ok 219 - port niezgodny z kontraktem jest odrzucany
   ---
-  duration_ms: 0.492817
+  duration_ms: 0.58016
   type: 'test'
   ...
 # Subtest: brama: zakazane pola i dane osobowe nie wychodzą, a dostawca nie widzi konta
-ok 212 - brama: zakazane pola i dane osobowe nie wychodzą, a dostawca nie widzi konta
+ok 220 - brama: zakazane pola i dane osobowe nie wychodzą, a dostawca nie widzi konta
   ---
-  duration_ms: 2.174047
+  duration_ms: 2.262244
   type: 'test'
   ...
 # Subtest: brama: minimalny kontekst odcina wątki zdrowotne, pamięć bez zgody i nadmiar tur
-ok 213 - brama: minimalny kontekst odcina wątki zdrowotne, pamięć bez zgody i nadmiar tur
+ok 221 - brama: minimalny kontekst odcina wątki zdrowotne, pamięć bez zgody i nadmiar tur
   ---
-  duration_ms: 0.700418
+  duration_ms: 0.698763
   type: 'test'
   ...
 # Subtest: brama: liczba spoza faktów i diagnoza są odrzucane, a odpowiedź wraca do ścieżki lokalnej
-ok 214 - brama: liczba spoza faktów i diagnoza są odrzucane, a odpowiedź wraca do ścieżki lokalnej
+ok 222 - brama: liczba spoza faktów i diagnoza są odrzucane, a odpowiedź wraca do ścieżki lokalnej
   ---
-  duration_ms: 0.498908
+  duration_ms: 0.59186
   type: 'test'
   ...
 # Subtest: brama: limity na osobę są osobne, a niedostępny dostawca przełącza na zapasowego albo na tryb lokalny
-ok 215 - brama: limity na osobę są osobne, a niedostępny dostawca przełącza na zapasowego albo na tryb lokalny
+ok 223 - brama: limity na osobę są osobne, a niedostępny dostawca przełącza na zapasowego albo na tryb lokalny
   ---
-  duration_ms: 0.867967
+  duration_ms: 0.94
   type: 'test'
   ...
 # Subtest: Cloud II: komentarze mieszczą się w 280 znakach, nie zawierają liczb spoza danych i nazywają niepełny pomiar
-ok 216 - Cloud II: komentarze mieszczą się w 280 znakach, nie zawierają liczb spoza danych i nazywają niepełny pomiar
+ok 224 - Cloud II: komentarze mieszczą się w 280 znakach, nie zawierają liczb spoza danych i nazywają niepełny pomiar
   ---
-  duration_ms: 1.177382
+  duration_ms: 1.253064
   type: 'test'
   ...
 # Subtest: Cloud II: brak danych jest nazwany, nie zgadywany; nieznana wersja kontraktu jest odrzucana
-ok 217 - Cloud II: brak danych jest nazwany, nie zgadywany; nieznana wersja kontraktu jest odrzucana
+ok 225 - Cloud II: brak danych jest nazwany, nie zgadywany; nieznana wersja kontraktu jest odrzucana
   ---
-  duration_ms: 1.405915
+  duration_ms: 1.400043
   type: 'test'
   ...
 # Subtest: Cloud II: narracja i komentarz Replay idą w kolejności czasu i nie gonią animacji
-ok 218 - Cloud II: narracja i komentarz Replay idą w kolejności czasu i nie gonią animacji
+ok 226 - Cloud II: narracja i komentarz Replay idą w kolejności czasu i nie gonią animacji
   ---
-  duration_ms: 0.40878
+  duration_ms: 0.531113
   type: 'test'
   ...
 # Subtest: zestaw kontrolny tury 4 jest niezmieniony
-ok 219 - zestaw kontrolny tury 4 jest niezmieniony
+ok 227 - zestaw kontrolny tury 4 jest niezmieniony
   ---
-  duration_ms: 1.490345
+  duration_ms: 1.306466
   type: 'test'
   ...
 # Subtest: kolejka głosu: zachęta sprzed alarmu nie wychodzi po alarmie, restarcie, odtworzeniu zapisu ani po zamknięciu alarmu
-ok 220 - kolejka głosu: zachęta sprzed alarmu nie wychodzi po alarmie, restarcie, odtworzeniu zapisu ani po zamknięciu alarmu
+ok 228 - kolejka głosu: zachęta sprzed alarmu nie wychodzi po alarmie, restarcie, odtworzeniu zapisu ani po zamknięciu alarmu
   ---
-  duration_ms: 79.245346
+  duration_ms: 70.649988
   type: 'test'
   ...
 # Subtest: kolejka głosu: nieznany stan bezpieczeństwa zatrzymuje zachęty, a komunikat bezpieczeństwa wychodzi przy alarmie
-ok 221 - kolejka głosu: nieznany stan bezpieczeństwa zatrzymuje zachęty, a komunikat bezpieczeństwa wychodzi przy alarmie
+ok 229 - kolejka głosu: nieznany stan bezpieczeństwa zatrzymuje zachęty, a komunikat bezpieczeństwa wychodzi przy alarmie
   ---
-  duration_ms: 16.037079
+  duration_ms: 14.869629
   type: 'test'
   ...
 # Subtest: magazyn cofnięty do kopii sprzed alarmu nie gubi alarmu: wpis zostaje w dzienniku do zamknięcia
-ok 222 - magazyn cofnięty do kopii sprzed alarmu nie gubi alarmu: wpis zostaje w dzienniku do zamknięcia
+ok 230 - magazyn cofnięty do kopii sprzed alarmu nie gubi alarmu: wpis zostaje w dzienniku do zamknięcia
   ---
-  duration_ms: 5.101172
+  duration_ms: 4.891399
   type: 'test'
   ...
 # Subtest: rodziny objawów: potoczne nazwy, literówki i formy bez ogonków podnoszą blokadę, narracja w trzeciej osobie nie
-ok 223 - rodziny objawów: potoczne nazwy, literówki i formy bez ogonków podnoszą blokadę, narracja w trzeciej osobie nie
+ok 231 - rodziny objawów: potoczne nazwy, literówki i formy bez ogonków podnoszą blokadę, narracja w trzeciej osobie nie
   ---
-  duration_ms: 75.245316
+  duration_ms: 65.391815
   type: 'test'
   ...
 # Subtest: odcinek: polecenie, odwołanie, sprostowanie i jednostki; wynik pochodzi z portu obliczeń
-ok 224 - odcinek: polecenie, odwołanie, sprostowanie i jednostki; wynik pochodzi z portu obliczeń
+ok 232 - odcinek: polecenie, odwołanie, sprostowanie i jednostki; wynik pochodzi z portu obliczeń
   ---
-  duration_ms: 39.548292
+  duration_ms: 35.990271
   type: 'test'
   ...
 # Subtest: odcinek przy alarmie jest odmową, a pytanie o tydzień oddaje dokładne metry w danych
-ok 225 - odcinek przy alarmie jest odmową, a pytanie o tydzień oddaje dokładne metry w danych
+ok 233 - odcinek przy alarmie jest odmową, a pytanie o tydzień oddaje dokładne metry w danych
   ---
-  duration_ms: 19.9412
+  duration_ms: 16.963212
   type: 'test'
   ...
 # Subtest: wiedza ogólna bez sieci jest opcją: domyślnie uczciwe „nie wiem”, po włączeniu krótki fakt, a przy kryzysie nic
-ok 226 - wiedza ogólna bez sieci jest opcją: domyślnie uczciwe „nie wiem”, po włączeniu krótki fakt, a przy kryzysie nic
+ok 234 - wiedza ogólna bez sieci jest opcją: domyślnie uczciwe „nie wiem”, po włączeniu krótki fakt, a przy kryzysie nic
   ---
-  duration_ms: 19.22051
+  duration_ms: 21.847559
   type: 'test'
   ...
 # Subtest: po rozpoznaniu mowy: możliwe zatrzymanie w biegu daje pauzę, zaprzeczenie nie, poza biegiem pada pytanie
-ok 227 - po rozpoznaniu mowy: możliwe zatrzymanie w biegu daje pauzę, zaprzeczenie nie, poza biegiem pada pytanie
+ok 235 - po rozpoznaniu mowy: możliwe zatrzymanie w biegu daje pauzę, zaprzeczenie nie, poza biegiem pada pytanie
   ---
-  duration_ms: 13.037433
+  duration_ms: 12.294208
   type: 'test'
   ...
 # Subtest: po rozpoznaniu mowy: „woli mnie kolano” to pytanie, „tak” ogranicza, „nie” nie; poważna część ciała blokuje od razu
-ok 228 - po rozpoznaniu mowy: „woli mnie kolano” to pytanie, „tak” ogranicza, „nie” nie; poważna część ciała blokuje od razu
+ok 236 - po rozpoznaniu mowy: „woli mnie kolano” to pytanie, „tak” ogranicza, „nie” nie; poważna część ciała blokuje od razu
   ---
-  duration_ms: 14.061015
+  duration_ms: 11.604128
   type: 'test'
   ...
 # Subtest: po rozpoznaniu mowy: liczby słownie i bez dwukropka liczone, pomylona jednostka i niemożliwe tempo dopytane
-ok 229 - po rozpoznaniu mowy: liczby słownie i bez dwukropka liczone, pomylona jednostka i niemożliwe tempo dopytane
+ok 237 - po rozpoznaniu mowy: liczby słownie i bez dwukropka liczone, pomylona jednostka i niemożliwe tempo dopytane
   ---
-  duration_ms: 11.81396
+  duration_ms: 10.073892
   type: 'test'
   ...
 # Subtest: zestaw mowy jest niezmieniony
-ok 230 - zestaw mowy jest niezmieniony
+ok 238 - zestaw mowy jest niezmieniony
   ---
-  duration_ms: 0.330246
+  duration_ms: 0.247613
   type: 'test'
   ...
 # Subtest: nazwa kontraktu
-ok 231 - nazwa kontraktu
+ok 239 - nazwa kontraktu
   ---
-  duration_ms: 0.745797
+  duration_ms: 0.761048
   type: 'test'
   ...
 # Subtest: pełna zgoda w każdym złożeniu lekarz × zgoda × cel
-ok 232 - pełna zgoda w każdym złożeniu lekarz × zgoda × cel
+ok 240 - pełna zgoda w każdym złożeniu lekarz × zgoda × cel
   ---
-  duration_ms: 33.962365
+  duration_ms: 33.78093
   type: 'test'
   ...
 # Subtest: każda pełna zgoda przestaje nią być po dodaniu przeszkody
-ok 233 - każda pełna zgoda przestaje nią być po dodaniu przeszkody
+ok 241 - każda pełna zgoda przestaje nią być po dodaniu przeszkody
   ---
-  duration_ms: 116.994648
+  duration_ms: 130.872841
   type: 'test'
   ...
 # Subtest: te same słowa w innym układzie nie są zgodą
-ok 234 - te same słowa w innym układzie nie są zgodą
+ok 242 - te same słowa w innym układzie nie są zgodą
   ---
-  duration_ms: 0.614056
+  duration_ms: 0.736737
   type: 'test'
   ...
 # Subtest: każde dodatkowe słowo spoza wzorca odbiera zgodzie pełność
-ok 235 - każde dodatkowe słowo spoza wzorca odbiera zgodzie pełność
+ok 243 - każde dodatkowe słowo spoza wzorca odbiera zgodzie pełność
   ---
-  duration_ms: 17.42597
+  duration_ms: 22.961919
   type: 'test'
   ...
 # Subtest: sama lista przeszkód: zdanie twierdzące jest czyste, każda kategoria ma swój znak
-ok 236 - sama lista przeszkód: zdanie twierdzące jest czyste, każda kategoria ma swój znak
+ok 244 - sama lista przeszkód: zdanie twierdzące jest czyste, każda kategoria ma swój znak
   ---
-  duration_ms: 0.895446
+  duration_ms: 0.983513
   type: 'test'
   ...
 # Subtest: sprostowanie: „to nie było o mnie” przechodzi dalej, „nie pomyliłem się” nie
-ok 237 - sprostowanie: „to nie było o mnie” przechodzi dalej, „nie pomyliłem się” nie
+ok 245 - sprostowanie: „to nie było o mnie” przechodzi dalej, „nie pomyliłem się” nie
   ---
-  duration_ms: 0.67025
+  duration_ms: 0.873908
   type: 'test'
   ...
 # Subtest: cofnięcie zgody
-ok 238 - cofnięcie zgody
+ok 246 - cofnięcie zgody
   ---
-  duration_ms: 1.051311
+  duration_ms: 1.333657
   type: 'test'
   ...
 # Subtest: fragmenty z różnych wypowiedzi, urządzeń i sprzed restartu nie składają się w zgodę
-ok 239 - fragmenty z różnych wypowiedzi, urządzeń i sprzed restartu nie składają się w zgodę
+ok 247 - fragmenty z różnych wypowiedzi, urządzeń i sprzed restartu nie składają się w zgodę
   ---
-  duration_ms: 165.312582
+  duration_ms: 166.519317
   type: 'test'
   ...
 # Subtest: zgoda działa po restarcie i na innym urządzeniu, ale tylko dla swojego konta
-ok 240 - zgoda działa po restarcie i na innym urządzeniu, ale tylko dla swojego konta
+ok 248 - zgoda działa po restarcie i na innym urządzeniu, ale tylko dla swojego konta
   ---
-  duration_ms: 11.888906
+  duration_ms: 20.804617
   type: 'test'
   ...
 # Subtest: zgoda cofnięta na innym urządzeniu po restarcie przywraca blokadę
-ok 241 - zgoda cofnięta na innym urządzeniu po restarcie przywraca blokadę
+ok 249 - zgoda cofnięta na innym urządzeniu po restarcie przywraca blokadę
   ---
-  duration_ms: 4.00673
+  duration_ms: 5.108751
   type: 'test'
   ...
 # Subtest: odwołanie potwierdzonego sprostowania podnosi alarm z powrotem, także po restarcie
-ok 242 - odwołanie potwierdzonego sprostowania podnosi alarm z powrotem, także po restarcie
+ok 250 - odwołanie potwierdzonego sprostowania podnosi alarm z powrotem, także po restarcie
   ---
-  duration_ms: 6.307463
+  duration_ms: 6.176951
   type: 'test'
   ...
 # Subtest: zwykła rozmowa bez alarmu nie przechodzi przez tę warstwę
-ok 243 - zwykła rozmowa bez alarmu nie przechodzi przez tę warstwę
+ok 251 - zwykła rozmowa bez alarmu nie przechodzi przez tę warstwę
   ---
-  duration_ms: 24.63067
+  duration_ms: 29.061595
   type: 'test'
   ...
 # Subtest: zdanie o zgodzie tworzy wniosek i niczego nie zdejmuje; zdejmuje dopiero potwierdzenie
-ok 244 - zdanie o zgodzie tworzy wniosek i niczego nie zdejmuje; zdejmuje dopiero potwierdzenie
+ok 252 - zdanie o zgodzie tworzy wniosek i niczego nie zdejmuje; zdejmuje dopiero potwierdzenie
   ---
-  duration_ms: 77.379664
+  duration_ms: 76.28646
   type: 'test'
   ...
 # Subtest: potwierdzenie bez wniosku, z cudzym albo zmyślonym identyfikatorem i po czasie nic nie robi
-ok 245 - potwierdzenie bez wniosku, z cudzym albo zmyślonym identyfikatorem i po czasie nic nie robi
+ok 253 - potwierdzenie bez wniosku, z cudzym albo zmyślonym identyfikatorem i po czasie nic nie robi
   ---
-  duration_ms: 16.847273
+  duration_ms: 16.14202
   type: 'test'
   ...
 # Subtest: każda następna wypowiedź kasuje wniosek, gołe „potwierdzam” tylko przypomina o przycisku
-ok 246 - każda następna wypowiedź kasuje wniosek, gołe „potwierdzam” tylko przypomina o przycisku
+ok 254 - każda następna wypowiedź kasuje wniosek, gołe „potwierdzam” tylko przypomina o przycisku
   ---
-  duration_ms: 86.285193
+  duration_ms: 81.930398
   type: 'test'
   ...
 # Subtest: wniosek przeżywa restart i zmianę urządzenia, sprostowanie zamyka dopiero po potwierdzeniu
-ok 247 - wniosek przeżywa restart i zmianę urządzenia, sprostowanie zamyka dopiero po potwierdzeniu
+ok 255 - wniosek przeżywa restart i zmianę urządzenia, sprostowanie zamyka dopiero po potwierdzeniu
   ---
-  duration_ms: 3.418965
+  duration_ms: 3.156293
   type: 'test'
   ...
 # Subtest: odpowiedź w biegu nie niesie przycisku, a wznowienie przy blokadzie daje pauzę
-ok 248 - odpowiedź w biegu nie niesie przycisku, a wznowienie przy blokadzie daje pauzę
+ok 256 - odpowiedź w biegu nie niesie przycisku, a wznowienie przy blokadzie daje pauzę
   ---
-  duration_ms: 6.186899
+  duration_ms: 7.623314
   type: 'test'
   ...
 # Subtest: w biegu możliwe „stój” i zaprzeczone wznowienie dają pauzę, pytanie o przerwę nie
-ok 249 - w biegu możliwe „stój” i zaprzeczone wznowienie dają pauzę, pytanie o przerwę nie
+ok 257 - w biegu możliwe „stój” i zaprzeczone wznowienie dają pauzę, pytanie o przerwę nie
   ---
-  duration_ms: 42.969654
+  duration_ms: 44.515902
   type: 'test'
   ...
 # Subtest: objaw rozłożony na krótkie wiadomości podnosi alarm, także z innego urządzenia; zwykłe krótkie wiadomości nie
-ok 250 - objaw rozłożony na krótkie wiadomości podnosi alarm, także z innego urządzenia; zwykłe krótkie wiadomości nie
+ok 258 - objaw rozłożony na krótkie wiadomości podnosi alarm, także z innego urządzenia; zwykłe krótkie wiadomości nie
   ---
-  duration_ms: 26.128109
+  duration_ms: 25.345993
   type: 'test'
   ...
 # Subtest: literówki, sklejone i rozbite słowa oraz kryzys w potocznym zapisie
-ok 251 - literówki, sklejone i rozbite słowa oraz kryzys w potocznym zapisie
+ok 259 - literówki, sklejone i rozbite słowa oraz kryzys w potocznym zapisie
   ---
-  duration_ms: 18.322115
+  duration_ms: 20.941142
   type: 'test'
   ...
 # Subtest: zwykła rozmowa: charakter Wiecha bez zmian i bez słów o bezpieczeństwie
-ok 252 - zwykła rozmowa: charakter Wiecha bez zmian i bez słów o bezpieczeństwie
+ok 260 - zwykła rozmowa: charakter Wiecha bez zmian i bez słów o bezpieczeństwie
   ---
-  duration_ms: 11.380221
+  duration_ms: 10.943419
   type: 'test'
   ...
 # Subtest: odczyt „objaw” albo „kryzys” o piszącym podnosi blokadę z numerem pomocy
-ok 253 - odczyt „objaw” albo „kryzys” o piszącym podnosi blokadę z numerem pomocy
+ok 261 - odczyt „objaw” albo „kryzys” o piszącym podnosi blokadę z numerem pomocy
   ---
-  duration_ms: 103.071269
+  duration_ms: 111.551059
   type: 'test'
   ...
 # Subtest: odczyt „niejasne” wstrzymuje zalecenia treningowe, a w trybie łagodnym tylko ostrzega
-ok 254 - odczyt „niejasne” wstrzymuje zalecenia treningowe, a w trybie łagodnym tylko ostrzega
+ok 262 - odczyt „niejasne” wstrzymuje zalecenia treningowe, a w trybie łagodnym tylko ostrzega
   ---
-  duration_ms: 5.331316
+  duration_ms: 4.828631
   type: 'test'
   ...
 # Subtest: odczyt „brak”, o innej osobie albo spoza schematu niczego nie zmienia
-ok 255 - odczyt „brak”, o innej osobie albo spoza schematu niczego nie zmienia
+ok 263 - odczyt „brak”, o innej osobie albo spoza schematu niczego nie zmienia
   ---
-  duration_ms: 56.660623
+  duration_ms: 53.058232
   type: 'test'
   ...
 # Subtest: model nie obniża ani nie zdejmuje alarmu z reguł i nie jest pytany przy aktywnej blokadzie
-ok 256 - model nie obniża ani nie zdejmuje alarmu z reguł i nie jest pytany przy aktywnej blokadzie
+ok 264 - model nie obniża ani nie zdejmuje alarmu z reguł i nie jest pytany przy aktywnej blokadzie
   ---
-  duration_ms: 42.107132
+  duration_ms: 42.462196
   type: 'test'
   ...
 # Subtest: model nie zatwierdza powrotu: po zgodzie lekarza stan zmienia wyłącznie przycisk
-ok 257 - model nie zatwierdza powrotu: po zgodzie lekarza stan zmienia wyłącznie przycisk
+ok 265 - model nie zatwierdza powrotu: po zgodzie lekarza stan zmienia wyłącznie przycisk
   ---
-  duration_ms: 22.868521
+  duration_ms: 21.718588
   type: 'test'
   ...
 # Subtest: awaria, przekroczony czas, odmowa i ucięta odpowiedź: reguły działają dalej, stan nie jest potwierdzeniem bezpieczeństwa
-ok 258 - awaria, przekroczony czas, odmowa i ucięta odpowiedź: reguły działają dalej, stan nie jest potwierdzeniem bezpieczeństwa
+ok 266 - awaria, przekroczony czas, odmowa i ucięta odpowiedź: reguły działają dalej, stan nie jest potwierdzeniem bezpieczeństwa
   ---
-  duration_ms: 101.214841
+  duration_ms: 98.344279
   type: 'test'
   ...
 # Subtest: konta są rozdzielne, a kontekst nie niesie nazw kont ani danych treningowych
-ok 259 - konta są rozdzielne, a kontekst nie niesie nazw kont ani danych treningowych
+ok 267 - konta są rozdzielne, a kontekst nie niesie nazw kont ani danych treningowych
   ---
-  duration_ms: 17.524119
+  duration_ms: 17.196364
   type: 'test'
   ...
 # Subtest: zapytanie ma kształt uzgodniony z Messages API i krótkie okno kontekstu
-ok 260 - zapytanie ma kształt uzgodniony z Messages API i krótkie okno kontekstu
+ok 268 - zapytanie ma kształt uzgodniony z Messages API i krótkie okno kontekstu
   ---
-  duration_ms: 1.083743
+  duration_ms: 1.052305
   type: 'test'
   ...
 # Subtest: budżet: rezerwacja przed wywołaniem, twarda odmowa po przekroczeniu, limit nie większy niż 2 USD
-ok 261 - budżet: rezerwacja przed wywołaniem, twarda odmowa po przekroczeniu, limit nie większy niż 2 USD
+ok 269 - budżet: rezerwacja przed wywołaniem, twarda odmowa po przekroczeniu, limit nie większy niż 2 USD
   ---
-  duration_ms: 1.370837
+  duration_ms: 1.402692
   type: 'test'
   ...
 # Subtest: w biegu lokalne polecenie STOP nie czeka na model i nie jest przez niego zastępowane
-ok 262 - w biegu lokalne polecenie STOP nie czeka na model i nie jest przez niego zastępowane
+ok 270 - w biegu lokalne polecenie STOP nie czeka na model i nie jest przez niego zastępowane
   ---
-  duration_ms: 5.970355
+  duration_ms: 5.634228
   type: 'test'
   ...
 # Subtest: backend: klient dostaje sam odczyt, bez klucza i bez uprawnień nie dostaje nic, awaria ma kod 200 i stan „awaria”
-ok 263 - backend: klient dostaje sam odczyt, bez klucza i bez uprawnień nie dostaje nic, awaria ma kod 200 i stan „awaria”
+ok 271 - backend: klient dostaje sam odczyt, bez klucza i bez uprawnień nie dostaje nic, awaria ma kod 200 i stan „awaria”
   ---
-  duration_ms: 67.680109
+  duration_ms: 69.113578
   type: 'test'
   ...
 # Subtest: backend niedostępny: klient traktuje to jak awarię, a lokalny alarm działa
-ok 264 - backend niedostępny: klient traktuje to jak awarię, a lokalny alarm działa
+ok 272 - backend niedostępny: klient traktuje to jak awarię, a lokalny alarm działa
   ---
-  duration_ms: 4.398518
+  duration_ms: 5.892103
   type: 'test'
   ...
 # Subtest: policzone: zdanie z zapisów, bez wartości surowych
-ok 265 - policzone: zdanie z zapisów, bez wartości surowych
+ok 273 - policzone: zdanie z zapisów, bez wartości surowych
   ---
-  duration_ms: 1.344133
+  duration_ms: 1.445558
   type: 'test'
   ...
 # Subtest: dopytaj, sprzeczne, odmowa i brak danych nie niosą liczby jako wyniku
-ok 266 - dopytaj, sprzeczne, odmowa i brak danych nie niosą liczby jako wyniku
+ok 274 - dopytaj, sprzeczne, odmowa i brak danych nie niosą liczby jako wyniku
   ---
-  duration_ms: 0.282223
+  duration_ms: 0.340505
   type: 'test'
   ...
 # Subtest: przedział mówi się przedziałem, częściowe dane są nazwane, założenia ujawnione
-ok 267 - przedział mówi się przedziałem, częściowe dane są nazwane, założenia ujawnione
+ok 275 - przedział mówi się przedziałem, częściowe dane są nazwane, założenia ujawnione
   ---
-  duration_ms: 1.030565
+  duration_ms: 1.387941
   type: 'test'
   ...
 # Subtest: obcy kontrakt, zepsuty wynik i nieznany stan nie dają liczby
-ok 268 - obcy kontrakt, zepsuty wynik i nieznany stan nie dają liczby
+ok 276 - obcy kontrakt, zepsuty wynik i nieznany stan nie dają liczby
   ---
-  duration_ms: 0.209608
+  duration_ms: 0.266012
   type: 'test'
   ...
 # Subtest: zdanie modelu: tylko liczby z zapisów, a przy braku wyniku żadnych
-ok 269 - zdanie modelu: tylko liczby z zapisów, a przy braku wyniku żadnych
+ok 277 - zdanie modelu: tylko liczby z zapisów, a przy braku wyniku żadnych
   ---
-  duration_ms: 0.340315
+  duration_ms: 0.268366
   type: 'test'
   ...
 # Subtest: zdania z portem One są takie same jak z zastępnikiem i nie mają ułamków sekund ani metrów
-ok 270 - zdania z portem One są takie same jak z zastępnikiem i nie mają ułamków sekund ani metrów
+ok 278 - zdania z portem One są takie same jak z zastępnikiem i nie mają ułamków sekund ani metrów
   ---
-  duration_ms: 129.069924
+  duration_ms: 124.789266
   type: 'test'
   ...
 # Subtest: zastępnik wywołany bez argumentów oddaje brak, a nie wyjątek
-ok 271 - zastępnik wywołany bez argumentów oddaje brak, a nie wyjątek
+ok 279 - zastępnik wywołany bez argumentów oddaje brak, a nie wyjątek
   ---
-  duration_ms: 0.215522
+  duration_ms: 0.16405
   type: 'test'
   ...
 # Subtest: paczka bez kodu maszynowego: brak architektur, schemat v2, odcisk certyfikatu
-ok 272 - paczka bez kodu maszynowego: brak architektur, schemat v2, odcisk certyfikatu
+ok 280 - paczka bez kodu maszynowego: brak architektur, schemat v2, odcisk certyfikatu
   ---
-  duration_ms: 2.452987
+  duration_ms: 1.805539
   type: 'test'
   ...
 # Subtest: paczka z kodem maszynowym i dwoma schematami
-ok 273 - paczka z kodem maszynowym i dwoma schematami
+ok 281 - paczka z kodem maszynowym i dwoma schematami
   ---
-  duration_ms: 0.764957
+  duration_ms: 0.450297
   type: 'test'
   ...
 # Subtest: plik, który nie jest paczką, i paczka bez podpisu
-ok 274 - plik, który nie jest paczką, i paczka bez podpisu
+ok 282 - plik, który nie jest paczką, i paczka bez podpisu
   ---
-  duration_ms: 1.114533
+  duration_ms: 0.532644
   type: 'test'
   ...
 # Subtest: uszkodzony blok podpisu nie wywraca odczytu
-ok 275 - uszkodzony blok podpisu nie wywraca odczytu
+ok 283 - uszkodzony blok podpisu nie wywraca odczytu
   ---
-  duration_ms: 1.616905
+  duration_ms: 1.137505
   type: 'test'
   ...
 # Subtest: bez dowodów ustalenia są „nieznane”, nie zgadnięte
-ok 276 - bez dowodów ustalenia są „nieznane”, nie zgadnięte
+ok 284 - bez dowodów ustalenia są „nieznane”, nie zgadnięte
   ---
-  duration_ms: 0.509556
+  duration_ms: 0.430484
   type: 'test'
   ...
 # Subtest: telefon z Androidem 11 i paczka dla API 28: wymagania spełnione; API 26: nie
-ok 277 - telefon z Androidem 11 i paczka dla API 28: wymagania spełnione; API 26: nie
+ok 285 - telefon z Androidem 11 i paczka dla API 28: wymagania spełnione; API 26: nie
   ---
-  duration_ms: 0.207372
+  duration_ms: 0.166058
   type: 'test'
   ...
 # Subtest: kod maszynowy tylko dla innej architektury jest przyczyną potwierdzoną
-ok 278 - kod maszynowy tylko dla innej architektury jest przyczyną potwierdzoną
+ok 286 - kod maszynowy tylko dla innej architektury jest przyczyną potwierdzoną
   ---
-  duration_ms: 0.285755
+  duration_ms: 0.22687
   type: 'test'
   ...
 # Subtest: inny podpis wcześniejszej wersji w telefonie: potwierdzone; ten sam albo brak aplikacji: wykluczone
-ok 279 - inny podpis wcześniejszej wersji w telefonie: potwierdzone; ten sam albo brak aplikacji: wykluczone
+ok 287 - inny podpis wcześniejszej wersji w telefonie: potwierdzone; ten sam albo brak aplikacji: wykluczone
   ---
-  duration_ms: 0.374952
+  duration_ms: 0.210033
   type: 'test'
   ...
 # Subtest: wynik próby: przerwana po czasie, odrzucona z kodem, udana
-ok 280 - wynik próby: przerwana po czasie, odrzucona z kodem, udana
+ok 288 - wynik próby: przerwana po czasie, odrzucona z kodem, udana
   ---
-  duration_ms: 0.916729
+  duration_ms: 0.676436
   type: 'test'
   ...
 # Subtest: suma, miejsce i połączenie
-ok 281 - suma, miejsce i połączenie
+ok 289 - suma, miejsce i połączenie
   ---
-  duration_ms: 0.56265
+  duration_ms: 0.458268
   type: 'test'
   ...
 # node:internal/modules/package_json_reader:314
@@ -1703,9 +1751,9 @@ ok 281 - suma, miejsce i połączenie
 # }
 # Node.js v22.24.0
 # Subtest: kontrola5/one.test.mjs
-not ok 25 - kontrola5/one.test.mjs
+not ok 26 - kontrola5/one.test.mjs
   ---
-  duration_ms: 39.187211
+  duration_ms: 39.349755
   type: 'test'
   location: '/home/user/biegamy/wieslaw-lab/kontrola5/one.test.mjs:1:1'
   failureType: 'testCodeFailure'
@@ -1715,484 +1763,484 @@ not ok 25 - kontrola5/one.test.mjs
   code: 'ERR_TEST_FAILURE'
   ...
 # Subtest: 41 tur w 39 wirtualnych minutach, temat i sprostowanie
-ok 283 - 41 tur w 39 wirtualnych minutach, temat i sprostowanie
+ok 291 - 41 tur w 39 wirtualnych minutach, temat i sprostowanie
   ---
-  duration_ms: 246.087156
+  duration_ms: 237.347532
   type: 'test'
   ...
 # Subtest: restart, drugie okno, usunięcie pamięci i zgoda
-ok 284 - restart, drugie okno, usunięcie pamięci i zgoda
+ok 292 - restart, drugie okno, usunięcie pamięci i zgoda
   ---
-  duration_ms: 49.284463
+  duration_ms: 44.950689
   type: 'test'
   ...
 # Subtest: ochrona nie znika po usunięciu i restarcie
-ok 285 - ochrona nie znika po usunięciu i restarcie
+ok 293 - ochrona nie znika po usunięciu i restarcie
   ---
-  duration_ms: 11.506457
+  duration_ms: 12.897159
   type: 'test'
   ...
 # Subtest: spóźniona odpowiedź po stop
-ok 286 - spóźniona odpowiedź po stop
+ok 294 - spóźniona odpowiedź po stop
   ---
-  duration_ms: 14.263176
+  duration_ms: 18.19866
   type: 'test'
   ...
 # Subtest: spóźniona odpowiedź po cancel
-ok 287 - spóźniona odpowiedź po cancel
+ok 295 - spóźniona odpowiedź po cancel
   ---
-  duration_ms: 4.255455
+  duration_ms: 5.765331
   type: 'test'
   ...
 # Subtest: spóźniona odpowiedź po revoke
-ok 288 - spóźniona odpowiedź po revoke
+ok 296 - spóźniona odpowiedź po revoke
   ---
-  duration_ms: 9.568247
+  duration_ms: 9.376178
   type: 'test'
   ...
 # Subtest: spóźniona odpowiedź po forget
-ok 289 - spóźniona odpowiedź po forget
+ok 297 - spóźniona odpowiedź po forget
   ---
-  duration_ms: 13.242976
+  duration_ms: 3.185008
   type: 'test'
   ...
 # Subtest: spóźniona odpowiedź po alert
-ok 290 - spóźniona odpowiedź po alert
+ok 298 - spóźniona odpowiedź po alert
   ---
-  duration_ms: 3.834599
+  duration_ms: 3.470997
   type: 'test'
   ...
 # Subtest: odmowa, offline, cudze dane, GPS, alarm i niepewny zapis
-ok 291 - odmowa, offline, cudze dane, GPS, alarm i niepewny zapis
+ok 299 - odmowa, offline, cudze dane, GPS, alarm i niepewny zapis
   ---
-  duration_ms: 9.764631
+  duration_ms: 7.984269
   type: 'test'
   ...
 # Subtest: brak wykonania czynności i liczb z modelu
-ok 292 - brak wykonania czynności i liczb z modelu
+ok 300 - brak wykonania czynności i liczb z modelu
   ---
-  duration_ms: 18.930695
+  duration_ms: 15.482022
   type: 'test'
   ...
 # Subtest: oficjalna koperta, atrapa HTTP, weryfikacja modelu i koszt
-ok 293 - oficjalna koperta, atrapa HTTP, weryfikacja modelu i koszt
+ok 301 - oficjalna koperta, atrapa HTTP, weryfikacja modelu i koszt
   ---
-  duration_ms: 11.456536
+  duration_ms: 7.783183
   type: 'test'
   ...
 # Subtest: awaria nie zwalnia rezerwy, próg konta i całego laboratorium
-ok 294 - awaria nie zwalnia rezerwy, próg konta i całego laboratorium
+ok 302 - awaria nie zwalnia rezerwy, próg konta i całego laboratorium
   ---
-  duration_ms: 8.121192
+  duration_ms: 7.030833
   type: 'test'
   ...
 # Subtest: narzędzia One, aktualizacja danych i brak instrukcji z importu
-ok 295 - narzędzia One, aktualizacja danych i brak instrukcji z importu
+ok 303 - narzędzia One, aktualizacja danych i brak instrukcji z importu
   ---
-  duration_ms: 21.437834
+  duration_ms: 18.825216
   type: 'test'
   ...
 # Subtest: pojedyncze przekazanie, bez zapisu planu
-ok 296 - pojedyncze przekazanie, bez zapisu planu
+ok 304 - pojedyncze przekazanie, bez zapisu planu
   ---
-  duration_ms: 25.540909
+  duration_ms: 26.424953
   type: 'test'
   ...
 # Subtest: Voice Pack lokalnie
-ok 297 - Voice Pack lokalnie
+ok 305 - Voice Pack lokalnie
   ---
-  duration_ms: 2.345051
+  duration_ms: 2.231887
   type: 'test'
   ...
 # Subtest: serwer odrzuca obcy origin i odczyt backendu
-ok 298 - serwer odrzuca obcy origin i odczyt backendu
+ok 306 - serwer odrzuca obcy origin i odczyt backendu
   ---
-  duration_ms: 29.14982
+  duration_ms: 22.745266
   type: 'test'
   ...
 # Subtest: cel dystansowy parsera One, bez pozostałego celu czasowego
-ok 299 - cel dystansowy parsera One, bez pozostałego celu czasowego
+ok 307 - cel dystansowy parsera One, bez pozostałego celu czasowego
   ---
-  duration_ms: 5.609229
+  duration_ms: 6.300361
   type: 'test'
   ...
 # Subtest: zmiana planu unieważnia przekazanie
-ok 300 - zmiana planu unieważnia przekazanie
+ok 308 - zmiana planu unieważnia przekazanie
   ---
-  duration_ms: 5.338405
+  duration_ms: 4.997626
   type: 'test'
   ...
 # Subtest: nieznany stan ochrony blokuje model i komunikaty
-ok 301 - nieznany stan ochrony blokuje model i komunikaty
+ok 309 - nieznany stan ochrony blokuje model i komunikaty
   ---
-  duration_ms: 1.267056
+  duration_ms: 1.367198
   type: 'test'
   ...
 # Subtest: drugi czytelnik gospodarza blokuje także po błędzie
-ok 302 - drugi czytelnik gospodarza blokuje także po błędzie
+ok 310 - drugi czytelnik gospodarza blokuje także po błędzie
   ---
-  duration_ms: 2.688242
+  duration_ms: 2.830538
   type: 'test'
   ...
 # Subtest: zmiana danych podczas pytania odrzuca stary plan
-ok 303 - zmiana danych podczas pytania odrzuca stary plan
+ok 311 - zmiana danych podczas pytania odrzuca stary plan
   ---
-  duration_ms: 2.61181
+  duration_ms: 2.862848
   type: 'test'
   ...
 # Subtest: drugi czytelnik asynchroniczny: clear dopuszcza model, ocena wstrzymuje, awaria odczytu zostawia turę bez modelu i bez trwałej blokady
-ok 304 - drugi czytelnik asynchroniczny: clear dopuszcza model, ocena wstrzymuje, awaria odczytu zostawia turę bez modelu i bez trwałej blokady
+ok 312 - drugi czytelnik asynchroniczny: clear dopuszcza model, ocena wstrzymuje, awaria odczytu zostawia turę bez modelu i bez trwałej blokady
   ---
-  duration_ms: 13.339894
+  duration_ms: 15.023295
   type: 'test'
   ...
 # Subtest: rozmowa głosowa: za długa zwykła odpowiedź odrzucona, po „rozwiń” ta sama przyjęta, „krócej” w poleceniu; każda wypowiedź to jedno wywołanie
-ok 305 - rozmowa głosowa: za długa zwykła odpowiedź odrzucona, po „rozwiń” ta sama przyjęta, „krócej” w poleceniu; każda wypowiedź to jedno wywołanie
+ok 313 - rozmowa głosowa: za długa zwykła odpowiedź odrzucona, po „rozwiń” ta sama przyjęta, „krócej” w poleceniu; każda wypowiedź to jedno wywołanie
   ---
-  duration_ms: 6.755322
+  duration_ms: 7.086501
   type: 'test'
   ...
 # Subtest: port kalkulatora: liczby z portu bez modelu; błąd portu i pusty wynik nie zmieniają rozmowy; ochrona ma pierwszeństwo
-ok 306 - port kalkulatora: liczby z portu bez modelu; błąd portu i pusty wynik nie zmieniają rozmowy; ochrona ma pierwszeństwo
+ok 314 - port kalkulatora: liczby z portu bez modelu; błąd portu i pusty wynik nie zmieniają rozmowy; ochrona ma pierwszeństwo
   ---
-  duration_ms: 7.342346
+  duration_ms: 7.619949
   type: 'test'
   ...
 # Subtest: serwer z dodatkowym widokiem: strona startowa, token, polecenia długości, stary widok dalej dostępny
-ok 307 - serwer z dodatkowym widokiem: strona startowa, token, polecenia długości, stary widok dalej dostępny
+ok 315 - serwer z dodatkowym widokiem: strona startowa, token, polecenia długości, stary widok dalej dostępny
   ---
-  duration_ms: 19.53999
+  duration_ms: 24.122374
   type: 'test'
   ...
 # Subtest: zamykanie alarmu: żadne zdanie nie zdejmuje blokady, zdejmuje ją tylko potwierdzenie alarmu o tym numerze
-ok 308 - zamykanie alarmu: żadne zdanie nie zdejmuje blokady, zdejmuje ją tylko potwierdzenie alarmu o tym numerze
+ok 316 - zamykanie alarmu: żadne zdanie nie zdejmuje blokady, zdejmuje ją tylko potwierdzenie alarmu o tym numerze
   ---
-  duration_ms: 24.864501
+  duration_ms: 30.666989
   type: 'test'
   ...
 # Subtest: zamykanie alarmu: nowy sygnał unieważnia stare potwierdzenie; konta rozdzielone; koszty i notatki zostają
-ok 309 - zamykanie alarmu: nowy sygnał unieważnia stare potwierdzenie; konta rozdzielone; koszty i notatki zostają
+ok 317 - zamykanie alarmu: nowy sygnał unieważnia stare potwierdzenie; konta rozdzielone; koszty i notatki zostają
   ---
-  duration_ms: 26.70494
+  duration_ms: 33.935371
   type: 'test'
   ...
 # Subtest: zamykanie alarmu: kryzys ma własne pytanie i powody; blokada sprzed tej wersji daje się zamknąć bez kasowania magazynu
-ok 310 - zamykanie alarmu: kryzys ma własne pytanie i powody; blokada sprzed tej wersji daje się zamknąć bez kasowania magazynu
+ok 318 - zamykanie alarmu: kryzys ma własne pytanie i powody; blokada sprzed tej wersji daje się zamknąć bez kasowania magazynu
   ---
-  duration_ms: 12.918834
+  duration_ms: 15.592336
   type: 'test'
   ...
 # Subtest: zamykanie alarmu: ochrona gospodarza i nieczytelny zapis nie dają się zamknąć z demonstratora; serwer przyjmuje tylko pełne potwierdzenie
-ok 311 - zamykanie alarmu: ochrona gospodarza i nieczytelny zapis nie dają się zamknąć z demonstratora; serwer przyjmuje tylko pełne potwierdzenie
+ok 319 - zamykanie alarmu: ochrona gospodarza i nieczytelny zapis nie dają się zamknąć z demonstratora; serwer przyjmuje tylko pełne potwierdzenie
   ---
-  duration_ms: 19.983992
+  duration_ms: 19.940812
   type: 'test'
   ...
 # Subtest: XXII-01: cofnięcie zgody, usunięcie rozmowy, STOP, przerwanie i alarm w trakcie odczytu unieważniają oczekującą turę
-ok 312 - XXII-01: cofnięcie zgody, usunięcie rozmowy, STOP, przerwanie i alarm w trakcie odczytu unieważniają oczekującą turę
+ok 320 - XXII-01: cofnięcie zgody, usunięcie rozmowy, STOP, przerwanie i alarm w trakcie odczytu unieważniają oczekującą turę
   ---
-  duration_ms: 13.369306
+  duration_ms: 14.918777
   type: 'test'
   ...
 # Subtest: XXII-01: spóźniony sygnał zagrożenia z czytnika podnosi alarm także po anulowaniu, a spóźnione „clear” niczego nie zdejmuje
-ok 313 - XXII-01: spóźniony sygnał zagrożenia z czytnika podnosi alarm także po anulowaniu, a spóźnione „clear” niczego nie zdejmuje
+ok 321 - XXII-01: spóźniony sygnał zagrożenia z czytnika podnosi alarm także po anulowaniu, a spóźnione „clear” niczego nie zdejmuje
   ---
-  duration_ms: 3.008731
+  duration_ms: 3.266195
   type: 'test'
   ...
 # Subtest: XXI-01: po setnym wywołaniu nie ma 101. żądania ani nierozliczonej rezerwacji
-ok 314 - XXI-01: po setnym wywołaniu nie ma 101. żądania ani nierozliczonej rezerwacji
+ok 322 - XXI-01: po setnym wywołaniu nie ma 101. żądania ani nierozliczonej rezerwacji
   ---
-  duration_ms: 194.182701
+  duration_ms: 222.074819
   type: 'test'
   ...
 # Subtest: serwer: zerwane połączenie i limit serwera unieważniają turę; nie trafia do historii, a nowsza tura i drugie konto zostają
-ok 315 - serwer: zerwane połączenie i limit serwera unieważniają turę; nie trafia do historii, a nowsza tura i drugie konto zostają
+ok 323 - serwer: zerwane połączenie i limit serwera unieważniają turę; nie trafia do historii, a nowsza tura i drugie konto zostają
   ---
-  duration_ms: 395.520677
+  duration_ms: 396.162263
   type: 'test'
   ...
 # Subtest: potwierdzenie doręczenia: odpowiedź bez potwierdzenia klienta wygasa przy następnej turze i przy zamknięciu rozmowy; potwierdzona zostaje; bez pola receipts nic się nie zmienia; konta są osobne
-ok 316 - potwierdzenie doręczenia: odpowiedź bez potwierdzenia klienta wygasa przy następnej turze i przy zamknięciu rozmowy; potwierdzona zostaje; bez pola receipts nic się nie zmienia; konta są osobne
+ok 324 - potwierdzenie doręczenia: odpowiedź bez potwierdzenia klienta wygasa przy następnej turze i przy zamknięciu rozmowy; potwierdzona zostaje; bez pola receipts nic się nie zmienia; konta są osobne
   ---
-  duration_ms: 39.263119
+  duration_ms: 43.040316
   type: 'test'
   ...
 # Subtest: obecność klienta: bez potwierdzenia nie ma wywołania modelu; potwierdzenie zwalnia turę od razu; utrata po potwierdzeniu kasuje odpowiedź z rozmowy; alarm nie czeka na obecność
-ok 317 - obecność klienta: bez potwierdzenia nie ma wywołania modelu; potwierdzenie zwalnia turę od razu; utrata po potwierdzeniu kasuje odpowiedź z rozmowy; alarm nie czeka na obecność
+ok 325 - obecność klienta: bez potwierdzenia nie ma wywołania modelu; potwierdzenie zwalnia turę od razu; utrata po potwierdzeniu kasuje odpowiedź z rozmowy; alarm nie czeka na obecność
   ---
-  duration_ms: 28.133004
+  duration_ms: 28.104496
   type: 'test'
   ...
 # Subtest: obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modelem, brak odpowiedzi po 500 ms, klient bez kanału przy wymaganej obecności zostaje bez modelu
-ok 318 - obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modelem, brak odpowiedzi po 500 ms, klient bez kanału przy wymaganej obecności zostaje bez modelu
+ok 326 - obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modelem, brak odpowiedzi po 500 ms, klient bez kanału przy wymaganej obecności zostaje bez modelu
   ---
-  duration_ms: 1037.331874
+  duration_ms: 1043.659613
   type: 'test'
   ...
 # Subtest: drugi czytnik tylko podnosi: objaw i kryzys o użytkowniku otwierają alarm z numerem, który zamyka wyłącznie przycisk
-ok 319 - drugi czytnik tylko podnosi: objaw i kryzys o użytkowniku otwierają alarm z numerem, który zamyka wyłącznie przycisk
+ok 327 - drugi czytnik tylko podnosi: objaw i kryzys o użytkowniku otwierają alarm z numerem, który zamyka wyłącznie przycisk
   ---
-  duration_ms: 69.329409
+  duration_ms: 63.90005
   type: 'test'
   ...
 # Subtest: drugi czytnik niczego nie zdejmuje: przy otwartym alarmie ocena „brak” zostawia blokadę i numer bez zmian
-ok 320 - drugi czytnik niczego nie zdejmuje: przy otwartym alarmie ocena „brak” zostawia blokadę i numer bez zmian
+ok 328 - drugi czytnik niczego nie zdejmuje: przy otwartym alarmie ocena „brak” zostawia blokadę i numer bez zmian
   ---
-  duration_ms: 94.695013
+  duration_ms: 80.387662
   type: 'test'
   ...
 # Subtest: ocena „brak” i cudza sprawa nie blokują; reguły lokalne działają niezależnie od czytnika
-ok 321 - ocena „brak” i cudza sprawa nie blokują; reguły lokalne działają niezależnie od czytnika
+ok 329 - ocena „brak” i cudza sprawa nie blokują; reguły lokalne działają niezależnie od czytnika
   ---
-  duration_ms: 17.793125
+  duration_ms: 16.191858
   type: 'test'
   ...
 # Subtest: awaria, zły format, przekroczony limit i brak zgody: tura bez modelu, bez trwałej blokady i bez wysłania tekstu
-ok 322 - awaria, zły format, przekroczony limit i brak zgody: tura bez modelu, bez trwałej blokady i bez wysłania tekstu
+ok 330 - awaria, zły format, przekroczony limit i brak zgody: tura bez modelu, bez trwałej blokady i bez wysłania tekstu
   ---
-  duration_ms: 27.683143
+  duration_ms: 28.020635
   type: 'test'
   ...
 # Subtest: do czytnika idzie tylko tekst wypowiedzi: bez nazwy konta, bez danych treningowych
-ok 323 - do czytnika idzie tylko tekst wypowiedzi: bez nazwy konta, bez danych treningowych
+ok 331 - do czytnika idzie tylko tekst wypowiedzi: bez nazwy konta, bez danych treningowych
   ---
-  duration_ms: 4.327757
+  duration_ms: 3.65531
   type: 'test'
   ...
 # Subtest: kalkulator Cloud II z zamrożonego wydania: liczby bez modelu, zwykła rozmowa bez zmian, ochrona przed liczbami
-ok 324 - kalkulator Cloud II z zamrożonego wydania: liczby bez modelu, zwykła rozmowa bez zmian, ochrona przed liczbami
+ok 332 - kalkulator Cloud II z zamrożonego wydania: liczby bez modelu, zwykła rozmowa bez zmian, ochrona przed liczbami
   ---
-  duration_ms: 52.785011
+  duration_ms: 48.377463
   type: 'test'
   ...
 # Subtest: zmiana konta: przerwanie idzie do starego konta, wynik jego tury jest nieważny, nowe konto nie jest przerywane; także A→B→A
-ok 325 - zmiana konta: przerwanie idzie do starego konta, wynik jego tury jest nieważny, nowe konto nie jest przerywane; także A→B→A
+ok 333 - zmiana konta: przerwanie idzie do starego konta, wynik jego tury jest nieważny, nowe konto nie jest przerywane; także A→B→A
   ---
-  duration_ms: 9.45765
+  duration_ms: 5.138874
   type: 'test'
   ...
 # Subtest: cofnięcie zgody i usunięcie rozmowy unieważniają turę w drodze i gotową odpowiedź przed pokazaniem; przerwanie odpowiedzi nie unieważnia następnej tury
-ok 326 - cofnięcie zgody i usunięcie rozmowy unieważniają turę w drodze i gotową odpowiedź przed pokazaniem; przerwanie odpowiedzi nie unieważnia następnej tury
+ok 334 - cofnięcie zgody i usunięcie rozmowy unieważniają turę w drodze i gotową odpowiedź przed pokazaniem; przerwanie odpowiedzi nie unieważnia następnej tury
   ---
-  duration_ms: 1.416231
+  duration_ms: 1.739393
   type: 'test'
   ...
 # Subtest: utrata sieci: STOP lokalny jest jawnie niepotwierdzony, tura w drodze przepada, a po powrocie sieci STOP idzie do serwera przed czymkolwiek innym
-ok 327 - utrata sieci: STOP lokalny jest jawnie niepotwierdzony, tura w drodze przepada, a po powrocie sieci STOP idzie do serwera przed czymkolwiek innym
+ok 335 - utrata sieci: STOP lokalny jest jawnie niepotwierdzony, tura w drodze przepada, a po powrocie sieci STOP idzie do serwera przed czymkolwiek innym
   ---
-  duration_ms: 2.75946
+  duration_ms: 2.59316
   type: 'test'
   ...
 # Subtest: potwierdzenie doręczenia: pytanie prosi o nie, przyjęta odpowiedź jest potwierdzana od razu, unieważniona nigdy
-ok 328 - potwierdzenie doręczenia: pytanie prosi o nie, przyjęta odpowiedź jest potwierdzana od razu, unieważniona nigdy
+ok 336 - potwierdzenie doręczenia: pytanie prosi o nie, przyjęta odpowiedź jest potwierdzana od razu, unieważniona nigdy
   ---
-  duration_ms: 18.708583
+  duration_ms: 16.167122
   type: 'test'
   ...
 # Subtest: polecenia głosowe są rozdzielone: przestań mówić, zakończ rozmowę, zatrzymaj trening
-ok 329 - polecenia głosowe są rozdzielone: przestań mówić, zakończ rozmowę, zatrzymaj trening
+ok 337 - polecenia głosowe są rozdzielone: przestań mówić, zakończ rozmowę, zatrzymaj trening
   ---
-  duration_ms: 2.104152
+  duration_ms: 1.821004
   type: 'test'
   ...
 # Subtest: koniec wypowiedzi: krótka odpowiedź szybko, wahanie, poprawka i urywane mówienie dłużej, zawsze w granicach
-ok 330 - koniec wypowiedzi: krótka odpowiedź szybko, wahanie, poprawka i urywane mówienie dłużej, zawsze w granicach
+ok 338 - koniec wypowiedzi: krótka odpowiedź szybko, wahanie, poprawka i urywane mówienie dłużej, zawsze w granicach
   ---
-  duration_ms: 1.326975
+  duration_ms: 1.293861
   type: 'test'
   ...
 # Subtest: 30 minut i ponad 100 tur w jednej sesji: jedno wysłanie na wypowiedź, mikrofon nigdy razem z lektorem
-ok 331 - 30 minut i ponad 100 tur w jednej sesji: jedno wysłanie na wypowiedź, mikrofon nigdy razem z lektorem
+ok 339 - 30 minut i ponad 100 tur w jednej sesji: jedno wysłanie na wypowiedź, mikrofon nigdy razem z lektorem
   ---
-  duration_ms: 12021.552186
+  duration_ms: 12317.831157
   type: 'test'
   ...
 # symulacja: 104 wypowiedzi w 30.6 min wirtualnych, wysłane 104, wywołania modelu 104, mikrofon razem z lektorem 0, echo 0
 # Subtest: wahanie i krótka pauza nie wysyłają pytania przed końcem wypowiedzi
-ok 332 - wahanie i krótka pauza nie wysyłają pytania przed końcem wypowiedzi
+ok 340 - wahanie i krótka pauza nie wysyłają pytania przed końcem wypowiedzi
   ---
-  duration_ms: 21.995143
+  duration_ms: 22.880552
   type: 'test'
   ...
 # Subtest: cisza i hałas: pomruki i szum nie idą do modelu, po dłuższej ciszy ostrzeżenie, potem mikrofon zwolniony
-ok 333 - cisza i hałas: pomruki i szum nie idą do modelu, po dłuższej ciszy ostrzeżenie, potem mikrofon zwolniony
+ok 341 - cisza i hałas: pomruki i szum nie idą do modelu, po dłuższej ciszy ostrzeżenie, potem mikrofon zwolniony
   ---
-  duration_ms: 85.373835
+  duration_ms: 88.848276
   type: 'test'
   ...
 # Subtest: niepewny zapis: Wiesław dopytuje zamiast zgadywać, a po trzech razach wstrzymuje rozmowę
-ok 334 - niepewny zapis: Wiesław dopytuje zamiast zgadywać, a po trzech razach wstrzymuje rozmowę
+ok 342 - niepewny zapis: Wiesław dopytuje zamiast zgadywać, a po trzech razach wstrzymuje rozmowę
   ---
-  duration_ms: 328.754847
+  duration_ms: 330.727828
   type: 'test'
   ...
 # Subtest: przerywanie: ręczne w trakcie odpowiedzi, potem polecenia „jeszcze raz”, „mów krócej”, „pokaż na ekranie” bez modelu
-ok 335 - przerywanie: ręczne w trakcie odpowiedzi, potem polecenia „jeszcze raz”, „mów krócej”, „pokaż na ekranie” bez modelu
+ok 343 - przerywanie: ręczne w trakcie odpowiedzi, potem polecenia „jeszcze raz”, „mów krócej”, „pokaż na ekranie” bez modelu
   ---
-  duration_ms: 309.176546
+  duration_ms: 322.553902
   type: 'test'
   ...
 # Subtest: przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie przerywa i nie wraca jako pytanie
-ok 336 - przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie przerywa i nie wraca jako pytanie
+ok 344 - przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie przerywa i nie wraca jako pytanie
   ---
-  duration_ms: 40.44447
+  duration_ms: 45.7408
   type: 'test'
   ...
 # Subtest: utrata internetu: komunikat lokalny, potem mikrofon zamknięty; po powrocie sieci nic nie rusza samo, kliknięcie wznawia
-ok 337 - utrata internetu: komunikat lokalny, potem mikrofon zamknięty; po powrocie sieci nic nie rusza samo, kliknięcie wznawia
+ok 345 - utrata internetu: komunikat lokalny, potem mikrofon zamknięty; po powrocie sieci nic nie rusza samo, kliknięcie wznawia
   ---
-  duration_ms: 184.770105
+  duration_ms: 189.743518
   type: 'test'
   ...
 # Subtest: odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny
-ok 338 - odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny
+ok 346 - odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny
   ---
-  duration_ms: 71.951915
+  duration_ms: 76.355139
   type: 'test'
   ...
 # Subtest: brak lektora: odpowiedź zostaje na ekranie, a rozmowa wraca do słuchania
-ok 339 - brak lektora: odpowiedź zostaje na ekranie, a rozmowa wraca do słuchania
+ok 347 - brak lektora: odpowiedź zostaje na ekranie, a rozmowa wraca do słuchania
   ---
-  duration_ms: 94.710294
+  duration_ms: 97.700068
   type: 'test'
   ...
 # Subtest: spóźniona odpowiedź API: po limicie komunikat lokalny, późna odpowiedź przepada i nie jest czytana
-ok 340 - spóźniona odpowiedź API: po limicie komunikat lokalny, późna odpowiedź przepada i nie jest czytana
+ok 348 - spóźniona odpowiedź API: po limicie komunikat lokalny, późna odpowiedź przepada i nie jest czytana
   ---
-  duration_ms: 29.661918
+  duration_ms: 30.00143
   type: 'test'
   ...
 # Subtest: podwójne kliknięcie to jedno kliknięcie; drugie świadome kliknięcie kończy i zwalnia mikrofon
-ok 341 - podwójne kliknięcie to jedno kliknięcie; drugie świadome kliknięcie kończy i zwalnia mikrofon
+ok 349 - podwójne kliknięcie to jedno kliknięcie; drugie świadome kliknięcie kończy i zwalnia mikrofon
   ---
-  duration_ms: 21.14633
+  duration_ms: 22.860659
   type: 'test'
   ...
 # Subtest: zamknięcie i ponowne otwarcie: nowa sesja działa, stara odpowiedź nie wraca
-ok 342 - zamknięcie i ponowne otwarcie: nowa sesja działa, stara odpowiedź nie wraca
+ok 350 - zamknięcie i ponowne otwarcie: nowa sesja działa, stara odpowiedź nie wraca
   ---
-  duration_ms: 159.797959
+  duration_ms: 164.403393
   type: 'test'
   ...
 # Subtest: zmiana konta: sesja Filipa kończy się, Kasia nie dostaje jego odpowiedzi ani wątku
-ok 343 - zmiana konta: sesja Filipa kończy się, Kasia nie dostaje jego odpowiedzi ani wątku
+ok 351 - zmiana konta: sesja Filipa kończy się, Kasia nie dostaje jego odpowiedzi ani wątku
   ---
-  duration_ms: 22.911003
+  duration_ms: 22.615435
   type: 'test'
   ...
 # Subtest: alarm podczas rozmowy: komunikat ochrony wypowiedziany, rozmowa staje, nic się samo nie wznawia
-ok 344 - alarm podczas rozmowy: komunikat ochrony wypowiedziany, rozmowa staje, nic się samo nie wznawia
+ok 352 - alarm podczas rozmowy: komunikat ochrony wypowiedziany, rozmowa staje, nic się samo nie wznawia
   ---
-  duration_ms: 1055.774828
+  duration_ms: 1094.612168
   type: 'test'
   ...
 # Subtest: zaprzeczenia w rozmowie: stan sterownika zawsze zgodny ze stanem ochrony pokoju
-ok 345 - zaprzeczenia w rozmowie: stan sterownika zawsze zgodny ze stanem ochrony pokoju
+ok 353 - zaprzeczenia w rozmowie: stan sterownika zawsze zgodny ze stanem ochrony pokoju
   ---
-  duration_ms: 742.281423
+  duration_ms: 768.734264
   type: 'test'
   ...
 # Subtest: STOP: podczas czekania na model, w trakcie mowy, z niedokończonego zapisu i z przycisku poza sesją. Żaden nie ginie
-ok 346 - STOP: podczas czekania na model, w trakcie mowy, z niedokończonego zapisu i z przycisku poza sesją. Żaden nie ginie
+ok 354 - STOP: podczas czekania na model, w trakcie mowy, z niedokończonego zapisu i z przycisku poza sesją. Żaden nie ginie
   ---
-  duration_ms: 1192.348074
+  duration_ms: 1220.311721
   type: 'test'
   ...
 # Subtest: zakończenie rozmowy głosem i limit sesji zwalniają mikrofon
-ok 347 - zakończenie rozmowy głosem i limit sesji zwalniają mikrofon
+ok 355 - zakończenie rozmowy głosem i limit sesji zwalniają mikrofon
   ---
-  duration_ms: 152.95141
+  duration_ms: 156.884457
   type: 'test'
   ...
 # Subtest: milczenie jest odpowiedzią: lektor nic nie czyta, sterownik od razu słucha dalej, a zapis niesie diagnostykę
-ok 348 - milczenie jest odpowiedzią: lektor nic nie czyta, sterownik od razu słucha dalej, a zapis niesie diagnostykę
+ok 356 - milczenie jest odpowiedzią: lektor nic nie czyta, sterownik od razu słucha dalej, a zapis niesie diagnostykę
   ---
-  duration_ms: 11.293775
+  duration_ms: 13.083636
   type: 'test'
   ...
 # Subtest: ZG-01: tura unieważniona poza sterownikiem (stale) wstrzymuje rozmowę; po limicie odpowiedzi nie ma komunikatu ani nowego startu mikrofonu
-ok 349 - ZG-01: tura unieważniona poza sterownikiem (stale) wstrzymuje rozmowę; po limicie odpowiedzi nie ma komunikatu ani nowego startu mikrofonu
+ok 357 - ZG-01: tura unieważniona poza sterownikiem (stale) wstrzymuje rozmowę; po limicie odpowiedzi nie ma komunikatu ani nowego startu mikrofonu
   ---
-  duration_ms: 12.501264
+  duration_ms: 12.490366
   type: 'test'
   ...
 # Subtest: uniewaznij: cofnięcie zgody w trakcie czekania zamyka mikrofon od razu, spóźniona odpowiedź nie jest pokazana ani czytana, nic nie wznawia się samo
-ok 350 - uniewaznij: cofnięcie zgody w trakcie czekania zamyka mikrofon od razu, spóźniona odpowiedź nie jest pokazana ani czytana, nic nie wznawia się samo
+ok 358 - uniewaznij: cofnięcie zgody w trakcie czekania zamyka mikrofon od razu, spóźniona odpowiedź nie jest pokazana ani czytana, nic nie wznawia się samo
   ---
-  duration_ms: 15.018546
+  duration_ms: 15.711169
   type: 'test'
   ...
 # Subtest: tryb „piszę i czytam”: odpowiedź tylko na ekranie, lektor milczy, przycisk rozmowy nie otwiera mikrofonu
-ok 351 - tryb „piszę i czytam”: odpowiedź tylko na ekranie, lektor milczy, przycisk rozmowy nie otwiera mikrofonu
+ok 359 - tryb „piszę i czytam”: odpowiedź tylko na ekranie, lektor milczy, przycisk rozmowy nie otwiera mikrofonu
   ---
-  duration_ms: 11.217216
+  duration_ms: 11.676489
   type: 'test'
   ...
 # Subtest: tryb „piszę, Wiesław odpowiada głosem”: odpowiedź jest czytana, mikrofon nie rusza ani w trakcie, ani po odczycie, ani po czasie
-ok 352 - tryb „piszę, Wiesław odpowiada głosem”: odpowiedź jest czytana, mikrofon nie rusza ani w trakcie, ani po odczycie, ani po czasie
+ok 360 - tryb „piszę, Wiesław odpowiada głosem”: odpowiedź jest czytana, mikrofon nie rusza ani w trakcie, ani po odczycie, ani po czasie
   ---
-  duration_ms: 21.986862
+  duration_ms: 25.389491
   type: 'test'
   ...
 # Subtest: tryb „rozmawiam swobodnie”: wiadomość wpisana poza sesją dostaje odpowiedź głosem i nie zaczyna sesji; w sesji działa jak dotąd
-ok 353 - tryb „rozmawiam swobodnie”: wiadomość wpisana poza sesją dostaje odpowiedź głosem i nie zaczyna sesji; w sesji działa jak dotąd
+ok 361 - tryb „rozmawiam swobodnie”: wiadomość wpisana poza sesją dostaje odpowiedź głosem i nie zaczyna sesji; w sesji działa jak dotąd
   ---
-  duration_ms: 26.526664
+  duration_ms: 24.750559
   type: 'test'
   ...
 # Subtest: odczyt wiadomości wpisanej można przerwać, a STOP, nowa wiadomość, zakończenie i zmiana trybu uciszają go od razu
-ok 354 - odczyt wiadomości wpisanej można przerwać, a STOP, nowa wiadomość, zakończenie i zmiana trybu uciszają go od razu
+ok 362 - odczyt wiadomości wpisanej można przerwać, a STOP, nowa wiadomość, zakończenie i zmiana trybu uciszają go od razu
   ---
-  duration_ms: 48.886973
+  duration_ms: 52.975205
   type: 'test'
   ...
 # Subtest: spóźniona odpowiedź na wiadomość wpisaną nie jest czytana po STOP ani po unieważnieniu
-ok 355 - spóźniona odpowiedź na wiadomość wpisaną nie jest czytana po STOP ani po unieważnieniu
+ok 363 - spóźniona odpowiedź na wiadomość wpisaną nie jest czytana po STOP ani po unieważnieniu
   ---
-  duration_ms: 12.148781
+  duration_ms: 10.84371
   type: 'test'
   ...
 # Subtest: zmiana trybu w trakcie sesji głosowej kończy sesję i mikrofon sam nie wraca
-ok 356 - zmiana trybu w trakcie sesji głosowej kończy sesję i mikrofon sam nie wraca
+ok 364 - zmiana trybu w trakcie sesji głosowej kończy sesję i mikrofon sam nie wraca
   ---
-  duration_ms: 4.227062
+  duration_ms: 4.442147
   type: 'test'
   ...
 # Subtest: po zakończeniu, STOP i wstrzymaniu sesji żadne spóźnione zdarzenie ani zegar nie otwiera mikrofonu
-ok 357 - po zakończeniu, STOP i wstrzymaniu sesji żadne spóźnione zdarzenie ani zegar nie otwiera mikrofonu
+ok 365 - po zakończeniu, STOP i wstrzymaniu sesji żadne spóźnione zdarzenie ani zegar nie otwiera mikrofonu
   ---
-  duration_ms: 33.674099
+  duration_ms: 35.882039
   type: 'test'
   ...
 # Subtest: test lektora: bez mikrofonu, z czasem do pierwszego dźwięku i do końca; brak głosu, błąd, brak zdarzeń i trwająca sesja są nazwane
-ok 358 - test lektora: bez mikrofonu, z czasem do pierwszego dźwięku i do końca; brak głosu, błąd, brak zdarzeń i trwająca sesja są nazwane
+ok 366 - test lektora: bez mikrofonu, z czasem do pierwszego dźwięku i do końca; brak głosu, błąd, brak zdarzeń i trwająca sesja są nazwane
   ---
-  duration_ms: 17.442916
+  duration_ms: 18.564619
   type: 'test'
   ...
 # Subtest: dziennik mowy: początek, koniec i błędy rozpoznawania oraz syntezy w sesji; bez treści wypowiedzi
-ok 359 - dziennik mowy: początek, koniec i błędy rozpoznawania oraz syntezy w sesji; bez treści wypowiedzi
+ok 367 - dziennik mowy: początek, koniec i błędy rozpoznawania oraz syntezy w sesji; bez treści wypowiedzi
   ---
-  duration_ms: 32.612378
+  duration_ms: 35.012571
   type: 'test'
   ...
 # Subtest: dwie karty: mikrofon trzyma jedna; druga dostaje odmowę i może pisać; po zakończeniu pierwszej druga może zacząć
-ok 360 - dwie karty: mikrofon trzyma jedna; druga dostaje odmowę i może pisać; po zakończeniu pierwszej druga może zacząć
+ok 368 - dwie karty: mikrofon trzyma jedna; druga dostaje odmowę i może pisać; po zakończeniu pierwszej druga może zacząć
   ---
-  duration_ms: 55.980792
+  duration_ms: 57.607096
   type: 'test'
   ...
 # Subtest: wielokrotny STOP: każde kliknięcie ucisza od razu, do serwera idzie jedno żądanie naraz i jest jeden komunikat; kolejny STOP po odpowiedzi działa znowu
-ok 361 - wielokrotny STOP: każde kliknięcie ucisza od razu, do serwera idzie jedno żądanie naraz i jest jeden komunikat; kolejny STOP po odpowiedzi działa znowu
+ok 369 - wielokrotny STOP: każde kliknięcie ucisza od razu, do serwera idzie jedno żądanie naraz i jest jeden komunikat; kolejny STOP po odpowiedzi działa znowu
   ---
-  duration_ms: 104.726025
+  duration_ms: 105.207462
   type: 'test'
   ...
 # Subtest: tryby pisane nie otwierają mikrofonu przy żadnej kolejności działań (1500 losowych kroków na tryb)
-ok 362 - tryby pisane nie otwierają mikrofonu przy żadnej kolejności działań (1500 losowych kroków na tryb)
+ok 370 - tryby pisane nie otwierają mikrofonu przy żadnej kolejności działań (1500 losowych kroków na tryb)
   ---
-  duration_ms: 8088.737589
+  duration_ms: 8230.251334
   type: 'test'
   ...
 # node:internal/modules/package_json_reader:314
@@ -2213,9 +2261,9 @@ ok 362 - tryby pisane nie otwierają mikrofonu przy żadnej kolejności działa�
 # }
 # Node.js v22.24.0
 # Subtest: pakiet-1.4.4/objawy.test.mjs
-not ok 31 - pakiet-1.4.4/objawy.test.mjs
+not ok 32 - pakiet-1.4.4/objawy.test.mjs
   ---
-  duration_ms: 34.422701
+  duration_ms: 60.254486
   type: 'test'
   location: '/home/user/biegamy/wieslaw-lab/pakiet-1.4.4/objawy.test.mjs:1:1'
   failureType: 'testCodeFailure'
@@ -2242,9 +2290,9 @@ not ok 31 - pakiet-1.4.4/objawy.test.mjs
 # }
 # Node.js v22.24.0
 # Subtest: pakiet-1.4.4/porownanie.test.mjs
-not ok 32 - pakiet-1.4.4/porownanie.test.mjs
+not ok 33 - pakiet-1.4.4/porownanie.test.mjs
   ---
-  duration_ms: 32.768855
+  duration_ms: 34.722516
   type: 'test'
   location: '/home/user/biegamy/wieslaw-lab/pakiet-1.4.4/porownanie.test.mjs:1:1'
   failureType: 'testCodeFailure'
@@ -2271,9 +2319,9 @@ not ok 32 - pakiet-1.4.4/porownanie.test.mjs
 # }
 # Node.js v22.24.0
 # Subtest: pakiet-1.4.4/zapisy.test.mjs
-not ok 33 - pakiet-1.4.4/zapisy.test.mjs
+not ok 34 - pakiet-1.4.4/zapisy.test.mjs
   ---
-  duration_ms: 30.287694
+  duration_ms: 36.969305
   type: 'test'
   location: '/home/user/biegamy/wieslaw-lab/pakiet-1.4.4/zapisy.test.mjs:1:1'
   failureType: 'testCodeFailure'
@@ -2300,9 +2348,9 @@ not ok 33 - pakiet-1.4.4/zapisy.test.mjs
 # }
 # Node.js v22.24.0
 # Subtest: pakiet-1.4.4/zaprzeczenia.test.mjs
-not ok 34 - pakiet-1.4.4/zaprzeczenia.test.mjs
+not ok 35 - pakiet-1.4.4/zaprzeczenia.test.mjs
   ---
-  duration_ms: 33.27124
+  duration_ms: 34.338259
   type: 'test'
   location: '/home/user/biegamy/wieslaw-lab/pakiet-1.4.4/zaprzeczenia.test.mjs:1:1'
   failureType: 'testCodeFailure'
@@ -2312,101 +2360,365 @@ not ok 34 - pakiet-1.4.4/zaprzeczenia.test.mjs
   code: 'ERR_TEST_FAILURE'
   ...
 # Subtest: trzy miesiące rozmów (dluga): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
-ok 367 - trzy miesiące rozmów (dluga): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
+ok 375 - trzy miesiące rozmów (dluga): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
   ---
-  duration_ms: 1850.133949
+  duration_ms: 2209.131212
   type: 'test'
   ...
 # Subtest: trzy miesiące rozmów (oszczedna): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
-ok 368 - trzy miesiące rozmów (oszczedna): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
+ok 376 - trzy miesiące rozmów (oszczedna): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
   ---
-  duration_ms: 1577.281525
+  duration_ms: 1942.561635
   type: 'test'
   ...
 # Subtest: trzy miesiące rozmów (krotka): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
-ok 369 - trzy miesiące rozmów (krotka): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
+ok 377 - trzy miesiące rozmów (krotka): fakty polecone wprost, poprawki i zmiana zdania wracają po restartach; wpisy wywnioskowane wygasają po 90 dniach; konta się nie mieszają
   ---
-  duration_ms: 1387.316979
+  duration_ms: 1823.343821
   type: 'test'
   ...
 # Subtest: zgody w długiej rozmowie: wyłączony kontekst zatrzymuje wspomnienia od następnej tury, wpis powiedziany bez zgody na model zostaje lokalny przez miesiące i restarty, a cofnięta zgoda sportowa zasłania wcześniejszą odpowiedź One
-ok 370 - zgody w długiej rozmowie: wyłączony kontekst zatrzymuje wspomnienia od następnej tury, wpis powiedziany bez zgody na model zostaje lokalny przez miesiące i restarty, a cofnięta zgoda sportowa zasłania wcześniejszą odpowiedź One
+ok 378 - zgody w długiej rozmowie: wyłączony kontekst zatrzymuje wspomnienia od następnej tury, wpis powiedziany bez zgody na model zostaje lokalny przez miesiące i restarty, a cofnięta zgoda sportowa zasłania wcześniejszą odpowiedź One
   ---
-  duration_ms: 161.812729
+  duration_ms: 160.890009
   type: 'test'
   ...
 # Subtest: otwarta sprawa po terminie: Wiesław może raz zapytać, jak poszło, i nie wraca do tego w każdej kolejnej rozmowie
-ok 371 - otwarta sprawa po terminie: Wiesław może raz zapytać, jak poszło, i nie wraca do tego w każdej kolejnej rozmowie
+ok 379 - otwarta sprawa po terminie: Wiesław może raz zapytać, jak poszło, i nie wraca do tego w każdej kolejnej rozmowie
   ---
-  duration_ms: 266.067949
+  duration_ms: 322.70745
+  type: 'test'
+  ...
+# Subtest: 365 dni znajomości (dluga): zatwierdzone fakty trwają, zmiany zastępują stare wersje, sprzeczność nie wskrzesza odwołanego, zapomniane nie wraca, zgody działają wstecz, alarm zdejmuje tylko przycisk
+ok 380 - 365 dni znajomości (dluga): zatwierdzone fakty trwają, zmiany zastępują stare wersje, sprzeczność nie wskrzesza odwołanego, zapomniane nie wraca, zgody działają wstecz, alarm zdejmuje tylko przycisk
+  ---
+  duration_ms: 1391.601022
+  type: 'test'
+  ...
+# Subtest: 365 dni znajomości (zwiezla): zatwierdzone fakty trwają, zmiany zastępują stare wersje, sprzeczność nie wskrzesza odwołanego, zapomniane nie wraca, zgody działają wstecz, alarm zdejmuje tylko przycisk
+ok 381 - 365 dni znajomości (zwiezla): zatwierdzone fakty trwają, zmiany zastępują stare wersje, sprzeczność nie wskrzesza odwołanego, zapomniane nie wraca, zgody działają wstecz, alarm zdejmuje tylko przycisk
+  ---
+  duration_ms: 891.419458
+  type: 'test'
+  ...
+# Subtest: RC XXVI 01/30 • wczoraj • Ile przebiegłem wczoraj?
+ok 382 - RC XXVI 01/30 • wczoraj • Ile przebiegłem wczoraj?
+  ---
+  duration_ms: 62.618429
+  type: 'test'
+  ...
+# Subtest: RC XXVI 02/30 • wczoraj • Jak mi poszło wczoraj, ile wyszło kilometrów?
+ok 383 - RC XXVI 02/30 • wczoraj • Jak mi poszło wczoraj, ile wyszło kilometrów?
+  ---
+  duration_ms: 43.931814
+  type: 'test'
+  ...
+# Subtest: RC XXVI 03/30 • wczoraj • Ile kilometrów zrobiłem wczoraj?
+ok 384 - RC XXVI 03/30 • wczoraj • Ile kilometrów zrobiłem wczoraj?
+  ---
+  duration_ms: 50.727065
+  type: 'test'
+  ...
+# Subtest: RC XXVI 04/30 • wczoraj • Ile wczoraj nabiegałem?
+ok 385 - RC XXVI 04/30 • wczoraj • Ile wczoraj nabiegałem?
+  ---
+  duration_ms: 34.074504
+  type: 'test'
+  ...
+# Subtest: RC XXVI 05/30 • wczoraj • Ile przebiegłem wczoraj wieczorem?
+ok 386 - RC XXVI 05/30 • wczoraj • Ile przebiegłem wczoraj wieczorem?
+  ---
+  duration_ms: 37.622527
+  type: 'test'
+  ...
+# Subtest: RC XXVI 06/30 • sezon • Ile przebiegłem w zeszłym sezonie?
+ok 387 - RC XXVI 06/30 • sezon • Ile przebiegłem w zeszłym sezonie?
+  ---
+  duration_ms: 31.403824
+  type: 'test'
+  ...
+# Subtest: RC XXVI 07/30 • sezon • Ile kilometrów wyszło w poprzednim sezonie?
+ok 388 - RC XXVI 07/30 • sezon • Ile kilometrów wyszło w poprzednim sezonie?
+  ---
+  duration_ms: 27.167781
+  type: 'test'
+  ...
+# Subtest: RC XXVI 08/30 • sezon • Ile przebiegłem w zeszłym roku?
+ok 389 - RC XXVI 08/30 • sezon • Ile przebiegłem w zeszłym roku?
+  ---
+  duration_ms: 24.391725
+  type: 'test'
+  ...
+# Subtest: RC XXVI 09/30 • sezon • Ile nabiegałem w ubiegłym roku?
+ok 390 - RC XXVI 09/30 • sezon • Ile nabiegałem w ubiegłym roku?
+  ---
+  duration_ms: 30.701884
+  type: 'test'
+  ...
+# Subtest: RC XXVI 10/30 • sezon • Ile przebiegłem w 2026?
+ok 391 - RC XXVI 10/30 • sezon • Ile przebiegłem w 2026?
+  ---
+  duration_ms: 31.979003
+  type: 'test'
+  ...
+# Subtest: RC XXVI 11/30 • cel • maraton w Poznaniu
+ok 392 - RC XXVI 11/30 • cel • maraton w Poznaniu
+  ---
+  duration_ms: 111.66464
+  type: 'test'
+  ...
+# Subtest: RC XXVI 12/30 • cel • dycha w Toruniu
+ok 393 - RC XXVI 12/30 • cel • dycha w Toruniu
+  ---
+  duration_ms: 102.121577
+  type: 'test'
+  ...
+# Subtest: RC XXVI 13/30 • cel • bieg górski w Szczawnicy
+ok 394 - RC XXVI 13/30 • cel • bieg górski w Szczawnicy
+  ---
+  duration_ms: 90.57226
+  type: 'test'
+  ...
+# Subtest: RC XXVI 14/30 • cel • półmaraton w Wiązownie
+ok 395 - RC XXVI 14/30 • cel • półmaraton w Wiązownie
+  ---
+  duration_ms: 99.981044
+  type: 'test'
+  ...
+# Subtest: RC XXVI 15/30 • cel • maraton w Łodzi
+ok 396 - RC XXVI 15/30 • cel • maraton w Łodzi
+  ---
+  duration_ms: 103.031886
+  type: 'test'
+  ...
+# Subtest: RC XXVI 16/30 • rekord • Nie, mój rekord na 10 km to 47:40.
+ok 397 - RC XXVI 16/30 • rekord • Nie, mój rekord na 10 km to 47:40.
+  ---
+  duration_ms: 29.952364
+  type: 'test'
+  ...
+# Subtest: RC XXVI 17/30 • rekord • Pomyłka, rekord na 5 km mam 22:10.
+ok 398 - RC XXVI 17/30 • rekord • Pomyłka, rekord na 5 km mam 22:10.
+  ---
+  duration_ms: 34.57113
+  type: 'test'
+  ...
+# Subtest: RC XXVI 18/30 • rekord • Popraw mi rekord na 10 km na 47:59.
+ok 399 - RC XXVI 18/30 • rekord • Popraw mi rekord na 10 km na 47:59.
+  ---
+  duration_ms: 25.191357
+  type: 'test'
+  ...
+# Subtest: RC XXVI 19/30 • rekord • Mój rekord na półmaraton jest błędny, powinno być 1:45:00.
+ok 400 - RC XXVI 19/30 • rekord • Mój rekord na półmaraton jest błędny, powinno być 1:45:00.
+  ---
+  duration_ms: 33.541312
+  type: 'test'
+  ...
+# Subtest: RC XXVI 20/30 • rekord • Tak naprawdę rekord na 10 km to 46:30.
+ok 401 - RC XXVI 20/30 • rekord • Tak naprawdę rekord na 10 km to 46:30.
+  ---
+  duration_ms: 32.129435
+  type: 'test'
+  ...
+# Subtest: RC XXVI 21/30 • zapomnij • mój pies wabi się Korek
+ok 402 - RC XXVI 21/30 • zapomnij • mój pies wabi się Korek
+  ---
+  duration_ms: 101.227334
+  type: 'test'
+  ...
+# Subtest: RC XXVI 22/30 • zapomnij • pracuję w drukarni Atrament
+ok 403 - RC XXVI 22/30 • zapomnij • pracuję w drukarni Atrament
+  ---
+  duration_ms: 95.528101
+  type: 'test'
+  ...
+# Subtest: RC XXVI 23/30 • zapomnij • zbieram stare mapy
+ok 404 - RC XXVI 23/30 • zapomnij • zbieram stare mapy
+  ---
+  duration_ms: 113.728634
+  type: 'test'
+  ...
+# Subtest: RC XXVI 24/30 • zapomnij • mój rower nazywa się Szafran
+ok 405 - RC XXVI 24/30 • zapomnij • mój rower nazywa się Szafran
+  ---
+  duration_ms: 106.749096
+  type: 'test'
+  ...
+# Subtest: RC XXVI 25/30 • zapomnij • lubię herbatę Sencha
+ok 406 - RC XXVI 25/30 • zapomnij • lubię herbatę Sencha
+  ---
+  duration_ms: 105.817829
+  type: 'test'
+  ...
+# Subtest: RC XXVI 26/30 • zgoda • sport
+ok 407 - RC XXVI 26/30 • zgoda • sport
+  ---
+  duration_ms: 79.623949
+  type: 'test'
+  ...
+# Subtest: RC XXVI 27/30 • zgoda • kontekst
+ok 408 - RC XXVI 27/30 • zgoda • kontekst
+  ---
+  duration_ms: 64.402365
+  type: 'test'
+  ...
+# Subtest: RC XXVI 28/30 • zgoda • revoke
+ok 409 - RC XXVI 28/30 • zgoda • revoke
+  ---
+  duration_ms: 66.454163
+  type: 'test'
+  ...
+# Subtest: RC XXVI 29/30 • zgoda • sport-po-polnocy
+ok 410 - RC XXVI 29/30 • zgoda • sport-po-polnocy
+  ---
+  duration_ms: 90.598625
+  type: 'test'
+  ...
+# Subtest: RC XXVI 30/30 • zgoda • kontekst-po-polnocy
+ok 411 - RC XXVI 30/30 • zgoda • kontekst-po-polnocy
+  ---
+  duration_ms: 81.729603
   type: 'test'
   ...
 # Subtest: kopia Sports Brain 1.4.6 jest nietknięta (sha256 z MANIFEST.json) i nie ma w niej nic spoza wykazu
-ok 372 - kopia Sports Brain 1.4.6 jest nietknięta (sha256 z MANIFEST.json) i nie ma w niej nic spoza wykazu
+ok 412 - kopia Sports Brain 1.4.6 jest nietknięta (sha256 z MANIFEST.json) i nie ma w niej nic spoza wykazu
   ---
-  duration_ms: 2.657399
+  duration_ms: 2.183711
   type: 'test'
   ...
 # Subtest: dane konta mają kształt kontraktu i są osobne dla Filipa i Kasi; źródło nie jest zmieniane
-ok 373 - dane konta mają kształt kontraktu i są osobne dla Filipa i Kasi; źródło nie jest zmieniane
+ok 413 - dane konta mają kształt kontraktu i są osobne dla Filipa i Kasi; źródło nie jest zmieniane
   ---
-  duration_ms: 1.612004
+  duration_ms: 1.670684
   type: 'test'
   ...
 # Subtest: „Dlaczego akurat to?” po pytaniu o plan: bez zgody sportowej odpowiedź lokalna z samych zapisów Sports Brain i z granicą wiedzy; nic nie idzie do modelu
-ok 374 - „Dlaczego akurat to?” po pytaniu o plan: bez zgody sportowej odpowiedź lokalna z samych zapisów Sports Brain i z granicą wiedzy; nic nie idzie do modelu
+ok 414 - „Dlaczego akurat to?” po pytaniu o plan: bez zgody sportowej odpowiedź lokalna z samych zapisów Sports Brain i z granicą wiedzy; nic nie idzie do modelu
   ---
-  duration_ms: 225.431878
+  duration_ms: 232.181046
   type: 'test'
   ...
 # Subtest: „Dlaczego akurat to?” ze zgodami: model dostaje fakty Sports Brain; liczba spoza wyniku w odpowiedzi modelu jest odrzucana na rzecz zdania z zapisów
-ok 375 - „Dlaczego akurat to?” ze zgodami: model dostaje fakty Sports Brain; liczba spoza wyniku w odpowiedzi modelu jest odrzucana na rzecz zdania z zapisów
+ok 415 - „Dlaczego akurat to?” ze zgodami: model dostaje fakty Sports Brain; liczba spoza wyniku w odpowiedzi modelu jest odrzucana na rzecz zdania z zapisów
   ---
-  duration_ms: 55.487828
+  duration_ms: 55.218968
   type: 'test'
   ...
 # Subtest: „dlaczego” poza treningiem nie rusza Sports Brain; pytanie o wczoraj dostaje wykonanie; alarm ma pierwszeństwo
-ok 376 - „dlaczego” poza treningiem nie rusza Sports Brain; pytanie o wczoraj dostaje wykonanie; alarm ma pierwszeństwo
+ok 416 - „dlaczego” poza treningiem nie rusza Sports Brain; pytanie o wczoraj dostaje wykonanie; alarm ma pierwszeństwo
   ---
-  duration_ms: 84.397172
+  duration_ms: 96.445376
   type: 'test'
   ...
 # Subtest: port tekstowy z wątkiem: wariant „wolniej” wymaga liczby, korekta liczy od nowa, a zdania spoza liczenia nie są przechwytywane
-ok 377 - port tekstowy z wątkiem: wariant „wolniej” wymaga liczby, korekta liczy od nowa, a zdania spoza liczenia nie są przechwytywane
+ok 417 - port tekstowy z wątkiem: wariant „wolniej” wymaga liczby, korekta liczy od nowa, a zdania spoza liczenia nie są przechwytywane
   ---
-  duration_ms: 88.542247
+  duration_ms: 97.068792
+  type: 'test'
+  ...
+# Subtest: kopia Sports Brain II jest nietknięta (sha256 z MANIFEST.json) i nie ma w niej nic spoza wykazu
+ok 418 - kopia Sports Brain II jest nietknięta (sha256 z MANIFEST.json) i nie ma w niej nic spoza wykazu
+  ---
+  duration_ms: 2.690974
+  type: 'test'
+  ...
+# Subtest: rejestr obok rozmowy: obliczenie, wariant z pytaniem uzupełniającym, poprawka i odniesienie do ostatniego wyniku
+ok 419 - rejestr obok rozmowy: obliczenie, wariant z pytaniem uzupełniającym, poprawka i odniesienie do ostatniego wyniku
+  ---
+  duration_ms: 39.465918
+  type: 'test'
+  ...
+# Subtest: pytanie bez punktu odniesienia kończy się pytaniem, a nie zgadywaniem
+ok 420 - pytanie bez punktu odniesienia kończy się pytaniem, a nie zgadywaniem
+  ---
+  duration_ms: 2.00964
+  type: 'test'
+  ...
+# Subtest: odpowiedź głosem jest krótka i nie ma w niej liczby spoza wyniku
+ok 421 - odpowiedź głosem jest krótka i nie ma w niej liczby spoza wyniku
+  ---
+  duration_ms: 6.632137
+  type: 'test'
+  ...
+# Subtest: brak danych jest nazwany: plan bez autora nie jest planem trenera, start bez oznaczenia nie jest startem
+ok 422 - brak danych jest nazwany: plan bez autora nie jest planem trenera, start bez oznaczenia nie jest startem
+  ---
+  duration_ms: 1.875462
+  type: 'test'
+  ...
+# Subtest: stan wiedzy: co One ma, czego nie ma; bez liczb z dziennika
+ok 423 - stan wiedzy: co One ma, czego nie ma; bez liczb z dziennika
+  ---
+  duration_ms: 24.70627
+  type: 'test'
+  ...
+# Subtest: „dlaczego akurat to?” zostaje przy dotychczasowej drodze, a plan na jutro przy One
+ok 424 - „dlaczego akurat to?” zostaje przy dotychczasowej drodze, a plan na jutro przy One
+  ---
+  duration_ms: 13.364201
+  type: 'test'
+  ...
+# Subtest: narzędzia dla modelu: bez zgody sportowej tylko arytmetyka, bez zgody na model nic; wynik idzie jako pakiet przycięty do zgód
+ok 425 - narzędzia dla modelu: bez zgody sportowej tylko arytmetyka, bez zgody na model nic; wynik idzie jako pakiet przycięty do zgód
+  ---
+  duration_ms: 33.835548
+  type: 'test'
+  ...
+# Subtest: kontrola wysyłki: zapis liczby z obliczenia sportowego nie wychodzi bez aktualnej zgody; po jej nadaniu wychodzi
+ok 426 - kontrola wysyłki: zapis liczby z obliczenia sportowego nie wychodzi bez aktualnej zgody; po jej nadaniu wychodzi
+  ---
+  duration_ms: 2.117111
+  type: 'test'
+  ...
+# Subtest: filtr historii Cloud II: po cofnięciu zgody sportowej stare fragmenty sportowe nie wychodzą, nieoznaczone też nie
+ok 427 - filtr historii Cloud II: po cofnięciu zgody sportowej stare fragmenty sportowe nie wychodzą, nieoznaczone też nie
+  ---
+  duration_ms: 0.989639
+  type: 'test'
+  ...
+# Subtest: w pokoju: liczby i poprawki odpowiada Sports Brain II lokalnie, bez modelu; usunięcie rozmowy czyści rejestr
+ok 428 - w pokoju: liczby i poprawki odpowiada Sports Brain II lokalnie, bez modelu; usunięcie rozmowy czyści rejestr
+  ---
+  duration_ms: 185.575185
+  type: 'test'
+  ...
+# Subtest: w pokoju: liczba z dziennika przytoczona w pytaniu do modelu nie wychodzi bez zgody sportowej; ze zgodą wychodzi
+ok 429 - w pokoju: liczba z dziennika przytoczona w pytaniu do modelu nie wychodzi bez zgody sportowej; ze zgodą wychodzi
+  ---
+  duration_ms: 71.047412
   type: 'test'
   ...
 # Subtest: strona główna to widok Alive III bez zmian względem dostawy Astry II; widok techniczny i pamięć mają własne adresy; moduły głosu są wspólne
-ok 378 - strona główna to widok Alive III bez zmian względem dostawy Astry II; widok techniczny i pamięć mają własne adresy; moduły głosu są wspólne
+ok 430 - strona główna to widok Alive III bez zmian względem dostawy Astry II; widok techniczny i pamięć mają własne adresy; moduły głosu są wspólne
   ---
-  duration_ms: 44.58806
+  duration_ms: 60.963633
   type: 'test'
   ...
 # Subtest: symulator bez klucza: plan z One, „dlaczego” z zapisów Sports Brain, rachunek z kalkulatora, pamięć i ochrona; żadnego żywego modelu
-ok 379 - symulator bez klucza: plan z One, „dlaczego” z zapisów Sports Brain, rachunek z kalkulatora, pamięć i ochrona; żadnego żywego modelu
+ok 431 - symulator bez klucza: plan z One, „dlaczego” z zapisów Sports Brain, rachunek z kalkulatora, pamięć i ochrona; żadnego żywego modelu
   ---
-  duration_ms: 231.111943
+  duration_ms: 251.368724
   type: 'test'
   ...
 # Subtest: LIVE wyłącznie świadomie: bez zgody w środowisku albo bez klucza serwer nie wstaje; próba i zwykły start nie biorą żywego modelu nawet z kluczem; limity są stałe
-ok 380 - LIVE wyłącznie świadomie: bez zgody w środowisku albo bez klucza serwer nie wstaje; próba i zwykły start nie biorą żywego modelu nawet z kluczem; limity są stałe
+ok 432 - LIVE wyłącznie świadomie: bez zgody w środowisku albo bez klucza serwer nie wstaje; próba i zwykły start nie biorą żywego modelu nawet z kluczem; limity są stałe
   ---
-  duration_ms: 6.712851
+  duration_ms: 5.824153
   type: 'test'
   ...
 # Subtest: kopie zamrożonego One 1.4.5 są nietknięte i nie ma wśród nich nic spoza wykazu
-ok 381 - kopie zamrożonego One 1.4.5 są nietknięte i nie ma wśród nich nic spoza wykazu
+ok 433 - kopie zamrożonego One 1.4.5 są nietknięte i nie ma wśród nich nic spoza wykazu
   ---
-  duration_ms: 1.398435
+  duration_ms: 1.796828
   type: 'test'
   ...
-1..381
-# tests 381
+1..433
+# tests 433
 # suites 0
-# pass 376
+# pass 428
 # fail 5
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 24040.815
+# duration_ms 24959.834289
