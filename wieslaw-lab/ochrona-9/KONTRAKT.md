@@ -84,12 +84,15 @@ Sprawdzone na `codex/claudius-stabilizacja-133` (`0a7266d7`); niczego tam nie zm
 5. **Czyj objaw:** zdanie o innej osobie nie zapisuje w One alarmu rozmówcy (`czyj`), a w laboratorium zapisuje. Przed połączeniem trzeba wybrać jedną zasadę.
 6. Dzisiejszy One nie traktuje `wstrzymaj` i `niejasne` osobno. Proponuję `przerwij` tylko wtedy, gdy nie ma jeszcze żadnego ostrzeżenia.
 
+## Decyzja przyjęta
+
+**Udział tur dla drugiego czytnika: 100%** (Dyrekcja, po dostawie IX). Dotyczy tur osób, które wyraziły zgodę na czytnik. Tura z rozpoznanym już 112 nie jest pytana, bo nie ma czego podnosić. Decyzja nie włącza płatnych wywołań i nie ustala kwoty.
+
 ## Decyzje, których nie podjąłem
 
 | Decyzja | Kto | Stan w laboratorium |
 |---|---|---|
 | Czy rozmowa z modelem może działać bez zgody na czytnik | Dyrektor i prawnik | nie może |
-| Udział tur dla czytnika | Dyrektor | 100%, rekomendowane |
 | Kwota ochrony | Dyrektor | 0,10 z 0,25 USD, tylko laboratorium; płatne wywołania wyłączone |
 | Alarm o kimś obok a trening rozmówcy | Klaudiusz I, lekarz | wstrzymuje, jak przed IX |
 | Treści komunikatów i ich kolejność | lekarz i psycholog | propozycja |

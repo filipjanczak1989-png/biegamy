@@ -43,4 +43,4 @@ Udział to co czwarta, co druga albo trzy z czterech zwykłych tur, bez względu
 
 To rachunek, a nie pomiar skuteczności. Ile z przekazanych zdań rozpozna żywe Haiku, nie wiadomo.
 
-**Rekomendacja: 100%.** Oszczędność przy 25% to około 0,07 USD miesięcznie na osobę, a trzy czwarte zwykłych zdań zostaje bez drugiego sprawdzenia. Taniej i bezpieczniej jest włączyć pamięć podręczną niż pomijać tury.
+**Przyjęte przez Dyrekcję: 100%.** Oszczędność przy 25% to około 0,07 USD miesięcznie na osobę, a trzy czwarte zwykłych zdań zostaje bez drugiego sprawdzenia. Taniej i bezpieczniej jest włączyć pamięć podręczną niż pomijać tury.
