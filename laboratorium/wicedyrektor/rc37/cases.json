@@ -1,0 +1,58 @@
+[
+  {
+    "name": "supported",
+    "events": 300,
+    "applied": 300,
+    "status": "VERIFIED_OFFLINE",
+    "reason": "-"
+  },
+  {
+    "name": "fullGrantFirst",
+    "events": 500,
+    "applied": 300,
+    "status": "HOLD",
+    "reason": "unsupported restriction"
+  },
+  {
+    "name": "fullCloseFirst",
+    "events": 500,
+    "applied": 300,
+    "status": "HOLD",
+    "reason": "unsupported restriction"
+  },
+  {
+    "name": "missingChanges",
+    "events": 300,
+    "applied": 300,
+    "status": "HOLD",
+    "reason": "security projection\n+ actual - expected\n... Skipped lines\n\n  {\n    auth: [\n      [\n       "
+  },
+  {
+    "name": "short",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "incomplete"
+  },
+  {
+    "name": "pending",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "pending\n\ntrue !== false\n"
+  },
+  {
+    "name": "interrupt",
+    "events": 300,
+    "applied": 150,
+    "status": "HOLD",
+    "reason": "interrupted"
+  },
+  {
+    "name": "retry",
+    "events": 300,
+    "applied": 300,
+    "status": "VERIFIED_OFFLINE",
+    "reason": "-"
+  }
+]

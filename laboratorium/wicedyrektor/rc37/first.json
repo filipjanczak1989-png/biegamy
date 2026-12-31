@@ -1,0 +1,58 @@
+[
+  {
+    "name": "supported",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "Expected values to be strictly equal:"
+  },
+  {
+    "name": "fullGrantFirst",
+    "events": 500,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "Expected values to be strictly equal:"
+  },
+  {
+    "name": "fullCloseFirst",
+    "events": 500,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "Expected values to be strictly equal:"
+  },
+  {
+    "name": "missingChanges",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "Expected values to be strictly equal:"
+  },
+  {
+    "name": "short",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "incomplete"
+  },
+  {
+    "name": "pending",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "pending"
+  },
+  {
+    "name": "interrupt",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "Expected values to be strictly equal:"
+  },
+  {
+    "name": "retry",
+    "events": 300,
+    "applied": 0,
+    "status": "HOLD",
+    "reason": "Expected values to be strictly equal:"
+  }
+]
