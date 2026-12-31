@@ -171,3 +171,13 @@ Reguły ochrony zdrowotnej, kryteria RC XXI–XXIII i zestaw Astry III nie zosta
 | Baner i źródło liczb | „Sports Brain II Cloud II (249da528)” | „Sports Brain III Cloud II (91455b15)” | nowe źródło; test banera zaktualizowany |
 
 Reguły ochrony zdrowotnej, zestawy Astry III i zamrożone banki nie zostały zmienione.
+
+## WIESŁAW VII
+
+| Sprawa | Przed (VI) | Teraz | Powód |
+|---|---|---|---|
+| Alarm przy zajętej bazie | żył w procesie, po restarcie znikał | dziennik obok bazy, wraca po restarcie | luka typu J17-02 znaleziona w VI |
+| Wynik po cofnięciu i ponownej zgodzie | dawny wynik znów dostępny | trzeba policzyć od nowa | kontrakt Sports Brain IV; w teście mostu IV zmienione dwa oczekiwania, test mostu III bez zmian |
+| Baner i źródło liczb | „Sports Brain III Cloud II (91455b15)” | „Sports Brain IV Cloud II (d60effc8)” | nowe źródło; test banera zaktualizowany |
+
+Reguły rozpoznawania zdrowia w laboratorium i zestawy innych programistów nie zostały zmienione.
