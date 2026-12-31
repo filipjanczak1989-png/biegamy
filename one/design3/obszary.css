@@ -625,7 +625,7 @@ main.pf .pf-add .dr-tempo:empty{display:none}
  & main[data-ekran="Pomoc i bezpieczeństwo"] section[aria-label="Numery pomocy"]{
    padding:16px;border-radius:16px;background:var(--papier);color:var(--tekst);border-color:var(--ds-pop)}
  & section[aria-label="Numery pomocy"] a[href^="tel:"]{display:flex;align-items:center;justify-content:center;flex:1 1 152px;padding:12px;min-height:48px}
- & section[aria-label="Numery pomocy"] a[href="tel:112"]{background:#ff803f;color:#15100b;font-weight:800}
+ & section[aria-label="Numery pomocy"] a[href="tel:112"]{background:#ff803f;color:#15100b!important;font-weight:800}
 }
 @media(min-width:1000px){
  :root body main.pf .pf-screen .pf-grid:has(>.pf-side>.pf-week:only-child):has(>.pf-last:not(:empty)){
@@ -663,4 +663,15 @@ main.pf .pf-add .dr-tempo:empty{display:none}
 }
 @media(prefers-reduced-motion:reduce){
  :root body main.pf :is(button,summary,dialog,.pf-hero,.pf-screen){transition:none;animation:none;scroll-behavior:auto}
+}
+@media(max-width:540px){
+ :root body:has(main.pf)>header:has(.pf-account:not([open])){container:ob-head / inline-size}
+ @container ob-head (width < 18rem){
+   :root body:has(main.pf)>header:has(.pf-account:not([open])){
+     &>span{grid-area:1/3/2/5;min-width:0;line-height:1.15;text-align:center}
+     &>nav{grid-area:2/1/3/3;width:100%;min-width:0}
+     &>nav details{min-width:0;max-width:100%}
+     &>a{grid-area:2/3/3/5;max-width:none}
+   }
+ }
 }
