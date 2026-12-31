@@ -1,0 +1,21 @@
+Chromium 156.0.8078.79
+profiles 50
+profiles 100
+profiles 150
+profiles 200
+profiles 250
+profiles 300
+profiles 350
+profiles 400
+profiles 450
+profiles 500
+profiles 550
+✔ phones (150623.701071ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150628.558561

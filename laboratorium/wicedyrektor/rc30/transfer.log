@@ -1,0 +1,30 @@
+logout, expiry, fresh login, former coach, next coach 50 plans 0
+✔ change (8104.244325ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8108.906504
+{ runs: 550, plans: 450, pains: 50 }
+✔ rollback (12469.497562ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12482.456963
+{ runs: 550, plans: 450, pains: 50 }
+✔ return (11742.02335ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11747.841696
