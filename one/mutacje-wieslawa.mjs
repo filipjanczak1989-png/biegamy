@@ -315,7 +315,7 @@ const lista=[
   ["czeslaw/silnik.mjs","'kryzys','odzywianie','ciaza'].find(","'kryzys','ciaza'].find(",O],
   ["czeslaw/silnik.mjs","Boolean(nastroj.cialo||nastroj.ton==='ciaza')","Boolean(nastroj.cialo)",O],
   ["czeslaw/glos.mjs","/\\bnie oddycha\\b/.test(t)&&!","/\\bnie oddycha\\b/.test(t)||false&&!",O],
-  ["czeslaw/glos.mjs","||NIE_ODDYCHA(t))return {pilne",")return {pilne",O],
+  ["czeslaw/glos.mjs","||NIE_ODDYCHA(t))return {pilne",")return {pilne",CB],
   ["czeslaw/glos.mjs","  if(ton==='odzywianie')return","  if(false)return",O],
   ["czeslaw/rozmowa.mjs","|\\d{1,2} (?:stycznia|lutego","|X\\d{1,2} (?:stycznia|lutego",WA],
   // Pierwsze minuty: tempo, ostatni bieg, wiadomość o treningu, własny karnet, ekrany i zdania, które u trenera i na recepcji znaczą co innego.
@@ -398,7 +398,7 @@ const lista=[
   ["czeslaw/opisy.mjs", "SINICA.test(t)&&!NIE_SINICA.test(t)", "SINICA.test(t)",XR],
   ["czeslaw/silnik.mjs", "if(zawodnik)q=ciezsza(k,q)", "",XR],
   ["czeslaw/silnik.mjs", "x=>zegar()-x.czas<180000", "x=>true",XR],
-  ["czeslaw/kryzys.mjs", "||opisKryzysu(t)", "",XR],
+  ["czeslaw/kryzys.mjs", "||opisKryzysu(t)", "",CB],
   ["czeslaw/rachunek.mjs", "+((godz||min)&&sek?+sek[1]:0)", "",XR],
   ["czeslaw/proaktywny.mjs", "a+(j.wykonano?.metry??0)", "a+(j.metry??0)",XQ],
   ["czeslaw-most.mjs", "podpowiedzi:wyjasnienie?.blokada?[]:", "podpowiedzi:",XR],
