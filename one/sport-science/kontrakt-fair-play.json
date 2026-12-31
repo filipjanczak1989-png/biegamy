@@ -1,0 +1,964 @@
+{
+ "kontrakt": "biegamy-fair-play-v1",
+ "odbiorca": "Klaudiusz I (dziennik, rekordy, akcje, rozmowa), do 1.4.7",
+ "specyfikacja": "ZASADY-FAIR-PLAY.md",
+ "wzorce": {
+  "js": "zasady-wysilku.mjs",
+  "python": "odbior/fair-play-wzorzec.py"
+ },
+ "przyjeteZasady": {
+  "dzien": "2026-12-31",
+  "kto": "Dyrektor",
+  "pomiar": "osoba",
+  "podpowiedz": "jakosc",
+  "rekord": "pelny",
+  "oficjalny": "organizator",
+  "wklad": "doWyjasnienia",
+  "czas": "calkowity",
+  "tempoSpokojne": "ruch",
+  "dawne": "przelicz"
+ },
+ "progi": {
+  "startMs": 120000,
+  "pokrycie": 0.02,
+  "sladM": 300,
+  "sladCzesc": 0.25,
+  "zgodneCzesc": 0.02,
+  "poprawkaCzesc": 0.02,
+  "predkoscMin": 0.4,
+  "predkoscMaks": 7.8,
+  "zapasDystansu": 1.02
+ },
+ "powody": {
+  "slad": "ślad GPS i licznik urządzenia się nie zgadzają (F16, F20), a drugi pomiar tego nie rozstrzyga",
+  "predkosc": "średnia prędkość poza tym, co da się przebiec",
+  "dyscyplina": "w tym samym czasie inne urządzenie zapisało jazdę na rowerze",
+  "poprawka": "dystans podniesiony ręcznie o ponad 2% wobec źródła",
+  "rower": "to nie jest bieg",
+  "drugi pomiar": "drugi pomiar tego samego wysiłku"
+ },
+ "dystanse": {
+  "5 km": 5000,
+  "10 km": 10000,
+  "półmaraton": 21097.5,
+  "maraton": 42195
+ },
+ "stany": {
+  "rekord": [
+   "dopuszczony",
+   "do wyjaśnienia",
+   "nie dotyczy"
+  ],
+  "nagroda": [
+   "dopuszczony",
+   "do wyjaśnienia",
+   "nie dotyczy"
+  ],
+  "ktoWyjasnia": {
+   "rekord": "osoba",
+   "nagroda": "organizator akcji"
+  }
+ },
+ "zmianyWOne": [
+  {
+   "plik": "one/dziennik.mjs",
+   "dzis": "zostaje pierwszy zapisany pomiar; usunięcie go nie przywraca odłożonego",
+   "maByc": "wszystkie pomiary zostają zapisane, a wybór liczy się przy odczycie z całego wysiłku; usunięcie źródła samo odsłania następny pomiar"
+  },
+  {
+   "plik": "one/lapy.mjs",
+   "dzis": "sprzeczny ślad daje tylko zdanie ostrzeżenia",
+   "maByc": "długość śladu zapisana przy pomiarze (pole slad), próg bez zmian: 300 m i 25%"
+  },
+  {
+   "plik": "one/rekordy.mjs",
+   "dzis": "każdy wpis z dziennika staje do rekordu",
+   "maByc": "tylko czesci z rekord.stan = dopuszczony; oczekujące widoczne osobno; próg pełnego dystansu bez zmian"
+  },
+  {
+   "plik": "one/akcje.mjs",
+   "dzis": "suma wszystkich wpisów; okno zamknięte zwraca metry: null; zapisany kamień nie wraca po korekcie sumy",
+   "maByc": "suma z nagrody.stan = dopuszczony; osobna funkcja przeliczenia zamkniętej akcji; kamień po przeliczeniu wymaga decyzji Dyrektora"
+  },
+  {
+   "plik": "one/czeslaw/rachunek.mjs, jednostki()",
+   "dzis": "pytanie o jednostkę bez rozpoznanego dystansu czyta ostatni bieg",
+   "maByc": "najpierw zrodloLiczby(tekst, {poprzednie}); dziennik tylko dla „dziennik”, dla „poprzednie” ostatni rachunek z rozmowy, dla „niejasne” dopytanie"
+  }
+ ],
+ "przeliczenieDawnych": [
+  "1. Zapisz ogłoszony ranking i dawne rekordy jako niezmienną migawkę.",
+  "2. Policz nową wersję przeglad() ze wszystkich pomiarów, także odłożonych.",
+  "3. porownajRankingi(ogłoszony, nowy) i różnice rekordów pokaż przed zatwierdzeniem.",
+  "4. Po zatwierdzeniu nowa wersja obowiązuje, migawka zostaje w historii z datą i powodem.",
+  "5. Ponowne przeliczenie tych samych danych nic nie zmienia.",
+  "6. Nagród już wydanych ani zapisanych kamieni algorytm nie rusza."
+ ],
+ "granicePrzeliczenia": [
+  "Dawny pomiar bez zapisanego śladu nie może dostać powodu „slad”: wymaga ponownego odczytu pliku FIT albo zostaje dopuszczony.",
+  "Wyniki z zamrożonym regulaminem (Wirtualny Bieg Mikołajkowy) mają wyjątki organizatora, których wzorzec nie zna."
+ ],
+ "przypadki": [
+  {
+   "opis": "Trzy urządzenia, jeden bieg",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "czujnik",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3000,
+      "ruch": null,
+      "metry": 9990,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3003,
+      "ruch": null,
+      "metry": 10110,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3001,
+      "ruch": null,
+      "metry": 10020,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 10020,
+   "czekaM": 0,
+   "rekordy": {
+    "10 km|trening": 3001
+   }
+  },
+  {
+   "opis": "Zegarek rozładowany na 35 km, telefon do końca",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 14400,
+      "ruch": null,
+      "metry": 42260,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 11900,
+      "ruch": null,
+      "metry": 35020,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "telefon"
+   ],
+   "akcjaM": 42260,
+   "czekaM": 0,
+   "rekordy": {
+    "maraton|trening": 14400
+   }
+  },
+  {
+   "opis": "Zmiana urządzenia w trakcie: części się nie nakładają",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 1800,
+      "ruch": null,
+      "metry": 6000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780813980000,
+      "czas": 1200,
+      "ruch": null,
+      "metry": 4000,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek",
+    "telefon"
+   ],
+   "akcjaM": 10000,
+   "czekaM": 0,
+   "rekordy": {}
+  },
+  {
+   "opis": "F16: licznik 5000 m, pozycja GPS stoi",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 1500,
+      "ruch": null,
+      "metry": 5000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": 0,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 0,
+   "czekaM": 5000,
+   "rekordy": {}
+  },
+  {
+   "opis": "F20: licznik 5000 m, ślad 10 000 m",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 1500,
+      "ruch": null,
+      "metry": 5000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": 10000,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 0,
+   "czekaM": 5000,
+   "rekordy": {}
+  },
+  {
+   "opis": "F16, ale telefon potwierdza dystans",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 1500,
+      "ruch": null,
+      "metry": 5000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": 0,
+      "poprawki": []
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 1502,
+      "ruch": null,
+      "metry": 5060,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 5000,
+   "czekaM": 0,
+   "rekordy": {
+    "5 km|trening": 1500
+   }
+  },
+  {
+   "opis": "F16 na bieżni: brak śladu to norma",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 1500,
+      "ruch": null,
+      "metry": 5000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "bieżnia",
+      "luki": 0,
+      "slad": 0,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 5000,
+   "czekaM": 0,
+   "rekordy": {
+    "5 km|bieżnia": 1500
+   }
+  },
+  {
+   "opis": "F16, osoba potwierdza rekord, organizator milczy",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 1500,
+      "ruch": null,
+      "metry": 5000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": 0,
+      "poprawki": []
+     }
+    ],
+    "potwierdzone": [
+     "zegarek"
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 0,
+   "czekaM": 5000,
+   "rekordy": {
+    "5 km|trening": 1500
+   }
+  },
+  {
+   "opis": "Telefon oznaczony jako osobny, bez zgody",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3001,
+      "ruch": null,
+      "metry": 10020,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3003,
+      "ruch": null,
+      "metry": 10110,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ],
+    "decyzje": {
+     "telefon": "osobny"
+    }
+   },
+   "dziennik": [
+    "zegarek",
+    "telefon"
+   ],
+   "akcjaM": 10020,
+   "czekaM": 10110,
+   "rekordy": {
+    "10 km|trening": 3001
+   }
+  },
+  {
+   "opis": "Telefon oznaczony jako osobny, organizator zgadza się",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3001,
+      "ruch": null,
+      "metry": 10020,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3003,
+      "ruch": null,
+      "metry": 10110,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ],
+    "decyzje": {
+     "telefon": "osobny"
+    },
+    "zgodaOrganizatora": [
+     "telefon"
+    ]
+   },
+   "dziennik": [
+    "zegarek",
+    "telefon"
+   ],
+   "akcjaM": 20130,
+   "czekaM": 0,
+   "rekordy": {
+    "10 km|trening": 3001
+   }
+  },
+  {
+   "opis": "Osoba wybiera telefon, który pokazał więcej",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3001,
+      "ruch": null,
+      "metry": 10020,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3003,
+      "ruch": null,
+      "metry": 10110,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ],
+    "wybory": [
+     "telefon"
+    ]
+   },
+   "dziennik": [
+    "telefon"
+   ],
+   "akcjaM": 10020,
+   "czekaM": 0,
+   "rekordy": {
+    "10 km|trening": 3003
+   }
+  },
+  {
+   "opis": "Usunięty zegarek, zostaje telefon",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3001,
+      "ruch": null,
+      "metry": 10020,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": [
+       {
+        "zapisano": 1780902000000,
+        "typ": "wycofaj"
+       }
+      ]
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3003,
+      "ruch": null,
+      "metry": 10110,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "telefon"
+   ],
+   "akcjaM": 10110,
+   "czekaM": 0,
+   "rekordy": {
+    "10 km|trening": 3003
+   }
+  },
+  {
+   "opis": "Dystans podniesiony ręcznie z 9,0 na 10,0 km",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3000,
+      "ruch": null,
+      "metry": 9000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": [
+       {
+        "zapisano": 1780902000000,
+        "typ": "dystans",
+        "metry": 10000
+       }
+      ]
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 0,
+   "czekaM": 10000,
+   "rekordy": {
+    "10 km|trening": 3000
+   }
+  },
+  {
+   "opis": "Trenażer",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3000,
+      "ruch": null,
+      "metry": 25000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "rower",
+      "miejsce": "trenażer",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 0,
+   "czekaM": 0,
+   "rekordy": {}
+  },
+  {
+   "opis": "Trenażer, a telefon zapisał ten sam czas jako bieg",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3600,
+      "ruch": null,
+      "metry": 25000,
+      "zrodlo": "sprzet",
+      "dyscyplina": "rower",
+      "miejsce": "trenażer",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     },
+     {
+      "id": "telefon",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 3600,
+      "ruch": null,
+      "metry": 25000,
+      "zrodlo": "gps",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "telefon",
+    "zegarek"
+   ],
+   "akcjaM": 0,
+   "czekaM": 25000,
+   "rekordy": {}
+  },
+  {
+   "opis": "Maraton treningowy 42 192 m",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 14400,
+      "ruch": null,
+      "metry": 42192,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 42192,
+   "czekaM": 0,
+   "rekordy": {}
+  },
+  {
+   "opis": "Maraton treningowy 42 195 m",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 14400,
+      "ruch": null,
+      "metry": 42195,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 42195,
+   "czekaM": 0,
+   "rekordy": {
+    "maraton|trening": 14400
+   }
+  },
+  {
+   "opis": "Maraton oficjalny, zegarek pokazał 42 900 m",
+   "dane": {
+    "pomiary": [
+     {
+      "id": "zegarek",
+      "zapisano": 1780821000000,
+      "utc": 1780812000000,
+      "czas": 14410,
+      "ruch": null,
+      "metry": 42900,
+      "zrodlo": "sprzet",
+      "dyscyplina": "bieg",
+      "miejsce": "teren",
+      "luki": 0,
+      "slad": null,
+      "poprawki": []
+     }
+    ],
+    "zawody": [
+     {
+      "id": "bieg w mieście",
+      "dzien": "2026-06-07",
+      "nominalny": 42195,
+      "czas": 14395
+     }
+    ]
+   },
+   "dziennik": [
+    "zegarek"
+   ],
+   "akcjaM": 42900,
+   "czekaM": 0,
+   "rekordy": {
+    "maraton|trening": 14410,
+    "maraton|zawody": 14395
+   }
+  }
+ ],
+ "zrodloLiczby": {
+  "kontrakt": "biegamy-zrodlo-liczby-v1",
+  "przyklady": [
+   {
+    "pytanie": "Maszeruję 4,5 km/h przez godzinę. Ile to kilometrów?",
+    "zrodlo": "pytanie",
+    "powod": "komplet danych w pytaniu"
+   },
+   {
+    "pytanie": "Gdybym szła 4,5 km/h, ile to minut na kilometr?",
+    "zrodlo": "pytanie",
+    "powod": "hipoteza z liczbą"
+   },
+   {
+    "pytanie": "A ile to km/h?",
+    "poprzednie": "pytanie",
+    "zrodlo": "poprzednie",
+    "powod": "dopowiedzenie do rachunku na liczbach z pytania"
+   },
+   {
+    "pytanie": "Ile to będzie w km/h?",
+    "zrodlo": "niejasne",
+    "powod": "brak liczb i brak odwołania do dziennika"
+   },
+   {
+    "pytanie": "Jaka była prędkość mojego ostatniego biegu?",
+    "zrodlo": "dziennik",
+    "powod": "pytanie o własny zapis"
+   },
+   {
+    "pytanie": "Czy wczoraj biegłem szybciej niż 5:30?",
+    "zrodlo": "dziennik",
+    "powod": "pytanie o własny zapis"
+   }
+  ],
+  "zmierzone": {
+   "zbior": "200 pytań niewidzianych przy budowie, pierwszy pomiar",
+   "pytan": 200,
+   "trafnych": 179,
+   "dziennikBezProsby": 0,
+   "dziennikOdmowiony": 11,
+   "podstawienia146": {
+    "pytanie": {
+     "pytan": 90,
+     "liczbaZDziennika": 9,
+     "poBramce": 0
+    },
+    "dziennik": {
+     "pytan": 70,
+     "liczbaZDziennika": 44,
+     "poBramce": 37
+    },
+    "niejasne": {
+     "pytan": 40,
+     "liczbaZDziennika": 7,
+     "poBramce": 0
+    }
+   }
+  }
+ },
+ "symulacja": {
+  "opis": "Fair Play: symulator 500 osób, dwa lata, do trzech urządzeń (cztery w tygodniach zmiany zegarka). Dane zmyślone; częstości zdarzeń to założenia.",
+  "zalozenia": {
+   "bladZegarka": "średnio 0,2%, odchylenie 0,6%",
+   "bladTelefonu": "średnio 0,8%, odchylenie 1,2%",
+   "bladCzujnika": "średnio 0%, odchylenie 1%",
+   "urwanyZapis": 0.03,
+   "luka": 0.03,
+   "skokGps": 0.01,
+   "stalaPozycja": 0.006,
+   "podwojonySlad": 0.004,
+   "poznyImport": 0.03,
+   "poprawka": 0.02,
+   "usuniecieZrodla": 0.01,
+   "oznaczoneJakoOsobne": 0.03,
+   "nieuczciwych": 0.01,
+   "przesunietyZegar": 0.002,
+   "zlaDyscyplina": 0.05
+  },
+  "dane": {
+   "osob": 500,
+   "wysilkow": 185643,
+   "pomiarow": 289855,
+   "poprawek": 9267,
+   "nieuczciwych": 8,
+   "startow": 3353
+  },
+  "kolejnosc": {
+   "osob": 500,
+   "nowe": {
+    "osobyZInnymWynikiem": 0
+   },
+   "dzis": {
+    "osobyZInnymWklademRocznym": 309,
+    "osobyZInnymRekordem": 287,
+    "maratonZTreninguZaleznyOdKolejnosci": 44,
+    "zmienioneMiejscaRok2026": 467
+   }
+  },
+  "wobecPrawdy": {
+   "osobolat": 1000,
+   "nowe": {
+    "sredniProcent": -0.51,
+    "mediana": 0.79,
+    "p95": 2.89,
+    "ponad10Procent": 0,
+    "ponizej10Procent": 0,
+    "nadmiarKm": 4346,
+    "nadmiarNieuczciwychKm": -395
+   },
+   "dzis": {
+    "sredniProcent": 0.1,
+    "mediana": 1.16,
+    "p95": 3.45,
+    "ponad10Procent": 10,
+    "ponizej10Procent": 0,
+    "nadmiarKm": 17534,
+    "nadmiarNieuczciwychKm": 10200
+   }
+  },
+  "historia": {
+   "samaZmianaZasady": {
+    "akcji": 26,
+    "zMiejscami": 26,
+    "zmienioneMiejsca": 11723,
+    "zmianaPierwszejTrojki": 26,
+    "wypadaja": 57,
+    "wypadajaNieuczciwi": 53,
+    "wchodza": 57,
+    "najwiekszaZmiana": 300
+   },
+   "sameKorektyPoZamknieciu": {
+    "akcji": 26,
+    "zMiejscami": 26,
+    "zmienioneMiejsca": 12292,
+    "zmianaPierwszejTrojki": 18,
+    "wypadaja": 22,
+    "wypadajaNieuczciwi": 1,
+    "wchodza": 22,
+    "najwiekszaZmiana": 182
+   },
+   "razemOgloszoneIPrzeliczone": {
+    "akcji": 26,
+    "zMiejscami": 26,
+    "zmienioneMiejsca": 12411,
+    "zmianaPierwszejTrojki": 26,
+    "wypadaja": 59,
+    "wypadajaNieuczciwi": 54,
+    "wchodza": 59,
+    "najwiekszaZmiana": 305
+   },
+   "rekordy": {
+    "osobyZeZmianaRekorduPrzezZasade": 259
+   }
+  },
+  "f16f20": {
+   "wybranePomiaryZeSprzecznymSladem": 1511,
+   "potwierdzoneDrugimUrzadzeniem": 430,
+   "wyjasnioneRecznie": 649,
+   "czekaja": 432
+  },
+  "wzorzec": {
+   "sprawdzen": 29052,
+   "rozbieznosci": 0,
+   "przyklady": []
+  }
+ },
+ "nieRozstrzyga": [
+  "co z nagrodą już wydaną, gdy przeliczenie zmienia miejsce",
+  "czy zapisany kamień akcji można cofnąć",
+  "co z oczekującym pomiarem, gdy organizator nie odpowie do zamknięcia akcji"
+ ]
+}

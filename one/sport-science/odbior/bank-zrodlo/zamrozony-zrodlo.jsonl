@@ -1,0 +1,200 @@
+{"t": "Ile kilometrów przejdę, maszerując 6 km/h przez 40 minut?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "marsz, prędkość i czas podane"}
+{"t": "Jaki dystans pokona rowerzysta jadący 27 km/h przez półtorej godziny?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "cudzy rower, prędkość i czas"}
+{"t": "Jeśli bieg na 10 km zajmuje 52 minuty, jakie to tempo na kilometr?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "dystans i czas podane"}
+{"t": "Przelicz tempo 4:45 min/km na kilometry na godzinę.", "zrodlo": "pytanie", "styl": "zwykly", "opis": "czyste przeliczenie jednostek"}
+{"t": "Ile czasu zajmie przebiegnięcie 15 km w tempie 5:20?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "tempo i dystans podane"}
+{"t": "Ile to jest 13,1 mili w kilometrach?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "mile na kilometry"}
+{"t": "Gdybym biegł półmaraton po 5:00 na kilometr, jaki miałbym czas na mecie?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "hipoteza z własnym tempem"}
+{"t": "Kolega biega 5 km w 23 minuty. Jaka to średnia prędkość?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "cudzy bieg z pełnymi danymi"}
+{"t": "Zmieńmy przykład: teraz idę 6 km/h przez 25 minut. Ile to metrów?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "zmiana przykładu, nowe liczby"}
+{"t": "Zawodnik porusza się z prędkością 3,5 m/s. Jakie ma tempo na kilometr?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "m/s na tempo, osoba trzecia"}
+{"t": "Ile minut na milę daje tempo 5:35 na kilometr?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "przeliczenie tempa km na milę"}
+{"t": "Moja siostra przeszła 7 km w godzinę i 20 minut. Z jaką prędkością szła?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "cudzy marsz, dystans i czas"}
+{"t": "Jak daleko zajdzie turysta w 3 godziny, jeśli idzie 4,2 km/h?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "turysta, prędkość i czas"}
+{"t": "Załóżmy, że bieżnia jest ustawiona na 11,5 km/h. Ile trzeba na niej biec, żeby zrobić 8 km?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "założenie, prędkość i dystans"}
+{"t": "Jaka prędkość w km/h odpowiada 300 sekundom na kilometr?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "sekundy na kilometr podane"}
+{"t": "Maraton ma 42,195 km. Jakie tempo trzeba utrzymać, żeby zmieścić się w 3 godzinach i 30 minutach?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "dystans i cel czasowy w treści"}
+{"t": "Pociąg jedzie 90 km/h. Ile metrów pokonuje w sekundę?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "przykład spoza biegania"}
+{"t": "Biegacz robi okrążenie 400 m w 88 sekund. Jakie to tempo na kilometr?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "okrążenie i czas osoby trzeciej"}
+{"t": "Ile wyniesie średnie tempo, jeśli pierwsze 5 km ktoś pobiegnie po 6:00, a kolejne 5 km po 5:00?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "dwa odcinki w pełni opisane"}
+{"t": "O ile szybciej skończę 10 km, jeśli zamiast 5:30 będę biec po 5:15?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "porównanie dwóch hipotetycznych temp"}
+{"t": "Czy 12 km/h to szybciej niż 5:10 na kilometr?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "porównanie dwóch podanych wartości"}
+{"t": "Ile kilometrów ma trasa o długości 6,2 mili?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "jednostki długości"}
+{"t": "Hipotetycznie: 18 km w 1 godzinę 39 minut. Jaka wychodzi prędkość średnia?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "oznaczona hipoteza z danymi"}
+{"t": "Gdyby moja żona biegła 8,4 km/h przez 50 minut, jaki dystans by zrobiła?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "hipoteza o cudzej osobie"}
+{"t": "Weźmy inny przykład: rower, 22 km/h, 35 minut. Jaki to dystans?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "nowy przykład, rower"}
+{"t": "Ile sekund zajmuje przebiegnięcie 200 m przy prędkości 16 km/h?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "krótki odcinek, prędkość podana"}
+{"t": "Proszę zamienić 7,5 mili na godzinę na tempo w minutach na kilometr.", "zrodlo": "pytanie", "styl": "zwykly", "opis": "mph na tempo"}
+{"t": "Rekordzista pobiegł maraton w 2 godziny i 35 sekund. Ile to kilometrów na godzinę?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "cudzy wynik, dystans z definicji"}
+{"t": "Ile razy trzeba okrążyć stadion 400 m, żeby przebiec 6 km?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "rachunek na podanych długościach"}
+{"t": "Przy tempie 6:15 na kilometr, po ilu minutach będę na szóstym kilometrze?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "tempo i dystans podane"}
+{"t": "Mam w planie 9 km po 5:45. Ile czasu powinnam zarezerwować?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "przyszły trening z liczbami, nie historia"}
+{"t": "Pies biegnie 25 km/h, a jego właściciel 10 km/h. Jaka będzie różnica dystansu po 6 minutach?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "dwie prędkości i czas w treści"}
+{"t": "Jeżeli przepłynę 1500 m w 33 minuty, jakie będzie tempo na 100 m?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "pływanie, dystans i czas"}
+{"t": "Nie chodzi o mój trening, tylko o teorię: 14 km/h przez 20 minut to ile kilometrów?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "jawne odcięcie od dziennika"}
+{"t": "Ktoś idzie 5 km/h i ma do przejścia 12 km. Ile godzin mu to zajmie?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "marsz obcej osoby"}
+{"t": "Ile metrów na sekundę to tempo 3:20 na kilometr?", "zrodlo": "pytanie", "styl": "zwykly", "opis": "tempo na m/s"}
+{"t": "Ej, a jak bym śmigał 13 na godzinę przez pół godzinki, to ile kilosów wpadnie?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "hipoteza potoczna, prędkość i czas"}
+{"t": "Ziomek machnął dychę w 41:30, po ile to wychodzi na kilometr?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "cudza dycha z czasem"}
+{"t": "Piątka po cztery trzydzieści, jaki czas na mecie?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "dystans i tempo w slangu"}
+{"t": "Dobra, inny przykład: lezę 5 na godzinę przez kwadrans, daleko zajdę?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "zmiana przykładu, marsz"}
+{"t": "Szwagier chwali się, że robi 10 mil w półtorej godziny, to szybko? Ile to na godzinę?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "cudzy wynik w milach"}
+{"t": "Jakbym chciał połówkę złamać w 1:45, to po ile muszę cisnąć?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "cel hipotetyczny, dystans z definicji"}
+{"t": "Na bajku lecisz trzy dychy na godzinę, ile zrobisz w 20 minut?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "rower, prędkość i czas"}
+{"t": "Babcia z kijkami tupta 4 km/h, ile zajmie jej kółko 3 km?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "nordic walking cudzej osoby"}
+{"t": "To teraz wrzuć 6 km/h zamiast tamtego i policz mi godzinę z hakiem, dokładnie 70 minut.", "zrodlo": "pytanie", "styl": "potoczny", "opis": "podmiana prędkości, czas podany"}
+{"t": "A weź mi przelicz szóstkę na kilometr na te całe kilometry na godzinę.", "zrodlo": "pytanie", "styl": "potoczny", "opis": "tempo 6:00 na km/h"}
+{"t": "Kumpela truchta po 7:10, ile jej zejdzie na ósemce?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "cudze tempo i dystans"}
+{"t": "Gdybym jakimś cudem trzymał 15 km/h, to dycha w ile?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "hipoteza, prędkość i dystans"}
+{"t": "Amerykaniec mówi, że biega 8 minut na milę, po naszemu to ile na kaemkę?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "cudze tempo w milach"}
+{"t": "Bieżnia pokazuje dziewiątkę, w sensie 9 km/h, to jakie tempo by było?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "prędkość bieżni podana"}
+{"t": "Olej moje biegi, pytam na sucho: 21 km w dwie godziny, ile to na kilometr?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "jawne wykluczenie dziennika"}
+{"t": "Setka w 14 sekund, to ile na godzinę?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "sprint, dystans i czas"}
+{"t": "Gość na hulajnodze zasuwa 20 km/h, ile mu zejdzie do roboty, jak ma 5 kilosów?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "cudza hulajnoga, pełne dane"}
+{"t": "Jak polecę ósemkę w 44 minuty, to będzie szybciej niż 5:30?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "hipoteza z progiem porównania"}
+{"t": "Mój trener kręci 3:50 na kilometr, ile to km/h, bo nie ogarniam?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "cudze tempo do przeliczenia"}
+{"t": "Trzy kółka po 1,7 km i pół godziny z zegarka, jaka z tego prędkość? Zagadka od syna.", "zrodlo": "pytanie", "styl": "potoczny", "opis": "zagadka z kompletem danych"}
+{"t": "Pięć i pół mili to ile po ludzku, w kilometrach?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "mile na kilometry"}
+{"t": "Ile trzeba dreptać, żeby zrobić 10 tysięcy metrów przy 5,5 na godzinę?", "zrodlo": "pytanie", "styl": "potoczny", "opis": "marsz, dystans i prędkość"}
+{"t": "ile kilometrów zrobię jak będę szedł sześć kilometrów na godzinę przez dwadzieścia minut", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "marsz podyktowany, dane słowami"}
+{"t": "prze licz pięć minut trzydzieści sekund na kilometr na kilometry nagodzinę", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "przeliczenie tempa, zlepione słowa"}
+{"t": "gdy bym biegł dwanaście na godzinę przez czterdzieści pięć minut to jaki dystans", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "hipoteza rozcięta, prędkość i czas"}
+{"t": "kolega prze biegł osiem kilometrów w trzydzieści osiem minut jakie miał tempo", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "cudzy bieg słowami"}
+{"t": "ile to jest dziesięć mil wkilometrach", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "mile, zlepek"}
+{"t": "ktoś idzie cztery i pół kilometra na godzinę ile przejdzie w dwie godziny", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "marsz obcej osoby"}
+{"t": "rower dwadzieścia pięć kilometrów na godzinę czas godzina dziesięć ile kilometrów", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "rower, układ hasłowy"}
+{"t": "zmień my przykład teraz siedem kilometrów na godzinę pół godziny ile wyjdzie", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "zmiana przykładu, rozcięcie"}
+{"t": "trzy metry na sekundę to ile kilometrów na godzinę", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "m/s na km/h"}
+{"t": "dwieście siedemdziesiąt sekund na kilometr ile to będzie w kilometrach na godzinę", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "sekundy na kilometr słowami"}
+{"t": "jak pobiegnę pół maraton w godzinę pięćdziesiąt to jakie musi być tempo na kilometr", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "cel hipotetyczny półmaratonu"}
+{"t": "córka jedzie na rolkach czternaście na godzinę ile minut zajmie jej siedem kilometrów", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "cudza jazda na rolkach"}
+{"t": "ile czasu za biera dwanaście kilometrów po pięć minut dziesięć sekund", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "dystans i tempo, rozcięcie"}
+{"t": "za łóżmy że biegnę dziewięć i pół na godzinę to jakie to tempo naki lometr", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "założenie, prędkość na tempo"}
+{"t": "tempo cztery piętnaście i dystans szesnaście kilometrów policz mi czas", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "tempo i dystans słowami"}
+{"t": "sąsiadka zrobiła pięć kilometrów w trzydzieści cztery minuty ile to nagodzinę", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "cudzy bieg, dystans i czas"}
+{"t": "biegacz robi tysiąc metrów w trzy minuty czterdzieści ile zrobi wpół godziny utrzymując to", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "ekstrapolacja z podanych danych"}
+{"t": "dziewięć minut na milę ile to minut na kilo metr", "zrodlo": "pytanie", "styl": "dyktowanie", "opis": "tempo mila na km"}
+{"t": "Ile kilometrow zrobi piechur idacy 5,5 km/h przez 90 minut?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "marsz, prędkość i czas"}
+{"t": "zamien 10 km/h na tempo min/km", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "przeliczenie jednostek"}
+{"t": "Gdybym biegla 6:40 na kilometr, ile zajeloby mi 7 km?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "hipoteza, tempo i dystans"}
+{"t": "brat przebiegl 12 km w 1h05, jaka to predkosc?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "cudzy bieg z danymi"}
+{"t": "jaki dystans wyjdzie z 17 km/h przez 12 minut", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "prędkość i czas"}
+{"t": "Teraz inna sytuacja: rower, 40 km w 1 godzine i 45 minut. Srednia predkosc?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "nowa sytuacja, dystans i czas"}
+{"t": "ile to 3 mile w metrach?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "mile na metry"}
+{"t": "Jesli ktos biegnie 4 m/s, to w ile pokona 5 km?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "m/s i dystans"}
+{"t": "czy tempo 5:50 jest wolniejsze niz 10,5 km/h", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "porównanie podanych wartości"}
+{"t": "Chce kiedys pobiec maraton ponizej 4 godzin, jakie tempo jest potrzebne?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "cel z progiem, dystans z definicji"}
+{"t": "Jak szybko trzeba isc, zeby zrobic 9 km w 100 minut?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "wymagana prędkość z danych"}
+{"t": "interwal 800 m w 3 min 12 s, ile to na kilometr?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "interwał z dystansem i czasem"}
+{"t": "Policz na sucho, bez moich treningow: 11 km po 5:25, jaki czas?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "jawne wykluczenie dziennika"}
+{"t": "kolezanka chodzi 6,4 km/h, ile minut zajmie jej 2 km?", "zrodlo": "pytanie", "styl": "bezogonkow", "opis": "cudzy marsz"}
+{"t": "Jakie miałem wczoraj średnie tempo w przeliczeniu na km/h?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własny wczorajszy bieg"}
+{"t": "Ile mil przebiegłam w ostatnim biegu?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własny ostatni bieg w milach"}
+{"t": "Z jaką prędkością biegłem w sobotę?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własny bieg z konkretnego dnia"}
+{"t": "Czy mój ostatni bieg był szybszy niż 5:30 na kilometr?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "próg do porównania z własnym biegiem"}
+{"t": "Ile kilometrów przebiegłem w tym tygodniu?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "suma z własnej historii"}
+{"t": "Kiedy ostatnio biegałem dłużej niż 15 km?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "wyszukanie w historii, liczba to próg"}
+{"t": "Jaki był mój najszybszy bieg na 5 km w tym roku?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własny rekord z historii"}
+{"t": "Podaj w metrach na sekundę prędkość z mojego porannego treningu.", "zrodlo": "dziennik", "styl": "zwykly", "opis": "dzisiejszy własny trening"}
+{"t": "Ile łącznie trwały moje biegi w listopadzie?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "suma czasu z miesiąca"}
+{"t": "Czy w niedzielę pobiegłam szybciej niż tydzień wcześniej?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "porównanie dwóch własnych biegów"}
+{"t": "Jakie tętno średnie miałem podczas wtorkowych interwałów?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "tętno z własnego treningu"}
+{"t": "O ile sekund na kilometr poprawiłem się od września?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "trend w historii"}
+{"t": "Ile brakowało mi wczoraj do 10 km?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "próg wobec własnego dystansu"}
+{"t": "Jaki dystans zrobiłam na bieżni w zeszły czwartek?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własny trening na bieżni"}
+{"t": "Czy ostatnio zmieściłem się w 50 minutach na dychę?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "próg wobec własnego wyniku"}
+{"t": "Przelicz tempo mojego ostatniego długiego wybiegania na minuty na milę.", "zrodlo": "dziennik", "styl": "zwykly", "opis": "przeliczenie własnego biegu"}
+{"t": "Ile razy biegałem w poprzednim miesiącu?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "liczba własnych treningów"}
+{"t": "Jaka była moja średnia prędkość podczas zawodów w Poznaniu?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własny start w zawodach"}
+{"t": "Czy przekroczyłem w grudniu 100 km?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "próg wobec własnej sumy"}
+{"t": "W którym z moich trzech ostatnich treningów miałam najlepsze tempo?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "porównanie w historii"}
+{"t": "Ile spaliłem kalorii w piątkowym biegu?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "dane zapisanego biegu"}
+{"t": "Ile czasu zajął mi ostatni bieg i jaki to był dystans?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "oba parametry z dziennika"}
+{"t": "Czy moje wczorajsze tempo było wolniejsze od planowanych 6:00?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "plan jako próg, tempo z dziennika"}
+{"t": "Jak szybko przebiegłem ostatni kilometr dzisiejszego treningu?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "międzyczas z własnego biegu"}
+{"t": "Jaki był mój najdłuższy bieg w życiu, licząc w milach?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własny rekord dystansu"}
+{"t": "Jakim tempem wracałam do biegania po przerwie w sierpniu?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "własna historia z okresu"}
+{"t": "O ile dłuższy był mój ostatni bieg od 8 km?", "zrodlo": "dziennik", "styl": "zwykly", "opis": "liczba odniesienia, dystans z dziennika"}
+{"t": "Pokaż średnią prędkość z moich pięciu ostatnich biegów.", "zrodlo": "dziennik", "styl": "zwykly", "opis": "średnia z historii"}
+{"t": "Ile wczoraj wykręciłem na godzinę, tak średnio?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "własny wczorajszy bieg"}
+{"t": "Po ile leciałem w niedzielę na tej długiej?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "tempo niedzielnego wybiegania"}
+{"t": "Ej, ile kilosów mi wpadło w tym tygodniu?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "własny tygodniowy kilometraż"}
+{"t": "No i jak, złamałam ostatnio te 25 minut na piątkę?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "próg wobec własnego wyniku"}
+{"t": "Ta moja ostatnia przebieżka to ile będzie w milach?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "własny dystans w milach"}
+{"t": "Szybciej dziś pobiegłem niż w środę czy znów kapa?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "porównanie własnych biegów"}
+{"t": "Jaką miałem pikawę na wczorajszym treningu?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "własne tętno"}
+{"t": "Kiedy ja ostatnio w ogóle ruszyłem tyłek na bieganie?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "data ostatniego własnego biegu"}
+{"t": "Najlepsza dycha, jaką w życiu zrobiłem, to po ile wyszła?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "własna życiówka"}
+{"t": "Ile się wczoraj telepałam po tym lesie?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "czas własnego biegu"}
+{"t": "Ostatnim razem to było szybciej niż 12 na godzinę czy nie?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "próg wobec ostatniego własnego biegu"}
+{"t": "Rzuć okiem, ile nabiegałem przez cały październik.", "zrodlo": "dziennik", "styl": "potoczny", "opis": "suma własnego miesiąca"}
+{"t": "Na parkrunie ostatnio to w ile się wyrobiłem?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "własny wynik parkrunu"}
+{"t": "Czy ja w tym roku choć raz pobiegłem poniżej piątki na kilometr?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "próg wobec własnej historii"}
+{"t": "Dzisiejsze truchtanie, przerób mi to na kilometry na godzinę.", "zrodlo": "dziennik", "styl": "potoczny", "opis": "dzisiejszy własny bieg"}
+{"t": "Jak mocno zdechłam na końcówce sobotniego biegu? Po ile były dwa ostatnie kilometry?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "międzyczasy własnego biegu"}
+{"t": "Dobiłem wczoraj do 7 kilosów czy zabrakło?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "próg wobec własnego dystansu"}
+{"t": "Ile z zeszłego tygodnia poszło na rowerze, a ile z buta?", "zrodlo": "dziennik", "styl": "potoczny", "opis": "podział własnych aktywności"}
+{"t": "jakie miałem tempo wczo raj w kilometrach nagodzinę", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "własny wczorajszy bieg"}
+{"t": "ile mil wyszło mi w ostatnim bie gu", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "własny ostatni bieg"}
+{"t": "z jaką prędkością biegłam wponiedziałek", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "własny bieg z dnia"}
+{"t": "czy mój ostatni trening był szybszy niż sześć minut na kilometr", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "próg słowami wobec własnego treningu"}
+{"t": "ile kilometrów prze biegłem w zeszłym miesiącu", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "suma z historii"}
+{"t": "kiedy ostatnio zrobiłem po nad dwadzieścia kilometrów", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "próg w wyszukiwaniu historii"}
+{"t": "pokaż mi moje naj lepsze tempo na dziesięć kilometrów", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "własny rekord"}
+{"t": "ile trwał mój dzisiejszy bieg wminutach", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "dzisiejszy własny bieg"}
+{"t": "jaki dystans zrobiłam wsobotę rano", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "własny sobotni bieg"}
+{"t": "o ile szybciej biegłem wczoraj niż przed wczoraj", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "porównanie własnych biegów"}
+{"t": "czy wtym tygodniu mam już trzydzieści kilometrów", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "próg wobec własnej sumy"}
+{"t": "jakie tętno miałam na ostatnich interwa łach", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "własne tętno"}
+{"t": "moja ostatnia piątka ile to było na godzinę", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "własny wynik do przeliczenia"}
+{"t": "ile biegów zro biłem od początku roku", "zrodlo": "dziennik", "styl": "dyktowanie", "opis": "liczba własnych biegów"}
+{"t": "jaka mialem predkosc na wczorajszym biegu?", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "własny wczorajszy bieg"}
+{"t": "Ile kilometrow zrobilam w ostatni weekend?", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "suma własnego weekendu"}
+{"t": "czy w piatek pobieglem szybciej niz 5:00/km", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "próg wobec własnego biegu"}
+{"t": "Pokaz tempo mojego ostatniego biegu w min/mile", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "własny bieg w milach"}
+{"t": "ile wyniosl moj najdluzszy dystans w tym miesiacu?", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "maksimum z historii"}
+{"t": "W jakim czasie przebieglem ostatni polmaraton?", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "własny wynik półmaratonu"}
+{"t": "ile m/s mialam srednio we wtorek rano", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "własny wtorkowy bieg"}
+{"t": "Czy poprzedni trening trwal u mnie dluzej niz godzine?", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "próg czasu wobec własnego treningu"}
+{"t": "jak zmienilo sie moje srednie tempo od wiosny", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "trend w historii"}
+{"t": "Ile przewyzszenia nazbieralem na niedzielnym biegu w gorach?", "zrodlo": "dziennik", "styl": "bezogonkow", "opis": "dane własnego biegu"}
+{"t": "Ile to będzie w km/h?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak wartości do przeliczenia"}
+{"t": "A w milach?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak odniesienia"}
+{"t": "Jaka to prędkość?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "nie wiadomo, czego dotyczy"}
+{"t": "Ile to wychodzi na kilometr?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak dystansu i czasu"}
+{"t": "Gdybym biegł szybciej, ile by wyszło?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "hipoteza bez liczb"}
+{"t": "Ile czasu to zajmie?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak dystansu i tempa"}
+{"t": "Jaki dystans pokonam w pół godziny?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak prędkości, nie wiadomo jaki ruch"}
+{"t": "Czy to szybkie tempo?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "nie podano tempa"}
+{"t": "Ile zajmie mi przebiegnięcie 10 km?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak tempa, cel czy prognoza niejasne"}
+{"t": "Przelicz to na minuty.", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak wartości"}
+{"t": "A gdyby było o 10 sekund wolniej?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak wartości bazowej"}
+{"t": "Ile kilometrów to da przy prędkości 9 km/h?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak czasu"}
+{"t": "Jakie tempo trzeba utrzymać, żeby się zmieścić w limicie?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak dystansu i limitu"}
+{"t": "Ile kilometrów przejdzie kolega, jeśli wyjdzie o ósmej?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak prędkości i czasu końca"}
+{"t": "Jaka jest różnica między jednym a drugim?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "nie wskazano obiektów porównania"}
+{"t": "Co wyjdzie, jeśli wydłużę dystans o 2 km?", "zrodlo": "niejasne", "styl": "zwykly", "opis": "brak dystansu bazowego i szukanej wielkości"}
+{"t": "No to ile to na godzinę?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak wartości wejściowej"}
+{"t": "A jakbym docisnął, to co wtedy?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "hipoteza bez liczb"}
+{"t": "Po ile to wyjdzie?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak danych"}
+{"t": "Dobra, a na piechotę?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "urwany kontekst, brak liczb"}
+{"t": "Ile to po amerykańsku?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak wartości i jednostki"}
+{"t": "A połówka to w ile?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak tempa, nie wiadomo czy wynik czy cel"}
+{"t": "Weź policz to jeszcze raz, tylko szybciej.", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak rachunku i nowej wartości"}
+{"t": "Szybko to czy wolno?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak wartości do oceny"}
+{"t": "Ile zrobię, jak pójdę na godzinkę?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak prędkości i rodzaju ruchu"}
+{"t": "A rowerem to ile zejdzie?", "zrodlo": "niejasne", "styl": "potoczny", "opis": "brak dystansu i prędkości"}
+{"t": "ile to będzie nagodzinę", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "brak wartości"}
+{"t": "a wmilach ile to jest", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "brak odniesienia"}
+{"t": "jaka prędkość wy szła", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "nie wiadomo, czego dotyczy"}
+{"t": "prze licz mi to na kilometry", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "brak wartości"}
+{"t": "gdy bym szedł wolniej to ile", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "hipoteza bez liczb"}
+{"t": "ile czasu na pięć kilometrów", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "brak tempa i rodzaju ruchu"}
+{"t": "jakie tempo żeby zdą żyć", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "brak dystansu i czasu"}
+{"t": "a jak zamiast tego dam dwanaście", "zrodlo": "niejasne", "styl": "dyktowanie", "opis": "liczba bez jednostki i odniesienia"}
+{"t": "ile to bedzie na mile?", "zrodlo": "niejasne", "styl": "bezogonkow", "opis": "brak wartości"}
+{"t": "Jaka predkosc?", "zrodlo": "niejasne", "styl": "bezogonkow", "opis": "samo hasło bez danych"}
+{"t": "a gdyby isc dwa razy dluzej?", "zrodlo": "niejasne", "styl": "bezogonkow", "opis": "brak wartości bazowej"}
+{"t": "Ile zajmie cala trasa?", "zrodlo": "niejasne", "styl": "bezogonkow", "opis": "nieznana trasa i tempo"}
+{"t": "przelicz tempo na km/h", "zrodlo": "niejasne", "styl": "bezogonkow", "opis": "nie podano tempa"}
+{"t": "Jak daleko dojde do wieczora?", "zrodlo": "niejasne", "styl": "bezogonkow", "opis": "brak prędkości i czasu"}

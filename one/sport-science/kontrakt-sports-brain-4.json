@@ -671,7 +671,8 @@
     "oficjalny": "organizator",
     "wklad": "doWyjasnienia",
     "czas": "calkowity",
-    "tempoSpokojne": "ruch"
+    "tempoSpokojne": "ruch",
+    "dawne": "przelicz"
    },
    "warianty": {
     "pomiar": {

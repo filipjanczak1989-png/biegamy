@@ -42,7 +42,7 @@ export function miejsca(wyniki){ // rosnąco po czasie, remis 1, 1, 3
   const l=[...wyniki].sort((a,b)=>a.czas-b.czas);return new Map(l.map(w=>[w.id,1+l.findIndex(x=>x.czas===w.czas)]))
 }
 // Zasady przyjęte przez Dyrektora 31.12.2026. Wdrożenie w dzienniku, rekordach i akcjach One należy do integratora (ZASADY-POMIARU.md).
-export const PRZYJETE=Object.freeze({dzien:'2026-12-31',kto:'Dyrektor',pomiar:'osoba',podpowiedz:'jakosc',rekord:'pelny',oficjalny:'organizator',wklad:'doWyjasnienia',czas:'calkowity',tempoSpokojne:'ruch'})
+export const PRZYJETE=Object.freeze({dzien:'2026-12-31',kto:'Dyrektor',pomiar:'osoba',podpowiedz:'jakosc',rekord:'pelny',oficjalny:'organizator',wklad:'doWyjasnienia',czas:'calkowity',tempoSpokojne:'ruch',dawne:'przelicz'})
 // Jeden zestaw pomiarów → co zostaje w dzienniku, co uznaje rekord i ile wchodzi do akcji. wybory: zbiór id wskazanych przez osobę;
 // decyzje i zgodaOrganizatora jak w wkladDoAkcji. Wybór osoby zmienia dziennik i rekord, a do akcji nie dodaje drugiego pomiaru tego samego biegu.
 export function wedlugZasad(pomiary,{wybory=new Set(),decyzje={},zgodaOrganizatora=new Set(),limitDniaM=Infinity,nominalny=42195}={}){

@@ -23,6 +23,10 @@ Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. Moduł laborato
 | `demo/`, `sport-science.css` | Demonstrator centrum analiz. |
 | `odbior/`, `galeria/` | Odbiór w Chromium i zrzuty. |
 
+## Sports Brain V (Fair Play)
+
+Jeden wysiłek, wiele pomiarów; zapis oddzielony od dopuszczenia do rekordów i nagród; źródło liczby w rozmowie. Raport: `SPORTS-BRAIN-5.md`; specyfikacja: `ZASADY-FAIR-PLAY.md`; kontrakt 1.4.7: `kontrakt-fair-play.json`.
+
 ## Sports Brain IV
 
 | Plik | Co robi |

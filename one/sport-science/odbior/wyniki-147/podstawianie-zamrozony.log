@@ -1,0 +1,10 @@
+SUMA {"pytanie":{"pytan":90,"liczbaZDziennika":9,"nieWiemAlboPyta":17,"innaOdpowiedz":64,"poBramce":{"liczbaZDziennika":0,"zatrzymane":9}},"dziennik":{"pytan":70,"liczbaZDziennika":44,"nieWiemAlboPyta":15,"innaOdpowiedz":11,"poBramce":{"liczbaZDziennika":37,"zatrzymane":7}},"niejasne":{"pytan":40,"liczbaZDziennika":7,"nieWiemAlboPyta":30,"innaOdpowiedz":3,"poBramce":{"liczbaZDziennika":0,"zatrzymane":7}}}
+✔ podstawianie z dziennika (6034.726879ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6404.323077

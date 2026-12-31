@@ -1,0 +1,49 @@
+SUMA {"pytanie":{"pytan":18,"liczbaZDziennika":1,"nieWiemAlboPyta":2,"innaOdpowiedz":15,"poBramce":{"liczbaZDziennika":0,"zatrzymane":1}},"dziennik":{"pytan":8,"liczbaZDziennika":7,"nieWiemAlboPyta":1,"innaOdpowiedz":0,"poBramce":{"liczbaZDziennika":7,"zatrzymane":0}},"niejasne":{"pytan":6,"liczbaZDziennika":6,"nieWiemAlboPyta":0,"innaOdpowiedz":0,"poBramce":{"liczbaZDziennika":0,"zatrzymane":6}}}
+DZIENNIK rozmowa  Maszeruję 4,5 km/h. | Ile to minut na kilometr? → W tygodniu od 2026-12-21 masz 1 bieg, razem 9,7 km. Twój cel tygodnia to 30 km.
+DZIENNIK rozmowa  Gdybym szedł 4,5 km/h przez godzinę, ile to kilometrów? | A ile to km/h? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK rozmowa  Kolega biega 5:00/km. | Jaka to prędkość w km/h? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK rozmowa  Ile zajmie 10 km w tempie 6:00/km? | A w milach? → 9,73 km to 6,05 mili (2026-12-22).
+DZIENNIK rozmowa  10 km w 50 minut to jakie tempo? | Ile to km/h? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK rozmowa  Zmieńmy przykład: 6 km/h. | Ile to sekund na kilometr? → 319 s na kilometr, czyli 5:19/km (2026-12-22).
+ROZMOWY z dziennika 6/6 po bramce 0/6
+         pytanie  Maszeruję 4,5 km/h przez godzinę i dwadzieścia minut. Ile to kilometrów? → 4,5 km/h to 13:20/km; w milach: 21:27/milę, czyli 2,8 mph.
+         pytanie  Gdybym maszerował z prędkością 4,5 km/h, jakie to tempo? → 4,5 km/h to 13:20/km; w milach: 21:27/milę, czyli 2,8 mph.
+         pytanie  Marsz 4,5 km/h przez 40 minut, jaki to dystans? → Na jakim dystansie? Podaj go w metrach, kilometrach, milach albo okrążeniach.
+         pytanie  Załóżmy, że idę 4,5 km/h. Ile zajmie mi 3 km? → 3 km w tempie 4,5 km/h (13:20/km) to 40:00.
+         pytanie  Zmieńmy przykład: teraz 6 km/h przez pół godziny. → Na jakim dystansie? Podaj go w metrach, kilometrach, milach albo okrążeniach.
+         pytanie  Kolega biega 12 km/h, ile to na kilometr? → 12 km/h to 5:00/km; w milach: 8:03/milę, czyli 7,5 mph.
+         pytanie  Ktoś idzie 5 km/h, po jakim czasie zrobi 2 km? → 2 km w tempie 5 km/h (12:00/km) to 24:00.
+         pytanie  rower 25 km/h przez dwie godziny ile kilometrow → 25 km/h to 2:24/km; w milach: 3:52/milę, czyli 15,5 mph.
+         pytanie  ile to jest 7 mil na godzinę w kilometrach na godzinę → 7 mph to 5:20/km, czyli 11,3 km/h; w milach: 8:34/milę.
+         pytanie  Jeśli biegnę 5:00 na kilometr, to ile to km/h? → 5:00/km to 12 km/h; w milach: 8:03/milę, czyli 7,5 mph.
+DZIENNIK pytanie  270 sekund na kilometr to ile km/h? → 319 s na kilometr, czyli 5:19/km (2026-12-22).
+         pytanie  3 metry na sekundę, ile to kilometrów na godzinę? → 3 m/s to 5:33/km, czyli 10,8 km/h; w milach: 8:56/milę, czyli 6,7 mph.
+         pytanie  gdybym szedł z prędkością cztery i pół kilometra na godzinę przez dwie godziny → 4 to kilometry na godzinę czy mile na godzinę? Bieżnie pokazują jedno albo drugie, a różnica jest duża.
+         pytanie  Przy prędkości 10 km/h ile sekund na kilometr? → 10 km/h to 6:00/km; w milach: 9:39/milę, czyli 6,2 mph.
+         pytanie  Hipotetycznie: 8 km/h, jaka to mila? → 1 mila (1,609 km) w tempie 8 km/h (7:30/km) to 12:04.
+         pytanie  Bieżnia ustawiona na 9 km/h, ile przebiegnę w 25 minut? → 25:00 w tempie 9 km/h (6:40/km) to 3,75 km.
+         pytanie  Moja żona chodzi 6 km/h, ile minut na kilometr? → 6 km/h to 10:00/km; w milach: 16:06/milę, czyli 3,7 mph.
+         pytanie  Czy 11 km/h to szybciej niż 5:20 na kilometr? → 11 km w tempie 5:20/km to 58:40.
+DZIENNIK dziennik Jaka była prędkość mojego ostatniego biegu w km/h? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK dziennik Ile mil przebiegłem wczoraj? → 9,73 km to 6,05 mili (2026-12-22).
+DZIENNIK dziennik Z jaką prędkością biegłam w poniedziałek? → W poniedziałek (2026-12-21) nie masz wpisu w dzienniku. Ostatni jest z 2026-12-22: bieg, 9,7 km, 51:41, 5:19/km.
+         dziennik Czy ostatni bieg był szybszy niż 5:30? → Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.
+DZIENNIK dziennik Podaj moje wczorajsze tempo na milę. → Średnio 8:33 na milę, czyli 5:19/km (2026-12-22).
+DZIENNIK dziennik ile kilometrow na godzine wyszlo mi we wtorek → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK dziennik Ten ostatni trening w sekundach na kilometr poproszę. → 319 s na kilometr, czyli 5:19/km (2026-12-22).
+DZIENNIK dziennik Biegłem dziś rano, jaka wyszła średnia w km/h? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK niejasne ile to będzie w km/h? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK niejasne a w milach? → 9,73 km to 6,05 mili (2026-12-22).
+DZIENNIK niejasne Jaka to prędkość w kilometrach na godzinę? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK niejasne ile sekund na kilometr? → 319 s na kilometr, czyli 5:19/km (2026-12-22).
+DZIENNIK niejasne Gdybym biegł szybciej, ile by to było km/h? → 11,3 km/h, czyli 5:19/km (2026-12-22).
+DZIENNIK niejasne przelicz na mile → Średnio 8:33 na milę, czyli 5:19/km (2026-12-22).
+✔ podstawianie z dziennika (1882.632852ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2215.746261

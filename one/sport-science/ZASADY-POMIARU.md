@@ -30,8 +30,11 @@ Dyrektor przyjął cztery zasady 31.12.2026. Ten plik jest dla Klaudiusza I. One
 | te same, organizator uznaje jeden | akcja 20 010 m |
 | 10 km rano i 8 km wieczorem | akcja 18 000 m, nic nie czeka |
 
+## Dawne dane
+
+**Decyzja Dyrektora z 31.12.2026: „Przelicz także dawne”.** Nowe zasady obejmują też istniejące rekordy i zakończone akcje. Sposób przeliczenia, wzorzec i skutki: `ZASADY-FAIR-PLAY.md` i `SPORTS-BRAIN-5.md`.
+
 ## Jeszcze nierozstrzygnięte
 
-- **Dawne dane.** Zmiana zasady pierwszej może zmienić istniejący rekord. Proponuję nie przeliczać niczego po cichu: pokazać osobie różnicę i zostawić jej wybór.
-- **Zakończone akcje.** Proponuję nie zmieniać wyników ani wydanych nagród. Nowa zasada od pierwszej akcji po wdrożeniu.
+- **Nagrody już wydane.** Po przeliczeniu zmieniają się miejsca nagradzane. Decyzja nie mówi, co z nagrodą kogoś, kto miejsce stracił.
 - **Brak odpowiedzi organizatora.** Proponuję, żeby po zamknięciu akcji sporny pomiar nie wchodził do sumy.

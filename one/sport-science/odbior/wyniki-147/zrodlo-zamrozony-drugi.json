@@ -1,0 +1,25 @@
+{
+ "suma": {
+  "pytan": 200,
+  "trafnych": 179,
+  "dziennikBezProsby": 0,
+  "dziennikOdmowiony": 11
+ },
+ "macierz": {
+  "pytanie": {
+   "pytanie": 89,
+   "dziennik": 0,
+   "niejasne": 1
+  },
+  "dziennik": {
+   "pytanie": 7,
+   "dziennik": 59,
+   "niejasne": 4
+  },
+  "niejasne": {
+   "pytanie": 9,
+   "dziennik": 0,
+   "niejasne": 31
+  }
+ }
+}

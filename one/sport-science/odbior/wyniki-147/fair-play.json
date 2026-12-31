@@ -1,0 +1,107 @@
+{
+ "opis": "Fair Play: symulator 500 osób, dwa lata, do trzech urządzeń (cztery w tygodniach zmiany zegarka). Dane zmyślone; częstości zdarzeń to założenia.",
+ "zalozenia": {
+  "bladZegarka": "średnio 0,2%, odchylenie 0,6%",
+  "bladTelefonu": "średnio 0,8%, odchylenie 1,2%",
+  "bladCzujnika": "średnio 0%, odchylenie 1%",
+  "urwanyZapis": 0.03,
+  "luka": 0.03,
+  "skokGps": 0.01,
+  "stalaPozycja": 0.006,
+  "podwojonySlad": 0.004,
+  "poznyImport": 0.03,
+  "poprawka": 0.02,
+  "usuniecieZrodla": 0.01,
+  "oznaczoneJakoOsobne": 0.03,
+  "nieuczciwych": 0.01,
+  "przesunietyZegar": 0.002,
+  "zlaDyscyplina": 0.05
+ },
+ "dane": {
+  "osob": 500,
+  "wysilkow": 185643,
+  "pomiarow": 289855,
+  "poprawek": 9267,
+  "nieuczciwych": 8,
+  "startow": 3353
+ },
+ "kolejnosc": {
+  "osob": 500,
+  "nowe": {
+   "osobyZInnymWynikiem": 0
+  },
+  "dzis": {
+   "osobyZInnymWklademRocznym": 309,
+   "osobyZInnymRekordem": 287,
+   "maratonZTreninguZaleznyOdKolejnosci": 44,
+   "zmienioneMiejscaRok2026": 467
+  }
+ },
+ "wobecPrawdy": {
+  "osobolat": 1000,
+  "nowe": {
+   "sredniProcent": -0.51,
+   "mediana": 0.79,
+   "p95": 2.89,
+   "ponad10Procent": 0,
+   "ponizej10Procent": 0,
+   "nadmiarKm": 4346,
+   "nadmiarNieuczciwychKm": -395
+  },
+  "dzis": {
+   "sredniProcent": 0.1,
+   "mediana": 1.16,
+   "p95": 3.45,
+   "ponad10Procent": 10,
+   "ponizej10Procent": 0,
+   "nadmiarKm": 17534,
+   "nadmiarNieuczciwychKm": 10200
+  }
+ },
+ "historia": {
+  "samaZmianaZasady": {
+   "akcji": 26,
+   "zMiejscami": 26,
+   "zmienioneMiejsca": 11723,
+   "zmianaPierwszejTrojki": 26,
+   "wypadaja": 57,
+   "wypadajaNieuczciwi": 53,
+   "wchodza": 57,
+   "najwiekszaZmiana": 300
+  },
+  "sameKorektyPoZamknieciu": {
+   "akcji": 26,
+   "zMiejscami": 26,
+   "zmienioneMiejsca": 12292,
+   "zmianaPierwszejTrojki": 18,
+   "wypadaja": 22,
+   "wypadajaNieuczciwi": 1,
+   "wchodza": 22,
+   "najwiekszaZmiana": 182
+  },
+  "razemOgloszoneIPrzeliczone": {
+   "akcji": 26,
+   "zMiejscami": 26,
+   "zmienioneMiejsca": 12411,
+   "zmianaPierwszejTrojki": 26,
+   "wypadaja": 59,
+   "wypadajaNieuczciwi": 54,
+   "wchodza": 59,
+   "najwiekszaZmiana": 305
+  },
+  "rekordy": {
+   "osobyZeZmianaRekorduPrzezZasade": 259
+  }
+ },
+ "f16f20": {
+  "wybranePomiaryZeSprzecznymSladem": 1511,
+  "potwierdzoneDrugimUrzadzeniem": 430,
+  "wyjasnioneRecznie": 649,
+  "czekaja": 432
+ },
+ "wzorzec": {
+  "sprawdzen": 29052,
+  "rozbieznosci": 0,
+  "przyklady": []
+ }
+}
