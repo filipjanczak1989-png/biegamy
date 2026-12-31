@@ -255,7 +255,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
   // Co trzeba wiedzieć, zanim spojrzy się na dni: wstrzymanie, ból, treningi sprzed przerwy ze współpracą i dzień, w którym dwa plany się różnią.
   function uwagiPlanu(p,t,cel){
     const uwaga=(id,...zdania)=>{const u=el(p,'div','','uwaga');u.dataset.uwaga=id;for(const z of zdania)el(u,'p',z);return u}
-    if(t.wstrzymane)uwaga('wstrzymane','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w rozmowie z Wiesławem. Trener widzi plan tak jak zwykle i nie dostaje od nas informacji o wstrzymaniu.')
+    if(t.niepotwierdzony)uwaga('niepotwierdzony',cel?'Dane wróciły z kopii zapasowej i nie da się potwierdzić, czy to ostatnia wersja tego planu. Zawodnik na razie go nie dostaje, a zegarek nie dostaje treningów. Sprawdź plan i zapisz go jeszcze raz, choćby jeden trening: to potwierdzi całość.':'Dane wróciły z kopii zapasowej i nie da się potwierdzić, czy to ostatnia wersja planu. Poczekaj, aż trener zapisze go jeszcze raz. Własny plan zapisz jeszcze raz tutaj.')
+    else if(t.wstrzymane)uwaga('wstrzymane','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w rozmowie z Wiesławem. Trener widzi plan tak jak zwykle i nie dostaje od nas informacji o wstrzymaniu.')
     if(cel&&t.bolTrwa)uwaga('bol',t.bolTrwa===1?'Zawodnik pokazał Ci zgłoszenie bólu, które trwa. Przeczytaj je, zanim zatwierdzisz trening.':'Zawodnik pokazał Ci zgłoszenia bólu, które trwają ('+t.bolTrwa+'). Przeczytaj je, zanim zatwierdzisz trening.')
     else if(t.bolTrwa?.length)uwaga('bol','Masz zgłoszony ból, który trwa: '+t.bolTrwa.map(b=>b.miejsce.toLowerCase()+' ('+b.nasilenie.toLowerCase()+')').join(', ')+'. Plan mógł powstać wcześniej i tego nie uwzględniać.')
     if(t.sprzedPrzerwy){

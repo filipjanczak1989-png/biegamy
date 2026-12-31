@@ -4,6 +4,7 @@
 // nie może wiedzieć, że jest stara. Wie to dopiero plik, który leży gdzie indziej i pamięta dalszy ciąg tego samego łańcucha skrótów.
 //
 //   <katalog>/<numer>-decyzje.sqlite   wpisy dziennika z ostatnich 90 dni: tyle samo, ile żyje rejestr usunięć obok kopii. Starszej kopii i tak nie wolno odtworzyć.
+//   <katalog>/<numer>-plany.sqlite     wersje planów treningowych (swiadek-planow.mjs).
 //   <katalog>/<numer>-ochrona.sqlite   zapas ochrony po objawie (zapas-ochrony.mjs), z tego samego powodu w tym samym miejscu.
 //
 // numer to początek skrótu pierwszego wpisu, więc kopia tej samej bazy trafia do tego samego świadka, a obca nigdy.
@@ -94,10 +95,10 @@ export const ODMOWY=Object.freeze({
 })
 export const jestSwiadek=(katalog,id)=>existsSync(plikDecyzji(katalog,id))
 // Bazy albo świadek zmieniły miejsce. Bierzemy kopię wiedzy z dawnego i niczego w nim nie zmieniamy, bo może tam pracować inny serwer.
-export function przejmij(skad,dokad,id){
-  if(!skad||resolve(skad)===resolve(dokad)||!jestSwiadek(skad,id))return false
+export function przejmij(skad,dokad,id,pliki=['-ochrona.sqlite','-plany.sqlite','-decyzje.sqlite']){
+  if(!skad||resolve(skad)===resolve(dokad)||!pliki.some(n=>existsSync(join(skad,id+n))))return false
   mkdirSync(dokad,{recursive:true,mode:0o700})
-  for(const n of ['-ochrona.sqlite','-decyzje.sqlite']){
+  for(const n of pliki){
     const z=join(skad,id+n),na=join(dokad,id+n)
     if(!existsSync(z))continue
     rmSync(na,{force:true})
@@ -105,6 +106,6 @@ export function przejmij(skad,dokad,id){
     try{db.prepare('VACUUM INTO ?').run(na)}finally{db.close()}
   }
   const slad=join(skad,id+'-ochrona.slad')
-  if(existsSync(slad))copyFileSync(slad,join(dokad,id+'-ochrona.slad'))
+  if(pliki.includes('-ochrona.sqlite')&&existsSync(slad))copyFileSync(slad,join(dokad,id+'-ochrona.slad'))
   return true
 }

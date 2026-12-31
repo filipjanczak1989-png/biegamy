@@ -18,6 +18,7 @@ import {dziennikBolu} from './bol.mjs'
 import {czeslaw as silnikCzeslawa} from './czeslaw/silnik.mjs'
 import {straz as strazZdrowia} from './czeslaw/straz.mjs'
 import {zapasOchrony} from './zapas-ochrony.mjs'
+import {swiadekPlanow} from './swiadek-planow.mjs'
 import {preferencje as preferencjeWieslawa} from './czeslaw/preferencje.mjs'
 import {ustawienia as ustawieniaWieslawa,sposob} from './czeslaw/wieslaw.mjs'
 import {porownywarka} from './porownywarka.mjs'
@@ -47,7 +48,7 @@ const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia pla
 // dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
 export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null,swiadek=null}={}){
   const db=new DatabaseSync(plik,{timeout:5000})
-  let zapas=null
+  let zapas=null,plany=null
   try{
     const id=db.prepare('PRAGMA application_id').get().application_id
     const v=db.prepare('PRAGMA user_version').get().user_version
@@ -182,7 +183,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
       }))}
     }
     const podcast=odcinek(db)
-    const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
+    const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args),{zapisano:k=>plany?.zapisano(k)})
     const aktywnosci=dziennikAktywnosci(db)
     const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
     // Jedna straż treningu na serwer: Wiesław zapisuje w niej alarm, a kalendarz i wysyłka na zegarek pytają o niego tuż przed działaniem (RC XXXIV).
@@ -190,18 +191,24 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
     let straznik=null
     // Obok bazy leży drugi egzemplarz jej stanu (zapas-ochrony.mjs): przeżywa zajętą bazę i powrót starszej kopii.
     zapas=plik===':memory:'||plik===''?null:zapasOchrony(plik,{gdzie:swiadek})
+    // Plan, który wrócił ze starszej kopii, dostaje brakujące wersje, zanim ktokolwiek o niego zapyta (XXXVII-01).
+    if(zapas&&swiadek){
+      plany=swiadekPlanow(db,swiadek,{plik,poBolu:konto=>zapas.oznaczOsobe(konto)})
+      plany.przywroc()
+    }
+    const planNiepewny=konto=>plany?.niepotwierdzony(konto)===true
     // Zegarek zapisuje sobie wstrzymanie w tej samej bazie. Gdy jest zajęta, człowiek nie może na to czekać: przed każdą wysyłką stan i tak jest sprawdzany.
     const bezCzekania=fn=>{
       const czekanie=Object.values(db.prepare('PRAGMA busy_timeout').get())[0]
       db.exec('PRAGMA busy_timeout=150')
       try{fn()}catch{}finally{db.exec('PRAGMA busy_timeout='+czekanie)}
     }
-    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,poBlokadzie:konto=>{for(const f of poBlokadzie)bezCzekania(()=>f(konto))}})
+    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,planNiepewny,poBlokadzie:konto=>{for(const f of poBlokadzie)bezCzekania(()=>f(konto))}})
     const bylyAlarmy=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='czeslaw_alarmy'").get()
-    const treningWstrzymany=konto=>(straznik!==null||bylyAlarmy()||zapas?.wie(konto))&&czuwanie().stan(konto)?.tryb==='blokada'
-    const planOsoby=planZawodnika(db,{wstrzymany:treningWstrzymany,bol:(...a)=>bole.trwajace(...a),terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
+    const treningWstrzymany=konto=>(straznik!==null||bylyAlarmy()||zapas?.wie(konto)||planNiepewny(konto))&&czuwanie().stan(konto)?.tryb==='blokada'
+    const planOsoby=planZawodnika(db,{wstrzymany:treningWstrzymany,planNiepewny,bol:(...a)=>bole.trwajace(...a),terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
     const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a),teczka:(...a)=>teczkaOsob.cicho(...a),teczkaOsoby:(...a)=>teczkaOsob.teczkaOsoby(...a)})
-    const bole=dziennikBolu(db)
+    const bole=dziennikBolu(db,{zmieniono:konto=>plany?.bol(konto)})
     const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),przerwy:(...a)=>teczkaOsob.cicho(...a),bol:bole.stanOsoby,
       pisal(p,s,konto){
         const org=p.kontekst(s).org,strona=parySkrzynki(org,konto,p.rozmowa(s,konto))
@@ -509,6 +516,6 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
     // Kto wyłączył żarty albo woli krócej, ma tak samo przy lustrze i na maszynie w studiu. Studio dostaje dwie odpowiedzi „tak” albo „nie”, nic więcej.
     let zapisane=null
     const sposobOsoby=(org,konto)=>{zapisane??=preferencjeWieslawa(db);return sposob(ustawieniaWieslawa(zapisane.aktualne({org,konto})))}
-    return {czeslaw:host=>silnikCzeslawa({db,straznik:czuwanie(),...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();zapas?.zamknij();db.close()}}
-  }catch(e){zapas?.zamknij();db.close();throw e}
+    return {czeslaw:host=>silnikCzeslawa({db,straznik:czuwanie(),...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()}
+  }catch(e){try{plany?.zamknij()}catch{}zapas?.zamknij();db.close();throw e}
 }

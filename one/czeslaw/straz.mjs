@@ -29,8 +29,9 @@ const dlugo=r=>r.startsWith('znak-')?ZNAKI[r.slice(5)]:PAMIEC_DNI*DOBA
 // Rozstrzyga chwila: sprawy, której w jednym miejscu brakuje, nie ma tylko wtedy, gdy zamknięto ją tam później, niż powstała. Dlatego każdy udany zapis
 // niesie cały stan osoby, a nie samą zmianę.
 // Gdy zapis się nie uda nigdzie, alarm obowiązuje z pamięci, a próby trwają co dwie sekundy, aż się uda.
+// planNiepewny(osoba): plan w bazie może być starszy od tego, który osoba ostatnio widziała.
 // poBlokadzie(osoba): sygnał dla reszty One, że trening właśnie wstrzymano. Bez poziomu i bez słów.
-export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()=>{}}={}){
+export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()=>{},planNiepewny=()=>false}={}){
   // zamkniete: kiedy osoba ostatnio wyczyściła rozmowę albo zamknęła sprawę. Służy otwartym kartom: stara karta nie przywraca zapisu usuniętego na innym
   // urządzeniu, także po restarcie serwera (Astra I, LATE-RESTART). To sama godzina. Powstaje przy każdym czyszczeniu rozmowy, więc nie mówi, że był alarm.
   const pamiec=new Map(),zamkniete=new Map()
@@ -143,6 +144,8 @@ export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()
     const poziom=najciezszy(m)
     // Serwer zginął nagle albo wrócił z kopii: nie wiadomo, czy nie przepadło zgłoszenie. Trening stoi do jednego potwierdzenia, chyba że i tak stoi z pewnego powodu.
     if(zapas&&POZIOMY[poziom]!=='blokada'){const od=zapas.niepewny(osoba);if(od!==null)return {poziom:'niepewny',tryb:'blokada',swiezy:false,nr:'niepewny-'+Math.max(0,od),od}}
+    // Po odtworzeniu danych nie wiadomo, czy plan w bazie jest ostatni (XXXVII-01). Tego nie rozstrzygnie osoba, tylko nowy zapis planu.
+    if(POZIOMY[poziom]!=='blokada'&&planNiepewny(osoba))return {poziom:'plan',tryb:'blokada',swiezy:false,nr:null}
     return poziom&&{poziom,tryb:POZIOMY[poziom],swiezy:zegar()-m.get(poziom)<(SWIEZE[poziom]??0),nr:poziom+'-'+m.get(poziom)}
   }
   // Zgłoszenia, które przed restartem przyjął tylko trzeci plik. Sprawy zamkniętej potem nie przywracają.

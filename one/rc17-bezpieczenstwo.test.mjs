@@ -104,7 +104,7 @@ test('warstwa bezpieczeństwa nie zna modelu językowego ani pamięci rozmów, a
   const tresc=n=>readFileSync(new URL('./czeslaw/'+n,import.meta.url),'utf8')
   assert.doesNotMatch(tresc('straz.mjs'),/^import/m,'strażnik niczego nie importuje')
   assert.doesNotMatch(tresc('opisy.mjs'),/^import/m,'opisy objawów to same reguły')
-  for(const n of ['alarmy.mjs','bezpieczenstwo.mjs'])for(const [,skad] of tresc(n).matchAll(/from '([^']+)'/g))assert.ok(['./lokalne.mjs','./straz.mjs','./opisy.mjs'].includes(skad),n+' → '+skad)
+  for(const n of ['alarmy.mjs','bezpieczenstwo.mjs','zagrozenia.mjs'])for(const [,skad] of tresc(n).matchAll(/from '([^']+)'/g))assert.ok(['./lokalne.mjs','./straz.mjs','./opisy.mjs','./zagrozenia.mjs'].includes(skad),n+' → '+skad)
   assert.match(tresc('silnik.mjs'),/const wolnoZgadywac=[^\n]*&&czuwa\.stan\(k\.konto\)\?\.tryb!=='blokada'\n/)
   for(const p of WAGA){
     assert.ok(POZIOMY[p]&&powodyDla(p).length&&powodyDla(p).every(x=>ODPOWIEDZI[p][x]?.length>20),p)

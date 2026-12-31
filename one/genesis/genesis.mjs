@@ -1012,7 +1012,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{},swiadek=nul
   function zaSwiadkiem(){
     const id=numer=numerBazy()
     const dawniej=mialaSwiadka(plik,id)
-    wymagaj(jestSwiadek(swiadek,id)||!dawniej||przejmij(dawniej,swiadek,id),503,ODMOWY.zaginal)
+    wymagaj(jestSwiadek(swiadek,id)||!dawniej||przejmij(dawniej,swiadek,id)&&jestSwiadek(swiadek,id),503,ODMOWY.zaginal)
     w=otworzSwiadka(swiadek,id,{zegar})
     const {brakuje,rozjazd,luka,utnij}=porownaj(w,log)
     wymagaj(rozjazd===undefined,503,ODMOWY.rozjazd)

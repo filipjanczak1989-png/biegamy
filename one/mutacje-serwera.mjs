@@ -14,7 +14,7 @@ const lista=[
   ["genesis/genesis.mjs","    if(brakuje.length)transakcja(()=>{","    if(false)transakcja(()=>{",SW],
   ["genesis/genesis.mjs","    wymagaj(rozjazd===undefined,503,ODMOWY.rozjazd)\n","",SW],
   ["genesis/genesis.mjs","    wymagaj(luka===undefined,503,ODMOWY.luka)\n","",SW],
-  ["genesis/genesis.mjs","    wymagaj(jestSwiadek(swiadek,id)||!dawniej||przejmij(dawniej,swiadek,id),503,ODMOWY.zaginal)\n","",SW],
+  ["genesis/genesis.mjs","    wymagaj(jestSwiadek(swiadek,id)||!dawniej||przejmij(dawniej,swiadek,id)&&jestSwiadek(swiadek,id),503,ODMOWY.zaginal)\n","",SW],
   ["genesis/genesis.mjs","      for(const k of konta)q('UPDATE g_usuniecia SET mapa=NULL,wyczyszczone=NULL WHERE konto=?').run(k)\n","",SW],
   ["genesis/genesis.mjs","        if(z.typ==='konto.usuniete')log.wymaz(z.podmiot,z.nr)\n","",SW],
   ["swiadek.mjs","for(const {nr} of dotyczace.all(wpis.nr,wpis.podmiot))bezTresci.run(nr)","{}",SW],

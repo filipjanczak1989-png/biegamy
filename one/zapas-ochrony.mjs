@@ -195,6 +195,8 @@ export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null}={}){
       try{const p=trwajace().filter(p=>!sql.bez.get(konto,p.nr)).at(-1);return p?{od:p.od,do:p.do}:null}catch{return null}
     },
     potwierdz:konto=>razem(()=>{sql.pewny.run(konto);for(const p of trwajace())sql.potwierdz.run(konto,p.nr)}),
+    // Jedna osoba: wiadomo, że po tej kopii coś zgłosiła, a nie wiadomo co (swiadek-planow.mjs).
+    oznaczOsobe:konto=>razem(()=>db.prepare('INSERT INTO niepewni VALUES(?,?) ON CONFLICT(konto) DO NOTHING').run(konto,zegar())),
     oznaczNiepewne:(od,koniec=zegar())=>przerwa(od,koniec,true),
     osoby:()=>{if(!polacz())return [];try{return sql.osoby.all().map(w=>w.konto)}catch{return []}},
     sprzataj:dni=>razem(()=>{

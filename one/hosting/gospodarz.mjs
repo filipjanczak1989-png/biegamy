@@ -146,8 +146,9 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   // Brak katalogu z treścią nie zatrzymuje One: strony pokazują wtedy treść z wydania, a powód jest w dzienniku.
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
-  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{swiadek:g.swiadek,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
-    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
+  const uslugi=klub(pliki.klub,{swiadek:g.swiadek,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
+    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})})
+  const http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
   // Budowa baz zmienia się tylko przy starcie. Wydanie, którego mapa ich nie zna, odpada już przy próbie na kopii.
   const nieznane=osobowe.nieznane()
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.
@@ -194,7 +195,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const sprawdzDekoder=()=>execFile('python3',['-I','-c','import PIL.Image'],{timeout:20000},e=>{zdjecia=!e})
   sprawdzDekoder()
   const zegarDekodera=setInterval(sprawdzDekoder,coKopia)
-  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,swiadek:()=>g.swiadek.zalega(),klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,bledy:bledy.stan,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
+  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,swiadek:()=>g.swiadek.zalega()||uslugi.swiadekZalega(),klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,bledy:bledy.stan,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
     ...(lustro?{lustro:()=>stanLustra(lustro),rejestr:()=>({lista:czytajRejestr(kopie,{klucz}),zapisano:zapisanoRejestr(kopie)})}:{})})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)

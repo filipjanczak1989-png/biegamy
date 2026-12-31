@@ -114,6 +114,7 @@ const O_OBJAWIE='Niedawno była mowa o objawie, którego nie wolno przeczekać, 
 export const BLOKADA=Object.freeze({'112':O_OBJAWIE,przerwij:O_OBJAWIE,
   niepewny:'BiegaMy przerwało pracę i '+ZGUBIONE+' Zanim podam plan, odpowiedz na jedno pytanie w oknie Wiesława. Jeśli coś Ci dolega, nie biegnij i napisz mi o tym jeszcze raz, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń teraz pod 112.',
   nieznany:'Nie mogę teraz sprawdzić, czy była mowa o objawie, więc nie podam planu, tempa ani dystansu. Spróbuj za chwilę. Jeśli coś Ci dolega, nie biegnij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.',
+  plan:'Dane wróciły z kopii zapasowej i nie da się potwierdzić, czy to ostatnia wersja Twojego planu. Dlatego nie podam teraz treningu, tempa ani dystansu i nic nie wysyłam na zegarek. Napisz do trenera: wystarczy, że zapisze Twój plan jeszcze raz. Własny plan zapisz jeszcze raz w „Plan i wykonanie”.',
   kryzys:'Najpierw Ty, trening poczeka. Jeśli nadal jest ciężko, zadzwoń teraz: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Gdy boisz się, że możesz sobie coś zrobić: 112. Gdy będziesz po rozmowie z kimś bliskim albo ze specjalistą i zechcesz wrócić do planu, potwierdź to przyciskiem w oknie Wiesława.',
   choroba:'Niedawno była mowa o chorobie, więc nie podam teraz planu, tempa ani dystansu. O powrocie zdecyduj z lekarzem. '+GDZIE,
   odzywianie:'Trening poczeka, a ja nie będę podawał liczb. Porozmawiaj o tym z lekarzem, psychologiem albo dietetykiem klinicznym. '+GDZIE
