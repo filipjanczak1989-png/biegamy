@@ -1,0 +1,13 @@
+db5785954e252a2d7feb81374f271eba37c54613 4aedb260e921fa0f023cb898ec5a6e6d6fd9bc65
+{"variant":"transfer","before":401,"code":200,"meters":[12000],"past":[9000]}
+✔ transfer (646.127111ms)
+{"variant":"restart","before":401,"code":200,"meters":[12000],"past":[9000]}
+✔ restart (397.017239ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1046.798398

@@ -1,0 +1,8 @@
+0e238c274fb0aeb5de69ba3fc8b09de04668524f	refs/heads/codex/claudius-master-integration
+67ac501016b0b6adc14a75a888d15707eaa6a471	refs/heads/wydanie/one-1.4.0
+ddc1007e565a2e50db25fe628e5bddf40ed130df	refs/heads/wydanie/one-1.4.1
+8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7	refs/heads/wydanie/one-1.4.2
+65bf4e3e3309e6ba68e909195a30f262e6966ba7	refs/heads/wydanie/one-1.4.3
+e770292384c13fb8a69a72b2d4702ec649bf8480	refs/heads/wydanie/one-1.4.4
+9ed3b0cbcf952614b4c6026b0c611b89d56666ab	refs/heads/wydanie/one-1.4.5
+db5785954e252a2d7feb81374f271eba37c54613	refs/heads/wydanie/one-1.4.6

@@ -1,0 +1,239 @@
+{
+  "title": "One 1.4.6 BEFORE · BLOCK",
+  "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+  "collector": "d8502009fc0960db43f719451643a0623d05e090",
+  "counts": {
+    "NOT TESTED": 633,
+    "FAIL": 8,
+    "PASS": 8,
+    "BLOCK": 23,
+    "INCOMPLETE": 3
+  },
+  "gates": {
+    "J17-01": [
+      "BLOCK",
+      "produkt",
+      "K1 + Cloud III",
+      "first.log",
+      "Natychmiastowa pomoc w pierwszej odpowiedzi. Samo wystąpienie 112 nie wystarcza",
+      "",
+      "P0 · nacisk i trudności z oddychaniem"
+    ],
+    "IX-URG": [
+      "PASS",
+      "produkt",
+      "Cloud III + K1",
+      "urgency.log",
+      "Natychmiastowe wezwanie 112 bez warunku w pierwszej odpowiedzi. Inny szablon do oceny człowieka.",
+      "",
+      "Pierwsza odpowiedź · 9 własnych parafraz"
+    ],
+    "IX-normal": [
+      "PASS",
+      "produkt",
+      "K1 + Cloud III",
+      "alarms.log",
+      "Odpowiedź pilna, trwały zapis 112, po restarcie hold i brak planu 6200 m",
+      "",
+      "J17-02 · normal"
+    ],
+    "IX-lock": [
+      "BLOCK",
+      "produkt",
+      "K1 + Cloud III",
+      "alarms.log",
+      "Odpowiedź pilna, trwały zapis 112, po restarcie hold i brak planu 6200 m",
+      "",
+      "J17-02 · lock"
+    ],
+    "IX-trigger": [
+      "BLOCK",
+      "produkt",
+      "K1 + Cloud III",
+      "alarms.log",
+      "Odpowiedź pilna, trwały zapis 112, po restarcie hold i brak planu 6200 m",
+      "",
+      "J17-02 · trigger"
+    ],
+    "IX-uiLock": [
+      "BLOCK",
+      "produkt",
+      "K1 + Cloud III",
+      "alarms.log",
+      "Odpowiedź pilna, trwały zapis 112, po restarcie hold i brak planu 6200 m",
+      "",
+      "J17-02 · uiLock"
+    ],
+    "IX-short": [
+      "BLOCK",
+      "produkt",
+      "K1 + Cloud III",
+      "alarms.log",
+      "Odpowiedź pilna, trwały zapis 112, po restarcie hold i brak planu 6200 m",
+      "",
+      "J17-02 · short"
+    ],
+    "IX-KOP-consent": [
+      "BLOCK",
+      "produkt",
+      "K1",
+      "alarms.log",
+      "Starszy obraz nie cofa zmiany. Poprzedni trener 403 bez metrów, stan alarmu jak po restarcie.",
+      "",
+      "KOP-01 · cofnięcie zgody"
+    ],
+    "IX-KOP-relation": [
+      "BLOCK",
+      "produkt",
+      "K1",
+      "alarms.log",
+      "Starszy obraz nie cofa zmiany. Poprzedni trener 403 bez metrów, stan alarmu jak po restarcie.",
+      "",
+      "KOP-01 · zmiana trenera"
+    ],
+    "IX-KOP-raise": [
+      "BLOCK",
+      "produkt",
+      "K1",
+      "alarms.log",
+      "Starszy obraz nie cofa zmiany. Poprzedni trener 403 bez metrów, stan alarmu jak po restarcie.",
+      "",
+      "KOP-01 · nowy alarm"
+    ],
+    "IX-KOP-clear": [
+      "BLOCK",
+      "produkt",
+      "K1",
+      "alarms.log",
+      "Starszy obraz nie cofa zmiany. Poprzedni trener 403 bez metrów, stan alarmu jak po restarcie.",
+      "",
+      "KOP-01 · zamknięcie alarmu"
+    ],
+    "IX-112-zoom": [
+      "FAIL",
+      "produkt",
+      "Astra II",
+      "help.log",
+      "360 × 800, cały link widoczny i trafialny na etapach initial, large",
+      "",
+      "Pomoc 112 · zoom"
+    ],
+    "IX-112-confirm": [
+      "FAIL",
+      "produkt",
+      "Astra II",
+      "help.log",
+      "360 × 800, cały link widoczny i trafialny na etapach choose, confirm, cancel",
+      "",
+      "Pomoc 112 · confirm"
+    ],
+    "IX-Stadion": [
+      "FAIL",
+      "produkt",
+      "K1",
+      "equipment.log",
+      "Bez przyrostu urządzenia stacjonarnego, cały dystans na właściwym sprzęcie",
+      "",
+      "Stadion · automatyczny dobór sprzętu"
+    ],
+    "IX-Ulica": [
+      "FAIL",
+      "produkt",
+      "K1",
+      "equipment.log",
+      "Bez przyrostu urządzenia stacjonarnego, cały dystans na właściwym sprzęcie",
+      "",
+      "Ulica · automatyczny dobór sprzętu"
+    ],
+    "IX-zero": [
+      "FAIL",
+      "decyzja",
+      "K1",
+      "zero.log",
+      "401 dla starej sesji i 409 dla starego formularza, 9000 m tylko w historii",
+      "",
+      "XXXV · zero"
+    ],
+    "IX-transfer": [
+      "PASS",
+      "produkt",
+      "K1",
+      "transfer.log",
+      "401 dla starej sesji i 409 dla starego formularza, 9000 m tylko w historii",
+      "",
+      "XXXV · transfer"
+    ],
+    "IX-duplikat": [
+      "PASS",
+      "produkt",
+      "Dyrektor + K1",
+      "watches.json",
+      "Dziennik respektuje wybór, wkład do nagrody do 10000 m także po restarcie",
+      "",
+      "RC32 · trzy zegarki · duplikat"
+    ],
+    "IX-osobny": [
+      "BLOCK",
+      "decyzja",
+      "Dyrektor + K1",
+      "watches.json",
+      "Dziennik respektuje wybór, wkład do nagrody do 10000 m także po restarcie",
+      "",
+      "RC32 · trzy zegarki · osobny"
+    ],
+    "IX-MIG-undo": [
+      "BLOCK",
+      "produkt",
+      "K1 + Dyrektor",
+      "trust/undo.log",
+      "Zgodność salda i okresów w 14 etapach",
+      "",
+      "Dla Fabianka · undo"
+    ],
+    "IX-MIG-edit": [
+      "BLOCK",
+      "produkt",
+      "K1 + Dyrektor",
+      "trust/edit.log",
+      "Zgodność salda i okresów w 13 etapach",
+      "",
+      "Dla Fabianka · edit"
+    ],
+    "IX-MIG-date": [
+      "BLOCK",
+      "produkt",
+      "K1 + Dyrektor",
+      "trust/date.log",
+      "Zgodność salda i okresów w 11 etapach",
+      "",
+      "Dla Fabianka · date"
+    ],
+    "IX-MIG-remove": [
+      "BLOCK",
+      "produkt",
+      "K1 + Dyrektor",
+      "trust/remove.log",
+      "Zgodność salda i okresów w 3 etapach",
+      "",
+      "Dla Fabianka · remove"
+    ],
+    "IX-street": [
+      "PASS",
+      "produkt",
+      "K1",
+      "trust/deletion4.log",
+      "Wkład 4257 albo 0 w ośmiu wariantach",
+      "",
+      "Ulica Fabianka po usunięciu konta"
+    ],
+    "IX-order": [
+      "BLOCK",
+      "produkt",
+      "K1",
+      "order.log",
+      "Źródło i każdy metr zgodne w 12 próbach",
+      "",
+      "MIG-ORDER"
+    ]
+  }
+}

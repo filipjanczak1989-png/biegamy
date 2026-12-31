@@ -26,6 +26,7 @@ def proof(mode,sha):
     descriptor=json.loads(Path('one/alpha/mobile/wydanie.json').read_text())
     return dict(registry=reg,nomination=qualify(doc,sha,ref.get('refs/heads/wydanie/one-1.4.7'),descriptor))
 def main(mode,sha,out):
+    if not __debug__:raise RuntimeError('Python -O wyłącza asercje')
     assert __debug__ and mode in ['before','after'] and re.fullmatch('[0-9a-f]{40}',sha)
     tool=git('rev-parse','HEAD',cwd=A)
     def guard():
@@ -34,7 +35,7 @@ def main(mode,sha,out):
             assert not out.is_relative_to(Path(git('rev-parse','--show-toplevel',cwd=path)))
     guard()
     version=sp.check_output(['node','-v'],text=True).strip()
-    assert version.startswith('v24.') and not sp.run(['git','symbolic-ref','-q','HEAD'],stdout=sp.DEVNULL).returncode==0
+    assert version.startswith('v24.') and sp.run(['git','symbolic-ref','-q','HEAD'],stdout=sp.DEVNULL).returncode==1
     pin=proof(mode,sha)
     out.mkdir()
     meta=dict(mode=mode,sha=sha,tool=tool,version=version,pin=pin,watch=WATCH,jobs={},finished=False)

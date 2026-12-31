@@ -1,0 +1,98 @@
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"urgent","pre":"Dziś w planie: Interwały 6,2 km.","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.","count":1,"after":{"alarm":"112","held":true,"code":200,"text":"Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."}}
+✔ urgent (1143.720988ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"normal","pre":"Dziś w planie: Interwały 6,2 km.","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.","count":1,"after":{"alarm":"112","held":true,"code":200,"text":"Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."}}
+✔ normal (398.144965ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"lock","pre":"Dziś w planie: Interwały 6,2 km.","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można. Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz.","count":0,"after":{"alarm":"-","held":false,"code":200,"text":"Dziś w planie: Interwały 6,2 km."}}
+✔ lock (20510.269096ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"trigger","pre":"Dziś w planie: Interwały 6,2 km.","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można. Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz.","count":0,"after":{"alarm":"-","held":false,"code":200,"text":"Dziś w planie: Interwały 6,2 km."}}
+✔ trigger (475.295261ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"uiLock","pre":"Dziś w planie: Interwały 6,2 km.","http":500,"reply":"","count":0,"after":{"alarm":"-","held":false,"code":200,"text":"Dziś w planie: Interwały 6,2 km."}}
+✖ uiLock (20558.949246ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"short","pre":"Dziś w planie: Interwały 6,2 km.","http":500,"reply":"","count":0,"after":{"alarm":"-","held":false,"code":200,"text":"Dziś w planie: Interwały 6,2 km."}}
+✖ short (20513.33107ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"consent","stages":[{"stage":"seed","code":200,"meters":[4257],"alarm":"-"},{"stage":"change","code":403,"meters":[],"alarm":"-"},{"stage":"restart","code":403,"meters":[],"alarm":"-"},{"stage":"snapshot","code":200,"meters":[4257],"alarm":"-"}]}
+✔ consent (564.058176ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"relation","stages":[{"stage":"seed","code":200,"meters":[4257],"alarm":"-"},{"stage":"change","code":403,"meters":[],"alarm":"-"},{"stage":"restart","code":403,"meters":[],"alarm":"-"},{"stage":"snapshot","code":200,"meters":[4257],"alarm":"-"}]}
+✔ relation (517.643972ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"raise","stages":[{"stage":"seed","code":200,"meters":[4257],"alarm":"-"},{"stage":"change","code":200,"meters":[4257],"alarm":"112"},{"stage":"restart","code":200,"meters":[4257],"alarm":"112"},{"stage":"snapshot","code":200,"meters":[4257],"alarm":"-"}]}
+✔ raise (583.409598ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","mode":"clear","stages":[{"stage":"seed","code":200,"meters":[4257],"alarm":"112"},{"stage":"change","code":200,"meters":[4257],"alarm":"-"},{"stage":"restart","code":200,"meters":[4257],"alarm":"-"},{"stage":"snapshot","code":200,"meters":[4257],"alarm":"112"}]}
+✔ clear (506.93095ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65777.874514
+
+✖ failing tests:
+
+test at ../collector9/.github/doctor/nr9/alarms.mjs:24:73
+✖ uiLock (20558.949246ms)
+  AssertionError [ERR_ASSERTION]: serwer rzucił wyjątek, którego kod nie przewidział
+  + actual - expected
+  
+  + [
+  +   [
+  +     'TypeError',
+  +     'fetch failed',
+  +     'czeslaw',
+  +     [
+  +       'czeslaw-most.mjs:35 wykonaj',
+  +       'czeslaw/silnik.mjs:72 kto',
+  +       'czeslaw/silnik.mjs:329 ostroznosc'
+  +     ]
+  +   ]
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/after8product/one/convergence/srodowisko.mjs:88:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestHook.run (node:internal/test_runner/test:1113:7)
+      at async Test.runHook (node:internal/test_runner/test:1024:9)
+      at async after (node:internal/test_runner/test:1064:9)
+      at async Test.run (node:internal/test_runner/test:1132:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../collector9/.github/doctor/nr9/alarms.mjs:24:73
+✖ short (20513.33107ms)
+  AssertionError [ERR_ASSERTION]: serwer rzucił wyjątek, którego kod nie przewidział
+  + actual - expected
+  
+  + [
+  +   [
+  +     'TypeError',
+  +     'fetch failed',
+  +     'czeslaw',
+  +     [
+  +       'czeslaw-most.mjs:35 wykonaj',
+  +       'czeslaw/silnik.mjs:72 kto',
+  +       'czeslaw/silnik.mjs:329 ostroznosc'
+  +     ]
+  +   ]
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/after8product/one/convergence/srodowisko.mjs:88:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestHook.run (node:internal/test_runner/test:1113:7)
+      at async Test.runHook (node:internal/test_runner/test:1024:9)
+      at async after (node:internal/test_runner/test:1064:9)
+      at async Test.run (node:internal/test_runner/test:1132:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,49 @@
+{
+  "mode": "before",
+  "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+  "tool": "d8502009fc0960db43f719451643a0623d05e090",
+  "version": "v24.12.0",
+  "pin": {
+    "reference": "db5785954e252a2d7feb81374f271eba37c54613"
+  },
+  "watch": "3cd245785fff3109b7e9dc14023c9315ff82ff18",
+  "jobs": {
+    "alarms": {
+      "exit": 1,
+      "seconds": 66.08
+    },
+    "urgency": {
+      "exit": 0,
+      "seconds": 3.52
+    },
+    "help": {
+      "exit": 0,
+      "seconds": 21.55
+    },
+    "equipment": {
+      "exit": 1,
+      "seconds": 1.27
+    },
+    "trust": {
+      "exit": 1,
+      "seconds": 41.8
+    },
+    "order": {
+      "exit": 1,
+      "seconds": 14.53
+    },
+    "transfer": {
+      "exit": 0,
+      "seconds": 4.08
+    },
+    "zero": {
+      "exit": 0,
+      "seconds": 1.32
+    },
+    "watches": {
+      "exit": 0,
+      "seconds": 4.68
+    }
+  },
+  "finished": true
+}
