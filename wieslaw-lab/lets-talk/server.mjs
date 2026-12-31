@@ -9,20 +9,24 @@ import {haiku,simulator} from './model.mjs'
 // extra: dodatkowe pliki widoku (ścieżka → zawartość), index: która strona jest stroną główną.
 // routes: dodatkowe adresy POST (ścieżka → funkcja(dane, app)). Mają ten sam token, origin i limit treści co /turn.
 // limit: po tylu ms serwer sam unieważnia turę, na którą nikt już nie czeka. Liczy się zegar serwera, nie strony.
-// obecnosc: 'kanal' (domyślnie) pyta o obecność tylko strony, które otworzyły kanał; 'wymagana' nie woła modelu dla klienta bez kanału.
+// obecnosc: 'kanal' (domyślnie) pyta o obecność strony z tego serwera (nagłówek x-karta albo dawny kanał z ciasteczka); 'wymagana' nie woła modelu dla klienta bez kanału.
 // tryb: domyślny tryb rozmowy dla stron (pisze, pisze-glos, rozmowa); strona może go zmienić.
 // czekaj: najdłuższe oczekiwanie na potwierdzenie obecności. Odpowiedź klienta zwalnia turę od razu.
 export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),limit=25000,obecnosc='kanal',czekaj=500,tryb=null}={}){
  const kolejne=new Map()
  // Kanały obecności: id z ciasteczka → otwarte strumienie i pytania bez odpowiedzi. Pytanie trafia też do strumienia otwartego w trakcie oczekiwania.
- const kanaly=new Map(),pomiar={pytan:0,potwierdzen:0,brakow:0,msLacznie:0,msNajdluzej:0}
+ // Strona z numerem karty (x-karta) ma kanał tylko dla siebie: inna karta tego samego profilu nie potwierdzi jej tury.
+ const kanaly=new Map(),wToku=new Map(),pomiar={odmow:0,pytan:0,potwierdzen:0,brakow:0,msLacznie:0,msNajdluzej:0}
  const ciastko=req=>{const m=('; '+(req.headers.cookie??'')).match(new RegExp('; lab-kanal-'+req.socket.localPort+'=([0-9a-f-]{36})'));return m?m[1]:null}
  const ramka=tekst=>{const b=Buffer.from(tekst);return Buffer.concat([Buffer.from([0x81,b.length]),b])}
- function zapytaj(k){
-   const nr=randomUUID(),od=performance.now()
+ const UUID=/^[0-9a-f]{8}-[0-9a-f-]{27}$/
+ const kanalKarty=karta=>{const k='karta:'+karta;if(!kanaly.has(k))kanaly.set(k,{strumienie:new Set(),pytania:new Map(),karta:true});return kanaly.get(k)}
+ const sprzatnij=()=>{for(const [n,k] of kanaly)if(k.karta&&!k.strumienie.size&&!k.pytania.size)kanaly.delete(n)}
+ function zapytaj(k,tura=null){
+   const nr=randomUUID()+(tura?' '+tura:''),od=performance.now()
    pomiar.pytan++
    return new Promise(gotowe=>{
-     const koniec=jest=>{if(!k.pytania.delete(nr))return;clearTimeout(zegar);const ms=performance.now()-od;if(jest){pomiar.potwierdzen++;pomiar.msLacznie+=ms;pomiar.msNajdluzej=Math.max(pomiar.msNajdluzej,ms)}else pomiar.brakow++;gotowe(jest)}
+     const koniec=(jest,odmowa=false)=>{if(!k.pytania.delete(nr))return;if(odmowa)pomiar.odmow++;clearTimeout(zegar);const ms=performance.now()-od;if(jest){pomiar.potwierdzen++;pomiar.msLacznie+=ms;pomiar.msNajdluzej=Math.max(pomiar.msNajdluzej,ms)}else pomiar.brakow++;gotowe(jest)}
      const zegar=setTimeout(()=>koniec(false),czekaj)
      k.pytania.set(nr,koniec)
      for(const s of k.strumienie)s.write(ramka(nr))
@@ -50,7 +54,7 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
-     const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam,ack,receipts}=dane
+     const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam,ack,receipts,zgodaNr}=dane
      const room=app.open(account)
      // Klient potwierdza, że poprzednią odpowiedź pokazał albo odczytał. Bez potwierdzenia tamta wymiana wygaśnie przy następnej turze.
      if(Number.isInteger(ack))room.ack?.(ack)
@@ -74,12 +78,17 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
          // Dotyczy tylko najnowszej tury tego konta; nowsza tura i inne konta zostają nietknięte.
          const nr=(kolejne.get(account)??0)+1;kolejne.set(account,nr)
          let trwa=true
-         const kanal=kanaly.get(ciastko(req))
-         const porzuc=()=>{if(trwa&&kolejne.get(account)===nr){trwa=false;room.cancel()}}
+         const karta=req.headers['x-karta'],tura=req.headers['x-tura'],zKarty=UUID.test(karta??'')&&UUID.test(tura??'')
+         const profil=kanaly.get(ciastko(req)),kanal=zKarty?kanalKarty(karta):profil?.strumienie.size?profil:null
+         // Przeglądarka, która ma otwarte karty, ale nie podała, z której pyta: nie ma kogo spytać o obecność, więc tura zostaje bez modelu.
+         const bezKarty=!zKarty&&!kanal&&Boolean(profil?.karty)
+         let porzucona=false
+         const porzuc=()=>{if(trwa&&!porzucona){porzucona=true;if(kolejne.get(account)===nr)room.cancel()}}
+         if(zKarty)wToku.set(karta+' '+tura,porzuc)
          const zegar=setTimeout(porzuc,limit),zerwane=()=>{if(!res.writableEnded)porzuc()}
          res.on('close',zerwane)
-         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true,receipts:receipts===true,...(kanal?{present:()=>zapytaj(kanal)}:obecnosc==='wymagana'?{present:false}:{})})}
-         finally{trwa=false;clearTimeout(zegar);res.off('close',zerwane)}
+         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true,receipts:receipts===true,...(zgodaNr===undefined?{}:{zgodaNr}),...(kanal?{present:async()=>!porzucona&&await zapytaj(kanal,zKarty?tura:null)&&!porzucona}:obecnosc==='wymagana'||bezKarty?{present:false}:{})})}
+         finally{trwa=false;if(zKarty)wToku.delete(karta+' '+tura);sprzatnij();clearTimeout(zegar);res.off('close',zerwane)}
          break
        }
        default:throw Error()
@@ -92,10 +101,13 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
  // Id kanału dostaje ciasteczko na ten port, więc żądania /turn tej przeglądarki niosą je same.
  serwer.on('upgrade',(req,gniazdo)=>{
    const host='127.0.0.1:'+req.socket.localPort,klucz=req.headers['sec-websocket-key']
-   if(req.headers.host!==host||req.headers.origin!=='http://'+host||!req.url.startsWith('/obecnosc?t=')||decodeURIComponent(req.url.slice(12))!==secret||!klucz||String(req.headers.upgrade).toLowerCase()!=='websocket')return gniazdo.destroy()
+   if(req.headers.host!==host||req.headers.origin!=='http://'+host||!req.url.startsWith('/obecnosc?t=')||decodeURIComponent(req.url.slice(12).split('&k=')[0])!==secret||!klucz||String(req.headers.upgrade).toLowerCase()!=='websocket')return gniazdo.destroy()
    let id=ciastko(req)
    if(!kanaly.has(id)){id=randomUUID();kanaly.set(id,{strumienie:new Set(),pytania:new Map()})}
-   const k=kanaly.get(id)
+   const karta=req.url.split('&k=')[1]??null
+   if(karta!==null&&!UUID.test(karta))return gniazdo.destroy()
+   if(karta)kanaly.get(id).karty=true
+   const k=karta?kanalKarty(karta):kanaly.get(id)
    gniazdo.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+createHash('sha1').update(klucz+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')+
      '\r\nSet-Cookie: lab-kanal-'+req.socket.localPort+'='+id+'; HttpOnly; SameSite=Strict; Path=/\r\n\r\n')
    k.strumienie.add(gniazdo)
@@ -111,10 +123,15 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
        bufor=bufor.subarray(6+dl)
        if(kod===8)return gniazdo.destroy()
        if(kod===9)gniazdo.write(Buffer.concat([Buffer.from([0x8a,tresc.length]),tresc]))
-       if(kod===1)k.pytania.get(tresc.toString())?.(true)
+       if(kod===1){
+         const t=tresc.toString()
+         if(t.startsWith('nie '))k.pytania.get(t.slice(4))?.(false,true)
+         else if(karta&&t.startsWith('anuluj '))wToku.get(karta+' '+t.slice(7))?.()
+         else k.pytania.get(t)?.(true)
+       }
      }
    })
-   const koniec=()=>k.strumienie.delete(gniazdo)
+   const koniec=()=>{k.strumienie.delete(gniazdo);sprzatnij()}
    gniazdo.on('close',koniec);gniazdo.on('error',koniec)
  })
  // Pomiar potwierdzeń obecności: ile pytań, ile odpowiedzi, ile braków i ile trwało oczekiwanie.

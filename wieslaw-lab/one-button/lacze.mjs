@@ -2,7 +2,10 @@
 // z chwilą odbioru: po zmianie konta, cofnięciu zgody, STOP albo usunięciu rozmowy wynik starej tury jest nieważny i nie trafia na ekran ani do lektora.
 // Niczego nie rozstrzyga o bezpieczeństwie: ochrona, STOP i unieważnianie tur działają na serwerze niezależnie od tej strony.
 export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>navigator.onLine,naStan=()=>{},naLacze=()=>{}}){
-  let epoka=0,zgoda=false,zaleglyStop=null
+  let epoka=0,zgoda=false,zaleglyStop=null,zgodaNr=null,zgodaWDrodze=null
+  // Unieważnienie działa w dwóch miejscach naraz: tu (wynik nie trafi na ekran ani do lektora) i w obecności karty (serwer nie dostanie potwierdzenia,
+  // więc nie zawoła modelu), także gdy żądanie STOP albo cofnięcia zgody nie przeszło przez sieć.
+  const uniewaznij=k=>{epoka++;try{globalThis.wieslawObecnosc?.uniewaznij(k)}catch{}}
   const stopy=new Map()
   async function wyslij(account,action,dane={},url='/turn'){
     const res=await pobierz(url,{method:'POST',headers:{'content-type':'application/json','x-lab':token},body:JSON.stringify({account,action,...dane})})
@@ -20,9 +23,16 @@ export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>naviga
   async function tura(action,dane={}){
     const kto=konto,e=epoka,z=zgoda
     let o
-    try{await wyrownaj();if(e!==epoka)return {stale:true};o=await wyslij(kto,action,{consent:z,offline:!online(),...dane})}
+    try{
+      await wyrownaj();if(e!==epoka)return {stale:true}
+      // Zgoda ma numer. Po cofnięciu jej w innej karcie numer się zmienia i serwer traktuje starą zgodę jak brak zgody.
+      if(z&&action==='ask'&&zgodaWDrodze){await zgodaWDrodze;if(e!==epoka)return {stale:true}}
+      o=await wyslij(kto,action,{consent:z,offline:!online(),...(z&&zgodaNr!==null?{zgodaNr}:{}),...dane})
+    }
     catch(err){if(e!==epoka||kto!==konto)return {stale:true};throw err}
     if(e!==epoka||kto!==konto)return {stale:true}
+    if(z&&zgodaNr===null&&action==='state')zgodaNr=o.state?.zgodaNr??null
+    if(z&&zgodaNr!==null&&o.state?.zgodaNr&&o.state.zgodaNr!==zgodaNr){zgoda=false;zgodaNr=null;naLacze({zgoda:'cofnieta',konto:kto})}
     naStan(o.state,kto)
     // Odpowiedź przeszła kontrolę epoki, więc trafi na ekran i do lektora: potwierdzenie doręczenia idzie od razu, osobnym lekkim żądaniem.
     // Odpowiedź unieważniona (STOP, zmiana konta, cofnięta zgoda, brak sieci) potwierdzenia nie dostaje i serwer usunie ją z rozmowy.
@@ -37,20 +47,21 @@ export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>naviga
     // Przerwanie odpowiedzi: dotyczy tury tego konta, które ją zaczęło. Nie unieważnia następnych.
     przerwij(){const k=konto;wyslij(k,'interrupt').catch(()=>{})},
     // Zmiana konta: najpierw unieważnienie wszystkiego, co czeka, potem przerwanie tury STAREGO konta, dopiero potem nowe konto.
-    zmienKonto(nowe){const stare=konto;epoka++;konto=nowe;zgoda=false;if(stare&&stare!==nowe)wyslij(stare,'interrupt').catch(()=>{});return tura('state').catch(()=>null)},
+    zmienKonto(nowe){const stare=konto;uniewaznij(stare);konto=nowe;zgoda=false;zgodaNr=null;if(stare&&stare!==nowe)wyslij(stare,'interrupt').catch(()=>{});return tura('state').catch(()=>null)},
     // Cofnięcie zgody unieważnia oczekującą turę od razu, także gdy odpowiedź jest już w drodze. Włączenie niczego nie wysyła wstecz.
     ustawZgode(tak){
-      const bylo=zgoda;zgoda=tak===true
-      if(bylo&&!zgoda){epoka++;const k=konto;return wyslij(k,'revoke').then(o=>{if(k===konto)naStan(o.state,k)},()=>{})}
-      return tura('state').catch(()=>null)
+      const bylo=zgoda;zgoda=tak===true;if(!bylo)zgodaNr=null
+      if(bylo&&!zgoda){const k=konto;uniewaznij(k);return wyslij(k,'revoke').then(o=>{if(k===konto)naStan(o.state,k)},()=>{})}
+      const w=tura('state').catch(()=>null).finally(()=>{if(zgodaWDrodze===w)zgodaWDrodze=null})
+      zgodaWDrodze=w;return w
     },
     // Usunięcie rozmowy unieważnia oczekującą turę jak cofnięcie zgody.
-    usunRozmowe(){epoka++;const k=konto;return wyslij(k,'forget').then(o=>{if(k===konto)naStan(o.state,k);return o.answer})},
+    usunRozmowe(){const k=konto;uniewaznij(k);return wyslij(k,'forget').then(o=>{if(k===konto)naStan(o.state,k);return o.answer})},
     // STOP: lokalne zatrzymanie i potwierdzenie serwera to dwie różne rzeczy. Brak potwierdzenia jest jawny i zostaje do wyrównania.
     // Kilka kliknięć STOP naraz to jedno żądanie: kolejne dostają wynik tego, które już leci.
     stop(){
-      epoka++
       const k=konto
+      uniewaznij(k)
       if(stopy.has(k))return stopy.get(k)
       const p=api.stopRaz(k).finally(()=>stopy.delete(k))
       stopy.set(k,p);return p

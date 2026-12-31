@@ -31,7 +31,7 @@ const UPODOBANIE=/\b(nie )?(lubie|uwielbiam|kocham|wole|znosze|cierpie|nienawidz
 // preferencja to wybór albo niechęć (woli herbatę, nie znosi poranków). Film nie wypiera jazzu, bo żadna warstwa nie ma jednego miejsca.
 const WYBOR=/\bwole\b|\bnie (lubie|znosze|cierpie|przepadam)\b|\bnienawidze\b|\bpije\b|\bjadam\b|\bjem\b|\bnajchetniej\b|\bnajbardziej\b|\bulubion/
 const upodobanie=k=>WYBOR.test(k)?'preferencja':'zainteresowanie'
-const FAKT=/\bmam (psa|kota|suczke|kotke|syna|corke|brata|siostre|zone|meza|dwoje|troje|dzieci|rower|samochod|dzialke|ogrod)\b|\bmo(j|ja|je|i) (pies|kot|suczka|kotka|syn|corka|zona|maz|brat|siostra|szef|szefowa|kolega|kolezanka|przyjaci\w+|sasiad\w*|tata|mama|dziadek|babcia|chlopak|dziewczyna|narzeczon\w+)\b|\bpracuje (jako|w|nad|przy|dla)\b|\bucze sie\b|\bstudiuje\b|\bmieszkam\b|\bjestem (z zawodu|programist|nauczyciel|inzynier|grafik|ksiegow|kierowc|kucharz|architekt)|\b(nazywa sie|ma na imie|wabi sie)\b|\bpochodze z\b|\burodzil\w+ sie w\b|\bprzeprowadzil\w+ sie\b|\bkupil\w+ (sobie )?\b|\bdostal\w+ (nowa|nowy|nowe)\b|\bzaczal\w+ (sie uczyc|grac|chodzic)\b/
+const FAKT=/\bmam (psa|kota|suczke|kotke|syna|corke|brata|siostre|zone|meza|dwoje|troje|dzieci|rower|samochod|dzialke|ogrod)\b|\bmo(j|ja|je|i) (pies|kot|suczka|kotka|syn|corka|zona|maz|brat|siostra|szef|szefowa|kolega|kolezanka|przyjaci\w+|sasiad\w*|tata|mama|dziadek|babcia|chlopak|dziewczyna|narzeczon\w+)\b|\bmo(j|ja|je) \w{3,} to \w|\bpracuje (jako|w|nad|przy|dla)\b|\bucze sie\b|\bstudiuje\b|\bmieszkam\b|\bjestem (z zawodu|programist|nauczyciel|inzynier|grafik|ksiegow|kierowc|kucharz|architekt)|\b(nazywa sie|ma na imie|wabi sie)\b|\bpochodze z\b|\burodzil\w+ sie w\b|\bprzeprowadzil\w+ sie\b|\bkupil\w+ (sobie )?\b|\bdostal\w+ (nowa|nowy|nowe)\b|\bzaczal\w+ (sie uczyc|grac|chodzic)\b/
 const ZAPOWIEDZ=/\b(ide|jade|lece|wybieram sie|bede|mam|planuje|zamierzam|czeka mnie|startuje|zaczynam|gram|wystepuje|jedziemy|idziemy|lecimy|wyjezdzam|wracam|spotykam sie|umowil\w+ sie|zapisal\w+ sie|kupil\w+ bilet)\b/
 const SPRAWA=/\b(zastanawiam sie|nie wiem,? czy|waham sie|musze (jeszcze|w koncu)|nie moge sie zdecydowac|wrocimy do tego|pogadamy o tym|dam znac|opowiem ci)\b/
 const ZART=/\b(nazywajmy|nazwijmy|nazywam to|mowmy na|od dzis(iaj)? (to|na|mowimy|nazywam|bedzie)|umowmy sie,? ze|niech to bedzie nasz|nasz\w* (zart|haslo|okreslenie|kryptonim|kod)|ochrzcil\w+|przezwisk|ksywk)\b/
@@ -100,8 +100,11 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     for(const w of wpisy)w.s=slowa(w.tresc)
     let sesja=stan.sesja??{id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''},licznikTur=0
     const utrwalKonto=()=>db.prepare('INSERT OR REPLACE INTO dusza_konta VALUES(?,?)').run(konto,JSON.stringify({zgody:stan.zgody,odwolane:stan.odwolane??[],sesja:stan.zgody.trwala?sesja:null}))
-    const utrwal=w=>{if(w.trwaly){const {s,...d}=w;db.prepare('INSERT OR REPLACE INTO dusza_wpisy VALUES(?,?,?)').run(w.id,konto,JSON.stringify(d))}}
-    const wyrzuc=w=>{const i=wpisy.indexOf(w);if(i>=0)wpisy.splice(i,1);db.prepare('DELETE FROM dusza_wpisy WHERE id=? AND konto=?').run(w.id,konto)}
+    // Dziennik jednej tury: stan wpisów sprzed jej zapisów. Tura, która przepadła (STOP, cofnięta zgoda, usunięcie, brak odbiorcy), cofa tylko własne zmiany.
+    let dziennik=null,pokolenie=0
+    const zanotuj=w=>{if(dziennik&&!dziennik.przed.has(w.id))dziennik.przed.set(w.id,dziennik.start.get(w.id)??null)}
+    const utrwal=w=>{zanotuj(w);if(w.trwaly){const {s,...d}=w;db.prepare('INSERT OR REPLACE INTO dusza_wpisy VALUES(?,?,?)').run(w.id,konto,JSON.stringify(d))}}
+    const wyrzuc=w=>{zanotuj(w);const i=wpisy.indexOf(w);if(i>=0)wpisy.splice(i,1);db.prepare('DELETE FROM dusza_wpisy WHERE id=? AND konto=?').run(w.id,konto)}
     function sprzataj(){
       const t=now()
       for(const w of [...wpisy])if(w.wygasa&&w.wygasa<=t||w.stan==='kosz'&&w.koszDo<=t)wyrzuc(w)
@@ -215,6 +218,10 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         // Jeśli kilka, nie zgaduję: zwracam kandydatów i umysł dopytuje (RC XXII: korekta jednego faktu nie rusza pozostałych).
         const wartosc=samaNazwa?[reszta]:nazwy(tylkoWartosc?'x '+reszta:t)
         if(!wartosc.length)return null
+        // Zdanie z własnym podmiotem („Mój rower to jednak Romet”), o którym nic nie wiem, nie jest poprawką innej rzeczy: bez tego nazwa roweru
+        // trafiała do wpisu o miejscu zamieszkania. Takie zdanie idzie dalej jako nowe.
+        const wlasne=slowa(t).filter(x=>x.length>=4&&!slowa(nazwy('x '+t).join(' ')+' '+(t.match(/\p{Lu}[\p{L}\d-]+/gu)??[]).slice(/^\p{Lu}/u.test(t)&&!samaNazwa?1:0).join(' ')).some(y=>maSlowo([y],x))&&!/^(jednak|zamiast|nieakt|pomyl|chodzi|mysl|powin|planow|zmian)/.test(x))
+        if(!tylkoWartosc&&wlasne.length)return null
         // Wpis, który już niesie nową wartość, nie jest do poprawy. Zostają wpisy z tej rozmowy, które mówią co innego.
         const maJuz=w=>slowa(wartosc.join(' ')).every(x=>maSlowo(w.s,x))
         const swieze=wpisy.filter(w=>w.stan==='aktywne'&&w.rodzaj!=='epizod'&&w.zmiana>=(sesja.od||now())-60000&&nazwy(w.tresc).length&&!maJuz(w))
@@ -227,7 +234,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       }
       const stare=rzadkie(cel.wpis.s,[])
       // Z nowej treści wypada fragment „nie X” ze starą wartością, żeby pamięć nie nosiła obu naraz.
-      const czysty=t.split(/(?<=[,;])\s*|\s+(?=a nie\b|ale nie\b|tylko\b|lecz\b)/).filter(cz=>!(/^(a |ale )?nie\b/i.test(plask(cz).trim())&&slowa(cz).some(x=>maSlowo(stare,x)))&&!/nieaktualne|zmiana planow/.test(plask(cz))).join(' ').replace(/^((aha|no|ej|sluchaj|słuchaj|wiesz co|to|już|juz)[, ]+)+/i,'').replace(/^(tylko|lecz|ale)\s+/i,'').replace(/\s+,/g,',').trim()
+      const czysty=t.split(/(?<=[,;])\s*|\s+(?=a nie\b|ale nie\b|tylko\b|lecz\b)/).filter(cz=>!(/^(a |ale )?nie\b/i.test(plask(cz).trim())&&slowa(cz).some(x=>maSlowo(stare,x)))&&!/nieaktualne|zmiana planow/.test(plask(cz))).join(' ').replace(/^((aha|no|ej|sluchaj|słuchaj|wiesz co|to|już|juz)[, ]+)+/i,'').replace(/^(tylko|lecz|ale)\s+/i,'').replace(/\bjednak\s+/i,'').replace(/\s+,/g,',').trim()
       const nowa=(czysty.length>=3?czysty:t).replace(/[,;: ]+$/,'')
       const wynik=popraw(cel.wpis.id,nowa.charAt(0).toUpperCase()+nowa.slice(1),{lokalne})
       if(wynik.ok&&odwolane.length){
@@ -254,20 +261,41 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     }
     // Zapomnienie zdaniem: wszystko, co wyraźnie dotyczy podanego tematu. Trafia do kosza na kilka minut, żeby pomyłkę dyktowania dało się cofnąć.
     function zapomnij(tekst){
+      pokolenie++
       const q=slowa(tekst),trafione=znajdz(tekst,{stany:['aktywne','czeka']}).filter(x=>x.wpis.rodzaj!=='epizod'&&(x.pokrycie>=.5||x.trafione.some(s=>rzadkie([s]).length)))
       const lista=trafione.map(x=>x.wpis)
       doKosza(lista)
       zatrzyjSlady(q)
       return lista
     }
-    function usun(id){const w=wpisy.find(x=>x.id===id);if(!w)return false;if(w.stan==='kosz'){wyrzuc(w);return true}doKosza([w]);return true}
+    const obraz=w=>{const {s,uzycia,uzyto,przypomnienia,sesjaPrzypomnienia,...d}=w;return JSON.stringify(d)}
+    // wykonaj() robi zapisy jednej tury synchronicznie. Zwraca funkcję cofnięcia. Usunięcie zrobione później przez rozmówcę zawsze wygrywa.
+    function zapisyTury(wykonaj){
+      const d=dziennik={start:new Map(wpisy.map(w=>[w.id,JSON.stringify(w)])),przed:new Map()},odwolane=JSON.stringify(stan.odwolane??[]),gen=pokolenie
+      try{wykonaj()}finally{dziennik=null}
+      const po=new Map([...d.przed.keys()].map(id=>{const w=wpisy.find(x=>x.id===id);return [id,w?obraz(w):null]}))
+      return ()=>{
+        for(const [id,przed] of d.przed){
+          const w=wpisy.find(x=>x.id===id)
+          if(przed===null){if(w)wyrzuc(w);continue}
+          if(gen!==pokolenie||(w?obraz(w):null)!==po.get(id))continue
+          const stary=JSON.parse(przed);stary.trwaly=stan.zgody.trwala&&stary.trwaly
+          if(w)Object.assign(w,{poprawiono:undefined},stary);else wpisy.push(stary)
+          utrwal(w??stary)
+        }
+        if(gen===pokolenie)stan.odwolane=JSON.parse(odwolane)
+        utrwalKonto()
+      }
+    }
+    function usun(id){pokolenie++;const w=wpisy.find(x=>x.id===id);if(!w)return false;if(w.stan==='kosz'){wyrzuc(w);return true}doKosza([w]);return true}
     function przywroc(id){const w=wpisy.find(x=>x.id===id&&x.stan==='kosz');if(!w)return false;w.stan='aktywne';delete w.koszDo;utrwal(w);return true}
     function potwierdz(id){const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.stan='aktywne';w.jawne=true;if(RETENCJA[w.rodzaj]===null)w.wygasa=null;utrwal(w);return true}
     // Wszystko do kosza: odwracalne przez dziesięć minut, więc wolno to zrobić także słowem. Trwałe usunięcie od razu zostaje pod przyciskiem.
-    function wszystkoDoKosza(){const l=wpisy.filter(w=>w.stan!=='kosz');doKosza(l);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto();return l.length}
-    function usunWszystko(){for(const w of [...wpisy])wyrzuc(w);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto()}
+    function wszystkoDoKosza(){pokolenie++;const l=wpisy.filter(w=>w.stan!=='kosz');doKosza(l);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto();return l.length}
+    function usunWszystko(){pokolenie++;for(const w of [...wpisy])wyrzuc(w);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto()}
     function ustawZgode(nazwa,wartosc){
       if(!Object.hasOwn(stan.zgody,nazwa))return false
+      if(wartosc!==true)pokolenie++
       stan.zgody[nazwa]=wartosc===true
       if(nazwa==='trwala'){
         // Włączenie: to, co polecono zapamiętać w tej rozmowie, staje się trwałe. Wyłączenie: nic nie zostaje na dysku, wpisy idą do kosza.
@@ -383,7 +411,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     const udostepnij=(id,tak)=>{const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.lokalne=tak!==true;utrwal(w);return true}
     // Czy poprzednia odpowiedź (najwyżej sprzed 10 minut) niosła dane One: wtedy „dlaczego akurat to?” dotyczy treningu.
     const ostatniaZOne=()=>{const t=sesja.tury.at(-1);return t&&t.kto==='wieslaw'&&t.zakres?.includes('sport')&&now()-t.czas<600000?t.tekst:null}
-    const api=Object.freeze({konto,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
+    const api=Object.freeze({konto,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zapisyTury,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
       rodzajPolecenia:t=>rodzajPolecenia(t,now()),zapomnijRozmowe(){sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w);utrwalKonto()},
       sesja:()=>({id:sesja.id,wymian:sesja.tury.length/2,od:sesja.od,tury:sesja.tury.map(x=>({...x}))}),ile:()=>wpisy.filter(w=>w.stan==='aktywne').length,eksport:()=>JSON.parse(JSON.stringify({konto,zgody:stan.zgody,wpisy:wpisy.map(({s,...d})=>d)}))})
     konta.set(konto,api)

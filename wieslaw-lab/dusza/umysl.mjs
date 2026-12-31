@@ -160,7 +160,13 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         const x=p.znajdz(text,{rodzaje:['fakt','zainteresowanie','preferencja','watek']})[0]
         return x&&x.pokrycie>=.3?x.wpis:null
       }
-      async function odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne=false,evidence,fallback,signal,alive,obecny,spend}){
+      // Tura, która przepadła, nie zostawia śladu: ani w rozmowie, ani we wspomnieniach.
+      async function odpowiedz(q){
+        const cofnij=[],r=await odpowiedzTury({...q,naZapis:f=>cofnij.push(f)})
+        if(r?.stale)for(const f of cofnij.reverse())f()
+        return r
+      }
+      async function odpowiedzTury({naZapis,text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne=false,evidence,fallback,signal,alive,obecny,spend}){
         zgodaNaModel=consent===true
         const k=plaski(text),zg=p.zgody(),pomin=[]
         // „Dlaczego akurat to?” po odpowiedzi o treningu albo wprost o treningu: fakty daje Sports Brain (wyjasnij_jednostke), nie wcześniejsze zdanie.
@@ -177,10 +183,14 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         let poprawka=null
         // Pamięć pracuje przy każdej wypowiedzi, także gdy model milczy: sprostowanie poprawia konkretny wpis, a nie kasuje rozmowy.
         if(zg.trwala&&!oZdrowiu(text)){
-          const s=toSprostowanie(text)?p.sprostuj(text,{lokalne:!consent}):null
-          if(s?.niejasne)return dopytaj(s)
+          let s=null
+          naZapis(p.zapisyTury(()=>{
+          s=toSprostowanie(text)?p.sprostuj(text,{lokalne:!consent}):null
+          if(s?.niejasne)return
           if(s?.ok){zmiany.push({co:'poprawiono',rodzaj:s.wpis.rodzaj});pomin.push(s.wpis.id);poprawka=s}
           else for(const c of wyciagnij(text,now())){const r=p.zapisz({...c,cytat:text},{lokalne:!consent});if(r.ok){pomin.push(r.wpis.id);if(!r.odswiezony)zmiany.push({co:'zapisano',rodzaj:c.rodzaj})}}
+          }))
+          if(s?.niejasne)return dopytaj(s)
         }
         const pytaOne=!dl&&sport&&(pewne||SPORTOWE.test(k))
         const stoi=(kod,o=fallback)=>{

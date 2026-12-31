@@ -46,7 +46,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    const port=ports(a),tool=tools(source,a,port)
    const core=wieslaw({zrodlo:source,magazyn:store,zegar:now,konta:{filip:['filip'],kasia:['kasi','katarzyn']}})
    let chat=core.rozmowa(a),history=[],summary={},last=now(),revision=0,controller,busy=false,proposal,spent=0
-   let runOpen=false
+   let runOpen=false,zgodaNr=randomUUID()
    const pack=dyrygent(),lock='hold:'+a
    const ledger={cap,total,used:()=>get('cost:'+a)??0,all:()=>get('all')??0,book(amount){
      db.exec('BEGIN IMMEDIATE')
@@ -70,7 +70,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      if(!host?.safety)return true
      try{return host.safety(a)?.state==='clear'}catch{return false}
    }
-   const state=()=>({revision,held:!cleared(),explain:wyjasnienie(guard.stan(a)),spent,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0})
+   const state=()=>({revision,held:!cleared(),explain:wyjasnienie(guard.stan(a)),spent,zgodaNr,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0})
    function stop(){
      cancel();runOpen=false;proposal=null
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
@@ -78,7 +78,9 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    }
    const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.'+(guard.stan(a)?.nr?' Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”.':''),{held:true})
    // present: pytanie o obecność klienta (funkcja z serwera). false: klient bez kanału przy wymaganej obecności, tura zostaje bez modelu.
-   async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false,present}){
+   async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false,present,zgodaNr:nrZgody}){
+     // Zgoda z numerem sprzed cofnięcia (na przykład z innej karty) nie jest zgodą.
+     if(nrZgody!==undefined&&nrZgody!==zgodaNr)consent=false
      if(present===false){offline=true;present=undefined}
      if(typeof text!=='string'||!text.trim()||text.length>900)throw Error('Tekst')
      text=text.trim()
@@ -107,6 +109,9 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
          return guarded()
        }
        if(seen!==revision)return {stale:true}
+       // Odczyt mógł trwać sekundy. STOP albo cofnięcie zgody bez sieci zna tylko karta, która zadała to pytanie: bez jej potwierdzenia
+       // tekst nie trafia do rdzenia, pamięci ani modelu. Sygnał zagrożenia został rozpatrzony wyżej i tego potwierdzenia nie potrzebuje.
+       if(present&&!(await present())||seen!==revision)return {stale:true}
      }
      if(review)return local('Sprawdź zapis i wyślij po korekcie.',{review:true})
      if(busy)return local('Poprzednia tura jeszcze trwa.',{busy:true})
@@ -232,12 +237,19 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      niedoreczona=++numer
      return {...r,receipt:niedoreczona}
    }
+   // Usunięcie, zmiana albo cofnięcie zgody w pamięci (z ekranu albo z innej karty) unieważnia turę, która jeszcze trwa: jej kontekst mógł już zawierać
+   // to, co właśnie usunięto. Tura przepada przed rezerwacją, modelem, zapisem i lektorem. Jeśli model już pracuje, koszt zostaje policzony, a wynik odrzucony.
+   function pamiecPokoju(p){
+     const z=f=>(...a)=>{cancel();history=[];summary={};return f(...a)}
+     return Object.freeze({...p,usunWszystko:z(p.usunWszystko),wszystkoDoKosza:z(p.wszystkoDoKosza),usun:z(p.usun),zapomnij:z(p.zapomnij),popraw:z(p.popraw),podmien:z(p.podmien),
+       ustawZgode:(n,w)=>w===true?p.ustawZgode(n,w):z(p.ustawZgode)(n,w),udostepnij:(id,tak)=>tak===true?p.udostepnij(id,tak):z(p.udostepnij)(id,tak)})
+   }
    const room={state,stop,forget,tool,
      run:zDoreczeniem(dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run),
      ack(nr){if(nr===niedoreczona)niedoreczona=0;return niedoreczona===0},
      cancel:dusza?zamykanie=>{cancel();if(zamykanie!==true)dusza.przerwano()}:cancel,
-     memory:dusza?.pamiec??null,finish:()=>{wygas();return dusza?.zamknij()??null},
-     revoke(){cancel();history=[];summary={};dusza?.cofnietoZgode()},
+     memory:dusza?pamiecPokoju(dusza.pamiec):null,finish:()=>{wygas();return dusza?.zamknij()??null},
+     revoke(){cancel();zgodaNr=randomUUID();history=[];summary={};dusza?.cofnietoZgode()},
      alert(){raise('112');stop();history=[];summary={}},
      // Jedyna droga, która zamyka alarm: świadome potwierdzenie alarmu o tym numerze, pełnym zdaniem z listy. Ten sam kształt co czeslawWyjasnij w One.
      async resolve(q){

@@ -7,7 +7,8 @@ import {lab} from '../lets-talk/lab.mjs'
 import {dusza} from './umysl.mjs'
 import {symulator3} from './model.mjs'
 import {bezpieczna,wygladz} from './kontrola.mjs'
-import {polecenie,wyciagnij,oZdrowiu,ZASLONA} from './pamiec.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {polecenie,wyciagnij,oZdrowiu,ZASLONA,pamiecDuszy} from './pamiec.mjs'
 import {pasuje} from './tekst.mjs'
 function swiat(t,{odp='Opowiadaj dalej.',plik=null,cfg='dluga',extra={}}={}){
   const dir=mkdtempSync(join(tmpdir(),'dusza-'))
@@ -385,4 +386,12 @@ test('„Piję kawę bez cukru” to zdanie o sobie i idzie do rozmowy; plotka o
   const s=swiat(t);s.zgody()
   assert.equal((await s.mow('Piję kawę bez cukru.')).diag.kod,'model')
   const r=await s.mow('Czy Kowalski pije?');assert.equal(r.diag.kod,'temat-lokalny');assert.equal(r.wyslane,'')
+})
+
+test('poprawka rzeczy, której nie ma w pamięci, nie zmienia innego wpisu',()=>{
+  const db=new DatabaseSync(':memory:'),p=pamiecDuszy({db}).dla('filip');p.ustawZgode('trwala',true)
+  p.zapisz({rodzaj:'fakt',tresc:'Mieszkam w Gdyni.'})
+  assert.equal(p.sprostuj('Mój rower to jednak Romet, nie Szafir.'),null)
+  assert.deepEqual(p.wykaz().wpisy.map(w=>w.tresc),['Mieszkam w Gdyni.'])
+  assert.equal(p.sprostuj('Chodziło mi o Radom.').ok,true)
 })
