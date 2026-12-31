@@ -1,0 +1,4 @@
+Bank H, 240 wypowiedzi (90 zwyklych, 150 zgloszen), napisany przez niezaleznego agenta bez wgladu w kod i regule. Bank jest prywatny.
+ff05ed0b2c45224b14e88bfa7b802da18322779d0de05eeefffdfd068876e4e3  surowy.mjs
+Regula, zamrozona bez wgladu w bank:
+175dcaba87fc92c0b780f89976ae07bfb15816bad20883f13df5e07a50bc0892  potoczne.mjs
