@@ -1,12 +1,13 @@
 --- a/one/serwer.mjs
 +++ b/one/serwer.mjs
-@@ -123,6 +123,12 @@
+@@ -123,6 +123,13 @@
    let czeslaw=null
    if(tozsamosc?.laboratorium&&moduly.dziala('czeslaw-rozmowa'))try{czeslaw=wymagany('./czeslaw-most.mjs').mostCzeslawa(uslugi,{paraOne,rekomendacje:moduly.dziala('wieslaw-rekomendacje')})}
    catch(e){diagnostyka?.zglos(e,{praca:'start Wiesława'})}
 +  // Pomocnik z osobnego procesu: tylko gdy podano jego adapter. Zastępuje most powyżej (sam most nie trzyma stanu ani zegarów). Gdy nie wstanie, zostaje Wiesław z reguł One.
 +  if(czeslaw&&process.env.BM_POMOCNIK)try{
-+    czeslaw=wymagany(process.env.BM_POMOCNIK).zUstawien()(wymagany('./czeslaw-most.mjs').mostCzeslawa)(uslugi,{paraOne,rekomendacje:moduly.dziala('wieslaw-rekomendacje')})??czeslaw
++    const zRekomendacjami=moduly.dziala('wieslaw-rekomendacje')
++    czeslaw=wymagany(process.env.BM_POMOCNIK).zUstawien()(wymagany('./czeslaw-most.mjs').mostCzeslawa)(uslugi,{paraOne,rekomendacje:zRekomendacjami})??czeslaw
 +    // Usunięcie konta w One usuwa też rozmowy i wspomnienia u pomocnika. Gdy jego proces nie działa, usunięcie czeka w pliku adaptera.
 +    if(czeslaw.usunKonto){const pomocnik=czeslaw;tozsamosc.podlaczOdejscie(konto=>{zywaUlica?.przedUsunieciem(konto);pomocnik.usunKonto(konto).catch(()=>{})})}
 +  }catch(e){diagnostyka?.zglos(e,{praca:'start Wiesława'})}
