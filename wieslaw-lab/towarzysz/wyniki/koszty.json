@@ -1,0 +1,25 @@
+{
+ "uwaga": "Szacunek bez sieci i bez Haiku. Rozmowy napisane przez Cloud III razem ze zmianami, więc udział lokalny jest zawyżony wobec prawdziwych rozmów.",
+ "przed_ccb2f7de": {
+  "tur": 33,
+  "doModelu": 25,
+  "lokalnie": 8
+ },
+ "po": {
+  "tur": 33,
+  "doModelu": 16,
+  "lokalnie": 17
+ },
+ "czytnikUSDza1000": {
+  "tokenyStale": 983,
+  "tokenyZmienne": 226,
+  "bezPamieci": 0.1309,
+  "zPamiecia": {
+   "0% trafień": 0.1555,
+   "20% trafień": 0.1329,
+   "50% trafień": 0.099,
+   "80% trafień": 0.065,
+   "95% trafień": 0.0481
+  }
+ }
+}

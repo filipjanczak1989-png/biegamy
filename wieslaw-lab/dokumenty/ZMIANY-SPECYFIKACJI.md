@@ -207,3 +207,12 @@ Wszystko poniżej działa tylko z opcją `ochrona` (`--ochrona`). Bez niej zacho
 | Reguły v8 | tylko propozycja | dokładka w trybie `ochrona`, tylko podnosi | zlecenie IX; do One nadal nie weszły |
 
 Przyjęte reguły, umowa Alive VI, zamrożone zestawy i oczekiwania dawnych testów nie zostały zmienione.
+
+## YOUR RUNNING COMPANION
+
+- **Wiesław opcjonalny.** Decyzja Dyrekcji: One i Wiesław są rozdzielone. Kontrakt `wieslaw-towarzysz-v1` w `towarzysz/KONTRAKT.md`.
+- **Kasowanie treningu nie jest poleceniem pamięci.** „Usuń jutrzejszy trening” było rozumiane jako „zapomnij”. „Zapomnij o…” działa jak dotąd.
+- **Prośba o zmianę planu** ma pole `zyczenie` i nowy tekst. Dotyczy tylko pokoju z duszą. Rdzeń (`wieslaw.mjs`) zachowuje dawny tekst.
+- **Zapominanie zabiera dopowiedzenia** tuż po zapomnianej wypowiedzi oraz odpowiedź, która ją powtarza.
+- **Czytnik Operacji IX** używa pamięci podręcznej dostawcy dla stałej instrukcji. Treść pytania i ocena bez zmian. Pakiet THE SECOND READER dla Astry Lokalnej bez zmian w działaniu.
+- Reguły ochrony zdrowotnej i istniejące oczekiwania testów: bez zmian.
