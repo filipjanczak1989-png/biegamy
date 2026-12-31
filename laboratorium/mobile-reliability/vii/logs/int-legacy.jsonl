@@ -1,0 +1,11 @@
+{"id":"S01","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+{"id":"S02","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+{"id":"S03","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+{"id":"S04","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+{"id":"S05","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+{"id":"S06","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET","PUT","GET"]}
+{"id":"S07","before":[0,true,0],"after":[2,2,2]}
+{"id":"S08","before":[0,true,0],"after":[2,2,2]}
+{"id":"S09","before":[0,true,0],"after":[2,2,2]}
+{"id":"S10","before":[0,true,0],"after":[2,2,2]}
+{"id":"S11","before":[0,true,0],"after":[2,2,2]}

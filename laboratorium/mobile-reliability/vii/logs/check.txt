@@ -1,0 +1,97 @@
+PASS Retry after resolution
+BLOCK create active block with live external plan 10/10 (manual review of prior exports required)
+PASS create control
+BLOCK send active block with live external plan 10/10 (manual review of prior exports required)
+PASS send control
+BLOCK flight active block with live external plan 10/10 (manual review of prior exports required)
+PASS flight control
+BLOCK ack active block with live external plan 10/10 (manual review of prior exports required)
+PASS ack control
+BLOCK lost active block with live external plan 10/10 (manual review of prior exports required)
+PASS lost control
+BLOCK restart active block with live external plan 10/10 (manual review of prior exports required)
+PASS restart control
+BLOCK late active block with live external plan 10/10 (manual review of prior exports required)
+PASS late control
+before confirmed after conflict [('distance', 1), ('hour', 1), ('move', 1), ('zone', 1), ('remove', 1), ('both', 1), ('bothDelete', 1)]
+PASS before S01-11
+int confirmed after conflict [('distance', 0), ('hour', 0), ('move', 0), ('zone', 0), ('remove', 0), ('both', 0), ('bothDelete', 0)]
+PASS int S01-11
+PASS int distance
+PASS int hour
+PASS int move
+PASS int zone
+PASS int remove
+PASS int both
+PASS int bothDelete
+PASS int simultaneous edit
+PASS int no phantom ACK
+PASS int missing after 14 reads/ticks steady
+BLOCK int missing after 14 reads/ticks reboot
+BLOCK int missing after 14 reads/ticks localEdit
+one confirmed after conflict [('distance', 0), ('hour', 0), ('move', 0), ('zone', 0), ('remove', 0), ('both', 0), ('bothDelete', 0)]
+PASS one S01-11
+PASS one distance
+PASS one hour
+PASS one move
+PASS one zone
+PASS one remove
+PASS one both
+PASS one bothDelete
+PASS one simultaneous edit
+PASS one no phantom ACK
+PASS one missing after 14 reads/ticks steady
+BLOCK one missing after 14 reads/ticks reboot
+BLOCK one missing after 14 reads/ticks localEdit
+PASS stock solo
+BLOCK stock two
+BLOCK stock three
+BLOCK stock five
+BLOCK stock window
+PASS stock isolated
+BLOCK stock other
+BLOCK stock offlineRevoke
+BLOCK stock deleteAll
+PASS stock revoke
+PASS stock forget
+PASS stock online
+PASS stock account
+PASS stock close
+PASS stock reload
+BLOCK stock recover
+BLOCK stock uiDelete
+PASS latest solo
+BLOCK latest two
+BLOCK latest three
+BLOCK latest five
+BLOCK latest window
+PASS latest isolated
+BLOCK latest other
+BLOCK latest offlineRevoke
+BLOCK latest deleteAll
+PASS latest revoke
+PASS latest forget
+PASS latest online
+PASS latest account
+PASS latest close
+PASS latest reload
+BLOCK latest recover
+BLOCK latest uiDelete
+PASS joint solo
+BLOCK joint two
+BLOCK joint three
+BLOCK joint five
+BLOCK joint window
+PASS joint isolated
+BLOCK joint other
+BLOCK joint offlineRevoke
+BLOCK joint deleteAll
+PASS joint revoke
+PASS joint forget
+PASS joint online
+PASS joint account
+PASS joint close
+PASS joint reload
+BLOCK joint recover
+BLOCK joint uiDelete
+PASS 730 days
