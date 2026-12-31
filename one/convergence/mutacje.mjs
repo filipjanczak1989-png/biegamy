@@ -337,14 +337,14 @@ const lista=[
   ["plan-zegarka.mjs","if(st.stan==='wymaga sprawdzenia')return st.powod==='niewidoczny'&&zmieniony(e)","if(st.stan==='wymaga sprawdzenia')return zmieniony(e)",PZ],
   ["plan-zegarka.mjs","if(st.stan==='wysłano'&&st.poprzedni&&jestZ===st.poprzedni){","if(false){",PZ],
   ["plan-zegarka.mjs","if(od!==undefined&&teraz-od>=2*MIN)","if(true)",PZ],
-  ["plan-zegarka.mjs","      if(wstrzymane.has(e.external_id))return false\n","",PZ],
+  ["plan-zegarka.mjs","      if(st.stan==='podejrzany')return false\n","",PZ],
   ["plan-zegarka.mjs","String(x.oauth_client_id??'')===String(klient)&&NUMER_ZDARZENIA","NUMER_ZDARZENIA",PZ],
   ["plan-zegarka.mjs","!uwaga&&teraz-Math.max(jest.get(e.external_id).kiedy,pol.plan_ostatnio??0)>=ZWLOKA","!uwaga",PZ],
   ["plan-zegarka.mjs","&&lista.filter(x=>String(x?.id)===String(m[0].id)).length===1","",PZ],
   ["plan-zegarka.mjs","    if(nieprzyjete.length&&uwaga!==BEZ_ODCZYTU){","    if(false){",PZ],
   ["plan-zegarka.mjs","x?.type??null,x?.timezone??null]","x?.type??null]",PZ],
   ["plan-zegarka.mjs","if(teraz-w.kiedy>=PODDAJEMY&&bez&&wyslaneTeraz.has(e.external_id))","if(false)",PZ],
-  ["plan-zegarka.mjs","if(!['?','=','!'].includes(znak))return {stan:'niesprawdzony'","if(!['?','=','!'].includes(znak))return {stan:'potwierdzono'",PZ],
+  ["plan-zegarka.mjs","if(!['?','=','!','~'].includes(znak))return {stan:'niesprawdzony'","if(!['?','=','!','~'].includes(znak))return {stan:'potwierdzono'",PZ],
   ["plan-zegarka.mjs","zbedne=[...jest.values()].filter(w=>w.dzien>=dzis&&!ma.has(w.numer))","zbedne=[...jest.values()].filter(w=>!ma.has(w.numer))",PZ],
   ["plan-zegarka.mjs","    for(const w of minione)usun.run(konto,w.numer)\n","",PZ],
   ["plan-zegarka.mjs","        if(r.status!==403||pol.plan)return blad(r)\n","        return blad(r)\n",PZ],
@@ -726,6 +726,33 @@ const lista=[
   ["plan-zegarka.mjs","&&(w.zdarzenie===null||String(e.id)===w.zdarzenie)","",PZ],
   ["plan-zegarka.mjs","const pewne=zostaly.filter(w=>w.zdarzenie!==null)","const pewne=zostaly.map(w=>({...w,zdarzenie:w.zdarzenie??String(k.zdarzenia.find(e=>e.external_id===w.numer).id)}))",PZ],
   ["plan-zegarka.mjs","zdarzenie=coalesce(excluded.zdarzenie,zdarzenie)","zdarzenie=excluded.zdarzenie",PZ],
+  // RC XXXIII, XXXIV i XXXV, Never Lose a Run VII: wstrzymanie wysyłki, powrót trenera i sprzeczny dzień.
+  ["plan-zegarka.mjs","    if(wstrzymany(konto))wstrzymaj(konto)\n","",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","      if(stoi(konto))break\n","",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","    const nowe=stalo?[]:wPlanie.filter","    const nowe=wPlanie.filter",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","pola.plan_odcisk&&w?{...pola,plan_odcisk:'!'+w+' '+pola.plan_odcisk}:pola","pola",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","&&stanWpisu(w.podpis).powod!=='inna')","   )",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","    if(wstrzymany(konto))return 'blokada'\n","",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","    if(doPrzejrzenia(pol).odcisk!==odcisk)return 'plan'\n","",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","stan==='czeka'?'niepewne':","stan==='czeka'?'czeka':",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","else if(od===undefined)wpisz(zapisStanu('~',teraz+':'+st.lokalny,st.zdalny))","",PZ],
+  ["intervals.mjs","          wymagaj(!wstrzymanie(sql.polaczenie.get(k.konto)),409,'Wysyłka planu jest wstrzymana')\n","",'wstrzymanie.test.mjs'],
+  ["intervals.mjs","    naBlokade(naZegarek.wstrzymaj)\n","",'wstrzymanie.test.mjs'],
+  ["../klub.mjs","(straznik!==null||bylyAlarmy())&&czuwanie().stan(konto)?.tryb==='blokada'","straznik!==null&&czuwanie().stan(konto)?.poziom==='112'",'wstrzymanie.test.mjs'],
+  ["../klub.mjs","strazZdrowia({db,poBlokadzie:","strazZdrowia({poBlokadzie:",'wstrzymanie.test.mjs'],
+  ["../plan-zawodnika.mjs","const stoi=!z.trener&&wstrzymany(z.konto)","const stoi=wstrzymany(z.konto)",'wstrzymanie.test.mjs'],
+  ["../plan-zawodnika.mjs","if(j.stan==='zaplanowany'&&j.data>=dzis())j.wstrzymany=true","j.wstrzymany=undefined",'wstrzymanie.test.mjs'],
+  ["../bol.mjs","    if(k.rola==='trener')return stanOsoby(p,s,k.org,konto).trwa\n","    if(k.rola==='trener')return wszystkie.all(k.org,konto).length\n",'wstrzymanie.test.mjs'],
+  ["../czeslaw/silnik.mjs","if(!stan&&q.osobiste!==false&&podajePlan(w))","if(!stan&&podajePlan(w))",'wstrzymanie.test.mjs'],
+  ["../czeslaw/silnik.mjs","filter(b=>b.stan==='trwa')","filter(b=>b)",'wstrzymanie.test.mjs'],
+  ["../terminy.mjs","        if(!zastane&&okres>1&&ostatnia){","        if(okres>1&&ostatnia){",'rc35-powrot.test.mjs'],
+  ["../terminy.mjs","        if(!zastane&&okres>1&&ostatnia){","        if(false){",'rc35-powrot.test.mjs'],
+  ["../terminy.mjs","filter(w=>w.decyzja!=='odwołano'&&w.data>=dzis)\n          let nr","filter(w=>w.decyzja!=='odwołano')\n          let nr",'rc35-powrot.test.mjs'],
+  ["../terminy.mjs","          nr++\n          const znak={","          if(przyszle.length)continue\n          nr++\n          const znak={",'rc35-powrot.test.mjs'],
+  ["../terminy.mjs","filter(w=>!zmiany.znaki.has(w.wersja))","",'rc35-powrot.test.mjs'],
+  ["../terminy.mjs","      if(wolne(a)!==wolne(b))","      if(wolne(a)&&!wolne(b)&&false)",'rc35-powrot.test.mjs'],
+  ["../terminy.mjs","else if(!wolne(a)&&a.typ===b.typ&&a.metry===b.metry","else if(!wolne(a)&&a.metry===b.metry",'rc35-powrot.test.mjs'],
+  ["../genesis/most-one.mjs","a.wspolpraca=a.trener?","a.wspolpraca=false?",'rc35-powrot.test.mjs'],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo usunięcie nie zmienia wyniku:
@@ -742,7 +769,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - pominięcie działań przy bólu w silniku Wiesława (o pierwszeństwie bólu rozstrzyga kolejność odpowiedzi, a propozycja powstaje dopiero po niej),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
-const testy=[R,WZ,MG,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL]
+const testy=[R,WZ,MG,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL,'wstrzymanie.test.mjs','rc35-powrot.test.mjs']
 // Opcjonalne numery, np. 101-120 albo 180,184,252. Inny argument to pomyłka, a nie prośba o cztery godziny zmian w plikach.
 if(process.argv[2]!==undefined&&!/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]))throw Error('Podaj numery, na przykład 101-120 albo 180,184,252')
 const zakresy=process.argv[2]?.split(',').map(z=>z.split('-').map(Number))??[[1,Infinity]]

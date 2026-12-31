@@ -156,7 +156,7 @@ export async function odswiezPlan(k,api,{teraz=Date.now(),odcinki=()=>import('/o
   const pierwszy=await api('tydzienPlanu',{}),tygodnie=[pierwszy]
   for(let t=dodaj(pierwszy.od,7);t<=koniec;t=dodaj(t,7))tygodnie.push(await api('tydzienPlanu',{od:t}))
   for(const j of tygodnie.flatMap(t=>t.jednostki))dni[j.data]?.push({co:[j.typ,j.minuty?j.minuty+' min':celBiegu(j.metry,czasPlanu(j))].filter(Boolean).join(' · '),
-    ...(j.odcinki?{odcinki:rozpisz(j.odcinki).opis}:{}),...(j.opis?{opis:true}:{}),...(j.stan==='wykonany'?{zrobione:true}:{})})
+    ...(j.odcinki?{odcinki:rozpisz(j.odcinki).opis}:{}),...(j.opis?{opis:true}:{}),...(j.stan==='wykonany'?{zrobione:true}:{}),...(j.wstrzymany?{wstrzymany:true}:{})})
   // Osoba mogła to w międzyczasie wyłączyć albo wyjść.
   return wlaczony(konto)&&zapis({w:1,konto,plan:{org,klub:nazwa,zapisano:teraz,dni}})
 }
@@ -221,7 +221,7 @@ function jednostka(j,m){
   const czas=m.czasPlanu({odcinki})
   const cel=Number.isSafeInteger(j.minuty)?j.minuty+' min':m.celBiegu(Number.isSafeInteger(j.metry)?j.metry:null,czas)
   const pora=['rano','w południe','wieczorem'].includes(j.pora)?j.pora:null
-  return {...(pora?{pora}:{}),co:[typ,cel,pora].filter(Boolean).join(' · '),...(odcinki?{odcinki:m.rozpisz(odcinki).opis}:{})}
+  return {...(pora?{pora}:{}),co:[typ,cel,pora].filter(Boolean).join(' · '),...(odcinki?{odcinki:m.rozpisz(odcinki).opis}:{}),...(j.wstrzymany?{wstrzymany:true}:{})}
 }
 const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
 // Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.

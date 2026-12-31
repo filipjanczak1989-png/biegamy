@@ -30,7 +30,7 @@ function pokazPlan(){
     el(b,'h3',(d===dzis()?'Dziś · ':'')+dzienPl(d))
     if(!lista.length)el(b,'p','Bez planu.','cichy')
     for(const j of lista){
-      el(b,'p',j.co+(j.zrobione?' · zrobione':''))
+      el(b,'p',j.co+(j.zrobione?' · zrobione':'')+(j.wstrzymany?' · wstrzymany, na razie go nie zaczynaj':''))
       if(j.odcinki)for(const o of j.odcinki.split(' / '))el(b,'p',o,'cichy')
       if(j.opis)el(b,'p','Opis treningu zobaczysz po połączeniu.','cichy')
     }

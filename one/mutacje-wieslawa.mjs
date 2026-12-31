@@ -348,7 +348,7 @@ const lista=[
   ["czeslaw/dzialania.mjs","??t.match(/\\bo ([01]?\\d|2[0-3])()\\b/)","",PO],
   ["czeslaw/odzew.mjs","(?:sama|sam|samotnie|ciem\\w*|","(?:",PO],
   // SOLID FOUNDATION: alarm na dysku i pomoc przed odczytami.
-  ["czeslaw/silnik.mjs","czuwa=straz({zegar,db})","czuwa=straz({zegar})",'alarm-trwaly.test.mjs'],
+  ["czeslaw/silnik.mjs","czuwa=straznik??straz({zegar,db})","czuwa=straz({zegar})",'alarm-trwaly.test.mjs'],
   // Poza listą: zapis alarmu przed układaniem odpowiedzi. Ten po odpowiedzi daje ten sam wynik, a pierwszy chroni tylko przed śmiercią procesu w środku.
   ["czeslaw/straz.mjs","PRIMARY KEY(konto,rodzaj)) STRICT;","PRIMARY KEY(konto,rodzaj)) STRICT;DELETE FROM czeslaw_alarmy;",'alarm-trwaly.test.mjs'],
   ["czeslaw/straz.mjs","if(!pamiec.has(osoba))return null","",'alarm-trwaly.test.mjs'],

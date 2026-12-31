@@ -576,7 +576,8 @@ test('INT-09: jedna pusta odpowiedź nie znaczy, że treningi zniknęły, a wła
   // Pierwsze zapytanie po przerwie dotyczy treningów z zegarka, dopiero drugie kalendarza.
   x.icu.awaria(null,{kod:200,tresc:[]})
   await x.tura(13*H)
-  assert.deepEqual([...trzy(await stanPlanu(x)),x.icu.dziennik.at(-1).metoda],[2,0,[],'GET'])
+  // Po pierwszym pustym odczycie nie mówimy już „potwierdzone”, ale też nie straszymy i niczego nie wysyłamy.
+  assert.deepEqual([...trzy(await stanPlanu(x)),x.icu.dziennik.at(-1).metoda],[0,2,[],'GET'])
   await x.tura(4*MIN)
   assert.deepEqual([...trzy(await stanPlanu(x)),x.kalendarz().length],[2,0,[],2])
   const [e]=x.icu.kalendarz('i7'),k=x.icu.osoba('i7').kalendarz
@@ -584,6 +585,22 @@ test('INT-09: jedna pusta odpowiedź nie znaczy, że treningi zniknęły, a wła
   await x.tura(13*H)
   assert.deepEqual([k.has(9001),k.has(e.id),k.has(9002),k.has(9003)],[false,true,true,true])
   assert.deepEqual(trzy(await stanPlanu(x)),[2,0,[]])
+})
+
+test('INT-09: serwer uruchamiany przed każdą turą nie zapomina, że treningu nie ma. Drugi odczyt rozstrzyga, a lokalna zmiana niczego nie odtwarza',async t=>{
+  for(const zmiana of [false,true])await t.test(zmiana?'ze zmianą planu':'bez zmian',async t=>{
+    const x=await scena(t),ola=await x.wejdz('ola')
+    await x.polacz(ola,'i7');await x.wlacz(ola)
+    const id=await x.zlec(x.dz(3),'Długi bieg',5000)
+    await x.tura()
+    const [e]=x.icu.kalendarz('i7')
+    x.icu.osoba('i7').kalendarz.delete(e.id)
+    if(zmiana)await x.zlec(x.dz(3),'Długi bieg',6000,{id})
+    const stany=[]
+    for(let i=0;i<4;i++){await x.restart();await x.tura(61*MIN);stany.push(trzy(await stanPlanu(x)))}
+    assert.deepEqual(stany.map(s=>[s[0],s[1],s[2].length??s[2]]),[[0,1,0],[0,0,1],[0,0,1],[0,0,1]])
+    assert.equal(x.kalendarz().length,0,'usunięcie mogło być czyjąś decyzją')
+  })
 })
 
 test('INT-09: zapis się udał, a sprawdzić się nie da. Chwilowy błąd i limit ponawiamy bez powielania, brak prawa do odczytu mówimy wprost',async t=>{

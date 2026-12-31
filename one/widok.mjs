@@ -846,6 +846,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(h.biegi.odwolane?.length){
         const lista=el(blok,'details')
         el(lista,'summary','Odwołane biegi · '+h.biegi.odwolane.length)
+        if(cel&&h.biegi.odwolane.some(w=>w.sprzedPrzerwy)){
+          el(blok,'p','Współpraca zaczęła się od nowa. Treningi, które były w planie wcześniej, nie wróciły same, bo w międzyczasie plan mógł się zmienić. Przejrzyj je w „Odwołane biegi” i przywróć te, które nadal obowiązują.','uwaga')
+          lista.open=true
+        }
         for(const w of h.biegi.odwolane){
           const wpis=el(lista,'div','','linia')
           el(wpis,'b',opis(w))
