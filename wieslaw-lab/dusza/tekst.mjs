@@ -9,6 +9,8 @@ export const slowa=t=>plask(t).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!PUSTE
 export function pasuje(a,b){
   if(a===b)return true
   if(/\d/.test(a)||/\d/.test(b))return false
+  // „Stare radia” to nie „start”: cztery wspólne litery nie wystarczą.
+  if(a.startsWith('start')!==b.startsWith('start'))return false
   const [k,d]=a.length<=b.length?[a,b]:[b,a]
   if(d.length-k.length>2)return false
   let i=0
@@ -32,7 +34,7 @@ export const data=ms=>{const p=czesci(ms);return DNI[dzienTygodnia(ms)]+' '+Numb
 export const godzina=ms=>{const p=czesci(ms);return p.hour+':'+p.minute}
 export function kiedy(ms,teraz){
   const d=dniMiedzy(ms,teraz)
-  return d<=0?'dziś':d===1?'wczoraj':d===2?'przedwczoraj':d<7?d+' dni temu, '+DNI[dzienTygodnia(ms)]:data(ms)
+  return d<=0?'dziś':d===1?'wczoraj':d===2?'przedwczoraj':d<7?d+' dni temu, '+DNI[dzienTygodnia(ms)]:data(ms)+(d>300?' '+czesci(ms).year:'')
 }
 const LICZBY={dwa:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7}
 const TYG=[['niedziel',0],['poniedzial',1],['wtor',2],['srod',3],['czwart',4],['piat',5],['sobot',6]]

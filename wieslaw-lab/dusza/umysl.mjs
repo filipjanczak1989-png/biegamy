@@ -44,7 +44,7 @@ const TRYBY=[
 // Sygnały jednej wypowiedzi (nie tryby): krótka uwaga dla modelu i ta sama zasada w kontroli odpowiedzi. Rozpoznanie jest słownikowe i ostrożne:
 // gdy nie trafi, zostaje sama instrukcja. Ochrona zdrowotna działa wcześniej i niezależnie; żaden sygnał jej nie zmienia.
 const SYGNALY=[
-  ['ironia',/\b(no (to )?(pieknie|jasne|super|swietnie|ladnie|cudownie|bajka)|jeszcze tego brakowalo|po prostu (swietnie|cudownie|bajka|rewelacja)|(super|swietnie|rewelacja|cudownie|pieknie),? (znowu|po prostu|jak zwykle)|a jakze|juz to widze|dzieki,? (pogodo|szefie|losie)|ale mam szczescie|tego mi bylo trzeba)\b/,'To może być ironia albo narzekanie: nie bierz tego dosłownie i nie gratuluj.'],
+  ['ironia',/\b(no (to )?(pieknie|jasne|super|swietnie|ladnie|cudownie|bajka)|jeszcze tego brakowalo|po prostu (swietnie|cudownie|bajka|rewelacja)|(super|swietnie|rewelacja|cudownie|pieknie),? (znowu|po prostu|jak zwykle|jeszcze (pada|leje|to|tego))|a jakze|juz to widze|dzieki,? (pogodo|szefie|losie)|ale mam szczescie|tego mi bylo trzeba)\b/,'To może być ironia albo narzekanie: nie bierz tego dosłownie i nie gratuluj.'],
   ['wygadanie',/\b(ciezki (dzien|tydzien)|mam (juz |tego |wszystkiego )*dosc|wszystko sie sypie|padam z nog|jestem wykonczon\w*|dobija mnie|wkurz\w*|szlag mnie|rece opadaja|(koszmarny|fatalny|okropny) (dzien|tydzien))\b/,'Rozmówca może chcieć po prostu zostać wysłuchany: krótko, bez rad i bez sportu.'],
   ['pozegnanie',/\b(dosc na dzis|wystarczy na dzis|koncz(my|e) na dzis|nie chce mi sie (juz |dzis )*gadac|ide spac|musze leciec|dobranoc|pogadamy (jutro|pozniej|kiedy indziej)|daj (mi )?(juz )?spokoj)\b/,'Rozmówca kończy rozmowę: jedno krótkie zdanie, bez pytania i bez zatrzymywania.'],
   ['sprzeciw',/\b(nie zgadzam sie|nie zgodze sie|myli(sz|les|las) sie|nie masz racji|(to )?nieprawda|bzdur\w*|przesadzasz|to nie tak bylo|wcale nie|zle (pamietasz|zrozumial\w*))\b/,'Rozmówca się nie zgadza. Jeśli ma rację, przyznaj to jednym zdaniem i powiedz w czym. Jeśli nie podał powodu, możesz zostać przy swoim i powiedzieć dlaczego.'],
@@ -163,7 +163,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         const r=p.zapisz({rodzaj,tresc:duze(c.tresc.replace(/[. ]+$/,'')),zrodlo:'polecenie',cytat:text,powrot:rodzaj==='watek'&&dni!==null?now()+(dni+1)*864e5:null},{jawne:true,lokalne})
         if(!r.ok)return lokalna('Tego nie zapisuję.','pamiec')
         if(r.czeka)return lokalna('To wygląda na sprawę wrażliwą. Czeka na Twoje potwierdzenie na ekranie pamięci i do tego czasu z niej nie korzystam.','pamiec',{memory:true})
-        return lokalna((c.co==='popraw'?'Nie znalazłem, co poprawić, więc zapisuję jako nowe: „':'Zapamiętane: „')+r.wpis.tresc+'”.'+(p.zgody().trwala?'':' Tylko do końca tej rozmowy, bo pamięć trwała jest wyłączona.')+tylkoTu,'pamiec',{memory:true})
+        return lokalna((c.co==='popraw'?'Nie znalazłem, co poprawić, więc zapisuję jako nowe: „':'Zapamiętane: „')+r.wpis.tresc+'”.'+(r.zastapione?' Wcześniejsze „'+r.zastapione[0].replace(/[.!]+$/,'')+'” oznaczam jako nieaktualne.':'')+(p.zgody().trwala?'':' Tylko do końca tej rozmowy, bo pamięć trwała jest wyłączona.')+tylkoTu,'pamiec',{memory:true})
       }
       const dopytaj=r=>{doWyboru=r;return {text:'Co mam poprawić na „'+r.wartosc+'”: '+r.kandydaci.slice(0,3).map(c=>'„'+c.tresc.replace(/[.!]+$/,'')+'”').join(' czy ')+'?',source:'lokalna',memory:true,diag:diag('pamięć','dopytanie',{zakres:['pamiec'],tylkoLokalnie:r.kandydaci.some(c=>c.lokalne)})}}
       // Zapisane wspomnienie jako odpowiedź lokalna: gdy model jest niedostępny albo pytanie obsługują reguły, a rozmówca pyta o coś, co sam powiedział.
@@ -200,7 +200,9 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
           s=toSprostowanie(text)?p.sprostuj(text,{lokalne:!consent}):null
           if(s?.niejasne)return
           if(s?.ok){zmiany.push({co:'poprawiono',rodzaj:s.wpis.rodzaj});pomin.push(s.wpis.id);poprawka=s}
-          else for(const c of wyciagnij(text,now())){const r=p.zapisz({...c,cytat:text},{lokalne:!consent});if(r.ok){pomin.push(r.wpis.id);if(!r.odswiezony)zmiany.push({co:'zapisano',rodzaj:c.rodzaj})}}
+          // Zmiana w życiu najpierw odbiera aktualność staremu wpisowi, potem zapisuje się nowy.
+          else{for(const w of p.zakonczTemat(text)){pomin.push(w.id);zmiany.push({co:'nieaktualne',rodzaj:w.rodzaj})}
+          for(const c of wyciagnij(text,now())){const r=p.zapisz({...c,cytat:text},{lokalne:!consent});if(r.ok){pomin.push(r.wpis.id);if(!r.odswiezony)zmiany.push({co:'zapisano',rodzaj:c.rodzaj})}}}
           }))
           if(s?.niejasne)return dopytaj(s)
         }

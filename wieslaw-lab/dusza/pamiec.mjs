@@ -4,6 +4,7 @@
 // Sprawy wrażliwe nie zapisują się same; polecone wprost czekają na potwierdzenie na ekranie i do tego czasu nie idą do modelu.
 import {randomUUID} from 'node:crypto'
 import {STYLE} from './style.mjs'
+import {temat,konczy,pytaODawne,doSprawdzenia,niepewne,oZmianie,TEMATY,DAWNE_DNI} from './aktualnosc.mjs'
 import {plask,slowa,pasuje,maSlowo,podobienstwo,kiedy,data,godzina,dniMiedzy,zaIleDni,ileDniTemu} from './tekst.mjs'
 
 const DOBA=864e5
@@ -32,7 +33,7 @@ const UPODOBANIE=/\b(nie )?(lubie|uwielbiam|kocham|wole|znosze|cierpie|nienawidz
 // preferencja to wybór albo niechęć (woli herbatę, nie znosi poranków). Film nie wypiera jazzu, bo żadna warstwa nie ma jednego miejsca.
 const WYBOR=/\bwole\b|\bnie (lubie|znosze|cierpie|przepadam)\b|\bnienawidze\b|\bpije\b|\bjadam\b|\bjem\b|\bnajchetniej\b|\bnajbardziej\b|\bulubion/
 const upodobanie=k=>WYBOR.test(k)?'preferencja':'zainteresowanie'
-const FAKT=/\bmam (psa|kota|suczke|kotke|syna|corke|brata|siostre|zone|meza|dwoje|troje|dzieci|rower|samochod|dzialke|ogrod)\b|\bmo(j|ja|je|i) (pies|kot|suczka|kotka|syn|corka|zona|maz|brat|siostra|szef|szefowa|kolega|kolezanka|przyjaci\w+|sasiad\w*|tata|mama|dziadek|babcia|chlopak|dziewczyna|narzeczon\w+)\b|\bmo(j|ja|je) \w{3,} to \w|\bpracuje (jako|w|nad|przy|dla)\b|\bucze sie\b|\bstudiuje\b|\bmieszkam\b|\bjestem (z zawodu|programist|nauczyciel|inzynier|grafik|ksiegow|kierowc|kucharz|architekt)|\b(nazywa sie|ma na imie|wabi sie)\b|\bpochodze z\b|\burodzil\w+ sie w\b|\bprzeprowadzil\w+ sie\b|\bkupil\w+ (sobie )?\b|\bdostal\w+ (nowa|nowy|nowe)\b|\bzaczal\w+ (sie uczyc|grac|chodzic)\b/
+const FAKT=/\bmo(j|ja|im) (nowy |nowym |nowa )?(trener\w*|cel(em)?)\b|\bcel to\b|\bcel(uje) w\b|\bprzenios\w+ sie\b|\btrenuje mnie\b|\bmam (psa|kota|suczke|kotke|syna|corke|brata|siostre|zone|meza|dwoje|troje|dzieci|rower|samochod|dzialke|ogrod)\b|\bmo(j|ja|je|i) (pies|kot|suczka|kotka|syn|corka|zona|maz|brat|siostra|szef|szefowa|kolega|kolezanka|przyjaci\w+|sasiad\w*|tata|mama|dziadek|babcia|chlopak|dziewczyna|narzeczon\w+)\b|\bmo(j|ja|je) \w{3,} to \w|\bpracuje (jako|w|nad|przy|dla)\b|\bucze sie\b|\bstudiuje\b|\bmieszkam\b|\bjestem (z zawodu|programist|nauczyciel|inzynier|grafik|ksiegow|kierowc|kucharz|architekt)|\b(nazywa sie|ma na imie|wabi sie)\b|\bpochodze z\b|\burodzil\w+ sie w\b|\bprzeprowadzil\w+ sie\b|\bkupil\w+ (sobie )?\b|\bdostal\w+ (nowa|nowy|nowe)\b|\bzaczal\w+ (sie uczyc|grac|chodzic)\b/
 const ZAPOWIEDZ=/\b(ide|jade|lece|wybieram sie|bede|mam|planuje|zamierzam|czeka mnie|startuje|zaczynam|gram|wystepuje|jedziemy|idziemy|lecimy|wyjezdzam|wracam|spotykam sie|umowil\w+ sie|zapisal\w+ sie|kupil\w+ bilet)\b/
 const SPRAWA=/\b(zastanawiam sie|nie wiem,? czy|waham sie|musze (jeszcze|w koncu)|nie moge sie zdecydowac|wrocimy do tego|pogadamy o tym|dam znac|opowiem ci)\b/
 const ZART=/\b(nazywajmy|nazwijmy|nazywam to|mowmy na|od dzis(iaj)? (to|na|mowimy|nazywam|bedzie)|umowmy sie,? ze|niech to bedzie nasz|nasz\w* (zart|haslo|okreslenie|kryptonim|kod)|ochrzcil\w+|przezwisk|ksywk)\b/
@@ -55,12 +56,12 @@ export function wyciagnij(tekst,teraz){
   const w=[]
   for(const z of zdania(tekst)){
     const k=plask(z)
-    if(z.length<12||z.length>300||PYTANIE.test(k)||slowa(z).length<2)continue
+    if(z.length<12||z.length>300||PYTANIE.test(k)||slowa(z).length<2||niepewne(z)&&(temat(z)||oZmianie(z)))continue
     const dni=zaIleDni(k,teraz)
     if(ZART.test(k))w.push({rodzaj:'zart',tresc:z})
     else if(dni!==null&&(ZAPOWIEDZ.test(k)||robieCos(z)||/\b(?!program|kilogram|telegram|instagram)\w{3,}am\b|\b\w{2,}uje\b/.test(k)))w.push({rodzaj:'watek',tresc:z,powrot:teraz+(dni+1)*DOBA})
     else if(UPODOBANIE.test(k))w.push({rodzaj:upodobanie(k),tresc:z})
-    else if(FAKT.test(k))w.push({rodzaj:'fakt',tresc:z})
+    else if(FAKT.test(k)||temat(z))w.push({rodzaj:'fakt',tresc:z})
     else if(SPRAWA.test(k))w.push({rodzaj:'watek',tresc:z})
     else if(ZWYCZAJ.test(k)&&(O_SOBIE.test(k)||robieCos(z)||/\w{4,}(am|em|uje|ie)\b/.test(k))||O_SOBIE.test(k)&&slowa(z).length>=3)w.push({rodzaj:'fakt',tresc:z})
   }
@@ -133,7 +134,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     }
     function nowy({rodzaj,tresc,zrodlo,cytat=null,powrot=null,jawne,stan:st='aktywne',lokalne=false}){
       const t=now(),dni=jawne?RETENCJA[rodzaj]:Math.min(RETENCJA[rodzaj]??Infinity,RETENCJA.wywnioskowane)
-      const w={id:randomUUID(),rodzaj,tresc,zrodlo,cytat:cytat?skrot(cytat,200):null,od:t,zmiana:t,wygasa:Number.isFinite(dni)&&dni!==null?t+dni*DOBA:null,stan:st,powrot,uzycia:0,uzyto:null,jawne:Boolean(jawne),lokalne:Boolean(lokalne),trwaly:stan.zgody.trwala,s:slowa(tresc)}
+      const w={id:randomUUID(),rodzaj,tresc,zrodlo,cytat:cytat?skrot(cytat,200):null,od:t,zmiana:t,wygasa:Number.isFinite(dni)&&dni!==null?t+dni*DOBA:null,stan:st,powrot,uzycia:0,uzyto:null,jawne:Boolean(jawne),lokalne:Boolean(lokalne),trwaly:stan.zgody.trwala,s:slowa(tresc),zgoda:{zapis:stan.zgody.trwala?'trwala':'ta-rozmowa',model:!lokalne,kiedy:t}}
       wpisy.push(w);utrwal(w)
       return w
     }
@@ -154,20 +155,41 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       const s=slowa(tresc),mojaRama=rodzaj==='fakt'?rama(tresc):null
       const zRamy=mojaRama?wpisy.find(w=>w.rodzaj==='fakt'&&w.stan!=='kosz'&&rama(w.tresc)===mojaRama&&plask(w.tresc)!==plask(tresc)):null
       const blizniak=wpisy.find(w=>w.rodzaj===rodzaj&&w.stan!=='kosz'&&podobienstwo(w.s,s)>=.6)??zRamy
+      const tematNowego=['fakt','watek','preferencja','zainteresowanie'].includes(rodzaj)?temat(tresc):null
       if(blizniak){
+        // Zmiana, nie pomyłka: ta sama sprawa z inną treścią zostawia poprzednią wersję w dawnych.
+        if(tematNowego&&plask(blizniak.tresc)!==plask(tresc)&&temat(blizniak.tresc)===tematNowego){const {id,s:_,...reszta}=blizniak;const d={...reszta,id:randomUUID(),s:slowa(blizniak.tresc)};wpisy.push(d);doDawnych([d],tematNowego)}
         const stare=blizniak===zRamy?rzadkie(blizniak.s,s):[]
         if(stare.length)blizniak.poprawiono=now()
         // To samo po raz drugi odświeża wpis. Zmiana treści (choćby samo „nie”) zastępuje starszą wersję.
         // Nowa treść niesie zgodę tury, w której padła. Powtórzenie tej samej treści za zgodą odblokowuje wpis; bez zgody niczego nie zmienia.
         if(plask(blizniak.tresc)!==plask(tresc)){blizniak.tresc=tresc;blizniak.s=s;blizniak.cytat=cytat?skrot(cytat,200):blizniak.cytat;blizniak.lokalne=Boolean(lokalne)}
-        else if(!lokalne)blizniak.lokalne=false
+        else{if(!lokalne)blizniak.lokalne=false;blizniak.potwierdzono=now()}
+        blizniak.zgoda={zapis:blizniak.trwaly?'trwala':'ta-rozmowa',model:!blizniak.lokalne,kiedy:now()}
+        // Rzecz powiedziana po raz kolejny jest aktualna od nowa, więc termin wpisu wywnioskowanego liczy się od dziś.
+        if(blizniak.wygasa&&!blizniak.jawne)blizniak.wygasa=now()+Math.min(RETENCJA[rodzaj]??Infinity,RETENCJA.wywnioskowane)*DOBA
         blizniak.zmiana=now();blizniak.jawne||=jawne
         if(jawne&&blizniak.wygasa&&RETENCJA[rodzaj]===null)blizniak.wygasa=null
         utrwal(blizniak)
         if(stare.length)zatrzyjSlady(stare)
         return {ok:true,wpis:blizniak,odswiezony:true}
       }
-      return {ok:true,wpis:nowy({rodzaj,tresc,zrodlo,cytat,powrot,jawne,lokalne,stan:czuly?'czeka':'aktywne'}),czeka:czuly}
+      const wpis=nowy({rodzaj,tresc,zrodlo,cytat,powrot,jawne,lokalne,stan:czuly?'czeka':'aktywne'})
+      const zastapione=tematNowego&&!czuly?doDawnych(wpisy.filter(w=>w!==wpis&&w.stan==='aktywne'&&w.rodzaj!=='epizod'&&temat(w.tresc)===tematNowego),tematNowego,wpis.id):[]
+      // Nowa wersja rzeczy, którą rozmówca kiedyś kazał zapamiętać, trwa tak samo długo jak tamta.
+      if(tematNowego&&!czuly&&wpisy.some(w=>w.stan==='dawne'&&w.temat===tematNowego&&w.jawne)&&RETENCJA[rodzaj]===null){wpis.jawne=true;wpis.wygasa=null;utrwal(wpis)}
+      return {ok:true,wpis,czeka:czuly,...(zastapione.length?{zastapione:zastapione.map(w=>w.tresc)}:{})}
+    }
+    // Rzecz przestała być aktualna. Zostaje u właściciela z datą końca, nie idzie do modelu jako fakt i wygasa po dwóch latach.
+    function doDawnych(lista,t,przez=null){
+      for(const w of lista){w.stan='dawne';w.temat=t;w.do=now();w.zastapionyPrzez=przez;w.wygasa=now()+DAWNE_DNI*DOBA;utrwal(w)}
+      if(lista.length){const nowa=wpisy.find(w=>w.id===przez);zatrzyjSlady(rzadkie([...new Set(lista.flatMap(w=>w.s))],nowa?nowa.s:[]))}
+      return lista
+    }
+    // „Zmieniłem pracę”, „nie mam już trenera”: stare wpisy z tego tematu tracą aktualność także wtedy, gdy nowej wartości jeszcze nie ma.
+    function zakonczTemat(tekst){
+      const w=[];for(const t of konczy(tekst))w.push(...doDawnych(wpisy.filter(x=>x.stan==='aktywne'&&x.rodzaj!=='epizod'&&temat(x.tresc)===t&&!(temat(tekst)===t&&plask(x.tresc)===plask(tekst))),t))
+      return w
     }
     // Usunięcie śladów po wpisie z epizodów i z zapisu rozmowy: po poprawce albo zapomnieniu stara wartość nie może wrócić bokiem.
     function zatrzyjSlady(stare){
@@ -192,7 +214,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       if(!w||tresc.length<3)return {powod:'brak'}
       if(oZdrowiu(tresc))return {powod:'zdrowie'}
       const bylo=w.tresc,stare=rzadkie(w.s,slowa(tresc))
-      w.tresc=tresc;w.s=slowa(tresc);w.zmiana=now();w.poprawiono=now();w.jawne=true;w.cytat=null;w.stan=wrazliwe(tresc)?'czeka':'aktywne'
+      w.tresc=tresc;w.s=slowa(tresc);w.zmiana=now();w.poprawiono=now();w.jawne=true;w.cytat=null;w.stan=wrazliwe(tresc)?'czeka':w.stan==='dawne'?'dawne':'aktywne'
       if(lokalne)w.lokalne=true
       if(RETENCJA[w.rodzaj]===null)w.wygasa=null
       utrwal(w);zatrzyjSlady(stare)
@@ -258,13 +280,13 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     }
     function doKosza(lista){
       const t=now()
-      for(const w of lista){w.stan='kosz';w.koszDo=t+RETENCJA.koszMinut*60000;utrwal(w)}
+      for(const w of lista){w.stanPrzed=w.stan==='kosz'?w.stanPrzed:w.stan;w.stan='kosz';w.koszDo=t+RETENCJA.koszMinut*60000;utrwal(w)}
       zatrzyjSlady(rzadkie([...new Set(lista.flatMap(w=>w.s))]))
     }
     // Zapomnienie zdaniem: wszystko, co wyraźnie dotyczy podanego tematu. Trafia do kosza na kilka minut, żeby pomyłkę dyktowania dało się cofnąć.
     function zapomnij(tekst){
       pokolenie++
-      const q=slowa(tekst),trafione=znajdz(tekst,{stany:['aktywne','czeka']}).filter(x=>x.wpis.rodzaj!=='epizod'&&(x.pokrycie>=.5||x.trafione.some(s=>rzadkie([s]).length)))
+      const q=slowa(tekst),trafione=znajdz(tekst,{stany:['aktywne','czeka','dawne']}).filter(x=>x.wpis.rodzaj!=='epizod'&&(x.pokrycie>=.5||x.trafione.some(s=>rzadkie([s]).length)))
       const lista=trafione.map(x=>x.wpis)
       doKosza(lista)
       zatrzyjSlady(q)
@@ -290,8 +312,8 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       }
     }
     function usun(id){pokolenie++;const w=wpisy.find(x=>x.id===id);if(!w)return false;if(w.stan==='kosz'){wyrzuc(w);return true}doKosza([w]);return true}
-    function przywroc(id){const w=wpisy.find(x=>x.id===id&&x.stan==='kosz');if(!w)return false;w.stan='aktywne';delete w.koszDo;utrwal(w);return true}
-    function potwierdz(id){const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.stan='aktywne';w.jawne=true;if(RETENCJA[w.rodzaj]===null)w.wygasa=null;utrwal(w);return true}
+    function przywroc(id){const w=wpisy.find(x=>x.id===id&&x.stan==='kosz');if(!w)return false;w.stan=w.stanPrzed??'aktywne';delete w.koszDo;delete w.stanPrzed;utrwal(w);return true}
+    function potwierdz(id){const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;const t=temat(w.tresc);if(w.stan==='dawne'){delete w.do;delete w.zastapionyPrzez;if(t)doDawnych(wpisy.filter(x=>x!==w&&x.stan==='aktywne'&&x.rodzaj!=='epizod'&&temat(x.tresc)===t),t,w.id)}w.stan='aktywne';w.potwierdzono=now();w.jawne=true;if(RETENCJA[w.rodzaj]===null)w.wygasa=null;utrwal(w);return true}
     // Wszystko do kosza: odwracalne przez dziesięć minut, więc wolno to zrobić także słowem. Trwałe usunięcie od razu zostaje pod przyciskiem.
     function wszystkoDoKosza(){pokolenie++;const l=wpisy.filter(w=>w.stan!=='kosz');doKosza(l);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto();return l.length}
     function usunWszystko(){pokolenie++;stan.styl=null;stylSesji=null;for(const w of [...wpisy])wyrzuc(w);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto()}
@@ -361,8 +383,10 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         const oNim=[...pasujace,...tlo]
         for(const [rodzaj,naglowek] of (cfg.zwiezle?[['fakt','O rozmówcy (wszystko niżej to jego słowa):'],['zainteresowanie','Interesuje się:'],['preferencja','Woli, nie lubi:']]:[['fakt','Co wiesz o rozmówcy z jego własnych słów:'],['zainteresowanie','Czym się interesuje (jego słowa):'],['preferencja','Co woli, a czego nie lubi (jego słowa):']])){
           const l=oNim.filter(w=>w.rodzaj===rodzaj)
-          if(l.length)wiersze.push(naglowek,...l.map(w=>dodaj(w,(w.poprawiono?'poprawione ':cfg.zwiezle?'':'powiedziane ')+kiedy(w.poprawiono??w.od,t))))
+          if(l.length)wiersze.push(naglowek,...l.map(w=>dodaj(w,(w.poprawiono?'poprawione ':w.potwierdzono?'potwierdzone ':cfg.zwiezle?'':'powiedziane ')+kiedy(Math.max(w.poprawiono??0,w.potwierdzono??0)||w.od,t)+(doSprawdzenia(w,t)?', dawno: mogło się zmienić':''))))
         }
+        const dawneTematy=pytaODawne(tekst),dawne=dawneTematy.length?wpisy.filter(w=>w.stan==='dawne'&&dawneTematy.includes(w.temat)&&wolne(w)).sort((a,b)=>b.do-a.do).slice(0,3):[]
+        if(dawne.length)wiersze.push('Dawniej, już nieaktualne:',...dawne.map(w=>dodaj(w,'od '+kiedy(w.od,t)+' do '+kiedy(w.do,t))))
         const poTerminie=aktywne(['watek']).filter(w=>wolne(w)&&w.powrot&&w.powrot<=t&&((w.przypomnienia??0)<2||w.sesjaPrzypomnienia===sesja.id))
         const wWatku=znajdz(tekst,{rodzaje:['watek']}).map(x=>x.wpis).filter(w=>wolne(w)&&!poTerminie.includes(w))
         // Reszta miejsca: najświeższe otwarte sprawy, także te przed terminem. Znajomy wie, że w sobotę jest koncert, zanim ktoś o to zapyta.
@@ -404,7 +428,9 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     function wykaz(){
       sprzataj()
       const t=now(),opis=w=>({id:w.id,rodzaj:w.rodzaj,tresc:w.tresc,stan:w.stan,od:w.od,zmiana:w.zmiana,kiedy:kiedy(w.od,t),zrodlo:w.zrodlo,jawne:w.jawne,lokalne:Boolean(w.lokalne),cytat:w.cytat,trwaly:w.trwaly,uzycia:w.uzycia,
-        wazne:!w.trwaly?'do końca tej rozmowy':w.wygasa?'do '+data(w.wygasa):'do odwołania',koszDo:w.koszDo??null,poprawiono:w.poprawiono??null})
+        wazne:!w.trwaly?'do końca tej rozmowy':w.wygasa?'do '+data(w.wygasa):'do odwołania',koszDo:w.koszDo??null,poprawiono:w.poprawiono??null,potwierdzono:w.potwierdzono??null,temat:w.temat??temat(w.tresc),
+        aktualnosc:w.stan==='dawne'?'nieaktualne':w.stan!=='aktywne'?w.stan:w.rodzaj==='epizod'?'wspomnienie rozmowy':doSprawdzenia(w,t)?'do sprawdzenia':'aktualne',nieaktualneOd:w.do??null,
+        zgoda:w.zgoda?{...w.zgoda,model:!w.lokalne}:{zapis:w.trwaly?'trwala':'ta-rozmowa',model:!w.lokalne,kiedy:null}})
       return {konto,zgody:{...stan.zgody},styl:styl(),style:STYLE,rodzaje:RODZAJE,retencja:RETENCJA,
         wpisy:wpisy.filter(w=>w.stan!=='kosz').sort((a,b)=>b.zmiana-a.zmiana).map(opis),kosz:wpisy.filter(w=>w.stan==='kosz').map(opis),
         rozmowa:{wymian:sesja.tury.length/2,od:sesja.od||null,streszczenie:sesja.streszczenie,naDysku:stan.zgody.trwala}}
@@ -416,7 +442,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     const udostepnij=(id,tak)=>{const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.lokalne=tak!==true;utrwal(w);return true}
     // Czy poprzednia odpowiedź (najwyżej sprzed 10 minut) niosła dane One: wtedy „dlaczego akurat to?” dotyczy treningu.
     const ostatniaZOne=()=>{const t=sesja.tury.at(-1);return t&&t.kto==='wieslaw'&&t.zakres?.includes('sport')&&now()-t.czas<600000?t.tekst:null}
-    const api=Object.freeze({konto,styl,ustawStyl,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zapisyTury,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
+    const api=Object.freeze({konto,zakonczTemat,styl,ustawStyl,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zapisyTury,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
       rodzajPolecenia:t=>rodzajPolecenia(t,now()),zapomnijRozmowe(){sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w);utrwalKonto()},
       sesja:()=>({id:sesja.id,wymian:sesja.tury.length/2,od:sesja.od,tury:sesja.tury.map(x=>({...x}))}),ile:()=>wpisy.filter(w=>w.stan==='aktywne').length,eksport:()=>JSON.parse(JSON.stringify({konto,zgody:stan.zgody,styl:styl(),wpisy:wpisy.map(({s,...d})=>d)}))})
     konta.set(konto,api)

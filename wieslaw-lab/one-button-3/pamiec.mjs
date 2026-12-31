@@ -32,6 +32,8 @@ function wiersz(w,wKoszu=false){
   const m=document.createElement('small')
   m.textContent='Źródło: '+(ZRODLA[w.zrodlo]??w.zrodlo)+' • '+data(w.od)+(w.poprawiono?' • poprawione '+data(w.poprawiono):'')+' • ważne '+w.wazne+(w.uzycia?' • użyte '+w.uzycia+' razy':'')
   const zn=document.createElement('div')
+  if(w.aktualnosc==='nieaktualne')zn.append(znacznik('nieaktualne od '+data(w.nieaktualneOd)))
+  if(w.aktualnosc==='do sprawdzenia')zn.append(znacznik('dawno, może się zmieniło'))
   if(w.stan==='czeka')zn.append(znacznik('czeka na Twoje potwierdzenie, nie idzie do modelu','czeka'))
   if(w.lokalne)zn.append(znacznik('tylko na tym komputerze, nie idzie do modelu'))
   if(!w.trwaly)zn.append(znacznik('zniknie z końcem rozmowy'))
@@ -45,7 +47,7 @@ function wiersz(w,wKoszu=false){
       r.append(przycisk('Zapisz poprawkę',()=>wykonaj('edit',{id:w.id,text:t.value},'Poprawione. Stara wersja zniknęła także z podsumowań rozmów.')),przycisk('Anuluj',()=>{t.remove();r.remove()},'cichy'))
       a.append(t,r);t.focus()
     }))
-    if(w.stan==='czeka')akcje.append(przycisk('Potwierdź',()=>wykonaj('confirm',{id:w.id},'Potwierdzone.')))
+    if(w.stan==='czeka'||w.aktualnosc==='nieaktualne'||w.aktualnosc==='do sprawdzenia')akcje.append(przycisk(w.stan==='czeka'?'Potwierdź':'To nadal prawda',()=>wykonaj('confirm',{id:w.id},'Potwierdzone.')))
     akcje.append(przycisk(w.lokalne?'Pozwól przekazywać':'Nie przekazuj do modelu',()=>wykonaj('share',{id:w.id,value:w.lokalne})))
     akcje.append(przycisk('Usuń',()=>wykonaj('delete',{id:w.id},'W koszu. Masz dziesięć minut na cofnięcie.')))
   }
