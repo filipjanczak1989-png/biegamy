@@ -1,0 +1,31 @@
+original 18 before canceled calls 0 after 0
+joint 18 before canceled calls 0 after 0
+package 18 before canceled calls 0 after 0
+extended-core modelRestart RESERVE
+extended-package modelRestart RESERVE
+wake-core wallOnly CHECK
+wake-package wallOnly CHECK
+random passed 1000 events 2636 controls 255 pre-cancel 375 in-flight 370
+stress passed 1000 events 3495 controls 0 pre-cancel 504 in-flight 496
+long frozenDelete kasia wstrzymana 0 False False 0 0 0 -
+long modelFrozenDelete kasia wstrzymana 1 False False 0 0 0 -
+long hibernate kasia slucham 1 True True 1 1 0 -
+long modelHibernate kasia slucham 1 True True 1 1 0 -
+long profileWait INCOMPLETE
+long modelProfileWait INCOMPLETE
+long disconnect kasia wstrzymana 0 False False 0 0 0 -
+long modelDisconnect kasia wstrzymana 1 False False 0 0 0 -
+long rollback kasia odpowiadam 1 True True 1 0 0 -
+long both8h kasia wstrzymana 0 False False 0 0 0 -
+lifecycle profileWait filip gotowy 0 False False 0 0 0 -
+lifecycle modelProfileWait filip gotowy 1 False False 0 0 0 -
+lifecycle frozenDelete kasia wstrzymana 0 False False 0 0 0 -
+lifecycle modelFrozenDelete kasia wstrzymana 1 False False 0 0 0 -
+lifecycle hibernate kasia wstrzymana 0 False False 0 0 0 -
+lifecycle modelHibernate kasia wstrzymana 1 False False 0 0 0 -
+short-hibernate hibernate kasia slucham 1 True True 1 1 0 -
+short-modelHibernate modelHibernate kasia slucham 1 True True 1 1 0 -
+timeout-hibernate hibernate kasia slucham 0 False False 2 1 0 -
+timeout-modelHibernate modelHibernate kasia czekam 1 False False 2 1 0 -
+paused-hibernate hibernate kasia slucham 1 True True 1 1 0 [0, 0, 0]
+paused-modelHibernate modelHibernate kasia slucham 1 True True 1 1 0 [0, 0, 0]
