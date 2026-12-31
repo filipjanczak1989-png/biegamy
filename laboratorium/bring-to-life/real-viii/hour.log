@@ -1,0 +1,14 @@
+lite turns 30 64
+lite turns 60 131
+lite turns 90 199
+lite turns 120 265
+lite virtual seconds 3609 blinks 265 per minute 4.41 interval min/max ms 8929 18752 {'look': 0, 'mouth': 1918}
+lite freeze / 180 seconds / resume PASS
+lite 50 interrupts PASS []
+full turns 30 112
+full turns 60 225
+full turns 90 343
+full turns 120 454
+full virtual seconds 3608 blinks 454 per minute 7.55 interval min/max ms 3301 11670 {'look': 366, 'mouth': 2156}
+full freeze / 180 seconds / resume PASS
+full 50 interrupts PASS []

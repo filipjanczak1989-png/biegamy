@@ -1,0 +1,8 @@
+Separate presence, style, memory PASS
+deleteAll on B, delayed result on A discarded PASS
+Revoke on B, delayed result on A discarded PASS
+Interrupt pending PASS
+STOP pending PASS
+Protection after deleteAll and F5 PASS
+Safety message and simulated read PASS wyjasnione
+PASS

@@ -1,0 +1,63 @@
+from playwright.sync_api import sync_playwright
+import os
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ p=b.new_page(viewport=dict(width=360,height=800),is_mobile=True,has_touch=True)
+ errors=[]
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ p.set_default_timeout(5500)
+ root=os.environ['LAB']
+ def shot(name):
+  p.wait_for_timeout(160)
+  print(name,p.locator('h1:visible').first.inner_text(),errors)
+  assert not errors
+  p.screenshot(path=name+'.png',full_page=True)
+ def say(text):
+  if not p.locator('#message').is_visible():p.click('#write summary')
+  p.fill('#message',text);p.press('#message','Enter')
+  p.locator('#remember:visible').wait_for()
+  p.wait_for_timeout(150)
+ def mem():
+  p.click('#remember');p.wait_for_selector('#z-trwala')
+ def back():p.click('#back')
+ def act(name):
+  p.get_by_role('button',name=name,exact=True).first.click()
+  p.wait_for_timeout(220)
+ p.add_init_script("localStorage.setItem('wieslaw-tryb','pisze')")
+ p.goto(root)
+ shot('home')
+ mem()
+ for name in ['trwala','kontekst','sport']:
+  c=p.locator('#z-'+name);c.click();p.wait_for_timeout(300);assert c.is_checked()
+ back()
+ p.click('#settings summary');p.check('#consent')
+ say('Mój pies wabi się Korek.')
+ say('Zapamiętaj, że piję kawę bez cukru.')
+ say('Jak się wabi mój psiak?')
+ p.click('#diagnostics summary');shot('diag')
+ mem();shot('memory')
+ assert 'Korek' in p.inner_text('#known')
+ p.locator('.fact').filter(has_text='kawę').get_by_text('Popraw').click()
+ p.fill('#known textarea','Piję kawę z mlekiem.')
+ act('Zapisz');assert 'z mlekiem' in p.inner_text('#known')
+ act('Usuń rozmowę');act('Potwierdzam');assert not p.locator('#lines li').count() and 'Korek' in p.inner_text('#known');shot('forgot')
+ p.locator('.fact').filter(has_text='mlekiem').get_by_text('Usuń',exact=True).click();act('Przywróć')
+ assert 'z mlekiem' in p.inner_text('#known')
+ act('Usuń rozmowę');act('Potwierdzam');assert not p.locator('#lines li').count() and 'Korek' in p.inner_text('#known');shot('forgot')
+ back()
+ if not p.is_visible('#account'):p.click('#settings summary')
+ p.select_option('#account','filip');p.wait_for_timeout(750)
+ p.reload();mem();assert 'Korek' not in p.inner_text('#known')
+ back()
+ p.click('#settings summary');p.select_option('#account','kasia');p.wait_for_timeout(750)
+ mem();assert 'Korek' in p.inner_text('#known');back()
+ say('Mam silny ból w klatce piersiowej')
+ p.reload();p.wait_for_selector('#resolve button');shot('alarm')
+ mem();assert p.is_visible('#memoryAlert') and not p.get_by_role('button',name='Popraw').count()
+ back();p.click('#resolve button');p.locator('#resolve button').nth(1).click()
+ act('Tak, potwierdzam');p.wait_for_selector('#remember')
+ mem();p.click('#stop');p.wait_for_timeout(300)
+ assert 'Brak potwierdzenia' in p.inner_text('#receipt')
+ assert not p.inner_text('#known')
+ shot('stop')
+ print('PASS')
