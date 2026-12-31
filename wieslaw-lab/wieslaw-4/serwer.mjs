@@ -22,7 +22,7 @@ import {KONFIGURACJE} from '../dusza/pamiec.mjs'
 import {symulator3} from '../dusza/model.mjs'
 import {zrodloSyntetyczne} from '../rdzen/dane.mjs'
 import {portySportsBrain2 as portySportsBrain,SPORTS_BRAIN_2 as SPORTS_BRAIN} from '../sports-brain/most2.mjs'
-export const WYDANIE='THE REAL WIESŁAW IV'
+export const WYDANIE='THE REAL WIESŁAW V'
 // Limity żywej próby: dolary na konto i łącznie (pokój odmawia przed wysłaniem, gdy rezerwacja ich nie mieści) oraz 100 wywołań na uruchomienie.
 export const LIMITY=Object.freeze({naKontoUSD:.15,lacznieUSD:.25,wywolan:100})
 const ALIVE=new URL('../alive-iii/',import.meta.url)

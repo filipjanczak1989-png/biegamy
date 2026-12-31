@@ -121,6 +121,15 @@ try{
   await ctx.setOffline(false)
   ok('brak błędów strony w widoku technicznym',bledy.length===0,bledy.join(' ; '))
 
+  // ── Zmiana konta w trakcie odczytu ──
+  await ctx.setOffline(false);await p.reload();await p.waitForSelector('input[name=tryb]:checked');await p.check('input[name=tryb][value=pisze-glos]')
+  await pisz(p,'Co mam jutro?');await p.waitForFunction(()=>__proba.usta.mowi()!==null,null,{timeout:5000})
+  const filipowa=await p.textContent('#odpowiedz')
+  await p.selectOption('#konto','kasia');await p.waitForLoadState('load');await p.waitForSelector('input[name=tryb]:checked');await p.waitForTimeout(800)
+  a=await atrapy(p)
+  ok('zmiana konta w trakcie odczytu: lektor milknie, mikrofon nie rusza, na ekranie nie ma odpowiedzi poprzedniej osoby',a.mowi===null&&a.otwarcia===0&&!(await p.textContent('main')).includes(filipowa.slice(0,40)),JSON.stringify(a).slice(0,120))
+  await p.selectOption('#konto','filip');await p.waitForLoadState('load');await p.waitForSelector('input[name=tryb]:checked')
+
   // ── Domyślny tryb z serwera i widok Alive III ──
   const B='http://127.0.0.1:8752'
   serwery.push(await serwer(8752,['--tryb','pisze-glos']))
