@@ -12,6 +12,8 @@ export function odpowiedzi(nowy,podpowiedz){
   return {zdanie:'W dzienniku: '+km(podpowiedz)+', '+ile(podpowiedz.czas)+'. Nowy pomiar: '+km(nowy)+', '+ile(nowy.czas)+'. '+
     (podpowiedz.powod?'Podpowiadamy '+(podpowiedz.co==='nowy'?'nowy':'ten z dziennika')+', bo '+CZEMU[podpowiedz.powod]+'. Wybierasz Ty.':'Oba są tak samo dobre. Wybierasz Ty.'),lista}
 }
+// Pytanie o bieg z innej pory musi powiedzieć, skąd się wzięło: zegar przestawiony o równe godziny.
+export const roznicaZegara=w=>w.zegar?' · start różni się o równo '+w.zegar+' godz., dystans i czas się zgadzają':''
 export function pytanieOPomiar(miejsce,{nowy,podpowiedz,wybierz,el,przycisk}){
   const {zdanie,lista}=odpowiedzi(nowy,podpowiedz)
   if(zdanie)el(miejsce,'span',zdanie)

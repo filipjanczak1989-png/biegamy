@@ -2,6 +2,8 @@
 
 Stan na 31 grudnia 2026. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 i P2 dla 1.4.7. Zastępuje `SPIS-1.4.6.md`. 1.4.6 (`db578595`) ma werdykt BLOCK i zostaje zamrożone jako wersja BEFORE. 1.4.7 nie jest nominowane.
 
+**Od 31.12, 22:26 (INDEPENDENT ONE) są dwa osobne odbiory.** BiegaMy One z wyłączonym Wiesławem: `WERDYKT-ONE-1.4.7.md`. Wiesław: `WERDYKT-WIESLAW-1.4.7.md`. J17-01 i WIE-19 blokują Wiesława. W podstawowym One tej ścieżki nie ma: jego polecenia odpowiadają 503, a nic innego nie interpretuje zdań o zdrowiu.
+
 „Naprawione” znaczy: autor ma test, który bez poprawki jest czerwony. Zamyka ktoś inny niż autor. Jak każda poprawka łączy się z resztą i co pokazały próby przed i po: `MAPA-1.4.7.md`.
 
 ## P0 podstawowego One
@@ -32,6 +34,8 @@ Wyniki Wicedyrektora podał Dyrektor 31.12 o 21:49. Dotyczą numeru `b51dba667f7
 | Odznaki okresowe | decyzja 31.12 | 26 odznak tygodniowych i miesięcznych liczy się z całej dostępnej historii, według daty treningu. Zdobyte zostają, zamknięte akcje bez zmian. Włącza operator: `heritage/PRZELICZENIE-ODZNAK.md` | `odznaki-okresowe` |
 | Pięć odznak bez danych o zdrowiu | decyzja 31.12 | pierwszy start, stary druh, pliszka, zaklinacz trenera, spam. Szósta, „Pierwszy komentarz”, czyta też słowa przy ocenie treningu, a to zgoda na odczucia, więc stoi z trzema pozostałymi | `odznaki-fakty` |
 | MIG-DATE, MIG-REMOVE | decyzja 31.12 | bieg albo inna aktywność usunięta lub zmieniona w intervals.icu: One pokazuje, co jest w dzienniku i co u źródła, i czeka na wybór. Po przyjęciu nowej daty idą za treningiem ocena, rozmowa, plan i ręczne poprawki, a dawny wpis zostaje w historii | `zmiany-zrodla`, próba `zegarek` |
+| Ochrona bez Wiesława | P1, Wicedyrektor na `fafa86dd` | po wyłączeniu rozmowy alarm trwał, ale nie dało się go wyjaśnić. Teraz zgłoszenie, stan i zamknięcie są w podstawowym One, na ekranie „Pomoc i bezpieczeństwo” | `niezalezne-one`, próba `niezalezne` |
+| Wiesław opcjonalny | decyzja 31.12 | domyślnie wyłączony, bez ładowania jego plików. Ćwiczenia zostają bez postaci. Jego przeterminowane dane usuwa One | `niezalezne-one` |
 | Rekomendacje Wiesława | decyzja 31.12 | osobny wyłącznik na serwerze, domyślnie włączone | `czeslaw-rekomendacje` |
 | Paczka na telefon | P1 | brakowało w niej nowego modułu ochrony, aplikacja by nie wstała. Wykryła to pełna regresja | `android`, `android-pakiet` |
 
@@ -52,12 +56,13 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Reguły Cloud III | warunek wydania | Janusz, lekarz, psycholog | `czeslaw/rozpoznanie.mjs`. Bez zgody wycofuje je jedna linia, a reszta ochrony działa dalej (`czeslaw-zagrozenia-bez`) | trzy zgody na piśmie |
 | ALFA-04, GLOS-02 | P1 | Astra Lokalna | dwa telefony i dyktowanie na Windows niesprawdzone | wynik ze sprzętu |
 | RC15-04, XXIV-01, XXVIII-01 | P1, decyzja | Dyrektor | bieg sprzed zgody, dopisany po niej, widzi trener | wybór wpisany do `DECYZJE-SPORTOWE.md` |
-| XXXIV-03 | P2, decyzja | Dyrektor, lekarz | silny ból z formularza nie wstrzymuje planu | decyzja |
+| XXXIV-03 | P2, decyzja | Dyrektor, lekarz | silny ból z formularza sam nie wstrzymuje planu. Formularz mówi, gdzie osoba może to zrobić | decyzja |
 | WIE-17 | P2, decyzja | Dyrektor, lekarz | „lekarz pozwolił” od razu przywraca pełny plan | zasady powrotu na piśmie |
 | WIE-20 | P2, decyzja | Dyrektor, prawnik, lekarz | alarm znika po 30 dniach | okres i podstawa |
 | FIT-02, GPX-01 | P2 | Dyrektor, Cloud II, Klaudiusz I | bez zmian od 1.4.6 | reguła i test |
 | Cofnięcie całej maszyny | P2 | Klaudiusz I, Astra V | gdy razem z bazami cofnie się także świadek, serwer sam tego nie zauważy. Alarm odda wtedy tylko urządzenie osoby, jeśli serwer nie potwierdził zapisu | świadek w drugiej lokalizacji, przed prawdziwym serwerem |
-| Reszta danych po kopii | P2 | Klaudiusz I | wracają zgody, relacje, alarmy i plany. Wiadomości, wykonane biegi i starty z godzin po kopii nie wracają | decyzja, czy świadek ma obejmować więcej |
+| Reszta danych po kopii | P2 | Klaudiusz I | wracają zgody, relacje, alarmy, plany, treningi i wiadomości. Próba RC XXXIX bez zmian: 1500 z 1500 treningów po każdym z pięciu powrotów (wcześniej 500). Nie wracają: starty, siłownia, studio, społeczność, oceny, notatki, ból, jedzenie, zdjęcia | decyzja, czy dane o zdrowiu mają mieć drugie miejsce |
+| XXXVIII-01, 30 dni po alarmie | P1, decyzja | Dyrektor, lekarz, prawnik | dziś informacja znika, a plan wraca sam. Gotowy jest wariant `potwierdz`: rodzaj i godzina znikają tak samo, a trening stoi do jednego świadomego potwierdzenia. Przełącza go jedno pole serwera. Rekomendacja integratora: `potwierdz` | wybór na piśmie |
 | Usunięcie konta a uśpiona maszyna | P1 | Klaudiusz I | naprawione. Usunięcie jednego konta zadawało pytanie o przerwę wszystkim, którzy tego dnia rozmawiali. Wykryła to regresja, `ochrona-trwala`, `zywe-tydzien` | odbiór niezależny |
 | D09 po F5 | P2 | Klaudiusz I | formularz zamyka się po odświeżeniu, szkic zostaje | próba otwierająca formularz |
 
@@ -77,7 +82,7 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Przejście | H01 do H30, XIV-10 | P1, decyzja | Dyrektor, prawnik | 30 rodzajów dawnych danych poza przejściem, w tym notatki i zdrowie |
 | Akcje | zgoda organizatora na drugi pomiar | P2 | Klaudiusz I | brak ekranu |
 | Odznaki | cztery z danymi o samopoczuciu | decyzja | Dyrektor, prawnik | kiepski dzień, siedem uśmiechów, wieczny optymista, pierwszy komentarz. Wyłączone, tabele nie są czytane |
-| Zegarek | łatka 03 Cloud II, przestawiony zegar | decyzja | Dyrektor | `837b356f`, przyszła 31.12 o 22:17. Bieg o równe 1, 2 albo 3 godziny później, z tym samym dystansem i czasem, budzi pytanie „czy to ten sam?”. Cloud II podaje, że Dyrektor tak zdecydował. Do mnie to nie dotarło, więc jej nie włączyłem |
+| Zegarek | łatka 03 Cloud II, przestawiony zegar | przyjęte 31.12, 23:12 | Klaudiusz I | `837b356f`, przyszła 31.12 o 22:17. Bieg o równe 1, 2 albo 3 godziny później, z tym samym dystansem i czasem, budzi pytanie „czy to ten sam?”. Cloud II podaje, że Dyrektor tak zdecydował. Do mnie to nie dotarło, więc jej nie włączyłem |
 | Odznaki | audyt 144 (Cloud II) | decyzja | Dyrektor | cztery pytania w `ODZNAKI-AUDYT.md` na gałęzi Cloud II |
 | Fair Play | ślad GPS, prędkość, rower, przeliczanie zamkniętych akcji | decyzja | Dyrektor | specyfikacja Cloud II, szersza niż cztery przyjęte zasady. Niewłączone |
 
@@ -94,5 +99,7 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Cloud II | `d60effc8`, `0f28f504` | cztery zasady, „Odznaka zostaje”, źródło liczby |
 | Cloud III | `099bd7d6`, `5692156e` | reguły rozpoznania. Przycisk, dokładka v8 i drugi czytnik nie |
 | Cloud II, odznaki | `dd212b6e`, `307a5c1a` | obie łatki. Zmieniłem jedno: nowe tabele powstają dopiero przy włączeniu, żeby powrót do 1.4.6 działał |
-| Cloud II, zegar | `837b356f` | nic, patrz wyżej |
+| Cloud III, towarzysz | `1693fa0b` | kontrakt przeczytany, rozliczony punkt po punkcie w `WERDYKT-WIESLAW-1.4.7.md` |
+| Cloud II, zegar | `802c4da9` | łatka 03 w całości |
+| Wicedyrektor RC XXXVIII, XXXIX | `9e74b2d7`, `d22b940c` | wyjaśnienie bez rozmowy, wariant po 30 dniach, świadek wpisów |
 | Cloud III, Wiesław IX | `c4a6bdd4`, `ccb2f7de` | nic. To umowa i koszty drugiego czytnika z modelem, czyli płatny eksperyment poza podstawowym One |

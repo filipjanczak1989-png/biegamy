@@ -1,3 +1,4 @@
+import {roznicaZegara} from './wybor-pomiaru.mjs'
 import {zdaniaJakosci,bezPomiarow,calyZapis,rozbieznosc,czyProbka,podsumujFit,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {czas} from './widok-planu.mjs'
@@ -211,7 +212,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
 }
 
 const NAZWY={gpx:'plik GPX',fit:'plik FIT',telefon:'telefon',reczny:'wpis ręczny',intervals:'zegarek',biegamy:'BiegaMy.run'}
-export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
+export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+(NAZWY[w.dostawca]??w.dostawca)+roznicaZegara(w)).join(', ')
 // Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
 export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz,wez=null){
   miejsce.replaceChildren()

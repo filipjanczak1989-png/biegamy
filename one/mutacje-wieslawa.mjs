@@ -354,7 +354,7 @@ const lista=[
   // Poza listą: zapis alarmu przed układaniem odpowiedzi. Ten po odpowiedzi daje ten sam wynik, a pierwszy chroni tylko przed śmiercią procesu w środku.
   ["ochrona/straz.mjs","PRIMARY KEY(konto,rodzaj)) STRICT;","PRIMARY KEY(konto,rodzaj)) STRICT;DELETE FROM czeslaw_alarmy;",'alarm-trwaly.test.mjs'],
   ["ochrona/straz.mjs","if((!a||zapas&&!b)&&![...p?.keys()??[]].some(r=>POZIOMY[r]==='blokada'))return null","",'ochrona-trwala.test.mjs'],
-  ["ochrona/straz.mjs","if(!(dlugo(r)>zegar()-od))m.delete(r)","if(!(dlugo(r)>zegar()-od)||od>zegar())m.delete(r)",'alarm-trwaly.test.mjs'],
+  ["ochrona/straz.mjs","if(!(dlugo(r)>zegar()-od)){m.delete(r)","if(!(dlugo(r)>zegar()-od)||od>zegar()){m.delete(r)",'alarm-trwaly.test.mjs'],
   ["ochrona/straz.mjs","ciaza:w.ciaza||m.has('ciaza')","ciaza:w.ciaza",'alarm-trwaly.test.mjs'],
   // WIE-11: usunięcie rozmowy nie zdejmuje alarmu.
   ["czeslaw/silnik.mjs","(q.ostroznosc===true||!czuwa.stan(k.konto))&&!czuwa","!czuwa",'alarm-trwaly.test.mjs'],

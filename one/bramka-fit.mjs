@@ -6,7 +6,7 @@ import {kluczDnia} from '../supabase/functions/_shared/domknij-plan.mjs'
 import {createHash} from 'node:crypto'
 import {podsumujFit,podsumujGpx} from './lapy.mjs'
 import {dziennik,poKorekcie,poprawiony} from './dziennik.mjs'
-import {nakladanie,porownaj,start} from './ten-sam-bieg.mjs'
+import {nakladanie,porownaj,przestawionyZegar,start} from './ten-sam-bieg.mjs'
 import {najlepszy,koniec} from './sport-science/zasady-wysilku.mjs'
 
 function wymagaj(ok,kod=400){
@@ -22,10 +22,12 @@ const osobne=(w,v)=>uznaneZaOsobne(w).some(x=>x.dostawca===v.dostawca&&x.wpis===
 // biegamy: treningi przeniesione z BiegaMy.run, bez numeru aktywności z zegarka.
 const ZEWNETRZNE=['intervals','biegamy']
 const opisWpisu=x=>({dostawca:x.dostawca,wpis:x.id,dzien:x.dzien,metry:x.metry})
+// zegar: o ile równych godzin różnią się starty, gdy reszta się zgadza. Bez tego osoba nie wie, skąd pytanie o bieg z innej pory.
+const opisPodobnego=w=>x=>{const zegar=przestawionyZegar(w,x);return {...opisWpisu(x),...(zegar?{zegar}:{})}}
 // Drugi trening tego dnia nie może przepaść, więc odmowa mówi, o który wpis chodzi, a osoba może odpowiedzieć: to osobny trening.
 // O parę, którą osoba już rozstrzygnęła, nie pytamy drugi raz.
 function osobnyTrening(m,w,osobny){
-  const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x)&&!osobne(w,x)&&!osobne(x,w)).map(opisWpisu)
+  const kolizje=m.wpisy.filter(x=>!tenSam(w,x)&&pokrycie(w,x)&&!osobne(w,x)&&!osobne(x,w)).map(opisPodobnego(w))
   if(kolizje.length&&osobny!==true)throw Object.assign(Error('Masz już podobny trening. Czy to ten sam?'),{kod:409,kolizje})
   return kolizje.length?{decyzja:{wybor:'osobny',dziennik:m.wersja,kolizje:[...uznaneZaOsobne(w),...kolizje]}}:{}
 }
@@ -158,7 +160,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
     return transakcja(p,s,(k,m)=>{
       const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
       const znane=wpisyZrodla(m,dostawca)
-      const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisWpisu)
+      const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisPodobnego(w))
       const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,prywatny=false,...pomiar})=>{
         const d=dziennik().otworz(k.org,k.konto)
         d.port(rodzaj,dostawca)(pomiar)
@@ -221,8 +223,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
         if(w.czas!==z.czas||w.ruch!==z.ruch||(w.nazwa??'')!==(z.nazwa??''))rewizja('opis',undefined,{nazwa:w.nazwa??'',czas:w.czas,ruch:w.ruch})
       }
       z={...z,nazwa:z.nazwa??''}
+      // Podobny bieg o równe godziny obok nie zajmuje tej pory, więc nie zatrzymuje poprawki startu, którą osoba właśnie wybrała.
       const wolne=w=>{
-        const kolizje=m.wpisy.filter(x=>!tenSam(z,x)&&!osobne(z,x)&&!osobne(x,z)&&(co==='start'?pokrycie(w,x):start(x)!=='dzien'&&nakladanie(w,x))).map(opisWpisu)
+        const kolizje=m.wpisy.filter(x=>!tenSam(z,x)&&!osobne(z,x)&&!osobne(x,z)&&(co==='start'?pokrycie(w,x)&&(nakladanie(w,x)||!przestawionyZegar(w,x)):start(x)!=='dzien'&&nakladanie(w,x))).map(opisWpisu)
         if(kolizje.length)throw Object.assign(Error('O tej porze jest już inny trening.'),{kod:409,kolizje})
       }
       if(co==='usun')rewizja('wycofaj')
@@ -480,7 +483,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
     if(wynik)wymagaj(wynik.stan==='duplikat'?
       kolizje.some(x=>x.id===wynik.wpis&&x.dostawca===wynik.dostawca):wpis?.partia===w.partia,409)
     return {dziennik:m.wersja,stan:wynik?wynik.stan:wpis?'korekta':'nowy',
-      kolizje:kolizje.map(({dostawca,id,dzien,metry})=>({dostawca,wpis:id,dzien,metry})),...(kolizje.length&&!wynik&&!wpis?{podpowiedz:podpowiedz(p,s,w,kolizje.map(opisWpisu))}:{})}
+      kolizje:kolizje.map(opisPodobnego(w)),...(kolizje.length&&!wynik&&!wpis?{podpowiedz:podpowiedz(p,s,w,kolizje.map(opisWpisu))}:{})}
   }
   function port(p){
     return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args),

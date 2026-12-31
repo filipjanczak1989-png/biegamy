@@ -31,7 +31,8 @@ const los=()=>(ziarno=ziarno*48271%2147483647)/2147483647,z=l=>l[Math.floor(los(
 let t0=performance.now()
 const lap=co=>{console.log(co,Math.round(performance.now()-t0),'ms');t0=performance.now()}
 przesuniecie=chwila(dodaj(poczatek,-1),'08:00')-Prawdziwy.now()
-const L=await otworz(katalog,konta,{budowa:true}),R=ruchy({adres:L.adres,wystaw:id=>L.testowy.wystaw('sub-'+id,{waznosc:3600000}),org:F.ORG,osoby:OSOBY}),{os,toz,proba,wyslij,nr}=R
+// Budowa zapisuje też ustawienia Wiesława w klubie. Czy go widać, decyduje dopiero uruchomienie.
+const L=await otworz(katalog,konta,{budowa:true,wieslaw:true}),R=ruchy({adres:L.adres,wystaw:id=>L.testowy.wystaw('sub-'+id,{waznosc:3600000}),org:F.ORG,osoby:OSOBY}),{os,toz,proba,wyslij,nr}=R
 try{
   // Ludzie i firma
   for(const {id,nazwa} of OSOBY){

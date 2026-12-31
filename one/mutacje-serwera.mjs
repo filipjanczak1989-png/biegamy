@@ -189,12 +189,28 @@ const lista=[
   ["ochrona/retencja.mjs","return n+ochrona()","return n","niezalezne-one.test.mjs"],
   ["ochrona/retencja.mjs","if(teraz>=ostatnio&&teraz-ostatnio<60000)","if(teraz-ostatnio<60000)","niezalezne-one.test.mjs"],
   ["convergence/bez-internetu.html","tel:112","tel:","niezalezne-one.test.mjs"],
+  // RC XXXVIII-01 i RC XXXIX: co po 30 dniach od zgłoszenia, świadek wpisów, zegar przestawiony o równe godziny.
+  ["swiadek-wpisow.mjs","        const w0=znane.get(x.wersja)\n        if(w0){","        const w0=null\n        if(w0){","swiadek-wpisow.test.mjs"],
+  ["swiadek-wpisow.mjs","else if(m.wersja){sporne++;pomin=true}","else if(m.wersja){sporne++}","swiadek-wpisow.test.mjs"],
+  ["swiadek-wpisow.mjs","filter(k=>usuniete(k))","filter(()=>false)","swiadek-wpisow.test.mjs"],
+  ["swiadek-wpisow.mjs","if(w0.stan==='jest'&&n.stan!=='jest')","if(false)","swiadek-wpisow.test.mjs"],
+  ["swiadek-wpisow.mjs","        CREATE TEMP TRIGGER swiadek_${t}_u AFTER UPDATE ON main.${t} ${nowy} BEGIN SELECT one_swiadek_wpisu('${t}',NEW.rowid); END;\n","","swiadek-wpisow.test.mjs"],
+  ["swiadek-wpisow.mjs","if(s?.ostatni===ostatni&&s.ile===ile&&s.odcisk===odcisk)continue","continue","swiadek-wpisow.test.mjs"],
+  ["swiadek-wpisow.mjs","w.prepare('DELETE FROM wpisy WHERE kiedy<?').run(zegar()-PAMIEC_WPISOW*DOBA)","","swiadek-wpisow.test.mjs"],
+  ["swiadek-wpisow.mjs","      if(!kolejka){kolejka=true;queueMicrotask(oproznij)}\n      return null","      return null","swiadek-wpisow.test.mjs"],
+  ["klub.mjs","catch(e){try{wpisy?.zamknij()}catch{};wpisy=null;wrociloWpisow={blad:e}}","catch(e){throw e}","swiadek-wpisow.test.mjs"],
+  ["convergence/dane-osobowe.mjs","  wymagaj(odswiezWpisy(swiadek,pliki.klub,konto),503,'Nie da się usunąć wpisów od świadka')\n","","swiadek-wpisow.test.mjs"],
+  ["ochrona/straz.mjs","if(potwierdzany&&POZIOMY[r]==='blokada')zapas.zapamietajPowrot(osoba)","","niezalezne-one.test.mjs"],
+  ["ochrona/straz.mjs","        if(potwierdzany)for(const konto of new Set","        if(false)for(const konto of new Set","niezalezne-one.test.mjs"],
+  ["ochrona/straz.mjs","potwierdzany=poTerminie==='potwierdz'&&!!zapas","potwierdzany=!!zapas","niezalezne-one.test.mjs"],
+  ["ochrona/straz.mjs","return powod!=='wracam'?'zly-powod':zapas.wrocil(osoba)?","return zapas.wrocil(osoba)?","niezalezne-one.test.mjs"],
+  ["ten-sam-bieg.mjs","godziny>=1&&godziny<=3","godziny>=1&&godziny<=2","jeden-bieg.test.mjs"],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // porównanie właściciela klucza w szkic.mjs (konto wchodzi też do nazwy i do sumy kontrolnej kopii, więc cudzy klucz niczego nie otwiera),
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs','niezalezne-one.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs','niezalezne-one.test.mjs','swiadek-wpisow.test.mjs','jeden-bieg.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

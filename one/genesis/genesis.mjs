@@ -918,7 +918,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{},swiadek=nul
     // Numer ostatniego zdarzenia. Tani znacznik zmiany dla modułów, które trzymają widok tożsamości w pamięci.
     glowa(){return log.stan().nr},
     // Gdzie leży świadek tej bazy i ile wpisów z niego wróciło przy starcie. null: baza pracuje bez świadka.
-    get swiadek(){return w&&{katalog:swiadek,id:numer,przywrocone,zalega:swiadekZalega}},
+    get swiadek(){return w&&{katalog:swiadek,id:numer,przywrocone,zalega:swiadekZalega,usuniete}},
     dogonSwiadka:odnotujUSwiadka,
     zamknij(){odnotujUSwiadka();clearInterval(ponawia);w?.zamknij();db.close()},
     // Wyłącznie dla próbnej migracji uruchamianej przez serwer.

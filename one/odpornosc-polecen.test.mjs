@@ -43,8 +43,8 @@ for(const [kto,litera] of KTO)test('śmieci w żądaniu nie wywołują błędu s
     }
     ile++
     kody.set(r.s,(kody.get(r.s)??0)+1)
-    // Powiadomienia na telefon są na tym serwerze wyłączone i to jest cała odpowiedź.
-    if(r.s>=500&&!(nazwa==='dodajTelefon'&&r.s===503))zle.push(nazwa+' '+JSON.stringify(q).slice(0,160)+' → '+r.s)
+    // Powiadomienia na telefon i Wiesław są na tym serwerze wyłączone i to jest cała odpowiedź, niezależnie od treści żądania.
+    if(r.s>=500&&!((nazwa==='dodajTelefon'||nazwa.startsWith('czeslaw'))&&r.s===503))zle.push(nazwa+' '+JSON.stringify(q).slice(0,160)+' → '+r.s)
   }
   for(const p of polecenia()){
     if(p.typ==='studioOs'&&DUZE.includes(p.pod))continue

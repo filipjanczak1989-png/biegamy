@@ -48,7 +48,7 @@ test('wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach',{skip
   const r=rozlicz({paczka:A.paczka,katalog:baza})
   assert.ok(r.ok,opis(r))
   assert.deepEqual([r.liczby.osoby.wOne,r.liczby.treningi.duplikaty,r.liczby.paryDoSprawdzenia],[15,1,2])
-  assert.deepEqual([raport.osoby.nowe,raport.osoby.czekaNaDecyzje,raport.dziennik.osobne],[15,4,3])
+  assert.deepEqual([raport.osoby.nowe,raport.osoby.czekaNaDecyzje,raport.dziennik.osobne],[15,4,4])
   assert.deepEqual(r.liczby.ksiega,{rekordow:469,rozliczonych:454,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
   assert.match(opis(r),/^ROZLICZENIE: ZGODNE/)
   assert.deepEqual([r.liczby.treningi.inneWDzienniku,r.liczby.treningi.inneCzekaja,r.liczby.treningi.innePodobne],[2,0,0],'rower i siła są w dzienniku, a nie tylko w historii')
