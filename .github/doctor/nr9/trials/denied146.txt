@@ -1,0 +1,1 @@
+Próba użycia SHA 1.4.6 w trybie after zakończyła się przed utworzeniem katalogu wyników. Narzędzia 658f8b0dca6dd67cc7dc611d48b3cad831eff129, kod 1.
