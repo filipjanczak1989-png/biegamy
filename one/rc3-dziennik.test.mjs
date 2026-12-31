@@ -53,7 +53,7 @@ test('ten sam bieg z zegarem przestawionym o godzinę: każde źródło pyta, od
   const {id}=x.gpx(7,10040,3305,TAK);assert.deepEqual(x.metry(),[10000,10040]);assert.equal(x.gpx(7,10040,3305).powtorzenie,true);assert.equal(x.k.importy.odczyt('bm','b2').findLast(w=>w.id===id).decyzja.wybor,'osobny')
   assert.equal(x.zegarek('i2',11,10000,3600).stan,'zapisana','inny czas, bez pytania')
   x.telefon('drugi',12.5,8000,2700);x.telefon('trzeci',13.5,8000,2700);assert.equal(x.metry().filter(m=>m===8000).length,2,'jeden telefon: dwa zapisy to dwa biegi')
-  assert.equal(opisPodobnych([{dostawca:'telefon',wpis:'rano',dzien:'2026-03-03',metry:10000,zegar:1}]).split(' · ').at(-1),'start różni się o równo 1 godz., dystans i czas się zgadzają');assert.ok(!opisPodobnych([{dostawca:'telefon',wpis:'rano',dzien:'2026-03-03',metry:10000}]).includes('godz.'))
+  assert.equal(opisPodobnych([{dostawca:'telefon',wpis:'rano',dzien:'2026-03-03',metry:10000,zegar:1}]).split(' · ').at(-1),'start różni się o około 1 godz., dystans i czas są zbliżone');assert.ok(!opisPodobnych([{dostawca:'telefon',wpis:'rano',dzien:'2026-03-03',metry:10000}]).includes('godz.'))
 })
 test('trening obok wpisu znanego tylko z daty: odmowa mówi, o co chodzi, a osobny zapis pamięta decyzję',t=>{
   const x=proba(t)

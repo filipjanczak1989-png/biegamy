@@ -205,12 +205,15 @@ const lista=[
   ["ochrona/straz.mjs","potwierdzany=poTerminie==='potwierdz'&&!!zapas","potwierdzany=!!zapas","niezalezne-one.test.mjs"],
   ["ochrona/straz.mjs","return powod!=='wracam'?'zly-powod':zapas.wrocil(osoba)?","return zapas.wrocil(osoba)?","niezalezne-one.test.mjs"],
   ["ten-sam-bieg.mjs","godziny>=1&&godziny<=3","godziny>=1&&godziny<=2","jeden-bieg.test.mjs"],
+  ["analiza.mjs","&&!w.doWyjasnienia).map",").map","fit-calosc.test.mjs"],
+  ["bramka-fit.mjs","      if(q.operacja==='dystans')delete nowy.doWyjasnienia\n","","fit-calosc.test.mjs"],
+  ["bramka-fit.mjs","slad===undefined||zrodlo==='fit'&&slad===true","slad===undefined||slad===true","fit-calosc.test.mjs"],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // porównanie właściciela klucza w szkic.mjs (konto wchodzi też do nazwy i do sumy kontrolnej kopii, więc cudzy klucz niczego nie otwiera),
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs','niezalezne-one.test.mjs','swiadek-wpisow.test.mjs','jeden-bieg.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs','niezalezne-one.test.mjs','swiadek-wpisow.test.mjs','jeden-bieg.test.mjs','fit-calosc.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
