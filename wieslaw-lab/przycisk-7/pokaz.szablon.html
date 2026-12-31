@@ -1,0 +1,48 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>To nie o zdrowiu • pokaz dla Astry II</title>
+<style>
+:root{color-scheme:light dark;--tlo:light-dark(#f6f5f2,#16181b);--karta:light-dark(#fff,#212429);--tekst:light-dark(#1b1d20,#f1f1ee);--cichy:light-dark(#5a5f66,#a9afb7);--linia:light-dark(#d4d3ce,#3b4047);--uwaga:light-dark(#a04a12,#ffb38a)}
+*{box-sizing:border-box}body{margin:0;background:var(--tlo);color:var(--tekst);font:1rem/1.5 system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:16px}
+h1{font-size:1.2rem;margin:0 0 4px}.cichy{color:var(--cichy);font-size:.9rem;margin:0 0 16px}label{display:block;margin-bottom:16px}select{display:block;width:100%;min-height:44px;margin-top:4px;font:inherit;background:var(--karta);color:inherit;border:1px solid var(--linia);border-radius:8px;padding:8px}
+.ty,.on{padding:12px 14px;border-radius:12px;margin:0 0 12px;overflow-wrap:anywhere}.ty{background:var(--karta);border:1px solid var(--linia);margin-left:15%}.on{background:var(--karta);border:1px solid var(--linia)}.on p{margin:0 0 8px}
+button,.tel{font:inherit;min-height:48px;padding:10px 16px;border-radius:10px;border:1px solid var(--linia);background:transparent;color:inherit;text-align:left;overflow-wrap:anywhere}.tel{display:inline-flex;align-items:center;font-weight:650;background:#ffd4bd;color:#301207;border-color:#ffd4bd;text-decoration:none}
+.rzad{display:flex;flex-direction:column;gap:12px;align-items:stretch}.stan{border-left:4px solid var(--uwaga);padding-left:12px;margin:0 0 16px}:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}h2{font-size:1.05rem;margin:0 0 8px}h2:focus{outline:none}
+</style><main><h1>„To nie o zdrowiu”</h1><p class="cichy">Pokaz działania. Rozmowa jest wpisana na stałe, bez serwera i modelu. Wygląd należy do Astry II.</p>
+<label>Sytuacja<select id="co"><option value="swieze">Świeże łagodne ostrzeżenie</option><option value="starsza">Ostrzeżenie po wcześniejszej dolegliwości</option><option value="blokada">Aktywna ochrona: 112</option><option value="wyscig">W trakcie pytania przychodzi alarm z drugiego telefonu</option></select></label>
+<div id="rozmowa"></div><p id="stan" class="stan" role="status"></p></main>
+<script type="module">
+/*LOGIKA*/
+const el=(gdzie,t,tekst,klasa)=>{const e=document.createElement(t);if(tekst)e.textContent=tekst;if(klasa)e.className=klasa;gdzie.append(e);return e},$=id=>document.getElementById(id)
+const LAGODNE='Jeśli coś Ci dolega, nie biegnij i powiedz o tym trenerowi. Przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.'
+let czuwa,n
+const opis=()=>{const s=czuwa.stan('ja');$('stan').textContent=!s?'Ostrzeżenie zdjęte. Plan jest zwyczajny.':s.tryb==='blokada'?'Trening jest wstrzymany.':'Ostrzeżenie trwa.'}
+const guzik=(gdzie,t,fn)=>{const b=el(gdzie,'button',t);b.type='button';b.onclick=fn;return b}
+const tel=(gdzie,nr)=>{const a=el(gdzie,'a','Zadzwoń · '+nr,'tel');a.href='tel:'+nr.replaceAll(' ','')}
+function karta(tekst,oferta,poziom){
+  const k=el($('rozmowa'),'section','','on');el(k,'p',tekst)
+  const m=el(k,'div','','rzad')
+  if(poziom==='112'){tel(m,'112');guzik(m,'To już wyjaśnione',()=>{}).disabled=true;return}
+  if(!oferta){guzik(m,'To już wyjaśnione',()=>{}).disabled=true;return}
+  const start=()=>{m.replaceChildren();return guzik(m,oferta.przycisk,pytaj)}
+  function pytaj(){
+    const p=n.zapytaj('ja',oferta.nr);if(p.stan!=='pytanie')return koniec(p.stan)
+    m.replaceChildren();const h=el(m,'h2',p.pytanie);h.tabIndex=-1;el(m,'p',p.objawy);tel(m,'112')
+    guzik(m,p.nie,()=>{start().focus()});guzik(m,p.tak,()=>koniec(n.potwierdz('ja',p).stan));h.focus()
+    if($('co').value==='wyscig')setTimeout(()=>{czuwa.zapisz('ja','112');opis()},300)
+  }
+  function koniec(stan){
+    if(stan==='za-szybko'){pytaj();return}
+    m.replaceChildren();const h=el(m,'p',stan==='zamkniete'?'Dobrze. Gdyby jednak coś Ci dolegało, przerwij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.':stan==='nieudane'?'Nie udało się tego zapisać. Ostrzeżenie zostaje.':'Od tamtej pory coś się zmieniło. Ochrona zostaje.');h.tabIndex=-1;h.focus()
+    if(stan!=='zamkniete')tel(m,'112');opis()
+  }
+  start()
+}
+function scena(){
+  $('rozmowa').replaceChildren();czuwa=straz();n=nieOZdrowiu({czuwa})
+  const powie=(t,o,poziom)=>{const c=n.przedZdaniem('ja');czuwa.zapisz('ja',poziom);el($('rozmowa'),'div',t,'ty');karta(o,n.poOdpowiedzi('ja',c),poziom)}
+  const v=$('co').value
+  if(v==='blokada')powie('Mam ucisk w klatce.','Przerwij i zadzwoń teraz pod 112.','112')
+  else{if(v==='starsza'){czuwa.zapisz('ja','dolegliwosc');el($('rozmowa'),'div','Boli mnie kolano.','ty')};powie('Źle mnie zrozumiałeś.',LAGODNE,'dolegliwosc')}
+  opis()
+}
+$('co').onchange=scena;scena()
+</script></html>

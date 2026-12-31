@@ -1,0 +1,6 @@
+083c2b6a3b483d41c48039cc0bbb688c15bdc02bd9c3543b5fff86a0a60266f0  propozycja-7/3-rozpoznanie-na-ab7e557c.patch
+731deebb722d1e6d547ba32181fca091c450f2f2852dd4b1a140797dbf9ae5d5  propozycja-7/before/alarmy.mjs.txt
+e688f9f7f57586a98a9b6fe390248d49a0ad74c16159ad576fd039ff3d43ef19  propozycja-7/before/kryzys.mjs.txt
+39cd4e3ee4feeef5c045f7b3fa423d7e2428268d40a5bf493d4a79829e7a4c8c  propozycja-7/before/silnik.mjs.txt
+6463616164159197b07906da92661ce69457d43c209edc9c4255f3c085f99976  propozycja-alarmy/rozpoznanie-147.mjs
+ed3930b1492f215a1fb20a9af8a59f457153f4bd4223a18093bb95ee1c2a7d7c  przycisk-7/nie-o-zdrowiu.mjs
