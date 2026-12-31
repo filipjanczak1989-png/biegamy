@@ -158,3 +158,16 @@ Kryteria zestawu Astry III nie zostały zmienione. Jedna adaptacja jej atrapy je
 
 Reguły ochrony zdrowotnej, kryteria RC XXI–XXIII i zestaw Astry III nie zostały zmienione.
 
+
+## THE REAL WIESŁAW VI
+
+| Sprawa | Przed (V) | Teraz | Powód |
+|---|---|---|---|
+| Kto potwierdza obecność przed wywołaniem modelu | dowolna karta profilu | tylko karta, która zaczęła turę | Astra III P0-1 |
+| „Usuń całą pamięć” i zmiana zgody w trakcie tury | tura kończyła się normalnie | tura unieważniona przed modelem, historią i lektorem | Astra III P0-2 |
+| Zastąpiony fakt (miejsce, praca, trener, cel) | znikał | zostaje jako dawny, do modelu tylko przy pytaniu o przeszłość | zlecenie VI, Etap IV |
+| Dane One w żądaniu | wszystkie działy przy każdym pytaniu o bieganie | dział, o który chodzi; przy pytaniu ogólnym wszystkie | zlecenie VI, Etap VI |
+| Wariant `dluga` | zdanie mogło stać dwa razy | bez powtórzeń; instrukcja, okno i limity bez zmian | zlecenie VI, Etap VI |
+| Baner i źródło liczb | „Sports Brain II Cloud II (249da528)” | „Sports Brain III Cloud II (91455b15)” | nowe źródło; test banera zaktualizowany |
+
+Reguły ochrony zdrowotnej, zestawy Astry III i zamrożone banki nie zostały zmienione.

@@ -1,6 +1,6 @@
-# THE REAL WIESŁAW V • ONE BUTTON
+# THE REAL WIESŁAW VI • ONE BUTTON
 
-**Najnowsze:** `WIESLAW-5.md` (pamięć przez 365 dni, charakter `dna-3`, Sports Brain II, koszty, PRZED i PO) oraz `GLOS.md` (rozmowa głosowa, trzy tryby, próba sprzętowa). Reszta tego pliku opisuje podstawę z wydania IV.
+**Najnowsze:** `WIESLAW-6.md` (wydanie VI: prywatność wielu kart, Sports Brain III, styl rozmowy, dwa lata pamięci, kontrakt Alive VI, ślepy odbiór, instrukcje dla Astr). Wcześniej: `WIESLAW-5.md` (pamięć przez 365 dni, charakter `dna-3`, Sports Brain II, koszty, PRZED i PO) oraz `GLOS.md` (rozmowa głosowa, trzy tryby, próba sprzętowa). Reszta tego pliku opisuje podstawę z wydania IV.
 
 Jeden produkt laboratoryjny: sterownik rozmowy głosowej, charakter i pamięć Wiesława, ochrona, diagnostyka, Sports Brain Cloud II 1.4.6 i widok Alive III Astry II, pod jednym serwerem i jednym launcherem. Symulator działa bez klucza. Żywy Claude Haiku tylko po świadomej aktywacji i z limitem.
 

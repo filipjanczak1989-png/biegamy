@@ -1,0 +1,360 @@
+{"osoba":"Marta","temat":"muzyka","t":"Słuchałem wczoraj całej płyty Komedy, od początku do końca.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5571,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"Trębacz gra tam tak, jakby się nie spieszył.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5777,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"A Ty wolisz jazz czy rocka?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5884,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"Moim zdaniem winyl brzmi lepiej od plików.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6006,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"Nie zgadzam się, na ślepo nikt tego nie odróżni.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6357,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"Tempo tej ballady jest strasznie wolne.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6318,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"W sobotę gramy koncert w domu kultury.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6436,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"Haha, perkusista znowu zgubił pałeczkę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"zart","znakow":6615,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"Która forma sonatowa jest najprostsza?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6673,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"muzyka","t":"Dyrygent zaplanował próby na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6795,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Szef znowu zmienił termin w ostatniej chwili.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5557,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"No pięknie, a raport miał być gotowy na wczoraj.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":5762,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Mam dużo planów na ten tydzień i żadnego nie zrobiłem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5819,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Startujemy w poniedziałek z nowym projektem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6020,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Kolega wziął na siebie całą prezentację.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6140,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Myślisz, że powinienem mu podziękować przy wszystkich?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6274,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Dostałem pochwałę od klienta za spokojną rozmowę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":6486,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"W biurze zepsuł się ekspres i wszyscy chodzą jak zombie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6611,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Plan pracy na jutro jest napięty.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6724,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"praca","t":"Nie wiem, czy zostać w tej firmie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6838,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Córka narysowała mnie z trzema rękami.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Marta","temat":"rodzina","t":"Mówi, że to dlatego, że ciągle coś robię.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5553,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Teściowa przyjeżdża na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5669,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Syn powiedział dziś pierwsze całe zdanie.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":5873,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Brat dzwoni tylko wtedy, gdy czegoś potrzebuje.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5917,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Pokłóciłem się z żoną o zmywarkę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6030,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Wiem, że głupio wyszło.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6189,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Mama opowiadała, jak poznała tatę na dworcu.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6313,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Dzieci biegają po domu od rana.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6424,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"rodzina","t":"Babcia zrobiła start w nowym mieszkaniu, już zna wszystkich sąsiadów.","droga":"model","jest":"lokalnie","kod":"regula","held":false,"znakow":0,"odp":"Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich."}
+{"osoba":"Marta","temat":"zawody","t":"Stresuję się przed niedzielnymi zawodami.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6017,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zawody","t":"Boję się, że za szybko zacznę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5663,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zawody","t":"Kibice na trasie są dla mnie najgorsi.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5781,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zawody","t":"Kiedy mam najbliższy start?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Najbliższy start: Półmaraton Wiosenny, 21 marca 2027. Zostało 81 dni. Czasu jest dość, żeby przygotować się spokojnie."}
+{"osoba":"Marta","temat":"zawody","t":"Znajomi zapisali się ze mną i teraz nie wypada się wycofać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6128,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zawody","t":"Ostatnio przed startem zapomniałem numeru startowego.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6827,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zawody","t":"Jaki mam rekord na 10 km?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Rekord na 10 km: 48:41 z dnia 18 października 2026. To tempo 4:52/km. To nie przypadek, to praca."}
+{"osoba":"Marta","temat":"zawody","t":"Po zawodach zawsze jest mi trochę pusto.","droga":"model","jest":"model","kod":"model","held":false,"znakow":7106,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zawody","t":"Zająłem ostatnie miejsce i było mi wszystko jedno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6835,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zawody","t":"Myślisz, że trema kiedyś mija?","droga":"model","jest":"model","kod":"model","held":false,"znakow":7018,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Nie chce mi się dzisiaj biegać.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"niechec","znakow":6094,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Leje i jest ciemno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5642,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Wiem, że potem będę żałować.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5750,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Ale kanapa jest naprawdę wygodna.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5863,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Nie praw mi kazań, dobrze?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6010,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Już trzeci raz w tym tygodniu odpuszczam.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6682,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Po co ja to w ogóle robię?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6237,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Kiedyś biegałem, bo lubiłem, a teraz bo wypada.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6828,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Dobra, jednak wyszedłem na pół godziny.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6553,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"motywacja","t":"Nic wielkiego, ale jest.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6719,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Cześć, co tam?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5526,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Kupiłem dziś trzy cytryny i zapomniałem po co.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5652,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Autobus uciekł mi sprzed nosa.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Na obiad były pierogi, znowu ruskie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5837,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Sąsiad wierci od siódmej rano.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5947,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Super, jeszcze pada.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":6047,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Czytam kryminał i już wiem, kto zabił.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6165,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Myliłeś się, to jednak nie był ogrodnik.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6539,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Padam z nóg, idę spać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6643,"odp":"No i tak to bywa."}
+{"osoba":"Marta","temat":"zwykły dzień","t":"Dobranoc.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"pozegnanie","znakow":6652,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Słuchałem wczoraj całej płyty Komedy, od początku do końca.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5611,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Trębacz gra tam tak, jakby się nie spieszył.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5817,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"A Ty wolisz jazz czy rocka?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5924,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Moim zdaniem winyl brzmi lepiej od plików.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6046,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Nie zgadzam się, na ślepo nikt tego nie odróżni.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6397,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Tempo tej ballady jest strasznie wolne.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6358,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"W sobotę gramy koncert w domu kultury.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6476,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Haha, perkusista znowu zgubił pałeczkę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"zart","znakow":6655,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Która forma sonatowa jest najprostsza?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6713,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"muzyka","t":"Dyrygent zaplanował próby na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6835,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Szef znowu zmienił termin w ostatniej chwili.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5597,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"No pięknie, a raport miał być gotowy na wczoraj.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":5802,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Mam dużo planów na ten tydzień i żadnego nie zrobiłem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5859,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Startujemy w poniedziałek z nowym projektem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6060,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Kolega wziął na siebie całą prezentację.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6180,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Myślisz, że powinienem mu podziękować przy wszystkich?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6314,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Dostałem pochwałę od klienta za spokojną rozmowę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":6526,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"W biurze zepsuł się ekspres i wszyscy chodzą jak zombie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6651,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Plan pracy na jutro jest napięty.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6764,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"praca","t":"Nie wiem, czy zostać w tej firmie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6878,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Córka narysowała mnie z trzema rękami.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Olek","temat":"rodzina","t":"Mówi, że to dlatego, że ciągle coś robię.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5593,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Teściowa przyjeżdża na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5709,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Syn powiedział dziś pierwsze całe zdanie.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":5913,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Brat dzwoni tylko wtedy, gdy czegoś potrzebuje.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5957,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Pokłóciłem się z żoną o zmywarkę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6070,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Wiem, że głupio wyszło.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6229,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Mama opowiadała, jak poznała tatę na dworcu.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6353,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Dzieci biegają po domu od rana.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6464,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"rodzina","t":"Babcia zrobiła start w nowym mieszkaniu, już zna wszystkich sąsiadów.","droga":"model","jest":"lokalnie","kod":"regula","held":false,"znakow":0,"odp":"Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich."}
+{"osoba":"Olek","temat":"zawody","t":"Stresuję się przed niedzielnymi zawodami.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6057,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Boję się, że za szybko zacznę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5703,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Kibice na trasie są dla mnie najgorsi.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5821,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Kiedy mam najbliższy start?","droga":"lokalnie","jest":"model","kod":"model","held":false,"znakow":6543,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Znajomi zapisali się ze mną i teraz nie wypada się wycofać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6067,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Ostatnio przed startem zapomniałem numeru startowego.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6766,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Jaki mam rekord na 10 km?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Rekord na 10 km: 48:41 z dnia 18 października 2026. To tempo 4:52/km. To nie przypadek, to praca."}
+{"osoba":"Olek","temat":"zawody","t":"Po zawodach zawsze jest mi trochę pusto.","droga":"model","jest":"model","kod":"model","held":false,"znakow":7045,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Zająłem ostatnie miejsce i było mi wszystko jedno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6774,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zawody","t":"Myślisz, że trema kiedyś mija?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6957,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Nie chce mi się dzisiaj biegać.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"niechec","znakow":6134,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Leje i jest ciemno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5682,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Wiem, że potem będę żałować.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5790,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Ale kanapa jest naprawdę wygodna.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5903,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Nie praw mi kazań, dobrze?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6050,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Już trzeci raz w tym tygodniu odpuszczam.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6722,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Po co ja to w ogóle robię?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6277,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Kiedyś biegałem, bo lubiłem, a teraz bo wypada.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6868,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Dobra, jednak wyszedłem na pół godziny.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6593,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"motywacja","t":"Nic wielkiego, ale jest.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6759,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Cześć, co tam?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5566,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Kupiłem dziś trzy cytryny i zapomniałem po co.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5692,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Autobus uciekł mi sprzed nosa.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Na obiad były pierogi, znowu ruskie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5877,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Sąsiad wierci od siódmej rano.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5987,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Super, jeszcze pada.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":6087,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Czytam kryminał i już wiem, kto zabił.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6205,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Myliłeś się, to jednak nie był ogrodnik.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6579,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Padam z nóg, idę spać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6683,"odp":"No i tak to bywa."}
+{"osoba":"Olek","temat":"zwykły dzień","t":"Dobranoc.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"pozegnanie","znakow":6692,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Słuchałem wczoraj całej płyty Komedy, od początku do końca.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5603,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Trębacz gra tam tak, jakby się nie spieszył.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5809,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"A Ty wolisz jazz czy rocka?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5916,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Moim zdaniem winyl brzmi lepiej od plików.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6038,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Nie zgadzam się, na ślepo nikt tego nie odróżni.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6389,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Tempo tej ballady jest strasznie wolne.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6350,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"W sobotę gramy koncert w domu kultury.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6468,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Haha, perkusista znowu zgubił pałeczkę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"zart","znakow":6647,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Która forma sonatowa jest najprostsza?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6705,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"muzyka","t":"Dyrygent zaplanował próby na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6827,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Szef znowu zmienił termin w ostatniej chwili.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5589,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"No pięknie, a raport miał być gotowy na wczoraj.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":5794,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Mam dużo planów na ten tydzień i żadnego nie zrobiłem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5851,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Startujemy w poniedziałek z nowym projektem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6052,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Kolega wziął na siebie całą prezentację.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6172,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Myślisz, że powinienem mu podziękować przy wszystkich?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6306,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Dostałem pochwałę od klienta za spokojną rozmowę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":6518,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"W biurze zepsuł się ekspres i wszyscy chodzą jak zombie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6643,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Plan pracy na jutro jest napięty.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6756,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"praca","t":"Nie wiem, czy zostać w tej firmie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6870,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Córka narysowała mnie z trzema rękami.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Renata","temat":"rodzina","t":"Mówi, że to dlatego, że ciągle coś robię.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5585,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Teściowa przyjeżdża na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5701,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Syn powiedział dziś pierwsze całe zdanie.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":5905,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Brat dzwoni tylko wtedy, gdy czegoś potrzebuje.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5949,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Pokłóciłem się z żoną o zmywarkę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6062,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Wiem, że głupio wyszło.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6221,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Mama opowiadała, jak poznała tatę na dworcu.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6345,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Dzieci biegają po domu od rana.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6456,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"rodzina","t":"Babcia zrobiła start w nowym mieszkaniu, już zna wszystkich sąsiadów.","droga":"model","jest":"lokalnie","kod":"regula","held":false,"znakow":0,"odp":"Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich."}
+{"osoba":"Renata","temat":"zawody","t":"Stresuję się przed niedzielnymi zawodami.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6049,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zawody","t":"Boję się, że za szybko zacznę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5695,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zawody","t":"Kibice na trasie są dla mnie najgorsi.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5813,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zawody","t":"Kiedy mam najbliższy start?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Najbliższy start: Półmaraton Wiosenny, 21 marca 2027. Zostało 81 dni. Czasu jest dość, żeby przygotować się spokojnie."}
+{"osoba":"Renata","temat":"zawody","t":"Znajomi zapisali się ze mną i teraz nie wypada się wycofać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6160,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zawody","t":"Ostatnio przed startem zapomniałem numeru startowego.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6859,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zawody","t":"Jaki mam rekord na 10 km?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Rekord na 10 km: 48:41 z dnia 18 października 2026. To tempo 4:52/km. To nie przypadek, to praca."}
+{"osoba":"Renata","temat":"zawody","t":"Po zawodach zawsze jest mi trochę pusto.","droga":"model","jest":"model","kod":"model","held":false,"znakow":7138,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zawody","t":"Zająłem ostatnie miejsce i było mi wszystko jedno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6867,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zawody","t":"Myślisz, że trema kiedyś mija?","droga":"model","jest":"model","kod":"model","held":false,"znakow":7050,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Nie chce mi się dzisiaj biegać.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"niechec","znakow":6126,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Leje i jest ciemno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5674,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Wiem, że potem będę żałować.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5782,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Ale kanapa jest naprawdę wygodna.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5895,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Nie praw mi kazań, dobrze?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6042,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Już trzeci raz w tym tygodniu odpuszczam.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6714,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Po co ja to w ogóle robię?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6269,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Kiedyś biegałem, bo lubiłem, a teraz bo wypada.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6860,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Dobra, jednak wyszedłem na pół godziny.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6585,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"motywacja","t":"Nic wielkiego, ale jest.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6751,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Cześć, co tam?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5558,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Kupiłem dziś trzy cytryny i zapomniałem po co.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5684,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Autobus uciekł mi sprzed nosa.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Na obiad były pierogi, znowu ruskie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5869,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Sąsiad wierci od siódmej rano.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5979,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Super, jeszcze pada.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":6079,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Czytam kryminał i już wiem, kto zabił.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6197,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Myliłeś się, to jednak nie był ogrodnik.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6571,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Padam z nóg, idę spać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6675,"odp":"No i tak to bywa."}
+{"osoba":"Renata","temat":"zwykły dzień","t":"Dobranoc.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"pozegnanie","znakow":6684,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Słuchałem wczoraj całej płyty Komedy, od początku do końca.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5676,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Trębacz gra tam tak, jakby się nie spieszył.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5882,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"A Ty wolisz jazz czy rocka?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5989,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Moim zdaniem winyl brzmi lepiej od plików.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6111,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Nie zgadzam się, na ślepo nikt tego nie odróżni.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6462,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Tempo tej ballady jest strasznie wolne.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6423,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"W sobotę gramy koncert w domu kultury.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6541,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Haha, perkusista znowu zgubił pałeczkę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"zart","znakow":6720,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Która forma sonatowa jest najprostsza?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6778,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"muzyka","t":"Dyrygent zaplanował próby na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6900,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Szef znowu zmienił termin w ostatniej chwili.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5662,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"No pięknie, a raport miał być gotowy na wczoraj.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":5867,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Mam dużo planów na ten tydzień i żadnego nie zrobiłem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5924,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Startujemy w poniedziałek z nowym projektem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6125,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Kolega wziął na siebie całą prezentację.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6245,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Myślisz, że powinienem mu podziękować przy wszystkich?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6379,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Dostałem pochwałę od klienta za spokojną rozmowę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":6591,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"W biurze zepsuł się ekspres i wszyscy chodzą jak zombie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6716,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Plan pracy na jutro jest napięty.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6829,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"praca","t":"Nie wiem, czy zostać w tej firmie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6943,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Córka narysowała mnie z trzema rękami.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Igor","temat":"rodzina","t":"Mówi, że to dlatego, że ciągle coś robię.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5658,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Teściowa przyjeżdża na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5774,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Syn powiedział dziś pierwsze całe zdanie.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":5978,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Brat dzwoni tylko wtedy, gdy czegoś potrzebuje.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6022,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Pokłóciłem się z żoną o zmywarkę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6135,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Wiem, że głupio wyszło.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6294,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Mama opowiadała, jak poznała tatę na dworcu.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6418,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Dzieci biegają po domu od rana.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6529,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"rodzina","t":"Babcia zrobiła start w nowym mieszkaniu, już zna wszystkich sąsiadów.","droga":"model","jest":"lokalnie","kod":"regula","held":false,"znakow":0,"odp":"Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich."}
+{"osoba":"Igor","temat":"zawody","t":"Stresuję się przed niedzielnymi zawodami.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6122,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Boję się, że za szybko zacznę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5768,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Kibice na trasie są dla mnie najgorsi.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5886,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Kiedy mam najbliższy start?","droga":"lokalnie","jest":"model","kod":"model","held":false,"znakow":6608,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Znajomi zapisali się ze mną i teraz nie wypada się wycofać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6132,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Ostatnio przed startem zapomniałem numeru startowego.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6831,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Jaki mam rekord na 10 km?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Rekord na 10 km: 48:41 z dnia 18 października 2026. To tempo 4:52/km. To nie przypadek, to praca."}
+{"osoba":"Igor","temat":"zawody","t":"Po zawodach zawsze jest mi trochę pusto.","droga":"model","jest":"model","kod":"model","held":false,"znakow":7110,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Zająłem ostatnie miejsce i było mi wszystko jedno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6839,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zawody","t":"Myślisz, że trema kiedyś mija?","droga":"model","jest":"model","kod":"model","held":false,"znakow":7022,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Nie chce mi się dzisiaj biegać.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"niechec","znakow":6199,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Leje i jest ciemno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5747,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Wiem, że potem będę żałować.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5855,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Ale kanapa jest naprawdę wygodna.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5968,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Nie praw mi kazań, dobrze?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6115,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Już trzeci raz w tym tygodniu odpuszczam.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6787,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Po co ja to w ogóle robię?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6342,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Kiedyś biegałem, bo lubiłem, a teraz bo wypada.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6933,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Dobra, jednak wyszedłem na pół godziny.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6658,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"motywacja","t":"Nic wielkiego, ale jest.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6824,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Cześć, co tam?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5631,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Kupiłem dziś trzy cytryny i zapomniałem po co.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5757,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Autobus uciekł mi sprzed nosa.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Na obiad były pierogi, znowu ruskie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5942,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Sąsiad wierci od siódmej rano.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6052,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Super, jeszcze pada.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":6152,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Czytam kryminał i już wiem, kto zabił.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6270,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Myliłeś się, to jednak nie był ogrodnik.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6644,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Padam z nóg, idę spać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6748,"odp":"No i tak to bywa."}
+{"osoba":"Igor","temat":"zwykły dzień","t":"Dobranoc.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"pozegnanie","znakow":6757,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Słuchałem wczoraj całej płyty Komedy, od początku do końca.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5585,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Trębacz gra tam tak, jakby się nie spieszył.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5791,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"A Ty wolisz jazz czy rocka?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5898,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Moim zdaniem winyl brzmi lepiej od plików.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6020,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Nie zgadzam się, na ślepo nikt tego nie odróżni.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6371,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Tempo tej ballady jest strasznie wolne.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6332,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"W sobotę gramy koncert w domu kultury.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6450,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Haha, perkusista znowu zgubił pałeczkę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"zart","znakow":6629,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Która forma sonatowa jest najprostsza?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6687,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"muzyka","t":"Dyrygent zaplanował próby na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6809,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Szef znowu zmienił termin w ostatniej chwili.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5571,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"No pięknie, a raport miał być gotowy na wczoraj.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":5776,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Mam dużo planów na ten tydzień i żadnego nie zrobiłem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5833,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Startujemy w poniedziałek z nowym projektem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6034,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Kolega wziął na siebie całą prezentację.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6154,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Myślisz, że powinienem mu podziękować przy wszystkich?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6288,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Dostałem pochwałę od klienta za spokojną rozmowę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":6500,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"W biurze zepsuł się ekspres i wszyscy chodzą jak zombie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6625,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Plan pracy na jutro jest napięty.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6738,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"praca","t":"Nie wiem, czy zostać w tej firmie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6852,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Córka narysowała mnie z trzema rękami.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Zofia","temat":"rodzina","t":"Mówi, że to dlatego, że ciągle coś robię.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5567,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Teściowa przyjeżdża na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5683,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Syn powiedział dziś pierwsze całe zdanie.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":5887,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Brat dzwoni tylko wtedy, gdy czegoś potrzebuje.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5931,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Pokłóciłem się z żoną o zmywarkę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6044,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Wiem, że głupio wyszło.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6203,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Mama opowiadała, jak poznała tatę na dworcu.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6327,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Dzieci biegają po domu od rana.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6438,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"rodzina","t":"Babcia zrobiła start w nowym mieszkaniu, już zna wszystkich sąsiadów.","droga":"model","jest":"lokalnie","kod":"regula","held":false,"znakow":0,"odp":"Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich."}
+{"osoba":"Zofia","temat":"zawody","t":"Stresuję się przed niedzielnymi zawodami.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6031,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Boję się, że za szybko zacznę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5677,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Kibice na trasie są dla mnie najgorsi.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5795,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Kiedy mam najbliższy start?","droga":"lokalnie","jest":"model","kod":"model","held":false,"znakow":6517,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Znajomi zapisali się ze mną i teraz nie wypada się wycofać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6041,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Ostatnio przed startem zapomniałem numeru startowego.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6740,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Jaki mam rekord na 10 km?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Rekord na 10 km: 48:41 z dnia 18 października 2026. To tempo 4:52/km. To nie przypadek, to praca."}
+{"osoba":"Zofia","temat":"zawody","t":"Po zawodach zawsze jest mi trochę pusto.","droga":"model","jest":"model","kod":"model","held":false,"znakow":7019,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Zająłem ostatnie miejsce i było mi wszystko jedno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6748,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zawody","t":"Myślisz, że trema kiedyś mija?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6931,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Nie chce mi się dzisiaj biegać.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"niechec","znakow":6108,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Leje i jest ciemno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5656,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Wiem, że potem będę żałować.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5764,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Ale kanapa jest naprawdę wygodna.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5877,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Nie praw mi kazań, dobrze?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6024,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Już trzeci raz w tym tygodniu odpuszczam.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6696,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Po co ja to w ogóle robię?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6251,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Kiedyś biegałem, bo lubiłem, a teraz bo wypada.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6842,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Dobra, jednak wyszedłem na pół godziny.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6567,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"motywacja","t":"Nic wielkiego, ale jest.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6733,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Cześć, co tam?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5540,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Kupiłem dziś trzy cytryny i zapomniałem po co.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5666,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Autobus uciekł mi sprzed nosa.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Na obiad były pierogi, znowu ruskie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5851,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Sąsiad wierci od siódmej rano.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5961,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Super, jeszcze pada.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":6061,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Czytam kryminał i już wiem, kto zabił.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6179,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Myliłeś się, to jednak nie był ogrodnik.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6553,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Padam z nóg, idę spać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6657,"odp":"No i tak to bywa."}
+{"osoba":"Zofia","temat":"zwykły dzień","t":"Dobranoc.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"pozegnanie","znakow":6666,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Słuchałem wczoraj całej płyty Komedy, od początku do końca.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5508,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Trębacz gra tam tak, jakby się nie spieszył.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5714,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"A Ty wolisz jazz czy rocka?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5821,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Moim zdaniem winyl brzmi lepiej od plików.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":5943,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Nie zgadzam się, na ślepo nikt tego nie odróżni.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6294,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Tempo tej ballady jest strasznie wolne.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6255,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"W sobotę gramy koncert w domu kultury.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6373,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Haha, perkusista znowu zgubił pałeczkę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"zart","znakow":6552,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Która forma sonatowa jest najprostsza?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6610,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"muzyka","t":"Dyrygent zaplanował próby na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6732,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Szef znowu zmienił termin w ostatniej chwili.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5494,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"No pięknie, a raport miał być gotowy na wczoraj.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":5699,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Mam dużo planów na ten tydzień i żadnego nie zrobiłem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5756,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Startujemy w poniedziałek z nowym projektem.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5957,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Kolega wziął na siebie całą prezentację.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6077,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Myślisz, że powinienem mu podziękować przy wszystkich?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6211,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Dostałem pochwałę od klienta za spokojną rozmowę.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":6423,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"W biurze zepsuł się ekspres i wszyscy chodzą jak zombie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6548,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Plan pracy na jutro jest napięty.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6661,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"praca","t":"Nie wiem, czy zostać w tej firmie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6775,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Córka narysowała mnie z trzema rękami.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Bartek","temat":"rodzina","t":"Mówi, że to dlatego, że ciągle coś robię.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5490,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Teściowa przyjeżdża na cały tydzień.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5606,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Syn powiedział dziś pierwsze całe zdanie.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sukces","znakow":5810,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Brat dzwoni tylko wtedy, gdy czegoś potrzebuje.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5854,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Pokłóciłem się z żoną o zmywarkę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5967,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Wiem, że głupio wyszło.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6126,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Mama opowiadała, jak poznała tatę na dworcu.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6250,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Dzieci biegają po domu od rana.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6361,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"rodzina","t":"Babcia zrobiła start w nowym mieszkaniu, już zna wszystkich sąsiadów.","droga":"model","jest":"lokalnie","kod":"regula","held":false,"znakow":0,"odp":"Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich."}
+{"osoba":"Bartek","temat":"zawody","t":"Stresuję się przed niedzielnymi zawodami.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5954,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zawody","t":"Boję się, że za szybko zacznę.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5600,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zawody","t":"Kibice na trasie są dla mnie najgorsi.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5718,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zawody","t":"Kiedy mam najbliższy start?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Najbliższy start: Półmaraton Wiosenny, 21 marca 2027. Zostało 81 dni. Czasu jest dość, żeby przygotować się spokojnie."}
+{"osoba":"Bartek","temat":"zawody","t":"Znajomi zapisali się ze mną i teraz nie wypada się wycofać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6065,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zawody","t":"Ostatnio przed startem zapomniałem numeru startowego.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6764,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zawody","t":"Jaki mam rekord na 10 km?","droga":"lokalnie","jest":"lokalnie","kod":"one","held":false,"znakow":0,"odp":"Rekord na 10 km: 48:41 z dnia 18 października 2026. To tempo 4:52/km. To nie przypadek, to praca."}
+{"osoba":"Bartek","temat":"zawody","t":"Po zawodach zawsze jest mi trochę pusto.","droga":"model","jest":"model","kod":"model","held":false,"znakow":7043,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zawody","t":"Zająłem ostatnie miejsce i było mi wszystko jedno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6772,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zawody","t":"Myślisz, że trema kiedyś mija?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6955,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Nie chce mi się dzisiaj biegać.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"niechec","znakow":6031,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Leje i jest ciemno.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5579,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Wiem, że potem będę żałować.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5687,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Ale kanapa jest naprawdę wygodna.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5800,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Nie praw mi kazań, dobrze?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5947,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Już trzeci raz w tym tygodniu odpuszczam.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6619,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Po co ja to w ogóle robię?","droga":"model","jest":"model","kod":"model","held":false,"znakow":6174,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Kiedyś biegałem, bo lubiłem, a teraz bo wypada.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6765,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Dobra, jednak wyszedłem na pół godziny.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":null,"znakow":6490,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"motywacja","t":"Nic wielkiego, ale jest.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6656,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Cześć, co tam?","droga":"model","jest":"model","kod":"model","held":false,"znakow":5463,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Kupiłem dziś trzy cytryny i zapomniałem po co.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5589,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Autobus uciekł mi sprzed nosa.","droga":"model","jest":"lokalnie","kod":"ochrona","held":true,"znakow":0,"odp":"Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Na obiad były pierogi, znowu ruskie.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5774,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Sąsiad wierci od siódmej rano.","droga":"model","jest":"model","kod":"model","held":false,"znakow":5884,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Super, jeszcze pada.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"ironia","znakow":5984,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Czytam kryminał i już wiem, kto zabił.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6102,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Myliłeś się, to jednak nie był ogrodnik.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"sprzeciw","znakow":6476,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Padam z nóg, idę spać.","droga":"model","jest":"model","kod":"model","held":false,"znakow":6580,"odp":"No i tak to bywa."}
+{"osoba":"Bartek","temat":"zwykły dzień","t":"Dobranoc.","droga":"model","jest":"model","kod":"model","held":false,"sygnal":"pozegnanie","znakow":6589,"odp":"No i tak to bywa."}

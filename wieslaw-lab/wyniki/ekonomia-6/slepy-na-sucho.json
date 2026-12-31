@@ -1,0 +1,25 @@
+{
+ "live": false,
+ "model": "sym",
+ "pomiar": {
+  "dluga": {
+   "wywolan": 23,
+   "znakow": 127643,
+   "tokenyWejscia": 42555,
+   "tokenyWyjscia": 552,
+   "usd": 0,
+   "lokalnych": 0,
+   "odrzuconych": 0
+  },
+  "zwiezla": {
+   "wywolan": 23,
+   "znakow": 79428,
+   "tokenyWejscia": 26483,
+   "tokenyWyjscia": 552,
+   "usd": 0,
+   "lokalnych": 0,
+   "odrzuconych": 0
+  }
+ },
+ "koszt": 0
+}

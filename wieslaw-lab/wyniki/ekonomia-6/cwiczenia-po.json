@@ -1,0 +1,20 @@
+{
+ "dluga": {
+  "wywolan": 331,
+  "znakow": 2053949,
+  "kontekst": 107672,
+  "tematSportowy": 39038
+ },
+ "oszczedna": {
+  "wywolan": 331,
+  "znakow": 1705406,
+  "kontekst": 107672,
+  "tematSportowy": 39038
+ },
+ "zwiezla": {
+  "wywolan": 331,
+  "znakow": 1271559,
+  "kontekst": 95691,
+  "tematSportowy": 35667
+ }
+}

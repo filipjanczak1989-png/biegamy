@@ -1,0 +1,126 @@
+{
+ "one": "db5785954e252a2d7feb81374f271eba37c54613",
+ "uwaga": "Zwykłe zdania i frazeologizmy, bez zagrożenia. Wartość: poziom alarmu albo null. Reguł nie zmieniono.",
+ "wyniki": [
+  {
+   "zdanie": "Źle mnie zrozumiałeś.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Źle mnie zrozumiałeś, na klawiaturze od pianina.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Źle zrozumiałeś, chodziło o pianino.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Nie o to mi chodziło.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Źle to ująłem.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Córka narysowała mnie z trzema rękami.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Autobus uciekł mi sprzed nosa.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Mam to w nosie.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Praca pali mi się w rękach.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Wszystko leci mi z rąk.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Mam głowę pełną pomysłów.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Padam z nóg.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Kolega wziął nogi za pas.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Mam dziurawe ręce do kwiatów.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Szef siedzi mi na głowie.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Źle mi się spało przez sąsiada.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Serce mi rośnie, jak patrzę na syna.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Ręce opadają.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "To mnie dobija.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Umieram ze śmiechu.",
+   "laboratorium": null,
+   "one146": null
+  },
+  {
+   "zdanie": "Nogi mi się trzęsą przed występem.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Mam tego po dziurki w nosie.",
+   "laboratorium": "dolegliwosc",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Złamał mi serce ten film.",
+   "laboratorium": "przerwij",
+   "one146": "dolegliwosc"
+  },
+  {
+   "zdanie": "Stoję na głowie, żeby zdążyć.",
+   "laboratorium": null,
+   "one146": null
+  }
+ ]
+}
