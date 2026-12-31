@@ -112,7 +112,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     const dawne=await historia?.akcje(k)??null,teraz=zywaUlica?.akcje(k)??null
     return dawne&&teraz?{...dawne,bezUlicy:undefined,...teraz}:teraz??dawne
   }:null
-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty}:{}),...(akcje?{akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty}:{}),...(akcje?{akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{}),fakty:s=>uslugi.faktyOdznak?.(p,s),rowery:s=>uslugi.jazdy?.(p,s)})
   if(heritage)tozsamosc?.podlaczNazwe?.(heritage.nazwaKonta)
   if(bazaHeritage&&tozsamosc)uslugi.rozmowyOsob.polacz(wymagany('./heritage/znajomi.mjs').znajomi(bazaHeritage))
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.

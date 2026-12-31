@@ -174,7 +174,7 @@ export const ROZLICZONE=Object.freeze({
   klub:`plan_biegow odcinki_biegu dopiski_planu wykonania_planu warsztat_trenera wdrozenia_planu plany_wlasne kopie_planow notatki_trenera bloki_planu rekordy_osobiste starty_zawodnika
     aktywnosci rodzaje_biegow odczucia_treningu odpowiedzi_treningu profile_sportowe zgloszenia_bolu jadlospis partie_fit przyjete_importy decyzje_fit sygnaly_biegu
     intervals_polaczenia intervals_plan intervals_aktywnosci dawne dawne_osoby dawne_pytania`.trim().split(/\s+/),
-  heritage:'hv_wpisy hv_komentarze hv_reakcje hv_relacje hv_osoby hv_pojedynki hv_historia hv_media heritage_podstawy heritage_decyzje heritage_oceny heritage_medale heritage_import heritage_sygnaly'.split(' ')
+  heritage:'hv_wpisy hv_komentarze hv_reakcje hv_relacje hv_osoby hv_pojedynki hv_historia hv_media heritage_podstawy heritage_decyzje heritage_oceny heritage_medale heritage_odzyskane heritage_import heritage_sygnaly'.split(' ')
 })
 function resztaModulow(czytaj,org,osoba,dziennik){
   const zostaje={},ile=(baza,sql,gdzie)=>[...osoba.keys()].filter(konto=>czytaj(baza,sql,{k:konto,...(gdzie?{org}:{})}).length).length

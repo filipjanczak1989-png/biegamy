@@ -4,7 +4,7 @@ export const KATEGORIE=[['trener','Rozmowa z trenerem'],['znajomi','Wiadomości 
   ['spolecznosc','Zaproszenia, komentarze i pojedynki'],['osiagniecia','Odznaki, cele i wyzwania'],['konto','Konto, trener i zgody']]
 export const STALE=['konto']
 const SPOLECZNOSC=new Set(['Zaproszenie do znajomych','Nowy obserwujący','Przyjęte zaproszenie','Komentarz','Zaproszenie do pojedynku','Rozstrzygnięcie pojedynku'])
-const OSIAGNIECIA=new Set(['Zdobyta odznaka','Osiągnięty cel','Ukończone wyzwanie'])
+const OSIAGNIECIA=new Set(['Zdobyta odznaka','Odzyskane osiągnięcia','Osiągnięty cel','Ukończone wyzwanie'])
 // Zdarzenie, którego lista nie zna, idzie do „konto”, więc nie da się go przypadkiem wyciszyć.
 export const kategoria=typ=>SPOLECZNOSC.has(typ)?'spolecznosc':OSIAGNIECIA.has(typ)?'osiagniecia':'konto'
 const DLA={zawodnik:KATEGORIE.map(([k])=>k),trener:['trener']}

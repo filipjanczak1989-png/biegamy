@@ -753,6 +753,20 @@ const lista=[
   ["../terminy.mjs","      if(wolne(a)!==wolne(b))","      if(wolne(a)&&!wolne(b)&&false)",'rc35-powrot.test.mjs'],
   ["../terminy.mjs","else if(!wolne(a)&&a.typ===b.typ&&a.metry===b.metry","else if(!wolne(a)&&a.metry===b.metry",'rc35-powrot.test.mjs'],
   ["../genesis/most-one.mjs","a.wspolpraca=a.trener?","a.wspolpraca=false?",'rc35-powrot.test.mjs'],
+  ["../heritage/przeliczenie.mjs","if(s?.stan!=='czynne')ustaw(db,'czynne',teraz,teraz)","ustaw(db,'czynne',teraz,teraz)",'odznaki-okresowe.test.mjs'],
+  ["../heritage/przeliczenie.mjs","AND o.wlasna=0)",")",'odznaki-okresowe.test.mjs'],
+  ["../heritage/przeliczenie.mjs","DROP TABLE heritage_odzyskane;DROP TABLE heritage_przeliczenia","DELETE FROM heritage_odzyskane;DELETE FROM heritage_przeliczenia",'odznaki-okresowe.test.mjs'],
+  ["../heritage/historia.mjs","dotychczas.filter(id=>!OKRESOWE.has(id))","dotychczas",'odznaki-okresowe.test.mjs'],
+  ["../heritage/historia.mjs","const czas=kiedy?.get(id)??teraz,","const czas=teraz,",'odznaki-okresowe.test.mjs'],
+  ["../heritage/historia.mjs","przeliczenie?.stan==='czynne'?","przeliczenie?",'odznaki-okresowe.test.mjs'],
+  ["../heritage/most.mjs","ciche.has(z.nr)?{...z,cicha:true}:z","z",'odznaki-okresowe.test.mjs'],
+  ["../heritage/most.mjs",".filter(z=>!z.cicha)","",'odznaki-okresowe.test.mjs'],
+  ["../heritage/jazdy.mjs",".filter(w=>!usuniete.has(w.id))","",'odznaki-okresowe.test.mjs'],
+  ["../heritage/reguly.mjs",",rowery)\n",",[])\n",'odznaki-okresowe.test.mjs'],
+  ["../heritage/fakty-odznak.mjs","if(k.rola!=='zawodnik')odmowa()\n    const kto","const kto",'odznaki-fakty.test.mjs'],
+  ["../heritage/fakty-odznak.mjs","faktyOdznak(db,{odczucia=false}={})","faktyOdznak(db,{odczucia=true}={})",'odznaki-fakty.test.mjs'],
+  ["../heritage/fakty-odznak.mjs","signups:Math.max(ile(","signups:((a,b)=>a+b)(ile(",'odznaki-fakty.test.mjs'],
+  ["../heritage/fakty-odznak.mjs","Math.max(0,...doOsob.values())","[...doOsob.values()].reduce((a,b)=>a+b,0)",'odznaki-fakty.test.mjs'],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo usunięcie nie zmienia wyniku:
@@ -769,7 +783,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - pominięcie działań przy bólu w silniku Wiesława (o pierwszeństwie bólu rozstrzyga kolejność odpowiedzi, a propozycja powstaje dopiero po niej),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
-const testy=[R,WZ,MG,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL,'wstrzymanie.test.mjs','rc35-powrot.test.mjs']
+const testy=[R,WZ,MG,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL,'wstrzymanie.test.mjs','rc35-powrot.test.mjs','odznaki-okresowe.test.mjs','odznaki-fakty.test.mjs']
 // Opcjonalne numery, np. 101-120 albo 180,184,252. Inny argument to pomyłka, a nie prośba o cztery godziny zmian w plikach.
 if(process.argv[2]!==undefined&&!/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]))throw Error('Podaj numery, na przykład 101-120 albo 180,184,252')
 const zakresy=process.argv[2]?.split(',').map(z=>z.split('-').map(Number))??[[1,Infinity]]
