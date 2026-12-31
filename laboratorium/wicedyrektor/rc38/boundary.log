@@ -1,0 +1,24 @@
+{"disabled":true,"days":1,"chat":503,"calendarPaused":true,"itemPaused":true,"open":true,"answer":"Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."}
+✔ off=true day 1 (867.25262ms)
+{"disabled":true,"days":29,"chat":503,"calendarPaused":true,"itemPaused":true,"open":true,"answer":"Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."}
+✔ off=true day 29 (440.635592ms)
+{"disabled":true,"days":30,"chat":503,"calendarPaused":false,"itemPaused":false,"open":false,"answer":"Dziś w planie: Interwały 6,2 km."}
+✔ off=true day 30 (372.67647ms)
+{"disabled":true,"days":31,"chat":503,"calendarPaused":false,"itemPaused":false,"open":false,"answer":"Dziś w planie: Interwały 6,2 km."}
+✔ off=true day 31 (400.439579ms)
+{"disabled":false,"days":1,"chat":200,"calendarPaused":true,"itemPaused":true,"open":true,"answer":"Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."}
+✔ off=false day 1 (422.368571ms)
+{"disabled":false,"days":29,"chat":200,"calendarPaused":true,"itemPaused":true,"open":true,"answer":"Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."}
+✔ off=false day 29 (342.282113ms)
+{"disabled":false,"days":30,"chat":200,"calendarPaused":false,"itemPaused":false,"open":false,"answer":"Dziś w planie: Interwały 6,2 km."}
+✔ off=false day 30 (376.523863ms)
+{"disabled":false,"days":31,"chat":200,"calendarPaused":false,"itemPaused":false,"open":false,"answer":"Dziś w planie: Interwały 6,2 km."}
+✔ off=false day 31 (377.048478ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3604.250992

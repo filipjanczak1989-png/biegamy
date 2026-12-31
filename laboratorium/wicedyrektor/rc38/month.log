@@ -1,0 +1,79 @@
+2026-07-06 {"stage":"begin","plans":50,"runs":50,"metres":262250,"msg":50,"pain":0,"assistant":50}
+2026-07-07 {"stage":"begin","plans":100,"runs":100,"metres":524600,"msg":100,"pain":0,"assistant":100}
+2026-07-08 {"stage":"begin","plans":150,"runs":150,"metres":787050,"msg":150,"pain":0,"assistant":150}
+2026-07-09 {"stage":"begin","plans":200,"runs":200,"metres":1049600,"msg":200,"pain":0,"assistant":200}
+2026-07-10 {"stage":"begin","plans":250,"runs":250,"metres":1312250,"msg":250,"pain":0,"assistant":250}
+2026-07-11 {"stage":"begin","plans":300,"runs":300,"metres":1575000,"msg":300,"pain":0,"assistant":300}
+2026-07-12 {"stage":"begin","plans":350,"runs":350,"metres":1837850,"msg":350,"pain":0,"assistant":350}
+2026-07-13 {"stage":"begin","plans":400,"runs":400,"metres":2100800,"msg":400,"pain":0,"assistant":400}
+2026-07-14 {"stage":"begin","plans":450,"runs":450,"metres":2363850,"msg":450,"pain":0,"assistant":450}
+2026-07-15 {"stage":"begin","plans":500,"runs":500,"metres":2627000,"msg":500,"pain":0,"assistant":500}
+✔ begin (15890.522991ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15893.763869
+2026-07-16 {"stage":"edit","plans":50,"runs":50,"metres":262750,"msg":0,"pain":0,"assistant":50}
+2026-07-17 {"stage":"edit","plans":100,"runs":100,"metres":525600,"msg":0,"pain":0,"assistant":100}
+2026-07-18 {"stage":"edit","plans":150,"runs":150,"metres":788550,"msg":0,"pain":0,"assistant":150}
+2026-07-19 {"stage":"edit","plans":200,"runs":200,"metres":1051600,"msg":0,"pain":0,"assistant":200}
+2026-07-20 {"stage":"edit","plans":250,"runs":250,"metres":1314750,"msg":0,"pain":0,"assistant":250}
+SIGKILL OK
+2026-07-21 {"stage":"finish","plans":50,"runs":50,"metres":263250,"msg":0,"pain":0,"assistant":50}
+2026-07-22 {"stage":"finish","plans":100,"runs":100,"metres":526600,"msg":0,"pain":0,"assistant":100}
+2026-07-23 {"stage":"finish","plans":150,"runs":150,"metres":790050,"msg":0,"pain":0,"assistant":150}
+2026-07-24 {"stage":"finish","plans":200,"runs":200,"metres":1053600,"msg":0,"pain":0,"assistant":200}
+2026-07-25 {"stage":"finish","plans":250,"runs":250,"metres":1317250,"msg":0,"pain":0,"assistant":250}
+2026-07-26 {"stage":"finish","plans":300,"runs":300,"metres":1580500,"msg":50,"pain":50,"assistant":300}
+2026-07-27 {"stage":"finish","plans":350,"runs":350,"metres":1843850,"msg":100,"pain":50,"assistant":350}
+2026-07-28 {"stage":"finish","plans":400,"runs":400,"metres":2107300,"msg":150,"pain":50,"assistant":400}
+2026-07-29 {"stage":"finish","plans":450,"runs":450,"metres":2370850,"msg":200,"pain":50,"assistant":450}
+2026-07-30 {"stage":"finish","plans":500,"runs":500,"metres":2634500,"msg":250,"pain":50,"assistant":500}
+2026-07-31 {"stage":"finish","plans":550,"runs":550,"metres":2898250,"msg":300,"pain":100,"assistant":550}
+2026-08-01 {"stage":"finish","plans":600,"runs":600,"metres":3162100,"msg":350,"pain":100,"assistant":600}
+2026-08-02 {"stage":"finish","plans":650,"runs":650,"metres":3426050,"msg":400,"pain":100,"assistant":650}
+2026-08-03 {"stage":"finish","plans":700,"runs":700,"metres":3690100,"msg":450,"pain":100,"assistant":700}
+2026-08-04 {"stage":"finish","plans":750,"runs":750,"metres":3954250,"msg":500,"pain":100,"assistant":750}
+✔ finish (14478.860979ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14481.873156
+2026-08-05 {"stage":"off","plans":500,"runs":1500,"metres":7896000,"msg":500,"pain":0,"assistant":500}
+✔ off (7499.744044ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7502.768159
+2026-08-05 {"stage":"on","plans":500,"runs":1500,"metres":7896000,"msg":500,"pain":0,"assistant":500}
+✔ on (14283.104305ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14286.173587
+2026-08-05 {"stage":"restore","plans":500,"runs":500,"metres":2627000,"msg":500,"pain":0,"assistant":500}
+✔ restore (7681.701102ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7686.176298
