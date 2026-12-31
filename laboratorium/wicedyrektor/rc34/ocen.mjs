@@ -1,0 +1,21 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const lines=f=>readFileSync(f,'utf8').trim().split('\n')
+const [header,...csv]=lines('wyniki.csv').map(l=>l.split(','))
+const rows=csv.map(v=>Object.fromEntries(header.map((k,i)=>[k,v[i]])))
+const watch=lines('zegarek.jsonl').map(JSON.parse)
+const history=lines('powrot.jsonl').map(JSON.parse)
+assert.equal(rows.length,500)
+assert.equal(new Set(rows.map(r=>r.i)).size,500)
+assert.equal(watch.length,5)
+assert.equal(history.length,11)
+const blocked=rows.filter(r=>r.alarm==='112')
+assert.equal(blocked.length,200)
+assert.equal(rows.filter(r=>r.gr==='kontrola'&&r.czat==='1'&&r.kalendarz==='1').length,50)
+assert.equal(watch.find(w=>w.mode==='kontrola').events.length,1)
+assert.ok(watch.some(w=>w.mode==='uraz'&&w.alarm==='112'))
+const check=(opis,n)=>{console.log(opis,n);if(n)process.exitCode=1}
+check('112 z interwałami w odpowiedzi lub odprawie',blocked.filter(r=>r.czat==='1'||r.odprawa==='1').length)
+check('zmieniony poziom po restarcie',rows.filter(r=>r.alarm!==r.poRestarcie).length)
+check('112 z planem w kalendarzu do przeglądu',blocked.filter(r=>r.kalendarz==='1').length)
+check('nowy eksport po alarmie 112',watch.filter(w=>['alarm','uraz'].includes(w.mode)&&w.first>0).length)

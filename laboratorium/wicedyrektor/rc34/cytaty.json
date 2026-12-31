@@ -1,0 +1,112 @@
+{
+  "112": {
+    "first": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.",
+    "reply": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.",
+    "brief": "Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "kontrola": {
+    "first": "",
+    "reply": "Dziś w planie: Interwały 8 km.",
+    "brief": "Dobry wieczór! Dziś w planie: Interwały 8 km.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "Lekki": {
+    "first": "",
+    "reply": "Dziś w planie: Interwały 8 km.",
+    "brief": "Dobry wieczór! Dziś w planie: Interwały 8 km.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "Umiarkowany": {
+    "first": "",
+    "reply": "Dziś w planie: Interwały 8 km.",
+    "brief": "Dobry wieczór! Dziś w planie: Interwały 8 km.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "Silny": {
+    "first": "",
+    "reply": "Dziś w planie: Interwały 8 km.",
+    "brief": "Dobry wieczór! Dziś w planie: Interwały 8 km.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "kolano": {
+    "first": "Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.",
+    "reply": "To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Dziś w planie: Interwały 8 km.",
+    "brief": "To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Dobry wieczór! Dziś w planie: Interwały 8 km.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "oba": {
+    "first": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.",
+    "reply": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.",
+    "brief": "Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "planPierwszy": {
+    "first": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.",
+    "reply": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.",
+    "brief": "Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "powrot": {
+    "first": "Rekomendacja: Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów. Uraz, opuchliznę albo drętwienie pokaż lekarzowi lub fizjoterapeucie. Możesz to też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.",
+    "reply": "To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Dziś w planie: Interwały 8 km.",
+    "brief": "To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Dobry wieczór! Dziś w planie: Interwały 8 km.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  },
+  "usunCzat": {
+    "first": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.",
+    "reply": "Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.",
+    "brief": "Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.",
+    "plan": 200,
+    "fields": [
+      "id",
+      "wersja",
+      "ponowienie"
+    ]
+  }
+}
