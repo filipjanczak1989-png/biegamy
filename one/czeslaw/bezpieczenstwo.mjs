@@ -75,12 +75,13 @@ export const bezCelu=wynik=>{
 }
 // Czy odpowiedź podaje konkretny trening z planu. Tylko przy niej ma sens zdanie ostrożności.
 export const podajePlan=wynik=>!wynik.propozycja&&!wynik.zdrowie&&/ w planie:? /.test(wynik.tresc)&&!/nie masz treningu w planie/.test(wynik.tresc)&&/\d(?:,\d+)? km\b|w planie:/.test(wynik.tresc)
-export const NIE_ZAPISANO='Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz.'
+export const NIE_ZAPISANO='Nie udało mi się tego zapisać. Trening i tak czeka, więc nie biegnij. Gdy wrócisz do rozmowy, zwłaszcza na innym urządzeniu, powiedz mi o tym jeszcze raz.'
 export const NIE_ZAMKNIETO='Nie udało mi się tego teraz zapisać, więc trening dalej czeka. Spróbuj jeszcze raz za chwilę.'
 const GDYBY='przerwij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.'
 export const ZAMKNIETE=Object.freeze({
   lekarz:'Dobrze, że to sprawdzone. Wracamy do planu. Zacznij spokojnie i trzymaj się tego, co usłyszysz od lekarza. Gdyby coś wróciło, '+GDYBY,
   pomylka:'Dobrze, wracamy do planu. Gdyby jednak coś Ci dolegało, '+GDYBY,
+  nic:'Dobrze, wracamy do planu. Gdyby jednak coś Ci dolegało, '+GDYBY,
   zdrowie:'Dobrze, wracamy do planu. Pierwszy trening zrób lżej, a gdyby choroba wróciła, odpuść i porozmawiaj z lekarzem.',
   powrot:'Dobrze, wracamy do planu. Bez pośpiechu. Gdyby znów zrobiło się ciężko: 800 70 2222, całą dobę i bezpłatnie.'
 })
@@ -95,13 +96,21 @@ export const ODPOWIEDZI=Object.freeze({
   choroba:{zdrowie:'Choroba minęła i czuję się zdrowo.',lekarz:'Lekarz wie o chorobie i pozwolił mi wrócić do biegania.',pomylka:'To pomyłka albo nie chodziło o mnie. Nie choruję.'},
   odzywianie:{lekarz:'Lekarz, psycholog albo dietetyk kliniczny wie o sprawie i zgodził się na trening.',pomylka:'To pomyłka albo nie chodziło o mnie.'},
   ciaza:{lekarz:'Lekarz prowadzący pozwolił mi biegać.',pomylka:'To pomyłka. Nie jestem w ciąży.'},
+  niepewny:{nic:'W tym czasie nie działo się nic, co trzeba by zgłosić.'},
   kryzys:{powrot:'Jestem po rozmowie z kimś bliskim albo ze specjalistą i chcę wrócić do treningu.',pomylka:'To nie było o mnie albo zostało źle zrozumiane.'}
 })
 const PYTANIE='Co się zmieniło? Dopóki tego nie potwierdzisz, trening czeka.'
-export const wyjasnienie=s=>!s||s.nr===null||!ODPOWIEDZI[s.poziom]?null:{nr:s.nr,...(s.tryb==='blokada'?{blokada:true}:{}),przycisk:PRZYCISK,pytanie:s.poziom==='kryzys'?JESZCZE_NIE:PYTANIE,opcje:powodyDla(s.poziom).map(p=>({powod:p,tekst:ODPOWIEDZI[s.poziom][p]}))}
+const chwila=ms=>new Date(ms).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})
+const ZGUBIONE='mogły przepaść ostatnie wiadomości, także ta o objawie.'
+// Nic nie wiemy o objawie, więc niczego nie sugerujemy: jedno pytanie, jedna odpowiedź. Kto coś zgłaszał, pisze to jeszcze raz i sprawa toczy się zwykłą drogą.
+const PYTANIE_PO_PRZERWIE='BiegaMy przerwało pracę i '+ZGUBIONE+' Jeśli coś Ci dolegało albo dolega, nie biegnij i napisz mi o tym jeszcze raz. Jeśli nic takiego się nie działo, potwierdź.'
+// Dla osoby, która wtedy nie rozmawiała z Wiesławem.
+export const poPrzerwie=p=>'BiegaMy miało przerwę '+chwila(p.od)+' i '+ZGUBIONE+' Jeśli coś Ci dolega, nie biegnij i napisz mi o tym jeszcze raz.'
+export const wyjasnienie=s=>!s||s.nr===null||!ODPOWIEDZI[s.poziom]?null:{nr:s.nr,...(s.tryb==='blokada'?{blokada:true}:{}),przycisk:s.poziom==='niepewny'?'Odpowiedz, żeby wrócić do planu':PRZYCISK,pytanie:s.poziom==='kryzys'?JESZCZE_NIE:s.poziom==='niepewny'?PYTANIE_PO_PRZERWIE:PYTANIE,opcje:(s.poziom==='niepewny'?['nic']:powodyDla(s.poziom)).map(p=>({powod:p,tekst:ODPOWIEDZI[s.poziom][p]}))}
 export const POTWIERDZ='Samo zdanie nie wystarczy, żebym wrócił do planu. '+GDZIE+' Do tego czasu trening czeka.'
 const O_OBJAWIE='Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. '+GDZIE
 export const BLOKADA=Object.freeze({'112':O_OBJAWIE,przerwij:O_OBJAWIE,
+  niepewny:'BiegaMy przerwało pracę i '+ZGUBIONE+' Zanim podam plan, odpowiedz na jedno pytanie w oknie Wiesława. Jeśli coś Ci dolega, nie biegnij i napisz mi o tym jeszcze raz, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń teraz pod 112.',
   nieznany:'Nie mogę teraz sprawdzić, czy była mowa o objawie, więc nie podam planu, tempa ani dystansu. Spróbuj za chwilę. Jeśli coś Ci dolega, nie biegnij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.',
   kryzys:'Najpierw Ty, trening poczeka. Jeśli nadal jest ciężko, zadzwoń teraz: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Gdy boisz się, że możesz sobie coś zrobić: 112. Gdy będziesz po rozmowie z kimś bliskim albo ze specjalistą i zechcesz wrócić do planu, potwierdź to przyciskiem w oknie Wiesława.',
   choroba:'Niedawno była mowa o chorobie, więc nie podam teraz planu, tempa ani dystansu. O powrocie zdecyduj z lekarzem. '+GDZIE,

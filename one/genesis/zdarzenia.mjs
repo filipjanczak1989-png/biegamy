@@ -30,6 +30,13 @@ export const ZGODY_OSOBY=[...ZDROWIE,...ZGODY_AI]
 export const POWODY_COFNIECIA=['decyzja-osoby','wniosek-osoby','odtworzenie-kopii']
 // Nazwa cofnięcia w rejestrze poza bazami, obok numerów usuniętych kont. Ukośnika nie ma w żadnym numerze konta, więc nic się nie pomyli.
 export const wpisCofniecia=({konto,kategoria,nr})=>[konto,kategoria,nr].join('/')
+// Cofnięta zgoda dla trenera (KOP-01). Wskazuje dokładnie tę zgodę, którą cofnięto, przez chwilę jej udzielenia. Nowa zgoda po odtworzeniu ma nową chwilę,
+// więc dawny wpis nigdy jej nie odbierze. Usuniętych osób tu nie ma: ich konto i tak ma własny wpis.
+export const wpisZgody=({org,zawodnik,odbiorca,zakres,udzielono})=>['zgoda',org,zawodnik,odbiorca,zakres,udzielono].join('/')
+export const COFNIETE_ZGODY=`SELECT c.org,c.zawodnik,c.odbiorca,c.zakres,u.czas udzielono,c.czas FROM g_zgody c JOIN g_zgody u ON u.org=c.org AND u.zawodnik=c.zawodnik AND u.odbiorca=c.odbiorca AND u.zakres=c.zakres AND u.wersja=c.wersja-1
+  WHERE c.stan='cofnieta' AND u.stan='udzielona' AND c.zawodnik NOT IN (SELECT konto FROM g_usuniecia) AND c.odbiorca NOT IN (SELECT konto FROM g_usuniecia) ORDER BY c.czas,c.org,c.zawodnik,c.odbiorca,c.zakres,c.wersja`
+export const OBOWIAZUJACE_ZGODY=`SELECT org,zawodnik,odbiorca,zakres,czas udzielono FROM g_zgody z WHERE stan='udzielona' AND wersja=(SELECT max(wersja) FROM g_zgody WHERE org=z.org AND zawodnik=z.zawodnik AND odbiorca=z.odbiorca AND zakres=z.zakres)
+  ORDER BY org,zawodnik,odbiorca,zakres`
 export const DECYZJE=['pominieto','decyzja-operatora','wymaga-potwierdzenia','korekta']
 export const POWODY_USUNIECIA=['decyzja-uzytkownika','decyzja-operatora','konto-macierzyste','odtworzenie-kopii']
 const ZASTRZEZONE=['system',PLATFORMA]

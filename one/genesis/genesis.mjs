@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY,ZDROWIE,ZGODY_AI,ZGODY_OSOBY,POWODY_COFNIECIA,wpisCofniecia} from './zdarzenia.mjs'
+import {wpisZgody,COFNIETE_ZGODY,dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY,ZDROWIE,ZGODY_AI,ZGODY_OSOBY,POWODY_COFNIECIA,wpisCofniecia} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
@@ -639,7 +639,19 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     // Wszystkie cofnięcia w postaci, w jakiej idą do rejestru usunięć. Bez niego starsza kopia przywróciłaby dane, na które nie ma już zgody.
     cofnieciaDoRejestru(autor){
       wymagaj(autor===SYSTEM,403)
-      return db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas}))
+      return [...db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas})),
+        ...db.prepare(COFNIETE_ZGODY).all().map(c=>({konto:wpisZgody(c),czas:c.czas}))]
+    },
+    // Ile zgód dla trenerów cofnięto dotąd. Gdy liczba rośnie, rejestr poza bazami trzeba dopisać.
+    ileCofnietychZgod:()=>db.prepare("SELECT count(*) n FROM g_zgody WHERE stan='cofnieta' AND zawodnik NOT IN (SELECT konto FROM g_usuniecia) AND odbiorca NOT IN (SELECT konto FROM g_usuniecia)").get().n,
+    // Baza z kopii pokazuje zgodę, którą osoba już cofnęła. Robi to wyłącznie system, przy otwarciu odtworzonych baz.
+    cofnijZgodePoKopii(autor,{org,zawodnik,odbiorca,zakres}){
+      return operacja(autor,undefined,['cofnijZgodePoKopii',{org,zawodnik,odbiorca,zakres}],emituj=>{
+        wymagaj(autor===SYSTEM,403)
+        const z=s.zgoda.get(org,zawodnik,odbiorca,zakres)
+        regula(z?.stan==='udzielona',404,'Brak obowiązującej zgody')
+        emituj('zgoda.cofnieta',org,zawodnik,{odbiorca,zakres,wersja:z.wersja+1,powod:'odtworzenie-kopii'})
+      })
     },
     // Cofnięcia, po których dane jeszcze nie zniknęły. Nowsza mapa danych powtarza usuwanie tylko u tych, którzy zgody od tamtej pory nie udzielili.
     zdrowieDoWyczyszczenia(autor,{mapa}){

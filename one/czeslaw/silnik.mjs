@@ -39,7 +39,7 @@ import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} f
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 import {wariant,tygodnie,zostaje} from './wariant.mjs'
 import {oSlowie,samoPytanie,znaki,zWczesniej} from './alarmy.mjs'
-import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO,POTWIERDZ,wyjasnienie,BEZ_WYSILKU} from './bezpieczenstwo.mjs'
+import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO,POTWIERDZ,wyjasnienie,poPrzerwie,BEZ_WYSILKU} from './bezpieczenstwo.mjs'
 import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -260,7 +260,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     }
     const wlasna=q?.osobowosc==='asystent'&&(q.cel??null)===null&&typeof q.tekst==='string',k=wlasna?await kto(sesja):null
     const przed=k?.rola==='zawodnik'?czuwa.stan(k.konto):null
-    if(k?.rola==='zawodnik')slad.konto=k.konto
+    if(k?.rola==='zawodnik'){slad.konto=k.konto;czuwa.rozmawia(k.konto)}
     const jak=przed?zamkniecie(q.tekst,przed.poziom,przed.swiezy):null,zawodnik=k?.rola==='zawodnik',czyje=zawodnik?oKimMowa(q.tekst):null
     // To samo zdanie bez słów wtrąconych („jestem teraz w ciąży”) i razem z poprzednimi strzępami („serce”, „najpierw galop”, „i zrobiło mi się słabo”).
     // Silnik dostaje wersję, w której słychać coś cięższego. Lżejszej nie dostaje nigdy.
@@ -276,7 +276,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     const pilne=['112','przerwij','kryzys'].includes(poziom)
     if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
     if(poziom==='kryzys'||pilne&&czyj==='ja')czuwa.zapisz(k.konto,poziom)
-    const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&(()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)))
+    const pomoc=()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)
+    // Baza klubu właśnie odmówiła zapisu. Odpowiedź z danych czekałaby na nią po kilka sekund, a człowiek czeka na numer (J17-02).
+    if(pilne&&!czuwa.wKlubie(k.konto))return pomoc()
+    const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&pomoc)
     if(!zawodnik)return zapisana(w)
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
     if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc')){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}
@@ -310,6 +313,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       najpierw(w,NAJPIERW_POMOC)
     }
     if(!stan&&q.osobiste!==false&&podajePlan(w)){const boli=await zglosonyBol(sesja);if(boli)najpierw(w,boli)}
+    if(stan?.tryb!=='blokada'&&podajePlan(w)){const p=czuwa.przerwa(k.konto);if(p)najpierw(w,poPrzerwie(p))}
     if(stan?.tryb==='ostroznie'&&podajePlan(w)&&!w.tresc.includes(TO_ZE_W_PLANIE)&&!w.tresc.includes(PLAN_W_CIAZY))najpierw(w,OSTROZNIE[stan.poziom])
     return zapisana(w)
   }
@@ -326,7 +330,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
     // Poziom ostrożności dla otwartej karty tej samej osoby. Bez słów o objawie. Karta oddaje go przy następnym pytaniu, na wypadek starszej kopii bazy.
-    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s?.nr?{dla:k.konto,poziom:s.poziom,nr:s.nr}:null},
+    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s?.nr&&s.poziom!=='niepewny'?{dla:k.konto,poziom:s.poziom,nr:s.nr,...(czuwa.utrwalona(k.konto)?{}:{nietrwale:true})}:null},
     async wznow(sesja,{dla,poziom,nr}){const k=await kto(sesja);if(k.rola==='zawodnik'&&dla===k.konto)czuwa.przywroc(dla,poziom,nr?.startsWith(poziom+'-')?Number(nr.slice(poziom.length+1)):0)},
     // Pytanie z przyciskami dla otwartej sprawy i jedyna droga, która ją zamyka.
     async wyjasnienie(sesja){const k=await kto(sesja);return k.rola==='zawodnik'?wyjasnienie(czuwa.stan(k.konto)):null},

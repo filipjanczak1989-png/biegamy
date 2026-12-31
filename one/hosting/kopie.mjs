@@ -3,7 +3,8 @@ import {closeSync,copyFileSync,existsSync,fsyncSync,mkdirSync,openSync,readFileS
 import {basename,dirname,join,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
-import {ZDROWIE,blad,dziennik,wpisCofniecia,wymagaj} from '../genesis/zdarzenia.mjs'
+import {ochronaPoKopii,plikiOchrony} from '../zapas-ochrony.mjs'
+import {ZDROWIE,COFNIETE_ZGODY,OBOWIAZUJACE_ZGODY,blad,dziennik,wpisCofniecia,wpisZgody,wymagaj} from '../genesis/zdarzenia.mjs'
 import {pozostalosci,sladyZdrowia,wyczyscPliki,wyczyscZdrowie} from '../convergence/dane-osobowe.mjs'
 import {WERSJA_MAPY} from '../convergence/mapa-danych.mjs'
 import {dopisz,dzien,glowa,napis,nowszy,obejmuje,odcisk,podpisz,podstawa,poprawnaGlowa,poprawnyRejestr,pusty,rejestrZ,skroc,zgodnyPodpis} from './usuniecia.mjs'
@@ -162,7 +163,8 @@ export const zapisanoRejestr=cel=>JSON.parse(readFileSync(join(cel,REJESTR),'utf
 // Usunięcia zapisane w samej bazie Genesis, także w wersji, której ten kod nie umie otworzyć: konta i cofnięte zgody na dane o zdrowiu.
 export const usunieciaZBazy=plik=>odczyt(plik,db=>[
   ...(jestTabela(db,'g_usuniecia')?db.prepare('SELECT konto,czas FROM g_usuniecia ORDER BY czas,konto').all().map(u=>({...u})):[]),
-  ...(jestTabela(db,'g_zdrowie_cofniecia')?db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas})):[])])
+  ...(jestTabela(db,'g_zdrowie_cofniecia')?db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas})):[]),
+  ...(jestTabela(db,'g_zgody')&&jestTabela(db,'g_usuniecia')?db.prepare(COFNIETE_ZGODY).all().map(c=>({konto:wpisZgody(c),czas:c.czas})):[])])
 const jestTabela=(db,t)=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t)
 
 // Konta z tej bazy, które rejestr każe usunąć, a baza jeszcze o tym nie wie albo nie dokończyła czyszczenia.
@@ -189,6 +191,9 @@ function cofnieteZgody(pliki,usuniete,{kopia=false,naStart=false}={}){
   })
   return lista.filter(c=>c.zapisz||sladyZdrowia(pliki,c.konto,c.kategoria).length)
 }
+// Zgody dla trenera, które ta baza uważa za obowiązujące, a rejestr mówi, że osoba je cofnęła (KOP-01). Zachowanych kopii nie przerabiamy: zgoda to nie są
+// dane o zdrowiu, a cofnięcie i tak zadziała, zanim ktokolwiek otworzy odtworzoną bazę.
+const zgodyDoCofniecia=(pliki,usuniete,{kopia=false}={})=>kopia?[]:odczyt(pliki.genesis,db=>jestTabela(db,'g_zgody')?db.prepare(OBOWIAZUJACE_ZGODY).all().filter(z=>usuniete(wpisZgody(z))).map(z=>({...z})):[])
 const zRejestru=(r,klucz)=>{const znane=new Set(r.map(u=>u.odcisk));return id=>znane.has(odcisk(id,klucz))}
 const budowa=db=>({wersja:db.prepare('PRAGMA user_version').get().user_version,obiekty:db.prepare("SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all().map(o=>({...o}))})
 // Kopia ma zostać kopią swojego wydania. Nowszy kod przy otwarciu podnosi bazę Genesis, a starszy już by jej nie otworzył, więc
@@ -233,6 +238,8 @@ function usunPonownie(pliki,usuniete,zegar,o={}){
       g.odnotujWyczyszczenieZdrowia(SYSTEM,{...c,mapa:WERSJA_MAPY})
       ile++
     }
+    // Dopiero teraz: usunięcie konta kończy jego współpracę, a z nią zgody.
+    for(const z of zgodyDoCofniecia(pliki,usuniete,o)){g.cofnijZgodePoKopii(SYSTEM,z);ile++}
     const stan=g.sprawdz()
     wymagaj(stan.ok,500,'Po ponowieniu usunięć dziennik Genesis jest niespójny')
   }finally{g.zamknij()}
@@ -246,7 +253,7 @@ function usunPonownie(pliki,usuniete,zegar,o={}){
 }
 
 const KOPIA={kopia:true}
-const zaleglosci=(pliki,usuniete,o)=>duchy(pliki.genesis,usuniete).length>0||cofnieteZgody(pliki,usuniete,o).length>0
+const zaleglosci=(pliki,usuniete,o)=>duchy(pliki.genesis,usuniete).length>0||cofnieteZgody(pliki,usuniete,o).length>0||zgodyDoCofniecia(pliki,usuniete,o).length>0
 
 // Usunięte konta i dane bez zgody znikają z zachowanych kopii. Każda kopia jest przebudowywana obok i podmieniana gotowa.
 // Kopia, której nie da się sprawdzić, nie jest po cichu pomijana. konta: numery z bazy, rejestr: odczytany czytajRejestr().
@@ -321,7 +328,7 @@ export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Da
   }
   try{
     // Praca zawsze zaczyna się w kwarantannie. Pod właściwe nazwy trafiają dopiero bazy, w których ponowiono i sprawdzono usunięcia.
-    opiszKwarantanne(cel,{od:zegar(),powod:pewny?'odtwarzanie w toku':'nie da się potwierdzić, że rejestr usunięć jest aktualny',kopia:basename(kopia),rejestr:napis(glowa(aktualny))})
+    opiszKwarantanne(cel,{od:zegar(),powod:pewny?'odtwarzanie w toku':'nie da się potwierdzić, że rejestr usunięć jest aktualny',kopia:basename(kopia),rejestr:napis(glowa(aktualny)),czasKopii:w.manifest.czas,...(pierwotne?{pierwotne:dirname(w.manifest.zrodlo)}:{})})
     for(const n of BAZY)copyFileSync(join(kopia,n+'.sqlite'),plikiW(obok)[n])
     const ponowione=usunPonownie(plikiW(obok),zRejestru(aktualny,klucz),zegar,{przedUsunieciem})
     if(pewny)przenies(cel)
@@ -370,7 +377,10 @@ const opiszKwarantanne=(katalog,opis)=>zapiszAtomowo(join(katalog,KWARANTANNA,OP
 // Sprawdzone bazy wychodzą z kwarantanny. Gdy serwer padnie w połowie, etap w opisie pozwala dokończyć przeniesienie.
 function przenies(katalog){
   const k=join(katalog,KWARANTANNA)
-  opiszKwarantanne(katalog,{...wKwarantannie(katalog),etap:'przenoszenie'})
+  const opis=wKwarantannie(katalog)
+  opiszKwarantanne(katalog,{...opis,etap:'przenoszenie'})
+  // Alarmów późniejszych niż kopia w niej nie ma. Ochrona, która leży obok pierwotnych baz, przechodzi razem z osobami, a bez niej każdy potwierdza raz (KOP-01).
+  ochronaPoKopii(plikiW(katalog).klub,{od:opis?.czasKopii??0,poprzednia:opis?.pierwotne?plikiW(opis.pierwotne).klub:null})
   for(const [n,p] of Object.entries(plikiW(k)))if(existsSync(p))renameSync(p,plikiW(katalog)[n])
   naDysk(katalog)
   rmSync(k,{recursive:true})
@@ -405,7 +415,10 @@ export function przedStartem({katalog,kopie,klucz=null,zegar=Date.now,przedUsuni
   wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok nie ma rejestru usunięć. Nie wiadomo, czy ktoś z nich nie usunął konta.')
   if(!jestRejestr(kopie))zapiszRejestr(kopie,[],{zegar,klucz})
   const usuniete=zRejestru(czytajRejestr(kopie,{klucz}),klucz)
-  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true,przedUsunieciem}):0
+  if(!konta||!zaleglosci(pliki,usuniete,{naStart:true}))return 0
+  // Baza nie wie o czymś, co rejestr pamięta, więc ktoś wgrał starszą. Ochrona leżąca obok zostaje, a gdy jej nie ma, alarmy z tego czasu są nieznane.
+  if(!existsSync(plikiOchrony(pliki.klub).baza))ochronaPoKopii(pliki.klub,{od:zegar()-30*86400000,zegar})
+  return usunPonownie(pliki,usuniete,zegar,{naStart:true,przedUsunieciem})
 }
 // Rejestr w pierwszej postaci: lista {konto,czas} bez podpisu, sprzed tej poprawki. Przyjmujemy go tylko z własnego katalogu kopii.
 function przepiszStary(kopie,{klucz,zegar}){
