@@ -749,7 +749,7 @@ const lista=[
   ["../terminy.mjs","        if(!zastane&&okres>1&&ostatnia){","        if(false){",'rc35-powrot.test.mjs'],
   ["../terminy.mjs","filter(w=>w.decyzja!=='odwołano'&&w.data>=dzis)\n          let nr","filter(w=>w.decyzja!=='odwołano')\n          let nr",'rc35-powrot.test.mjs'],
   ["../terminy.mjs","          nr++\n          const znak={","          if(przyszle.length)continue\n          nr++\n          const znak={",'rc35-powrot.test.mjs'],
-  ["../terminy.mjs","filter(w=>!zmiany.znaki.has(w.wersja))","",'rc35-powrot.test.mjs'],
+  ["../terminy.mjs",".filter(w=>!zmiany.znaki.has(w.wersja))","",'rc35-powrot.test.mjs'],
   ["../terminy.mjs","      if(wolne(a)!==wolne(b))","      if(wolne(a)&&!wolne(b)&&false)",'rc35-powrot.test.mjs'],
   ["../terminy.mjs","else if(!wolne(a)&&a.typ===b.typ&&a.metry===b.metry","else if(!wolne(a)&&a.metry===b.metry",'rc35-powrot.test.mjs'],
   ["../genesis/most-one.mjs","a.wspolpraca=a.trener?","a.wspolpraca=false?",'rc35-powrot.test.mjs'],

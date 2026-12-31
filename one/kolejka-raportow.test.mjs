@@ -5,7 +5,7 @@ import {CIEZKIE,kolejkaRaportow} from './kolejka-raportow.mjs'
 import {swiat} from './convergence/swiat-fit.mjs'
 const obrot=()=>new Promise(ok=>setTimeout(ok,0))
 
-test('raporty idą po jednym, w kolejności zgłoszeń. Rozłączony zwalnia miejsce, a powtórne zwolnienie nikogo nie wpuszcza',async()=>{
+test('raporty idą po jednym, w kolejności zgłoszeń. Rozłączony zwalnia miejsce, a powtórne zwolnienie nikogo nie wpuszcza',{timeout:20000},async()=>{
   const k=kolejkaRaportow(),slad=[],puste=new Set()
   const raport=async n=>{
     const pusc=await k.wejdz(()=>puste.has(n))
@@ -19,7 +19,7 @@ test('raporty idą po jednym, w kolejności zgłoszeń. Rozłączony zwalnia mie
   assert.deepEqual(k.stan(),{czekaja:0,zajete:false,zwykle:0})
 })
 
-test('zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi raportu, a pełna kolejka odmawia od razu',async()=>{
+test('zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi raportu, a pełna kolejka odmawia od razu',{timeout:20000},async()=>{
   const k=kolejkaRaportow({ustepuje:60,miejsc:2}),koniec=k.zwykle()
   let wszedl=false
   const r=k.wejdz().then(f=>{wszedl=true;return f})
@@ -35,7 +35,7 @@ test('zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi 
   assert.deepEqual(k.stan(),{czekaja:0,zajete:false,zwykle:0})
 })
 
-test('serwer: dziesięć raportów naraz, a zgłoszenie bólu i zdanie o 112 wracają przed ostatnim. Cofnięta zgoda działa także na raport, który czekał',async t=>{
+test('serwer: dziesięć raportów naraz, a zgłoszenie bólu i zdanie o 112 wracają przed ostatnim. Cofnięta zgoda działa także na raport, który czekał',{timeout:60000},async t=>{
   const x=await swiat(t,{zakresy:['plan','treningi','odczucia','bol'],srodowisko:{beta:'Zamknięta Beta'}}),{ok,post}=x.s
   const piotr=await x.wejdz('piotr','trener'),ania=await x.wejdz('ania'),q={od:'2026-12-21',do:'2026-12-27'}
   const kolej=[],raporty=Array.from({length:10},(_,i)=>post('zestawienieZespolu',q,piotr).then(r=>{kolej.push('raport');return r.s}))

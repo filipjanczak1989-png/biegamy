@@ -68,6 +68,29 @@ test('XXXIV-01: alarm w każdej chwili wysyłki. Nic nie idzie drugi raz, a osob
     assert.deepEqual(x.kalendarz(),[[DZIS,'- Bieg 8km']],'to, co było w drodze, doszło, a jutrzejszy trening już nie')
     assert.deepEqual((await x.plan()).wstrzymany.wyslane.map(w=>w.dzien),[DZIS])
   })
+  await t.test('w trakcie spojrzenia w kalendarz przed zmianą',async t=>{
+    const x=await scena(t),id=await x.zlec(8000)
+    await x.tura()
+    const {ostatnio}=await x.plan(),kanal=channel('http.server.request.start'),doszlo=Promise.withResolvers(),brama=Promise.withResolvers(),pusc=brama.resolve,bylo=zapisy(x)
+    const slysz=({request:r,response:w})=>{if(r.method==='GET'&&r.url.includes('/events?')){const koniec=w.end;w.end=(...a)=>{doszlo.resolve();void brama.promise.then(()=>koniec.apply(w,a));return w}}}
+    await x.zlec(12000,{id})
+    kanal.subscribe(slysz)
+    const praca=x.tura()
+    try{await doszlo.promise;await x.powiedz(SLOWA['112'])}finally{kanal.unsubscribe(slysz);pusc()}
+    await praca
+    await x.tura();await x.tura(61*MIN)
+    assert.deepEqual([x.kalendarz(),zapisy(x)],[[[DZIS,'- Bieg 8km']],bylo])
+    assert.equal((await x.plan()).ostatnio,ostatnio,'nic nie wyszło, więc nie mówimy o nowej wysyłce')
+  })
+  await t.test('włączenie wysyłki przy trwającej sprawie też czeka',async t=>{
+    const x=await scena(t)
+    await x.zeg({typ:'planWylacz'})
+    await x.powiedz(SLOWA.choroba)
+    await x.zlec(8000)
+    await x.zeg({typ:'planWlacz',ujawnienie:UJAWNIENIE_PLANU.wersja})
+    await x.tura();await x.tura(61*MIN)
+    assert.deepEqual([x.kalendarz(),(await x.plan()).wstrzymany.trwa],[[],true])
+  })
   await t.test('odpowiedź zginęła',async t=>{
     const x=await scena(t)
     await x.zlec(8000)
@@ -105,6 +128,7 @@ test('XXXIV-01: zdjęcie wysłanych rusza tylko własne, a wznowienie wymaga wyj
   assert.deepEqual(await x.zeg({typ:'planZdejmij'}),{zdjete:true})
   assert.deepEqual(x.icu.kalendarz('i7').map(e=>e.description).sort(),['- Bieg 9km','obcy'],'cudzy i ręcznie zmieniony wpis zostają')
   assert.ok(x.icu.kalendarz('i7').some(e=>e.id===obcy))
+  assert.deepEqual([(await x.plan()).doSprawdzenia.length,await x.kod({typ:'planPonow'}),(await x.plan()).doSprawdzenia.length],[1,409,1],'zmieniony wpis czeka na decyzję, a ponowienie też stoi')
   let p=await x.plan()
   assert.deepEqual([p.wstrzymany.trwa,p.wstrzymany.biegi],[true,undefined],'przy trwającej sprawie nie ma czego przeglądać')
   await wyjasnij(x.s,await x.ania(),'lekarz')
@@ -116,6 +140,9 @@ test('XXXIV-01: zdjęcie wysłanych rusza tylko własne, a wznowienie wymaga wyj
   await x.zlec(4000,{data:JUTRO,typ:'Rozgrzewka'}).catch(()=>x.zlec(4000,{data:JUTRO,typ:'Spokojny bieg'}))
   assert.equal(await x.kod({typ:'planWznow',odcisk:p.wstrzymany.odcisk}),409,'trener zmienił plan po przejrzeniu')
   p=await x.plan()
+  await x.powiedz(SLOWA.choroba)
+  assert.equal(await x.kod({typ:'planWznow',odcisk:p.wstrzymany.odcisk}),409,'nowa sprawa po przejrzeniu tego samego planu')
+  await wyjasnij(x.s,await x.ania(),'lekarz')
   assert.deepEqual(await x.zeg({typ:'planWznow',odcisk:p.wstrzymany.odcisk}),{wznowiono:true})
   assert.ok(x.kalendarz().some(w=>w[1]==='- Bieg 8km'))
   assert.equal((await x.plan()).wstrzymany,undefined)

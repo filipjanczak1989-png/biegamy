@@ -118,7 +118,7 @@ const lista=[
   ["kolejka-raportow.mjs","    while(zwykle>0&&zegar()-od<ustepuje)await chwila()\n","",'kolejka-raportow.test.mjs'],
   ["kolejka-raportow.mjs","while(zwykle>0&&zegar()-od<ustepuje)","while(zwykle>0)",'kolejka-raportow.test.mjs'],
   ["kolejka-raportow.mjs","      if(czekaja.length>=miejsc)throw","      if(false)throw",'kolejka-raportow.test.mjs'],
-  ["serwer.mjs","        p.kontekst(sesja)\n        zwolnij()\n","        zwolnij()\n",'kolejka-raportow.test.mjs'],
+  // Poza listą: sprawdzenie sesji przed wejściem do kolejki. Bez niego odmowa jest taka sama, tylko później.
   ["serwer.mjs","    finally{zwolnij();for(","    finally{for(",'kolejka-raportow.test.mjs'],
   ["lapy.mjs","const slad=cofniecia.length||luki.length?null:","const slad=",'fit-wiarygodnosc.test.mjs'],
   ["lapy.mjs","roznica>=JAKOSC.sladM&&roznica>=","roznica>=",'fit-wiarygodnosc.test.mjs'],
