@@ -1,6 +1,7 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY,ZDROWIE,ZGODY_AI,ZGODY_OSOBY,POWODY_COFNIECIA,wpisCofniecia} from './zdarzenia.mjs'
+import {jestSwiadek,mialaSwiadka,ODMOWY,porownaj,przejmij,swiadek as otworzSwiadka,zaznaczSwiadka} from '../swiadek.mjs'
+import {wpisZgody,COFNIETE_ZGODY,dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY,ZDROWIE,ZGODY_AI,ZGODY_OSOBY,POWODY_COFNIECIA,wpisCofniecia} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
@@ -33,7 +34,8 @@ const zakresAkcji={'podopieczny.plan':'plan'}
 // Akcje, które poza rolą wymagają dopuszczenia całej organizacji.
 const bramkaAkcji={'import.zatwierdz':'import-fit'}
 
-export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
+// swiadek: katalog poza danymi, w którym leży dalszy ciąg dziennika (swiadek.mjs). Podaje go serwer. Narzędzia i kopie pracują bez niego.
+export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{},swiadek=null}={}){
   const db=new DatabaseSync(plik)
   try{
     // secure_delete: skasowana treść jest nadpisywana w pliku, a nie tylko odłączana od tabeli.
@@ -68,6 +70,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     db.exec('CREATE INDEX IF NOT EXISTS g_czlonkostwa_konta ON g_czlonkostwa(konto)')
   }catch(e){db.close();throw e}
   const log=dziennik(db)
+  let przywrocone=0,numer=null
   const q=sql=>db.prepare(sql)
   const s={
     konto:q('SELECT * FROM g_konta WHERE id=?'),
@@ -178,6 +181,18 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     else if(typ==='migracja.decyzja')q('INSERT INTO g_decyzje VALUES(?,?,?,?,?)').run(dane.zrodlo,dane.klucz,dane.decyzja,dane.powod,czas)
   }
 
+  // Świadek poza bazą dostaje wpis zaraz po zatwierdzeniu. Gdy akurat nie może go przyjąć, decyzja i tak obowiązuje, a zapis ponawiamy.
+  let w=null,niezgodny=false,ponawia=null
+  function odnotujUSwiadka(){
+    if(!w)return
+    try{
+      const g=w.glowa()?.nr??0
+      if(g&&log.skrot(g)!==w.glowa().skrot){niezgodny=true;return}
+      w.dopisz(log.surowe(g))
+      clearInterval(ponawia);ponawia=null
+    }catch{ponawia??=setInterval(odnotujUSwiadka,2000).unref()}
+  }
+  const swiadekZalega=()=>!!w&&(niezgodny||w.glowa()?.nr!==log.stan().nr)
   let wTransakcji=false
   function transakcja(fn){
     if(wTransakcji)return fn()
@@ -187,6 +202,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       const w=fn()
       punkt('przed-commit')
       db.exec('COMMIT')
+      odnotujUSwiadka()
       return w
     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     finally{wTransakcji=false}
@@ -639,7 +655,19 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     // Wszystkie cofnięcia w postaci, w jakiej idą do rejestru usunięć. Bez niego starsza kopia przywróciłaby dane, na które nie ma już zgody.
     cofnieciaDoRejestru(autor){
       wymagaj(autor===SYSTEM,403)
-      return db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas}))
+      return [...db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas})),
+        ...db.prepare(COFNIETE_ZGODY).all().map(c=>({konto:wpisZgody(c),czas:c.czas}))]
+    },
+    // Ile zgód dla trenerów cofnięto dotąd. Gdy liczba rośnie, rejestr poza bazami trzeba dopisać.
+    ileCofnietychZgod:()=>db.prepare("SELECT count(*) n FROM g_zgody WHERE stan='cofnieta' AND zawodnik NOT IN (SELECT konto FROM g_usuniecia) AND odbiorca NOT IN (SELECT konto FROM g_usuniecia)").get().n,
+    // Baza z kopii pokazuje zgodę, którą osoba już cofnęła. Robi to wyłącznie system, przy otwarciu odtworzonych baz.
+    cofnijZgodePoKopii(autor,{org,zawodnik,odbiorca,zakres}){
+      return operacja(autor,undefined,['cofnijZgodePoKopii',{org,zawodnik,odbiorca,zakres}],emituj=>{
+        wymagaj(autor===SYSTEM,403)
+        const z=s.zgoda.get(org,zawodnik,odbiorca,zakres)
+        regula(z?.stan==='udzielona',404,'Brak obowiązującej zgody')
+        emituj('zgoda.cofnieta',org,zawodnik,{odbiorca,zakres,wersja:z.wersja+1,powod:'odtworzenie-kopii'})
+      })
     },
     // Cofnięcia, po których dane jeszcze nie zniknęły. Nowsza mapa danych powtarza usuwanie tylko u tych, którzy zgody od tamtej pory nie udzielili.
     zdrowieDoWyczyszczenia(autor,{mapa}){
@@ -889,7 +917,10 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     },
     // Numer ostatniego zdarzenia. Tani znacznik zmiany dla modułów, które trzymają widok tożsamości w pamięci.
     glowa(){return log.stan().nr},
-    zamknij(){db.close()},
+    // Gdzie leży świadek tej bazy i ile wpisów z niego wróciło przy starcie. null: baza pracuje bez świadka.
+    get swiadek(){return w&&{katalog:swiadek,id:numer,przywrocone,zalega:swiadekZalega,usuniete}},
+    dogonSwiadka:odnotujUSwiadka,
+    zamknij(){odnotujUSwiadka();clearInterval(ponawia);w?.zamknij();db.close()},
     // Wyłącznie dla próbnej migracji uruchamianej przez serwer.
     razem(autor,fn){
       wymagaj(autor===SYSTEM,403)
@@ -969,11 +1000,45 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   if(!s.org.get(PLATFORMA)){
     transakcja(()=>{
       const z=log.dopisz({id:skrot('genesis:platforma'),typ:'organizacja.utworzona',schemat:SCHEMAT,org:PLATFORMA,
-        podmiot:PLATFORMA,autor:'system',czas:zegar(),dane:{nazwa:'Platforma BiegaMy'}})
+        // Sól przy zadaniu sprawia, że dwie bazy założone w tej samej milisekundzie mają różne numery.
+        podmiot:PLATFORMA,autor:'system',czas:zegar(),dane:{nazwa:'Platforma BiegaMy'}},'nowa-baza')
       zastosuj(z)
     })
   }
+  if(swiadek)try{zaSwiadkiem()}catch(e){w?.zamknij();db.close();throw e}
   return api
+  function numerBazy(){return log.skrot(1).slice(0,32)}
+  // Baza starsza od świadka dostaje brakujące wpisy w jednej transakcji, zanim ktokolwiek wejdzie.
+  function zaSwiadkiem(){
+    const id=numer=numerBazy()
+    const dawniej=mialaSwiadka(plik,id)
+    wymagaj(jestSwiadek(swiadek,id)||!dawniej||przejmij(dawniej,swiadek,id)&&jestSwiadek(swiadek,id),503,ODMOWY.zaginal)
+    w=otworzSwiadka(swiadek,id,{zegar})
+    const {brakuje,rozjazd,luka,utnij}=porownaj(w,log)
+    wymagaj(rozjazd===undefined,503,ODMOWY.rozjazd)
+    wymagaj(luka===undefined,503,ODMOWY.luka)
+    if(brakuje.length)transakcja(()=>{
+      const konta=new Set(),zdrowie=new Map()
+      if(utnij!==undefined){
+        log.utnij(utnij)
+        for(const t of TABELE.toReversed())db.exec('DELETE FROM '+t)
+        for(const z of log.wszystkie())zastosuj(z)
+      }
+      for(const x of brakuje){
+        const z=log.wklej(x)
+        zastosuj(z)
+        if(z.typ==='konto.usuniete')log.wymaz(z.podmiot,z.nr)
+        if(['konto.usuniete','konto.wyczyszczone'].includes(z.typ))konta.add(z.podmiot)
+        if(['zdrowie.cofnieta','zdrowie.wyczyszczone'].includes(z.typ))zdrowie.set([z.podmiot,z.dane.kategoria,z.dane.nr].join(),[z.podmiot,z.dane.kategoria,z.dane.nr])
+      }
+      // Dane, które wtedy usunięto, wróciły razem z pozostałymi bazami. Sprzątanie ma się odbyć jeszcze raz, choć dziennik pamięta poprzednie.
+      for(const k of konta)q('UPDATE g_usuniecia SET mapa=NULL,wyczyszczone=NULL WHERE konto=?').run(k)
+      for(const k of zdrowie.values())q('UPDATE g_zdrowie_cofniecia SET mapa=NULL,wyczyszczone=NULL WHERE konto=? AND kategoria=? AND nr=?').run(...k)
+      przywrocone=brakuje.length
+    })
+    odnotujUSwiadka()
+    zaznaczSwiadka(plik,id,swiadek)
+  }
 }
 const PORZADEK={g_konta:'id',g_organizacje:'id',g_czlonkostwa:'org,konto,rola',g_relacje:'org,zawodnik,trener',
   g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka',g_usuniecia:'konto',g_moderatorzy:'org,konto',g_wstepy:'skrot',g_dokumenty:'konto,dokument',g_zdrowie:'konto,kategoria',g_zdrowie_cofniecia:'konto,kategoria,nr'}

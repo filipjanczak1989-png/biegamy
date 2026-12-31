@@ -2,6 +2,7 @@ import {dziennikOne} from './one.mjs'
 import {dopiszOdeszlych,mojWklad,odczytAkcji,tabeleAkcji,zachowajPrzyUsunieciu} from './akcje.mjs'
 import {rozlicz} from '../akcje.mjs'
 import {wymagaj} from './reguly.mjs'
+import {podzielNaWysilki,zostaja} from '../sport-science/zasady-wysilku.mjs'
 
 // Ulica Miasta Dobra liczona z dzienników One. Składa gotowe części Heritage: licznik i zachowanie sumy (akcje.mjs) oraz widok (wydarzenia.mjs).
 // Zasady, każda z próbą w ulica.test.mjs:
@@ -11,6 +12,8 @@ import {wymagaj} from './reguly.mjs'
 //  4. Usunięcie konta zostawia jedną liczbę na ulicę, tym samym zapisem, co licznik akcji.
 //     Liczba powstaje z dziennika w chwili usuwania, a nie z ostatniego odczytu ulicy. Nie ma znaczenia, kto usuwa konto ani czy osoba miała jeszcze
 //     rolę zawodnika (Reality Check IV, 29.12.2026: dopisany, wycofany i poprawiony bieg zostawał w sumie w dawnej postaci).
+//  6. W jednym czasie liczy się jeden bieg (zasada 3, Dyrektor, 31.12.2026; reguły w sport-science/zasady-wysilku.mjs). Drugi pomiar, który osoba
+//     uznała za osobny trening, zostaje w jej dzienniku, a do sumy nie wchodzi: czeka na organizatora i osoba to widzi.
 //  5. World nie dokłada niczego: licznik czyta wyłącznie dziennik biegów.
 // Ulicę podaje gospodarz w konfiguracji, a serwer przyjmuje ją wyłącznie w laboratorium (moduly.mjs: miasto-ulica).
 export const WERSJA_ZGODY='ulica-1'
@@ -49,16 +52,26 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now,zglos=()=
         try{m=dziennik.odczyt({id:sesja,rewizja:p.kontekst(sesja).rewizja})}
         catch(e){if([401,403,409].includes(e.kod))continue;throw e}
         uczestnicy.push({zakres:'akcja',org:u.org,konto,sprawdzAktualnosc:m.sprawdzAktualnosc,
-          zmiany:zmianyUlicy(konto,m)})
+          zmiany:zmianyUlicy(konto,m),czeka:k?.konto===konto?jedenNaCzas(wlaczone(konto,m),{czeka:true}):0})
       }
       const raport=odczytAkcji(db,{zegar,odczyt:m=>m,wydarzenie:()=>({...u,zatwierdzone:true,uczestnicy})})(null)
       if(raport.stan==='otwarte')for(const m of uczestnicy)ostatnie.run(rozlicz(u.okno,m.zmiany,zegar()).metry,u.org,u.id,m.konto)
       const moje=k&&uczestnicy.find(m=>m.konto===k.konto)
-      return {raport,osob:uczestnicy.length,wklad:moje&&raport.stan==='otwarte'?mojWklad(moje,u.okno,zegar(),k):null}
+      return {raport,osob:uczestnicy.length,wklad:moje&&raport.stan==='otwarte'?{...mojWklad(moje,u.okno,zegar(),k),...(moje.czeka?{czeka:moje.czeka}:{})}:null}
     }))
   }
+  // Wybór nie patrzy na to, co wskazała osoba, bo inaczej wystarczyłoby wskazać urządzenie, które pokazało więcej. Wpis, który zna tylko dzień,
+  // nie ma godziny, więc z niczym się nie nakłada.
+  function jedenNaCzas(zmiany,{czeka=false}={}){
+    const ostatnie=new Map(zmiany.map(z=>[z.id,z])),teraz=zegar()
+    const biegi=[...ostatnie.values()].filter(z=>!z.bezGodziny&&z.sekundy>0&&rozlicz({...u.okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,ext:z.ext??null,wersja:1}],teraz).metry)
+      .map(z=>({id:z.id,utc:z.utc,czas:z.sekundy,metry:z.metry,zrodlo:z.zrodlo}))
+    const odpada=new Map(podzielNaWysilki(biegi).filter(w=>w.length>1).flatMap(w=>{const z=zostaja(w);return w.filter(b=>!z.includes(b)).map(b=>[b.id,b.metry])}))
+    return czeka?[...odpada.values()].reduce((n,m)=>n+m,0):zmiany.filter(z=>!odpada.has(z.id))
+  }
   // Ten sam zestaw pól dla obecnych i odchodzących, żeby obie sumy powstawały z tych samych danych.
-  const zmianyUlicy=(konto,m)=>(filtr?filtr(u.org,u.id,konto,m.zmiany):m.zmiany).map(({id,wersja,aktywna,metry,typ,utc,zrodlo,ext})=>({id,wersja,aktywna,metry,typ,utc,zrodlo,ext:ext??null}))
+  const zmianyUlicy=(konto,m)=>jedenNaCzas(wlaczone(konto,m)).map(({id,wersja,aktywna,metry,typ,utc,zrodlo,ext})=>({id,wersja,aktywna,metry,typ,utc,zrodlo,ext:ext??null}))
+  const wlaczone=(konto,m)=>filtr?filtr(u.org,u.id,konto,m.zmiany):m.zmiany
   // Uszkodzony dziennik nie może na zawsze zatrzymać usunięcia konta. Wtedy zostaje ostatnia znana liczba, a gospodarz dostaje zgłoszenie bez danych osoby.
   function wkladOdchodzacego({konto,metry}){
     try{return rozlicz(u.okno,zmianyUlicy(konto,dziennik.odchodzacy(u.org,konto)),zegar()).metry}catch(e){zglos(e);return metry}

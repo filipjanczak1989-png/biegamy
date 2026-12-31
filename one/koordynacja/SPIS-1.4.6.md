@@ -1,6 +1,8 @@
 # Centralny rejestr ustaleń dla 1.4.6
 
-Stan na 31 grudnia 2026, 07:00. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 i P2 dla odbioru 1.4.6. Historia: `KNOWN-ISSUES.md`. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał. Zamyka zawsze ktoś inny niż autor poprawki.
+> Zastąpiony przez `SPIS-1.4.7.md`. Zostaje jako zapis stanu z dnia nominacji 1.4.6.
+
+Stan na 31 grudnia 2026, po nominacji. Zamrożony numer: `db5785954e252a2d7feb81374f271eba37c54613`. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 i P2 dla odbioru 1.4.6. Historia: `KNOWN-ISSUES.md`. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał. Zamyka zawsze ktoś inny niż autor poprawki.
 
 ## W skrócie
 
@@ -81,6 +83,7 @@ Nie dotyczy codziennego One. Niczego nie przeliczam bez decyzji Dyrektora.
 
 | Nr | Właściciel | Co |
 |---|---|---|
+| SER-02 | Klaudiusz I | na Windows blokada rejestru usuniętych kont czasem odmawia zapisu z jawnym błędem. Wpisy nie giną. Naprawione na następcy |
 | XXIX-01, reszta | Klaudiusz I | jednego raportu nie da się przerwać w środku. Zgłoszenie bólu czeka najwyżej na ten, który już się liczy |
 | SB3-01 | Klaudiusz I, Dyrektor | wolne tworzenie formatera dat w pliku wspólnym z pierwszą aplikacją. Zmiana dotknęłaby produkcji |
 | XXXV, wersja 0 | Klaudiusz I | gdy trener przed przerwą niczego nie zaplanował, jego dawny formularz nowego treningu nadal się zapisze. Nie ma czego nadpisać |

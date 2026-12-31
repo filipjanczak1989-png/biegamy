@@ -21,13 +21,15 @@ const PODPOWIEDZI={
 }
 const POWITANIE={asystent:'Jestem '+IMIE+'. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
   trener:'Jestem '+IMIE+'. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem '+IMIE+'. Znam grafik, stanowiska i urządzenia studia.'}
+// Pytania, na które odpowiedź jest radą. W wariancie bez rekomendacji ich nie podsuwamy.
+const O_RADE=new Set(['Czy zwiększam kilometraż zbyt szybko?','Czy kilometraż rośnie zbyt szybko?','Dlaczego ostatni trening poszedł gorzej?'])
 const blad=kod=>Object.assign(Error(IMIE),{kod})
 const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).sort().join()===nazwy.sort().join()
 
 // Pierwszy odczyt zespołu po starcie serwera liczy wszystkie osoby od nowa. Na wolnym komputerze trwa to dłużej niż zwykłe cztery sekundy,
 // a przerwany odczyt kończył się błędem całej odprawy. Teraz ma czas, a gdy i tego zabraknie, odpowiedzią jest „spróbuj za chwilę” (503).
 const DLUGIE=new Set(['porannyBrief','panelTrenera','zestawienieZespolu'])
-export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
+export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne,rekomendacje=true}={}){
   if(typeof uslugi?.czeslaw!=='function')return null
   // u: {id,rewizja,adres}. Silnik traktuje to jak nieprzezroczysty uchwyt sesji i tylko podaje dalej.
   const wykonaj=async(u,typ,q)=>{
@@ -40,7 +42,9 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
       throw e
     }
   }
-  const cz=uslugi.czeslaw({wykonaj})
+  const cz=uslugi.czeslaw({wykonaj,rekomendacje})
+  // Wariant bez rekomendacji: ekran wie o nim od pierwszej odpowiedzi, a gotowe pytania to same odczyty.
+  const BEZ_RAD=rekomendacje?{}:{rekomendacje:false},powitaj=t=>rekomendacje?t:t+' Rekomendacje treningowe są wyłączone.',pytania=l=>rekomendacje?l:l.filter(x=>!O_RADE.has(x))
   // Retencja bez udziału użytkownika. Serwer woła sprzątanie przy każdym żądaniu (także cudzym i także przed kopią danych) oraz co godzinę,
   // gdy nikt nic nie robi. Najwyżej raz na minutę; cofnięty zegar nie blokuje sprzątania.
   let ostatnio=-Infinity
@@ -56,21 +60,25 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
     if(!o)throw blad(403)
     return o
   }
+  const poprawna=o=>(pola(o,'dla','poziom')||pola(o,'dla','nr','poziom'))&&(o.nr===undefined||/^[a-z0-9]{1,20}-\d{1,16}$/.test(o.nr))&&Object.hasOwn(POZIOMY,o.poziom)&&typeof o.dla==='string'
   const miejsce=m=>{if(!MIEJSCA.includes(m))throw blad(400);return m}
   return {
     typy:POLECENIA_CZESLAWA,sprzataj,
     async polecenie(typ,u,q){
       if(typ==='czeslawStart'){
         // cel: zawodnik, o którym trener chce rozmawiać. Wymagany dokładnie wtedy, gdy miejsce to „zawodnik”.
-        if(!pola(q,'miejsce')&&!pola(q,'cel','miejsce'))throw blad(400)
+        // ostroznosc: alarm, którego serwer wcześniej nie utrwalił, a pamięta go urządzenie osoby (ochrona-urzadzenia.mjs). Wraca przed pierwszym planem.
+        const {ostroznosc,...reszta}=q??{}
+        if(!pola(reszta,'miejsce')&&!pola(reszta,'cel','miejsce')||ostroznosc!==undefined&&(reszta.cel!==undefined||!poprawna(ostroznosc)))throw blad(400)
         const m=miejsce(q.miejsce),o=await osobowosc(u),lista=await cz.osobowosci(u),pamiec=lista.find(x=>x.id===o).pamiec
         if((m==='zawodnik')!==(q.cel!==undefined)||m==='zawodnik'&&o!=='trener')throw blad(400)
-        if(m==='zawodnik')return {osobowosc:o,miejsce:m,cel:q.cel,powitanie:'Rozmawiamy o jednym zawodniku. Mówię tyle, ile wolno Ci dziś o nim zobaczyć.',podpowiedzi:PODPOWIEDZI.trener.zawodnik,pamiec:false,historia:[],
+        if(m==='zawodnik')return {osobowosc:o,miejsce:m,cel:q.cel,...BEZ_RAD,powitanie:powitaj('Rozmawiamy o jednym zawodniku. Mówię tyle, ile wolno Ci dziś o nim zobaczyć.'),podpowiedzi:pytania(PODPOWIEDZI.trener.zawodnik),pamiec:false,historia:[],
           propozycje:await cz.propozycje(u),odprawa:null}
         // Przy wstrzymanym treningu nie ma gotowych pytań o plan i formę. Ekran, który je kopiuje, nie ma wtedy czego skopiować (Astra II, d5300127).
-        const wyjasnienie=o==='asystent'?await cz.wyjasnienie(u):null
-        return {osobowosc:o,miejsce:m,powitanie:POWITANIE[o],podpowiedzi:wyjasnienie?.blokada?[]:PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne,pamiec,
-          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o}),...(o==='asystent'?{wyjasnienie}:{})}
+        if(ostroznosc)await cz.wznow(u,ostroznosc)
+        const wyjasnienie=o==='asystent'?await cz.wyjasnienie(u):null,czuwa=o==='asystent'?await cz.ostroznosc(u):null
+        return {osobowosc:o,miejsce:m,...BEZ_RAD,powitanie:powitaj(POWITANIE[o]),podpowiedzi:wyjasnienie?.blokada?[]:pytania(PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne),pamiec,
+          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o}),...(o==='asystent'?{wyjasnienie}:{}),...(czuwa?.nietrwale?{ostroznosc:czuwa}:{})}
       }
       if(typ==='czeslaw'){
         // powierzchnia: gdzie odpowiedź zostanie pokazana albo wypowiedziana (kontrakty.mjs). Bez niej to okno w One i odpowiedź wraca bez zmian.
@@ -78,7 +86,7 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         // ostroznosc: poziom, który otwarta karta zapamiętała z poprzedniej odpowiedzi. Po ponownym starcie serwera przywraca ostrożność (WIE-02).
         // Klient może ją tylko podnieść, i tylko sobie.
         const {powierzchnia,tylkoRozmowa,ostroznosc,...reszta}=q??{}
-        if(ostroznosc!==undefined&&(powierzchnia!=='one'||!pola(ostroznosc,'dla','poziom')&&!pola(ostroznosc,'dla','nr','poziom')||ostroznosc.nr!==undefined&&!/^[a-z0-9]{1,20}-\d{1,16}$/.test(ostroznosc.nr)||!Object.hasOwn(POZIOMY,ostroznosc.poziom)||typeof ostroznosc.dla!=='string'))throw blad(400)
+        if(ostroznosc!==undefined&&(powierzchnia!=='one'||!poprawna(ostroznosc)))throw blad(400)
         if(tylkoRozmowa!==undefined&&(powierzchnia!=='one'||tylkoRozmowa!==true))throw blad(400)
         if(!pola(reszta,'miejsce','tekst')&&!pola(reszta,'cel','miejsce','tekst'))throw blad(400)
         if(powierzchnia!==undefined&&!Object.hasOwn(POWIERZCHNIE,powierzchnia))throw blad(400)
@@ -94,7 +102,7 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         const calosc=await odpowiedz(await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})})),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
         const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{}),...(doUtrwalenia?{doUtrwalenia:true}:{})}:{}
-        if(powierzchnia==='one'){const s=await cz.ostroznosc(u),j=o==='asystent'?await cz.wyjasnienie(u):null;if(s)dopisek.ostroznosc=s;if(j)dopisek.wyjasnienie=j}
+        if(powierzchnia==='one'){const s=await cz.ostroznosc(u),j=o==='asystent'?await cz.wyjasnienie(u):null;if(s)dopisek.ostroznosc=s;if(s?.nietrwale&&j?.blokada)dopisek.zapisAlarmu='nieudany';if(j)dopisek.wyjasnienie=j}
         if(powierzchnia==='one'){
           // Karta wiedzy: ogólne objaśnienie ze źródłami, bez danych osoby. Diagnostykę widać tylko w warsztacie na własnym komputerze.
           const s=cz.slad(calosc)

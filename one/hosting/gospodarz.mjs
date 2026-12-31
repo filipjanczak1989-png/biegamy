@@ -26,7 +26,7 @@ import {dokumenty as dokumentyOne} from '../convergence/dokumenty.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {odcisk} from './usuniecia.mjs'
 import {zachowajPrzyUsunieciu} from '../heritage/akcje.mjs'
-import {oczyscKopie,czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {oczyscKopie,czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,swiadekPrzyKopiach,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
 import {zalozKlucz} from '../alpha/mobile/klucz.mjs'
 import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA,trybFit} from './decyzje.mjs'
 import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
@@ -44,15 +44,18 @@ const H=3600000
 // beta: nazwa środowiska na ekranach. Poza próbą nie ma zmyślonych biegów ani słów o danych testowych.
 // offline: strona zapasowa bez internetu (convergence/PWA.md). false wyłącza ją i sprząta telefony, które już ją mają.
 // wylaczone: moduły niezależne, których ten serwer nie pokazuje, na przykład ["world"] (one/moduly.mjs).
+// poTerminieOchrony: „wraca” albo „potwierdz”, co po 30 dniach od zgłoszenia zdrowotnego (ochrona/straz.mjs).
+// wieslaw: opcjonalny pomocnik. Bez tego pola go nie ma, a One jest kompletne (INDEPENDENT ONE).
 // domena i strona: strony bez konta (one/tresci/TRESCI.md). strona.tresc to katalog z treścią poza wydaniem, strona.indeksuj wpuszcza wyszukiwarki, a to wolno tylko Becie.
 // dziennikBledow: katalog dziennika błędów (DIAGNOSTYKA.md). Leży obok kopii zapasowych, a nie w nich, więc nie wchodzi do kopii ani do drugiej lokalizacji, a powrót do poprzedniego wydania go nie rusza.
 // akcjeOsoby: port organizatora wydarzeń, który przed usunięciem konta zachowuje jego wkład. Tylko próba, bo trwałego rejestru uczestników jeszcze nie ma (moduly.mjs).
 // Regulamin, politykę i zgody na dane o zdrowiu widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
-export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],domena=null,strona={},dziennikBledow=join(dirname(kopie),'diagnostyka'),commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],wieslaw=false,poTerminieOchrony='wraca',domena=null,strona={},dziennikBledow=join(dirname(kopie),'diagnostyka'),commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   // Literówka w wyłączniku modułu zatrzymuje start, zanim otworzą się bazy.
   dopuszczenia(wylaczone)
+  wymagaj(typeof wieslaw==='boolean',503,'Pole wieslaw to true albo false')
   wymagaj(strona.indeksuj!==true||tryb==='beta',503,'Wyszukiwarki wolno wpuścić tylko do Bety')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
   const laboratorium=tryb==='proba',log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
@@ -85,7 +88,9 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const pewnosc=()=>lustro?potwierdzonyStart(stanLustra(lustro),czytajRejestr(kopie,{klucz}),{rozruch,teraz:zegar()}):{ok:true}
   const p=pewnosc()
   if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj})
-  const g=genesis(pliki.genesis,{zegar})
+  // Świadek decyzji leży obok kopii, poza katalogiem danych, i razem z rejestrem usunięć trafia do drugiej lokalizacji.
+  const g=genesis(pliki.genesis,{zegar,swiadek:swiadekPrzyKopiach(kopie)})
+  if(g.swiadek.przywrocone)log('decyzje-od-swiadka',{ile:g.swiadek.przywrocone})
   const rejestruj=(wlasnie=null)=>zapiszRejestr(kopie,[...g.usuniecia(SYSTEM),...g.cofnieciaDoRejestru(SYSTEM)],{zegar,klucz,wlasnie})
   rejestruj()
   const stan={ostatnia:null,wynik:'brak',nieoczyszczone:0}
@@ -144,8 +149,12 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   // Brak katalogu z treścią nie zatrzymuje One: strony pokazują wtedy treść z wydania, a powód jest w dzienniku.
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
-  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
-    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
+  const uslugi=klub(pliki.klub,{swiadek:g.swiadek,poTerminieOchrony,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
+    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})})
+  const wpisy=uslugi.wrociloWpisow
+  if(wpisy?.blad)log('swiadek-wpisow',{powod:'Świadek treningów i wiadomości nie działa. One pracuje, ale starsza kopia nie odda wpisów z ostatnich godzin.'})
+  else if(wpisy?.dopisano||wpisy?.sporne)log('wpisy-od-swiadka',{ile:wpisy.dopisano,sporne:wpisy.sporne})
+  const http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{wylaczone,wieslaw,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
   // Budowa baz zmienia się tylko przy starcie. Wydanie, którego mapa ich nie zna, odpada już przy próbie na kopii.
   const nieznane=osobowe.nieznane()
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.
@@ -171,7 +180,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   else nadrob()
   const zegarKopii=setInterval(()=>kopia(),coKopia)
   // Polecenia obsługi działają w osobnym procesie. Serwer zauważa ich skutek najpóźniej po minucie, także bez ruchu.
-  const zegarZmian=setInterval(()=>{try{odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message});bledy.zglos(e,{praca:'odświeżenie zmian'})}},60000)
+  const zegarZmian=setInterval(()=>{try{g.dogonSwiadka();odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message});bledy.zglos(e,{praca:'odświeżenie zmian'})}},60000)
   // Gdy nikt się nie loguje, sami pytamy, czy logowanie żyje. Inaczej nadzór nie odróżniłby ciszy od awarii.
   const zegarLogowania=pytaj&&setInterval(()=>void pytaj.zdrowie(),600000)
   const zegarZegarka=straznik&&setInterval(()=>straznik.tura().catch(e=>{log('zegarek',{powod:e.message});bledy.zglos(e,{praca:'zegarek w tle'})}),60000)
@@ -192,7 +201,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const sprawdzDekoder=()=>execFile('python3',['-I','-c','import PIL.Image'],{timeout:20000},e=>{zdjecia=!e})
   sprawdzDekoder()
   const zegarDekodera=setInterval(sprawdzDekoder,coKopia)
-  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,bledy:bledy.stan,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
+  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,swiadek:()=>g.swiadek.zalega()||uslugi.swiadekZalega(),klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,bledy:bledy.stan,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
     ...(lustro?{lustro:()=>stanLustra(lustro),rejestr:()=>({lista:czytajRejestr(kopie,{klucz}),zapisano:zapisanoRejestr(kopie)})}:{})})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)

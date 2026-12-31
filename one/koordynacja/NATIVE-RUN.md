@@ -220,3 +220,11 @@ Wersja 0.3-lab, numer 3. Baza 3 zostaje zamrożona do porównania i czeka na pr�
 | Mapy i Wiesław | Polecenie mostu `przebieg`, tabela nazw zdarzeń | Samych modułów. Czekają na odbiór |
 
 Wyniki zamrożonego numeru są w `PRZYDZIALY.md` na gałęzi integracyjnej.
+
+## Zgodność z One 1.4.7 (1 stycznia 2027)
+
+Gałąź zawiera cały kandydat One 1.4.7. Nic ze starszej kopii nie zostało: `git diff` względem niego pokazuje w `one/` tylko trzy dokumenty koordynacji. Cztery pliki, które na tablicy Wicedyrektora miały „NIE”, są teraz z 1.4.7.
+
+Paczka wie, z którego One powstała. Pełny numer i skróty dziesięciu plików mostu leżą w `native-run/zgodnosc/one.json`, budowa je sprawdza i wpisuje numer do opisu obok APK. Podmieniony plik mostu zatrzymuje budowę. Sprawdzenie: `node native-run/zgodnosc/one.mjs`.
+
+Jeden bieg z telefonu, zegarka i pliku FIT: próba w `one/jeden-bieg.test.mjs`. Zostaje jeden wpis, One pyta o pomiar, a prawdziwy drugi bieg tego dnia zapisuje się osobno. Fizycznego GPS to nie potwierdza.

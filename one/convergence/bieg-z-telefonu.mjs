@@ -156,7 +156,7 @@ export const biegZTelefonu=({zegar=Date.now}={})=>({db,importy,p,poZapisie=()=>{
     switch(q.typ){
       case 'stan':return {wlaczone:true,ujawnienie:UJAWNIENIE,dziennik:p.wykonaj(sesja,'porownaj',{}).wersja,
         telefony:sql.telefony.all(k.konto,k.org).map(({id,nazwa,od,ostatnio})=>({id,nazwa,od,ostatnio})),
-        czekaja:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='czeka').slice(0,20).map(w=>({...pokaz(w),kolizje:JSON.parse(w.kolizje)})),
+        czekaja:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='czeka').slice(0,20).map(w=>({...pokaz(w),kolizje:JSON.parse(w.kolizje),podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(JSON.parse(w.dane)),dostawca:'telefon',zrodlo:'gps'},JSON.parse(w.kolizje))})),
         ostatnie:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='zapisany').slice(0,10).map(pokaz)}
       case 'kod':{
         wymagaj(q.ujawnienie===UJAWNIENIE.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
@@ -176,14 +176,14 @@ export const biegZTelefonu=({zegar=Date.now}={})=>({db,importy,p,poZapisie=()=>{
       }
       case 'rozstrzygnij':{
         const w=sql.bieg.get(k.org,k.konto,String(q.sesja))
-        wymagaj(w?.stan==='czeka'&&['osobny','duplikat'].includes(q.wybor)&&p.wykonaj(sesja,'porownaj',{}).wersja===q.dziennik,409)
+        wymagaj(w?.stan==='czeka'&&['osobny','duplikat','nowy'].includes(q.wybor)&&p.wykonaj(sesja,'porownaj',{}).wersja===q.dziennik,409)
         const t=JSON.parse(w.dane)
         if(q.wybor==='duplikat')notuj(k,t,'duplikat',JSON.parse(w.kolizje))
         else{
-          importy.telefon(p,sesja,doBramki(t),{osobny:true,zanotuj:()=>notuj(k,t,'zapisany')})
+          importy.telefon(p,sesja,doBramki(t),q.wybor==='nowy'?{zamiast:true,zanotuj:()=>notuj(k,t,'duplikat',JSON.parse(w.kolizje))}:{osobny:true,zanotuj:()=>notuj(k,t,'zapisany')})
           poZapisie(p.kontekst(sesja))
         }
-        return {stan:q.wybor==='duplikat'?'duplikat':'zapisany'}
+        return {stan:q.wybor==='osobny'?'zapisany':'duplikat'}
       }
     }
   }

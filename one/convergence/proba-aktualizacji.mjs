@@ -206,6 +206,14 @@ async function odczyt(){
     delete z.zakresy.regeneracja
     delete z.zakresy.bol
   }
+  // Pięć odznak włączonych 31.12.2026 należy się także za dawne zdarzenia (tu: zaproszenie do kręgu). Każda daje jedno powiadomienie i nie rusza żadnej wcześniejszej.
+  for(const [id,o] of Object.entries(po.osoby)){
+    const nowe=(o.spelnione??[]).filter(b=>!(przed.osoby[id].spelnione??[]).includes(b)),dawne=new Set(przed.osoby[id].skrzynka.map(z=>z[0]))
+    assert.deepEqual(nowe.filter(b=>!['pierwszy_start','stary_druh','pliszka','coach_whisperer','spam_friend'].includes(b)),[],id)
+    assert.deepEqual(o.skrzynka.filter(z=>!dawne.has(z[0])).map(z=>z.slice(1)),nowe.map(()=>['Zdobyta odznaka',true]),id)
+    if(!nowe.length)continue
+    o.spelnione=o.spelnione.filter(b=>!nowe.includes(b));o.odznaki=o.odznaki.filter(b=>!nowe.includes(b.split(' ')[0]));o.skrzynka=o.skrzynka.filter(z=>dawne.has(z[0]))
+  }
   assert.deepEqual(po,{...przed,osoby:{...przed.osoby,ania:ania0,iga}})
   assert.deepEqual(JSON.parse(JSON.stringify(s.g.stan())),genesis)
   assert.ok(s.g.sprawdz().ok)

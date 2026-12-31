@@ -1,3 +1,4 @@
+import {WSTRZYMANE} from './fakty-odznak.mjs'
 import {sezon} from './sezony.mjs'
 import {wybor} from './ciaglosc.mjs'
 import {publikacje} from './publikacje.mjs'
@@ -47,13 +48,24 @@ export function zdarzenia(org,stan,medale,cele,wyzwania){
   for(const w of wyzwania)if(w.procent>=100)dodaj('Ukończone wyzwanie',[w.okres,w.id,w.start])
   return lista
 }
+// Pierwsze przeliczenie z całej historii nie zasypuje skrzynki: odzyskane odznaki są ciche, a zamiast nich stoi jedno podsumowanie z listą.
+export function zPodsumowaniem(org,kto,sport,medale,odzyskane){
+  const wazne=new Map(medale.filter(b=>b.stan==='ważna').map(b=>[b.id,b])),l=odzyskane.filter(o=>wazne.has(o.id))
+  if(!l.length)return sport
+  const pusty={kto,osoby:[],relacje:[],wpisy:[],pojedynki:[]},ciche=new Set(zdarzenia(org,pusty,l.map(o=>wazne.get(o.id)),[],[]).map(z=>z.nr))
+  return [...sport.map(z=>ciche.has(z.nr)?{...z,cicha:true}:z),...Object.entries(Object.groupBy(l,o=>o.nr)).map(([partia,lista])=>({
+    nr:createHash('sha256').update(JSON.stringify([org,kto,'Odzyskane osiągnięcia',+partia])).digest('hex'),typ:'Odzyskane osiągnięcia',
+    odznaki:lista.map(o=>({id:o.id,nazwa:definicje.find(d=>d.id===o.id)?.name??o.id,dzien:kluczDaty(new Date(o.czas))}))}))]
+}
 // Nigdy nie mieszaj decyzji dotyczącej importu z medalem za mobilność.
+// Zdobyta odznaka zostaje w gablocie także po korekcie treningu (Dyrektor, 31.12.2026). Ocena z dziennika jest obok, w polu one, a odebrać odznakę
+// może tylko osobne rozstrzygnięcie organizatora (heritage_decyzje).
 export function uzgodnij(lista,zmiany){
   const ostatnie=new Map(zmiany.filter(z=>z.zrodlo==='import').map(z=>[z.id,z]))
   return lista.map(b=>{
     const z=ostatnie.get(b.id)
     if(!z||b.decyzje.length)return b
-    return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}
+    return {...b,one:z}
   })
 }
 // Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage.
@@ -90,7 +102,8 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     const zapisane=new Set(JSON.parse(komunikaty.lista).filter(x=>x.typ==='Zdobyta odznaka').map(x=>x.nr))
     const lista=historia(db,{org,konto}).odczyt().lista.filter(b=>b.stan==='ważna')
     const widoczne=zdarzenia(org,{kto:konto,osoby:[],relacje:[],wpisy:[],pojedynki:[]},lista,[],[])
-    return lista.filter((b,i)=>zapisane.has(widoczne[i].nr)&&definicje.some(o=>o.id===b.id&&!o.hidden))
+    // Odznaki z samopoczucia i komentarzy widzi tylko osoba, także gdy udostępnia kolekcję.
+    return lista.filter((b,i)=>zapisane.has(widoczne[i].nr)&&!WSTRZYMANE.includes(b.id)&&definicje.some(o=>o.id===b.id&&!o.hidden))
       .reverse().slice(0,3).map(b=>b.id)
   }
   async function wykonaj(s,q){
@@ -177,26 +190,30 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         wyslane:stan.pojedynki.filter(d=>d.od===m.konto).length,
         wygrane:stan.pojedynki.filter(d=>d.stan==='koniec'&&d.wygrana===(m.konto===d.od?'autor':'adresat')).length,
         znajomi:stan.osoby.filter(o=>o.znajomy).length,
-        obserwowani:stan.osoby.filter(o=>o.obserwuje).length})
+        obserwowani:stan.osoby.filter(o=>o.obserwuje).length,
+        zaakceptowane:stan.relacje.filter(r=>r.typ==='znajomi'&&r.do===m.konto).length,
+        dawne:stan.relacje.filter(r=>r.typ==='znajomi'&&r.kiedy<t-365*86400000).length,
+        ...porty.fakty?.(s.id)},porty.rowery?.(s.id))
       m.sprawdzAktualnosc()
       const biegi=aktywnosci(m.zmiany,t)
       // Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage. Cel zmieniony później nie ocenia dawnego tygodnia.
       const celDawny=biegi.length&&p.celeTygodni?celW(p.celeTygodni(s.id),poniedzialek(kluczDaty(new Date(biegi.at(-1).utc)))):m.cel
       const medale=uzgodnij(wynik.lista,decyzje)
       const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
-      const sport=zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania)
+      const odzyskane=h.odzyskane()
+      const sport=zPodsumowaniem(m.org,stan.kto,zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania),medale,odzyskane)
       db.prepare('INSERT OR REPLACE INTO heritage_sygnaly VALUES(?,?,?)').run(m.org,m.konto,JSON.stringify(sport))
       return {sezon:sezon(biegi,t,cele[0].start),celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:celDawny,metry:tydzienImportu(biegi).map(b=>b.metry)}),
         historia:medale.map(b=>({...b,ocena:polityka(b,{
           spelniona:wynik.spelnione.includes(b.id),
           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,
-        katalog:definicje.filter(b=>!b.hidden||wynik.lista.some(x=>x.id===b.id)),
+        katalog:definicje.filter(b=>!b.hidden&&!b.bez_reguly||wynik.lista.some(x=>x.id===b.id)),
         cele,post,biegi:biegi.map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
     }
     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))
     const args=[m.org,m.konto]
     const sport=db.prepare('SELECT lista FROM heritage_sygnaly WHERE org=? AND konto=?').get(...args)
-    const lista=zdarzenia(m.org,grupa.czytaj(podmiot,'skrzynka'),[],[],[]).concat(JSON.parse(sport?.lista??'[]'))
+    const lista=zdarzenia(m.org,grupa.czytaj(podmiot,'skrzynka'),[],[],[]).concat(JSON.parse(sport?.lista??'[]').filter(z=>!z.cicha))
     m.sprawdzAktualnosc()
     if(q.typ==='przeczytano')wymagaj(typeof q.nr==='string'&&lista.some(w=>w.nr===q.nr))
     return wlasciciel.skrzynka(k,lista,q.nr,sprawdz)

@@ -9,6 +9,7 @@ import {klub} from './klub.mjs'
 import {czytajFit,kroki,probnyHash,proponuj} from './lapy.mjs'
 import {platforma} from './platforma.mjs'
 import {probaFit} from './syntetyczny-fit.mjs'
+import {opisPodobnych} from './widok-fit.mjs'
 
 // Drugi trening dnia w dzienniku One. Podobny wpis to pytanie, a nie odmowa: odpowiedź „osobny” zapisuje trening i zostaje przy nim na zawsze.
 const H=3600000,DZIEN=Date.parse('2026-03-03T00:00:00Z'),TAK={osobny:true}
@@ -43,6 +44,17 @@ test('dwa równe treningi z urządzeń, rano i wieczorem, wchodzą bez pytania z
   assert.equal(x.metry().length,3)
 })
 
+test('ten sam bieg z zegarem przestawionym o godzinę: każde źródło pyta, odpowiedź zostaje, a do niej nic się nie liczy dwa razy',t=>{
+  const x=proba(t),zegar=(dostawca,wpis,n)=>e=>{assert.deepEqual([e.kod,e.kolizje],[409,[{dostawca,wpis,dzien:'2026-03-03',metry:10000,zegar:n}]]);return true}
+  x.telefon('rano',6,10000,3300)
+  assert.throws(()=>x.gpx(7,10040,3305),zegar('telefon','rano',1));assert.throws(()=>x.gpx(8,10040,3305),zegar('telefon','rano',2))
+  const k=x.zegarek('i1',5,10030,3310);assert.deepEqual([k.stan,k.kolizje],['kolizja',[{dostawca:'telefon',wpis:'rano',dzien:'2026-03-03',metry:10000,zegar:1}]]);assert.deepEqual(x.metry(),[10000])
+  // Dwa takie same biegi godzina po godzinie: osoba mówi, że to osobny trening, i nikt nie pyta drugi raz.
+  const {id}=x.gpx(7,10040,3305,TAK);assert.deepEqual(x.metry(),[10000,10040]);assert.equal(x.gpx(7,10040,3305).powtorzenie,true);assert.equal(x.k.importy.odczyt('bm','b2').findLast(w=>w.id===id).decyzja.wybor,'osobny')
+  assert.equal(x.zegarek('i2',11,10000,3600).stan,'zapisana','inny czas, bez pytania')
+  x.telefon('drugi',12.5,8000,2700);x.telefon('trzeci',13.5,8000,2700);assert.equal(x.metry().filter(m=>m===8000).length,2,'jeden telefon: dwa zapisy to dwa biegi')
+  assert.equal(opisPodobnych([{dostawca:'telefon',wpis:'rano',dzien:'2026-03-03',metry:10000,zegar:1}]).split(' · ').at(-1),'start różni się o około 1 godz., dystans i czas są zbliżone');assert.ok(!opisPodobnych([{dostawca:'telefon',wpis:'rano',dzien:'2026-03-03',metry:10000}]).includes('godz.'))
+})
 test('trening obok wpisu znanego tylko z daty: odmowa mówi, o co chodzi, a osobny zapis pamięta decyzję',t=>{
   const x=proba(t)
   x.zReki('reka',10000,3310)

@@ -6,6 +6,7 @@ import {WEKTORY} from '../kontrakt/wektory.mjs'
 import {sprawdzZdarzenie} from '../kontrakt/zdarzenia.mjs'
 import {biegacz,chaos,porownaj} from './porownaj.mjs'
 import {pelne,wV1} from './kotlin.mjs'
+import {PLIKI,skroty,sprawdz} from './one.mjs'
 test('stałe w Kotlinie: te same nazwy i wartości co we wzorcu, ani jednej więcej',()=>{
   const k=readFileSync(new URL('../android/silnik/src/main/kotlin/run/biegamy/bieg/silnik/Progi.kt',import.meta.url),'utf8')
   const jest=Object.fromEntries([...k.matchAll(/^\s+(?:const )?val (\w+) = (?:intArrayOf\(([^)]*)\)|([\d.]+))$/gm)].map(m=>[m[1],m[2]?m[2].split(',').map(Number):+m[3]]))
@@ -28,4 +29,10 @@ test('wylosowane dzienniki są poprawnymi dziennikami v1 i zawierają to, co maj
   }
   assert.ok(['start','polozenie','takt','pauza','wznow','okrazenie','przerwa','zakoncz','wycofaj'].every(k=>typy[k]>10),JSON.stringify(typy))
   assert.ok(postojow>100&&luk>100)
+})
+test('paczka wie, z którego One powstała, i odmawia, gdy choć jeden plik mostu jest z innego wydania',()=>{
+  const w=sprawdz(),jest=skroty();assert.match(w.sha,/^[0-9a-f]{40}$/)
+  const zapis={...w,pliki:jest};assert.deepEqual(sprawdz(zapis,jest),w)
+  for(const p of PLIKI)assert.throws(()=>sprawdz(zapis,{...jest,[p]:'0'.repeat(64)}),new RegExp(p.replaceAll('.','\\.')))
+  assert.throws(()=>sprawdz({...zapis,sha:'b710dbcf'},jest),/pełnego numeru/)
 })

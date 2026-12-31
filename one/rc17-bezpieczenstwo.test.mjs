@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
-import {straz,powodyDla,WAGA,POZIOMY} from './czeslaw/straz.mjs'
+import {straz,powodyDla,WAGA,POZIOMY} from './ochrona/straz.mjs'
 import {ODPOWIEDZI,wyjasnienie} from './czeslaw/bezpieczenstwo.mjs'
 const INSTRUKCJA=/\d(?:,\d+)? km|\d ?[x×] ?\d|\d:\d\d ?\/km/
 const pokoj=async t=>{
@@ -102,9 +102,9 @@ test('powrót do 1.4.4 widzi najcięższą sprawę, a alarm zapisany przez 1.4.4
 
 test('warstwa bezpieczeństwa nie zna modelu językowego ani pamięci rozmów, a po alarmie zdanie nie idzie do modelu',()=>{
   const tresc=n=>readFileSync(new URL('./czeslaw/'+n,import.meta.url),'utf8')
-  assert.doesNotMatch(tresc('straz.mjs'),/^import/m,'strażnik niczego nie importuje')
+  assert.doesNotMatch(tresc('../ochrona/straz.mjs'),/^import/m,'strażnik niczego nie importuje')
   assert.doesNotMatch(tresc('opisy.mjs'),/^import/m,'opisy objawów to same reguły')
-  for(const n of ['alarmy.mjs','bezpieczenstwo.mjs'])for(const [,skad] of tresc(n).matchAll(/from '([^']+)'/g))assert.ok(['./lokalne.mjs','./straz.mjs','./opisy.mjs'].includes(skad),n+' → '+skad)
+  for(const n of ['alarmy.mjs','bezpieczenstwo.mjs','zagrozenia.mjs','rozpoznanie.mjs'])for(const [,skad] of tresc(n).matchAll(/from '([^']+)'/g))assert.ok(['./lokalne.mjs','../ochrona/straz.mjs','../ochrona/wyjasnienie.mjs','./opisy.mjs','./zagrozenia.mjs','./rozpoznanie.mjs'].includes(skad),n+' → '+skad)
   assert.match(tresc('silnik.mjs'),/const wolnoZgadywac=[^\n]*&&czuwa\.stan\(k\.konto\)\?\.tryb!=='blokada'\n/)
   for(const p of WAGA){
     assert.ok(POZIOMY[p]&&powodyDla(p).length&&powodyDla(p).every(x=>ODPOWIEDZI[p][x]?.length>20),p)

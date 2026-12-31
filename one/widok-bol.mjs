@@ -47,7 +47,7 @@ export async function widokBolu(cel,{root,el,przycisk,lista,api}){
       try{await api('zapiszBol',{id,wersja:w?.wersja??0,dzien:od.value,miejsce:miejsca.value,strona:strona.value,nasilenie:nasilenie.value,wplyw:wplyw.value,opis:opis.value.trim(),stan:st.value,koniec:st.value==='trwa'?null:koniec.value,dlaTrenera:!!pokaz?.checked})}
       catch(e){if(e.message!=='409')throw e;await odswiez();return 'Zgłoszenie albo zgoda trenera zmieniły się w innym oknie. Sprawdź i spróbuj ponownie.'}
       await odswiez()
-      return pokaz?.checked?'Zapisano. Trener zobaczy zgłoszenie w swoim One. Nie wysyłamy wiadomości poza One.':'Zapisano. Zgłoszenie widzisz tylko Ty.'
+      return pokaz?.checked?'Zapisano. Trener zobaczy zgłoszenie w swoim One. Nie wysyłamy wiadomości poza One. Treningi wstrzymasz w „Pomoc i bezpieczeństwo”.':'Zapisano. Zgłoszenie widzisz tylko Ty. Treningi wstrzymasz w „Pomoc i bezpieczeństwo”.'
     },'glowny')
   }
   async function odswiez(){

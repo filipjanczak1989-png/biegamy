@@ -56,7 +56,7 @@ function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
       const c=el(p,'blockquote',x.opis,'sig-cytat')
       el(c,'cite',x.autor==='trener'?'Od trenera':'Twoja notatka')
     }
-    if(x.wykonanie)el(p,'p','Zrobione · '+(x.wykonanie.id?wynik(x.wykonanie):'mobilność z Wiesławem'),'sig-zrobione')
+    if(x.wykonanie)el(p,'p','Zrobione · '+(x.wykonanie.id?wynik(x.wykonanie):'potwierdzone ćwiczenia mobilności'),'sig-zrobione')
     else if(x.stan==='niewykonany')el(p,'p','Oznaczony jako niewykonany.')
   }
   if(!j.length){
@@ -255,7 +255,7 @@ export function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,
   el(t,'strong',metry.toLocaleString('pl-PL')+' m wirtualnie')
   el(t,'p',(odcinki>1?ile(odcinki,'odcinek','odcinki','odcinków')+' · ':'')+punkty.toLocaleString('pl-PL')+' pkt · '+(zrodlo==='gra'?'sterowanie z klawiatury':'ruch z symulatora napędu'))
   if(wykonanie)el(t,'p',wykonanie)
-  el(t,'p','Wiesław: ta trasa zostaje w historii World. Dziennik, cel tygodnia i rekordy liczą tylko prawdziwe biegi.')
+  el(t,'p','Ta trasa zostaje w historii World. Dziennik, cel tygodnia i rekordy liczą tylko prawdziwe biegi.')
   const r=el(t,'div','','wiersz')
   przycisk(r,'Wpisz prawdziwy trening',()=>otworz('Dziennik treningów'))
   const jezioro=wejscieDoWorld(doWorld)

@@ -72,6 +72,12 @@ test('Beta • jawny wybór kolekcji, prywatność, blokada, brak zgody domyśln
   const jawne=(await widok()).odznaki
   assert.ok(jawne.length>0&&jawne.length<=3)
   for(const id of jawne)assert.ok(sport.katalog.some(o=>o.id===id&&!o.hidden))
+  // Odznaka z samopoczucia, zdobyta wcześniej, zostaje w gablocie osoby, ale nie trafia do kolekcji widocznej dla innych.
+  const k=p.kontekst(a.id);db.prepare("DELETE FROM heritage_medale WHERE org=? AND konto=?").run(k.org,k.konto);for(const [i,id] of ['kiepski_dzien','7_usmiechow','pierwszy_koment'].entries())db.prepare('INSERT INTO heritage_medale VALUES(?,?,?,?,?)').run(k.org,k.konto,id,2,Date.now()+i)
+  assert.ok((await h(a,{typ:'sport'})).historia.some(x=>x.id==='kiepski_dzien'))
+  const inni=(await widok()).odznaki;assert.ok(inni.length>0);assert.ok(inni.every(id=>!['kiepski_dzien','7_usmiechow','wieczny_optymista','pierwszy_koment'].includes(id)),inni.join())
+  // Odznaki bez reguły nikt nie zdobędzie, więc katalog ich nie obiecuje. Zostają tylko u tego, kto już je ma.
+  const maja=new Set(sport.historia.map(h=>h.id));assert.ok(sport.katalog.every(b=>!b.bez_reguly||maja.has(b.id)))
   p.wykonaj(a.id,'rozstrzygnij',{wersja:2,decyzja:'cofnij'})
   await assert.rejects(h(a,{typ:'sport'}),{kod:409})
   await profil(a,'prywatny','nie')

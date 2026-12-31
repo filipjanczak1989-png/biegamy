@@ -2,6 +2,7 @@ import {naEkran} from './polski.mjs'
 import {obraz as medalOne} from './miasto/medal.mjs'
 import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
 import {edytujFit,samodzielnyGpx} from './widok-fit.mjs'
+import {roznicaZegara} from './wybor-pomiaru.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {panelOkresu,miesiacPlanu} from './okres.mjs'
@@ -114,6 +115,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const m=await import('./widok-bol.mjs'),n={root,el,przycisk,lista,api}
     return typ==='Zgłoszenia bólu'?m.widokZgloszen(n,idz):m.widokBolu(cel,n)
   }
+  if(typ==='Pomoc i bezpieczeństwo')return (await import('./widok-pomocy.mjs')).widokPomocy({root,el,przycisk,api},idz)
   if(['Dziennik żywieniowy','Dieta zawodnika'].includes(typ)){
     const m=await import('./widok-zywienia.mjs'),n={root,el,przycisk,lista,api}
     return cel?m.widokDiety(cel,n):m.widokZywienia(n)
@@ -124,7 +126,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(['Sprzęt','Sprzęt zawodnika'].includes(typ))return (await import('./widok-teczki.mjs')).widokSprzetu(cel,{root,el,przycisk,lista,api})
   if(['Siła','Siła zawodnika'].includes(typ))return (await import('./widok-silowni.mjs')).widokSilowni(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){
-    const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
+    const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true}),prowadzi=!zamkniety('Wiesław prowadzi ćwiczenia')
     // Karnet studia i dawne wejścia z recepcji to dwie różne rzeczy. Zero wejść przy czynnym karnecie wyglądało jak brak wstępu.
     const karnet=terminy.some(t=>t.karnet)
     if(wejscia||!karnet)el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
@@ -209,7 +211,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       el(sekcja,'p','Obecność potwierdzona · '+(w.karnet?'karnet studia':'wykorzystano 1 wejście'))
       if(w.stanowisko){
         el(sekcja,'b','Stanowisko · '+w.stanowisko)
-        if(w.koniec===null)el(sekcja,'p','Ćwicz z Wiesławem poza maszyną, w wolnej przestrzeni.')
+        if(w.koniec===null)el(sekcja,'p',(prowadzi?'Ćwicz z Wiesławem':'Ćwicz')+' poza maszyną, w wolnej przestrzeni.')
       }
       if(w.start===null)el(sekcja,'strong','Sesja jeszcze się nie rozpoczęła.')
       else{
@@ -220,18 +222,21 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const razem=trening.cel*trening.etapy.length
         if(razem)el(sekcja,'p','Potwierdzenia ręczne · '+trening.ile+' z '+razem)
         if(w.koniec===null&&trening.ile<razem){
-          el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':'Cześć! Tu Wiesław. Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
-          if(zamkniety('Wiesław prowadzi ćwiczenia'))el(sekcja,'p',ZAMKNIETY,'uwaga')
-          else przycisk(sekcja,trening.ile?'Wznów trening wizyty':'Ćwicz z Wiesławem',async()=>{
+          el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':(prowadzi?'Cześć! Tu Wiesław. ':'')+'Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
+          if(zamkniety('Ćwiczenia mobilności'))el(sekcja,'p',ZAMKNIETY,'uwaga')
+          else przycisk(sekcja,trening.ile?'Wznów trening wizyty':prowadzi?'Ćwicz z Wiesławem':'Zacznij ćwiczenia',async()=>{
             const {ruchy}=await import('/silnik/czeslaw-next/body/biblioteka.mjs')
             const {nazwa}=await import('/silnik/czeslaw-next/body/sesja.mjs')
-            const {lektor}=await import('./glos.mjs')
+            const {lektor}=prowadzi?await import('./glos.mjs'):{}
             const poczatek=await api('treningWizyty',q)
             if(sygnal?.aborted)return
             const kontrola=new AbortController()
             sygnal?.addEventListener('abort',()=>kontrola.abort(),{once:true})
             root.replaceChildren()
             const ruch=el(root,'div')
+            // Bez Wiesława zostają same ćwiczenia: opis, licznik i potwierdzenia. Postaci i głosu nie ma.
+            let powiedz=()=>{},cisza=()=>{}
+            if(prowadzi){
             const przewodnik=el(root,'section','','przewodnik')
             const obraz=el(przewodnik,'iframe')
             obraz.title='Wiesław prowadzi trening'
@@ -245,20 +250,22 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
             const opcje=el(przewodnik,'div','','wiersz')
             const lektorWizyty=lektor({api,el,lista,rodzic:opcje,sygnal:kontrola.signal,pokaz,
               zatrzymano(){
-                prowadzi=false
+                mowi=false
                 wlacz.textContent='Włącz prowadzenie'
               }
             })
-            let prowadzi=false
-            function powiedz(tekst,gest='mowi'){
-              if(prowadzi)lektorWizyty.mow({tekst,gest,klasa:'trener',publiczny:true})
+            let mowi=false
+            powiedz=(tekst,gest='mowi')=>{
+              if(mowi)lektorWizyty.mow({tekst,gest,klasa:'trener',publiczny:true})
             }
             const wlacz=el(opcje,'button','Włącz prowadzenie')
             wlacz.onclick=()=>{
-              prowadzi=!prowadzi
-              wlacz.textContent=prowadzi?'Wyłącz prowadzenie':'Włącz prowadzenie'
-              if(prowadzi)powiedz('Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.','witaj')
+              mowi=!mowi
+              wlacz.textContent=mowi?'Wyłącz prowadzenie':'Włącz prowadzenie'
+              if(mowi)powiedz('Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.','witaj')
               else lektorWizyty.stop()
+            }
+            cisza=()=>lektorWizyty.stop()
             }
             function wroc(){
               kontrola.abort()
@@ -268,12 +275,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               if(kontrola.signal.aborted)return
               ruch.replaceChildren()
               const panel=el(ruch,'section','','prowadzenie')
-              el(panel,'small','Wiesław · '+w.nazwa+' · bez kamery')
+              el(panel,'small',(prowadzi?'Wiesław · ':'')+w.nazwa+' · bez kamery')
               if(stan.koniec!==null||stan.ile===razem){
                 el(panel,'h1',stan.ile===razem?'Obie serie za nami!':'Recepcja zamknęła wizytę.')
                 el(panel,'p','Zapisano '+stan.ile+' z '+razem+' potwierdzeń w historii wizyty.')
                 if(stan.ile===razem)powiedz('Obie serie za nami! Dobra robota.','brawo')
-                else lektorWizyty.stop()
+                else cisza()
                 przycisk(panel,'Wróć do wizyt',wroc)
                 return
               }
@@ -457,8 +464,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               }
               if(info.kolizje.length){
                 for(const w of info.kolizje){
-                  el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+km(w.metry)+' · '+w.wpis)
+                  el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+km(w.metry)+' · '+w.wpis+roznicaZegara(w))
                   if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat',w))
+                  if(info.podpowiedz)przycisk(pole,'To ten sam bieg · weź '+km(x.metry)+' z pliku'+(info.podpowiedz.co==='nowy'?' (podpowiadamy)':''),()=>zapisz('nowy',w))
                 }
                 przycisk(pole,'Potwierdzam osobny bieg FIT',()=>zapisz('osobny'))
               }else przycisk(pole,info.stan==='korekta'?'Zatwierdź korektę FIT':'Potwierdzam dodanie FIT do dziennika',()=>zapisz(),'glowny')
@@ -1304,7 +1312,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       kolumna.querySelectorAll('.dni-planu li span')[i].textContent=[...biegowy[i].some(w=>w.typ===t)?[]:[t],...biegowy[i].map(opisBiegu)].join(' + ')
     }
     if(d.plan==='Mobilność'&&!wolny(indeks)){
-      const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Wiesławem':'Ćwicz z Wiesławem'
+      const przyc=serie[indeks]===16?'Zobacz podsumowanie':(serie[indeks]?'Wznów':'Ćwicz')+(zamkniety('Wiesław prowadzi ćwiczenia')?serie[indeks]?' ćwiczenia':' mobilność':' z Wiesławem')
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }
     przycisk(akcje,'Kalendarz',()=>beta?idz('Kalendarz'):uruchom('Kalendarz',d))

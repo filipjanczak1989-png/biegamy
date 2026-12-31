@@ -566,7 +566,7 @@ test('historia przechodzi co do metra taka, jaka była, a o powtórzenia pyta. P
   assert.deepEqual([wynik.zostalo,(await osoba(k,'ala',async({dziennik})=>dziennik().historia.filter(w=>!w.wersje.at(-1).aktywny).length))],[1,4])
   assert.deepEqual((await biegi(k,D-5*DOBA,3)).slice(0,3),[10020,11020,12020],'zostały zapisy z zegarka')
   const drugi=await dogrywka(k)
-  assert.deepEqual([drugi.dziennik.zapisane,drugi.uwagi.pytania],[0,{osob:1,pytan:1}])
+  assert.deepEqual([drugi.dziennik.zapisane,drugi.uwagi.pytania],[0,{osob:2,pytan:2}],'jedno pytanie Ali i jedno trenera, o zegar przestawiony o godzinę')
   zgodne(k)
   // Pomyłkę osoba cofa sama, w dzienniku.
   await osoba(k,'ala',async({o,id,dziennik})=>{const w=dziennik().historia.find(x=>!x.wersje.at(-1).aktywny);await o.uslugi.koryguj(o.p,id,{id:w.id,dostawca:w.dostawca,operacja:'przywroc',wersja:dziennik().wersja})})

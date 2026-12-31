@@ -31,7 +31,8 @@ const bajty=katalog=>Buffer.concat(readdirSync(katalog,{recursive:true,withFileT
 // Bazę zawsze zamykamy: na Windows otwartej nie da się usunąć.
 const sql=(plik,q)=>{const db=new DatabaseSync(plik);try{db.exec(q)}finally{db.close()}}
 async function swiat(t){
-  const s=srodowisko(t,{docelowy:true}),x={s,z:{},g:await s.start(),kopie:mkdtempSync(join(tmpdir(),'duchy-'))}
+  // Świadek tam, gdzie trzyma go serwer: przy kopiach (hosting/kopie.mjs).
+  const kopie=mkdtempSync(join(tmpdir(),'duchy-')),s=srodowisko(t,{docelowy:true,swiadekProby:join(kopie,'ochrona')}),x={s,z:{},g:await s.start(),kopie}
   t.after(()=>rmSync(x.kopie,{recursive:true,force:true}))
   x.pliki={genesis:join(s.katalog,'genesis.sqlite'),...s.pliki}
   for(const id in K)x.z[id]=await s.zarejestruj(K[id],id==='a'?'Osoba Usuwana':'Osoba '+id,'sub-'+id)
@@ -249,7 +250,7 @@ test('awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostaw
   renameSync(join(cel,'heritage.sqlite'),join(cel,'kwarantanna','heritage.sqlite'))
   writeFileSync(join(cel,'kwarantanna','opis.json'),JSON.stringify({powod:'odtwarzanie w toku',etap:'przenoszenie'}))
   assert.equal(przedStartem({katalog:cel,kopie}),0)
-  assert.deepEqual([wKwarantannie(cel),readdirSync(cel).length,slad(bajty(cel))],[null,5,[]])
+  assert.deepEqual([wKwarantannie(cel),readdirSync(cel).length,slad(bajty(cel))],[null,6,[]])
   // Drugie odtwarzanie w to samo miejsce odpada i nie rusza pracy pierwszego, bez względu na to, jak daleko ono zaszło.
   const wspolny=join(kopie,'wspolny'),dowod=glowa(czytajRejestr(kopie)),drugie=()=>assert.throws(()=>odtworz({kopia:k.katalog,cel:wspolny,dowod}),e=>e.kod===409&&/już bazy/.test(e.message))
   mkdirSync(join(wspolny,'kwarantanna'),{recursive:true})
@@ -259,7 +260,7 @@ test('awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostaw
   rmSync(wspolny,{recursive:true})
   odtworz({kopia:k.katalog,cel:wspolny,dowod})
   drugie()
-  assert.deepEqual([readdirSync(wspolny).length,wKwarantannie(wspolny)],[5,null])
+  assert.deepEqual([readdirSync(wspolny).length,wKwarantannie(wspolny)],[7,null])
   // Uszkodzona kopia i błąd w trakcie ponawiania: katalog docelowy zostaje pusty.
   const zla=join(kopie,'zla')
   cpSync(k.katalog,zla,{recursive:true})

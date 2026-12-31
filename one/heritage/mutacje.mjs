@@ -5,6 +5,8 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {samWzorce} from '../wzorce-usterek.mjs'
 const mutacje=[
+  ['most','beta',"&&!WSTRZYMANE.includes(b.id)",''],
+  ['most','beta',"!b.hidden&&!b.bez_reguly","!b.hidden"],
   ['one','fable','poprzednie.every(w=>znane.has(w.para))','true'],
   ['spolecznosc','fable',".filter(d=>d.stan==='oczekuje').length<oczekujace",".filter(d=>d.stan==='oczekuje').length<=oczekujace"],
   ['spolecznosc','fable','===dzien).length<dziennie','===dzien).length<=dziennie'],

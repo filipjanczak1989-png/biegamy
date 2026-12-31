@@ -6,6 +6,7 @@ import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 import {DYSTANS,REZERWACJA,odcinekZ} from './watek.mjs'
 import {dystansSlowem,przeliczenie} from '../sport-science/jednostki.mjs'
+import {zrodloLiczby} from '../sport-science/zrodlo-liczby.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'}),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c),biegow=n=>ile(n,'bieg','biegi','biegów')
@@ -87,6 +88,12 @@ async function bieg(t,daj){
   return {l,dzien,w}
 }
 const dnia=w=>' ('+w.dzien+')'
+// 1b. „Ile dokładnie metrów miał ostatni bieg?”. Człowiek pyta o metry, więc nie dostaje zaokrąglonych kilometrów (J17-05).
+async function wMetrach(t,daj){
+  if(!/\bco do metra\b|\bw metrach\b|\bile\b[^?]{0,20}\bmetr(?:ow|y)\b|\bdokladn\w*[^?]{0,20}\bmetr/.test(t)||zrodloLiczby(t).zrodlo!=='dziennik'||/\b(?:tydzien|tygodni\w*|miesia\w*|rok\w*|lat\w*|przewyzsz\w*|wznios\w*|w gore|plan\w*|jutr\w*)\b/.test(t))return null
+  const {w}=await bieg(t,daj)
+  return w?.metry?lok(Math.round(w.metry).toLocaleString('pl-PL',{useGrouping:'always'})+' m'+dnia(w)+'.'):null
+}
 // 2. Ten sam bieg w innych jednostkach.
 async function jednostki(t,daj){
   const kmgodz=/km\/h|\bkilometr\w* na godzine/.test(t),sekKm=/\bsekund\w* na (km|kilometr)/.test(t),mile=/\bmil(e|i|ach)?\b|\bmin ?\/ ?mi\b|\bmph\b/.test(t),wSek=/\bw sekundach\b|\bile (to )?sekund\b/.test(t)&&!/rekord|cel/.test(t)
@@ -94,6 +101,8 @@ async function jednostki(t,daj){
   if(!kmgodz&&!sekKm&&!mile&&!wSek&&!minut&&!szybciej||/\bplan|\bjutr|\bcel\b/.test(t)||dystansZ(t)&&!/\bostatni|\bwczoraj/.test(t))return null
   // „Różnica w sekundach” nie jest prośbą o czas ostatniego biegu.
   if((wSek||sekKm)&&/\b(roznic|urwac|zerwac|zysk|strat|brakuj|odrob|popraw)\w*/.test(t))return lok('Które dwa wyniki mam porównać? Podaj dystans i oba czasy.')
+  // J17-04: „gdybym szła 4,5 km/h” nie jest pytaniem o ostatni bieg. Dziennik tylko wtedy, gdy pytanie o niego prosi albo rozmowa już o nim jest (reguła Cloud II).
+  if(daj.watek?.co!=='wpis'&&zrodloLiczby(t).zrodlo!=='dziennik')return {...lok('Nie wiem, których liczb użyć. Podaj dystans i czas albo tempo, a przeliczę. Mogę też wziąć Twój ostatni bieg, tylko napisz to wprost.'),dopytanie:true}
   const {w}=await bieg(t,daj)
   if(!w)return null
   if(mile&&/\btemp|min ?\/ ?mi|na mile\b|mph|predkosc/.test(t)){
@@ -270,7 +279,7 @@ async function konflikt(t,daj){
   const i=l.findIndex((x,n)=>n&&x.dzien===l[n-1].dzien&&min(x.godzina)-min(l[n-1].godzina)<60)
   return lok(i>0?'Blisko siebie: '+[l[i-1],l[i]].map(x=>x.nazwa+' o '+x.godzina).join(' i ')+', '+l[i].dzien+'.':'Nie widzę konfliktu w tym tygodniu. '+(l.length?'Z godziną masz zapisane: '+l.map(x=>x.nazwa+' '+x.dzien+' '+x.godzina).join(', ')+'.':'Nie masz w nim nic z godziną.'))
 }
-const REGULY=[przelicz,czasOdcinka,samoTempo,tempoNaStart,twierdzenie,rekord,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
+const REGULY=[przelicz,czasOdcinka,samoTempo,tempoNaStart,twierdzenie,rekord,wMetrach,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
 export async function rachunek(t,daj){
   for(const r of REGULY){const w=await r(t,daj);if(w)return w}
   return null

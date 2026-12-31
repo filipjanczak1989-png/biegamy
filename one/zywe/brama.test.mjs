@@ -37,6 +37,7 @@ test('dwa telefony, dwie osoby: żadnych haseł, obce konto odcięte, odwołanie
   t.after(()=>{process.argv.splice(0,process.argv.length,...stare.argv);if(stare.alpha===undefined)delete process.env.BM_ONE_ALPHA;else process.env.BM_ONE_ALPHA=stare.alpha})
   // Kasia jest w obsadzie Director (product-first/para.mjs), tak jak w BiegaMy Centrum.
   await import('../product-first/para.mjs')
+  process.env.BM_WIESLAW='1'
   const {brama}=await import('./brama.mjs'),konta=JSON.parse(readFileSync(join(dir,'konta.json'),'utf8'))
   let br=await brama({dom:'localhost',dir,tlsDir})
   t.after(()=>br?.zamknij())

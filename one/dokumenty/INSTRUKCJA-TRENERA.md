@@ -14,6 +14,6 @@
 
 **Trening.** Wpisz go słowami, na przykład „3 km rozgrzewki + 6 × 1 km w 3:40, przerwa 2 min trucht + 2 km schłodzenia”. Czego One nie zrozumie, to pokaże. Trening ze strukturą pobierzesz na zegarek jako plik FIT.
 
-**Wiesław.** Zapytaj: „Kto nie ma planu na przyszły tydzień?”, „Kto wykonał mniej niż połowę planu?”, „Kto poprawił regularność?”, „Kto ma zawody w dwa tygodnie?”, „Podsumuj zeszły tydzień grupy”. W oknie zawodnika: „Pokaż ostatnie cztery wykonania: bieg ciągły”.
+**Wiesław, jeśli jest włączony.** W podstawowym One go nie ma. Zapytaj: „Kto nie ma planu na przyszły tydzień?”, „Kto wykonał mniej niż połowę planu?”, „Kto poprawił regularność?”, „Kto ma zawody w dwa tygodnie?”, „Podsumuj zeszły tydzień grupy”. W oknie zawodnika: „Pokaż ostatnie cztery wykonania: bieg ciągły”.
 
 **Zgody.** Widzisz tylko to, na co zawodnik pozwolił. „Brak zgody” to nie zero treningów.
