@@ -45,7 +45,8 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
             r = p.context.request.post(url + '/v1', data={'typ': typ, 'q': q, 'sesja': p.sesja, 'rewizja': p.rewizja}, headers={'Origin': url.rstrip('/')})
             assert r.status == 200, (typ, r.status, r.text()[:200])
             return r.json()
-        idz = lambda p, t: (p.evaluate("n=>document.querySelector('main').pf.idz(n)", t), gotowe(p, 1200))
+        # Dopóki trwa poprzednia czynność, ekran nie przyjmuje następnej. Człowiek też czeka, aż przyciski ożyją.
+        idz = lambda p, t: (p.wait_for_selector('main[aria-busy=false]'), p.evaluate("n=>document.querySelector('main').pf.idz(n)", t), gotowe(p, 1200))
         # Arkusz zmienia wielkość liter, więc porównujemy treść, a nie krój.
         tekst = lambda p: p.locator('main').inner_text().lower()
         miesci = lambda p: p.evaluate('document.documentElement.scrollWidth<=innerWidth')

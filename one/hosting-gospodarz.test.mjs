@@ -182,7 +182,7 @@ test('cofnięta zgoda na dane o zdrowiu przy pracującym serwerze: najpierw wpis
   renameSync(join(bazy,'odlozony'),join(katalog,manifest))
   assert.ok(nieudane().powod&&nieudane().proba===1)
   await u.oczyszczone()
-  assert.equal(await stan(),200)
+  assert.deepEqual([await stan(),u.sprawdz().uwagi],[200,[]],'gdy nadzór ma uwagi, próba mówi jakie')
   assert.deepEqual([u.g.zdrowie(ania.konto).odczucia.stan,u.sprawdz().zalegleUsuniecia,czytajRejestr(kopie,{klucz}).length],['cofnieta',0,2])
   const opis=JSON.stringify(dziennik)
   assert.ok(dziennik.some(x=>x.co==='dane-o-zdrowiu-usuniete')&&!dziennik.some(x=>x.co==='konto-usuniete'))
