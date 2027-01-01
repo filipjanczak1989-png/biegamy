@@ -47,7 +47,7 @@ function okno(tytul,html,zamknij='Wróć'){
   dialog.querySelector('h2').focus()
 }
 const zamknijOkno=()=>{if(dialog.open)dialog.close();dialog.replaceChildren()}
-const wynikPolecenia=r=>{if(!r.ok)okno('Nie udało się',"<p>"+e(POWOD[r.powod]??'Telefon odmówił ('+r.powod+').')+'</p>');return r.ok}
+const wynikPolecenia=r=>{if(!r.ok)okno('Nie udało się',"<p>"+e(POWOD[r.powod]??'Telefon nie wykonał polecenia. Sprawdź stan treningu przed ponowną próbą.')+'</p>');return r.ok}
 
 // Po odłączeniu słuchawek głos milczy, choć jest włączony. Jedno dotknięcie ma go wtedy przywrócić, a nie wyłączyć.
 const glosDziala=g=>!!g?.wlaczony&&g.stan!=='sluchawki-odlaczone'
@@ -55,7 +55,7 @@ const glosNapis=g=>!g?.wlaczony?'Głos wyłączony':g.stan==='sluchawki-odlaczon
 function widokStart(r){
   const t=TRENINGI[wybor],glos=r.glos??{}
   szkielet('start|'+wybor+'|'+!!glos.wlaczony+'|'+(r.blad??''),()=>
-    (r.blad?'<p class="notice uwaga">'+e(BLAD[r.blad]??'Pomiar się nie uruchomił ('+r.blad+').')+'</p>':'')+
+    (r.blad?'<p class="notice uwaga">'+e(BLAD[r.blad]??'Pomiar się nie uruchomił. Sprawdź dostęp do lokalizacji.')+'</p>':'')+
     '<section class="hero"><span class="kicker">Pomiar na telefonie</span><h1>'+e(t.skrot)+'</h1>'+e(t.opis)+'</section>'+
     '<div class="grid">'+TRENINGI.map((x,i)=>b('trening'+i,e(x.skrot),'','aria-pressed="'+(i===wybor)+'"')).join('')+'</div>'+
     (t.plan?b('plan','Zobacz odcinki ›','link'):'')+
@@ -138,7 +138,7 @@ function widokHistoria(){
 }
 function pokaz(){
   const r=wyslij('stan')
-  if(!r.ok){szkielet('brak|'+r.powod,()=>'<section class="stage"><h1>Brak połączenia z pomiarem</h1><p>'+e(POWOD[r.powod]??r.powod)+'</p></section>');return}
+  if(!r.ok){szkielet('brak|'+r.powod,()=>'<section class="stage"><h1>Brak połączenia z pomiarem</h1><p>'+e(POWOD[r.powod]??'Nie udało się odczytać stanu treningu. Sprawdź połączenie z pomiarem.')+'</p></section>');return}
   if(r.stan){sesja=r.stan.sesja;otwarty=null;historia=false;ostatniStan=r.stan.stan;widokTrwa(r);return}
   // Trening właśnie się skończył: pokazujemy jego wynik policzony z zapisanego dziennika.
   if(sesja){const s=sesja;sesja=null;blokada=false;karta=0;if(s!==r.przerwana){zamknijOkno();otwarty={sesja:s,t:wyslij('trening',{sesja:s}).trening}}}
