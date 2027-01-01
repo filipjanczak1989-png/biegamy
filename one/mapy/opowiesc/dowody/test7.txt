@@ -1,0 +1,54 @@
+✔ FIT (64.520447ms)
+✔ GPX (59.734129ms)
+✔ TCX (30.65529ms)
+✔ Intervals (14.774833ms)
+✔ native-run-v1 · wzorzec zewnętrzny (28.379282ms)
+✔ warstwy, stopnie i źródła (38.604052ms)
+✔ most · utrata i powrót pozycji (8.09567ms)
+✔ las · utrata i powrót pozycji (7.29612ms)
+✔ tunel · utrata i powrót pozycji (4.218269ms)
+✔ wyłączenie · utrata i powrót pozycji (4.60883ms)
+✔ postój, pauza, brak zapisu (10.039294ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (9.192963ms)
+✔ północ i różne offsety (33.36287ms)
+✔ bez pozycji i czujników (14.639471ms)
+✔ zawracanie, stadion, serpentyny, miasto (92.648676ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (52.836666ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (35.845666ms)
+✔ zegar zachowuje pauzy i skale (0.244324ms)
+✔ historia i dostęp (6.438904ms)
+✔ zgoda jednego właściciela, niedozwolone mieszanie historii (0.225165ms)
+✔ Intervals: etapy z jawnych oznaczeń, czas bez strefy nie jest UTC (2.036822ms)
+✔ odwrotny kierunek poza pętlą i końcówka (49.035479ms)
+✔ słaba jakość telefonu wyłącza porównanie i tempo chwilowe (5.241652ms)
+✔ Native v1 · tylko jedna zakończona sesja i dostęp przed i po (33.147389ms)
+✔ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (27.221929ms)
+Wykryto kilometr
+Wykryto próbka
+Wykryto trening
+Wykryto ruch
+Wykryto oś
+Wykryto wersja
+Wykryto okrążenie
+Wykryto luka
+Wykryto korekta
+✔ Oś pomiaru · siódmy, punkt i po siedmiu (85.76547ms)
+✔ Postój 60 s · wybór pierwszej chwili na płaskim liczniku (24.335063ms)
+✔ Braki nie stają się zerami ani łącznikiem (139.630007ms)
+✔ Trzecia wizyta na stadionie i trzecie powtórzenie (13.279938ms)
+✔ Zmiana konta, sesji, treningu, źródła, zgody, starej rozmowy i wersji (9.69487ms)
+✔ Prywatne strefy na każdym okrążeniu, także pośrodku (9.69422ms)
+✔ Podobieństwo nie potwierdza identyczności (73.583518ms)
+✔ Kontrolowane uszkodzenia · niezależne wartości z konstrukcji pomiaru (61.437299ms)
+✔ Zdarzenie o identycznym ID z drugiej karty nie jest lokalnym zaznaczeniem (10.83666ms)
+✔ Native Run 0.4 · zestaw z trasą, podsumowanie i niespójny plik (1.473994ms)
+✔ Utrata danych · odwrócona godzina, cofnięty licznik, brak pomiaru i nieruchomy odbiornik (48.319222ms)
+✔ GPX bez zegara nie wytwarza tempa (2.189889ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 744.055937

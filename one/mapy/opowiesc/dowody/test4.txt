@@ -1,0 +1,51 @@
+✔ FIT (47.151242ms)
+✔ GPX (53.138848ms)
+✔ TCX (33.00072ms)
+✔ Intervals (20.349433ms)
+✔ native-run-v1 · wzorzec zewnętrzny (29.601264ms)
+✔ warstwy, stopnie i źródła (43.327896ms)
+✔ most · utrata i powrót pozycji (11.394923ms)
+✔ las · utrata i powrót pozycji (5.727391ms)
+✔ tunel · utrata i powrót pozycji (10.37621ms)
+✔ wyłączenie · utrata i powrót pozycji (4.33909ms)
+✔ postój, pauza, brak zapisu (9.716552ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (5.885836ms)
+✔ północ i różne offsety (17.062103ms)
+✔ bez pozycji i czujników (2.871241ms)
+✔ zawracanie, stadion, serpentyny, miasto (60.954609ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (57.826396ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (58.451443ms)
+✔ zegar zachowuje pauzy i skale (0.261758ms)
+✔ historia i dostęp (6.969384ms)
+✔ zgoda jednego właściciela, niedozwolone mieszanie historii (0.172416ms)
+✔ Intervals: etapy z jawnych oznaczeń, czas bez strefy nie jest UTC (2.28378ms)
+✔ odwrotny kierunek poza pętlą i końcówka (57.401104ms)
+✔ słaba jakość telefonu wyłącza porównanie i tempo chwilowe (6.846431ms)
+✔ Native v1 · tylko jedna zakończona sesja i dostęp przed i po (27.7388ms)
+✔ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (25.125741ms)
+Wykryto kilometr
+Wykryto próbka
+Wykryto trening
+Wykryto ruch
+Wykryto oś
+Wykryto wersja
+Wykryto okrążenie
+Wykryto luka
+Wykryto korekta
+✔ Oś pomiaru · siódmy, punkt i po siedmiu (43.161039ms)
+✔ Postój 60 s · wybór pierwszej chwili na płaskim liczniku (12.413864ms)
+✔ Braki nie stają się zerami ani łącznikiem (142.462837ms)
+✔ Trzecia wizyta na stadionie i trzecie powtórzenie (18.233512ms)
+✔ Zmiana konta, sesji, treningu, źródła, zgody, starej rozmowy i wersji (29.114641ms)
+✔ Prywatne strefy na każdym okrążeniu, także pośrodku (9.146615ms)
+✔ Podobieństwo nie potwierdza identyczności (134.914849ms)
+✔ Kontrolowane uszkodzenia · niezależne wartości z konstrukcji pomiaru (75.435371ms)
+✔ Zdarzenie o identycznym ID z drugiej karty nie jest lokalnym zaznaczeniem (14.667959ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 696.913977

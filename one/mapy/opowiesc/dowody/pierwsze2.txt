@@ -1,0 +1,23 @@
+Error: Wskazanie jest nieaktualne lub niedostępne.
+    at wymagaj (http://127.0.0.1:33435/mapy/opowiesc/os.mjs:5:90)
+    at indeks (http://127.0.0.1:33435/mapy/opowiesc/os.mjs:103:3)
+    at otworz (http://127.0.0.1:33435/mapy/opowiesc/widok.mjs:19:12)
+    at otworzDane (http://127.0.0.1:33435/mapy/opowiesc/lab.mjs:22:9)
+    at select.onchange (http://127.0.0.1:33435/mapy/opowiesc/lab.mjs:31:60)
+    at http://127.0.0.1:33435/mapy/opowiesc/lab.mjs:47:25
+BiegaMy / Powtórka biegu
+Laboratorium · dane przykładowe · rozmowa i interpretacje symulowane · bez wysyłania danych
+Trening 
+Wybierz trening
+Spokojne 10 km
+Podbieg na siódmym kilometrze
+Zwolnienie na końcu
+Szybki finisz
+Interwały 6 × 1 km
+Postój na światłach
+Stadion · pięć okrążeń
+Tam i z powrotem
+Ta sama trasa miesiąc wcześniej
+Przerwa GPS
+Bieżnia bez GPS
+

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiegaMy · Powtórka biegu</title>
+<link rel="stylesheet" href="../mapa.css">
+<link rel="stylesheet" href="widok.css">
+<main class="lab">
+<header><div class="logo">Biega<span>My</span> / Powtórka biegu</div>
+<small>Laboratorium · dane przykładowe · rozmowa i interpretacje symulowane · bez wysyłania danych</small></header>
+<nav><label>Trening <select id="trening"></select></label>
+<label><input id="wieslaw" type="checkbox" checked> Wiesław · symulacja</label>
+<details><summary>Otwórz plik treningu</summary>
+<label>Próbny FIT, GPX, TCX lub dziennik Native Run<input id="plik" type="file" accept=".fit,.gpx,.tcx,.json"></label>
+<small>Tylko dane syntetyczne. Plik zostaje w pamięci tej karty do zamknięcia treningu. Widok właściciela, bez automatycznych stref.</small>
+</details><button id="zamknij">Zamknij trening</button></nav>
+<div id="blad" role="alert"></div><div id="wynik"></div></main>
+<script type="module" src="../../polskie-pola.mjs"></script>
+<script type="module" src="lab.mjs"></script>
+</html>

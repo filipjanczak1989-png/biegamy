@@ -1,0 +1,15 @@
+4f58b290a26442de7219cd6bd6bd94e1bbd46e5a	refs/heads/astra-cloud-i/maps-replay-II
+d0034efb7d8634d014d35cf5ff6daceef87f49eb	refs/heads/astra-cloud-i/maps-replay-one
+b180a8618e8b4f169c8f835d678970bb0b798f98	refs/heads/astra-cloud-ii/one-beautiful-product
+7bc5269c70b111ba28c055afe210b68bce72e4cf	refs/heads/astra-cloud-iii/never-lose-a-run
+f4bc22a48a840d1587ed968de1fac01cf44e5192	refs/heads/claude-cloud/science-of-running
+484fec870f8ee53ebd1bb358fa44abf848214d5f	refs/heads/claude-cloud/your-running-companion
+4c26fbf6400c8951b1f0af9cd1920b92803732d4	refs/heads/codex/claudius-master-integration
+ff9cbce1dd59786f9cfadcd83802fadee67cdf19	refs/heads/codex/claudius-stabilizacja-133
+9ff22dfc83342cc5f27809fb4989ec464fb867cd	refs/heads/codex/native-run-integration
+a66a156113a84d609f74ad1f966b6929e573fc29	refs/heads/codex/native-run-next
+758b8a8577cb5d558979f4142bb1bc064630e026	refs/heads/wicedyrektor/board-of-directors
+cbe269a58183bbee7bd00356e479ce0f1d20a9a4	refs/heads/wicedyrektor/rc27
+3cd245785fff3109b7e9dc14023c9315ff82ff18	refs/heads/wicedyrektor/rc32
+d22b940cba0f575e39f5580842fa62ce21ddaa62	refs/heads/wicedyrektor/rc39
+2a66da10b6e5713725bbe17701c03ba49bf15a05	refs/heads/wicedyrektor/rc40

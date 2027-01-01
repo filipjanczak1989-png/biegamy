@@ -1,0 +1,5 @@
+Dwie karty, odrębne aktywności
+Przejścia 6
+Wybór ['Przejście 1 · 0:00', 'Przejście 2 · 1:40', 'Przejście 3 · 3:20', 'Przejście 4 · 5:00', 'Przejście 5 · 6:40', 'Przejście 6 · 8:20']
+Trzecia wizyta 200
+OK · spóźniona odpowiedź, wyłączenie, symulowane ukrycie karty, odwołanie dostępu

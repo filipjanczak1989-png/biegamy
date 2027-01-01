@@ -1,0 +1,69 @@
+✔ FIT (44.258007ms)
+✔ GPX (59.962195ms)
+✔ TCX (29.808736ms)
+✔ Intervals (10.01061ms)
+✔ native-run-v1 · wzorzec zewnętrzny (27.393424ms)
+✔ warstwy, stopnie i źródła (30.293867ms)
+✔ most · utrata i powrót pozycji (8.0073ms)
+✔ las · utrata i powrót pozycji (4.332233ms)
+✔ tunel · utrata i powrót pozycji (9.246212ms)
+✔ wyłączenie · utrata i powrót pozycji (4.570108ms)
+✔ postój, pauza, brak zapisu (6.700026ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (7.345906ms)
+✔ północ i różne offsety (50.288998ms)
+✔ bez pozycji i czujników (2.866634ms)
+✔ zawracanie, stadion, serpentyny, miasto (99.478289ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (47.072374ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (35.819768ms)
+✔ zegar zachowuje pauzy i skale (0.242641ms)
+✔ historia i dostęp (6.40788ms)
+✔ zgoda jednego właściciela, niedozwolone mieszanie historii (0.214189ms)
+✔ Intervals: etapy z jawnych oznaczeń, czas bez strefy nie jest UTC (2.045011ms)
+✔ odwrotny kierunek poza pętlą i końcówka (45.118577ms)
+✔ słaba jakość telefonu wyłącza porównanie i tempo chwilowe (5.401995ms)
+✔ Native v1 · tylko jedna zakończona sesja i dostęp przed i po (36.924149ms)
+✔ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (32.869479ms)
+Wykryto kilometr
+Wykryto próbka
+Wykryto trening
+Wykryto ruch
+Wykryto oś
+Wykryto wersja
+Wykryto okrążenie
+Wykryto luka
+Wykryto korekta
+✔ Oś pomiaru · siódmy, punkt i po siedmiu (67.351356ms)
+✔ Postój 60 s · wybór pierwszej chwili na płaskim liczniku (23.189772ms)
+✔ Braki nie stają się zerami ani łącznikiem (150.627571ms)
+✔ Trzecia wizyta na stadionie i trzecie powtórzenie (17.341143ms)
+✔ Zmiana konta, sesji, treningu, źródła, zgody, starej rozmowy i wersji (10.785221ms)
+✔ Prywatne strefy na każdym okrążeniu, także pośrodku (37.497592ms)
+✔ Podobieństwo nie potwierdza identyczności (96.306813ms)
+✔ Kontrolowane uszkodzenia · niezależne wartości z konstrukcji pomiaru (25.558184ms)
+✔ Zdarzenie o identycznym ID z drugiej karty nie jest lokalnym zaznaczeniem (9.609243ms)
+✔ Native Run 0.4 · zestaw z trasą, podsumowanie i niespójny plik (1.369367ms)
+✖ Utrata danych · odwrócona godzina, powtórzona godzina, brak pomiaru i nieruchomy odbiornik (21.64949ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 35
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 734.230479
+
+✖ failing tests:
+
+test at os.test.mjs:117:1
+✖ Utrata danych · odwrócona godzina, powtórzona godzina, brak pomiaru i nieruchomy odbiornik (21.64949ms)
+  Error: Brak pomiaru na wybranej osi.
+      at wymagaj (file:///tmp/story13/one/mapy/opowiesc/os.mjs:5:90)
+      at punkt (file:///tmp/story13/one/mapy/opowiesc/os.mjs:71:3)
+      at indeks (file:///tmp/story13/one/mapy/opowiesc/os.mjs:109:16)
+      at index (file:///tmp/story13/one/mapy/opowiesc/os.test.mjs:6:16)
+      at TestContext.<anonymous> (file:///tmp/story13/one/mapy/opowiesc/os.test.mjs:124:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)

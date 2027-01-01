@@ -1,0 +1,9 @@
+One · fit 360 OK
+One · gpx 360 OK
+One · tcx 360 OK
+One · hala.tcx 360 OK
+One · fit 1024 OK
+One · gpx 1024 OK
+One · tcx 1024 OK
+One · hala.tcx 1024 OK
+OK 156.0.8078.79

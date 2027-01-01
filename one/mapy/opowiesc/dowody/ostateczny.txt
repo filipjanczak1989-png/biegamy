@@ -1,0 +1,148 @@
+✔ FIT (30.760564ms)
+✔ GPX (35.137409ms)
+✔ TCX (26.815592ms)
+✔ Intervals (9.18478ms)
+✔ native-run-v1 · wzorzec zewnętrzny (27.448915ms)
+✔ warstwy, stopnie i źródła (31.204225ms)
+✔ most · utrata i powrót pozycji (9.228595ms)
+✔ las · utrata i powrót pozycji (4.126632ms)
+✔ tunel · utrata i powrót pozycji (7.917064ms)
+✔ wyłączenie · utrata i powrót pozycji (4.915286ms)
+✔ postój, pauza, brak zapisu (7.380135ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (4.873614ms)
+✔ północ i różne offsety (16.006434ms)
+✔ bez pozycji i czujników (2.869201ms)
+✔ zawracanie, stadion, serpentyny, miasto (58.791594ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (47.841998ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (35.475612ms)
+✔ zegar zachowuje pauzy i skale (0.259025ms)
+✔ historia i dostęp (6.480226ms)
+✔ zgoda jednego właściciela, niedozwolone mieszanie historii (0.192878ms)
+✔ Intervals: etapy z jawnych oznaczeń, czas bez strefy nie jest UTC (2.085814ms)
+✔ odwrotny kierunek poza pętlą i końcówka (45.448445ms)
+✔ słaba jakość telefonu wyłącza porównanie i tempo chwilowe (5.214521ms)
+✔ Native v1 · tylko jedna zakończona sesja i dostęp przed i po (26.74708ms)
+✔ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (24.166229ms)
+Wykryto kilometr
+Wykryto próbka
+Wykryto trening
+Wykryto ruch
+Wykryto oś
+Wykryto wersja
+Wykryto okrążenie
+Wykryto luka
+Wykryto korekta
+✔ Oś pomiaru · siódmy, punkt i po siedmiu (56.865819ms)
+✔ Postój 60 s · wybór pierwszej chwili na płaskim liczniku (16.455172ms)
+✔ Braki nie stają się zerami ani łącznikiem (72.50804ms)
+✔ Trzecia wizyta na stadionie i trzecie powtórzenie (13.297331ms)
+✔ Zmiana konta, sesji, treningu, źródła, zgody, starej rozmowy i wersji (10.285098ms)
+✔ Prywatne strefy na każdym okrążeniu, także pośrodku (8.945715ms)
+✔ Podobieństwo nie potwierdza identyczności (46.860858ms)
+✔ Kontrolowane uszkodzenia · niezależne wartości z konstrukcji pomiaru (33.351209ms)
+✔ Zdarzenie o identycznym ID z drugiej karty nie jest lokalnym zaznaczeniem (12.304234ms)
+✔ Native Run 0.4 · zestaw z trasą, podsumowanie i niespójny plik (1.441836ms)
+✔ Utrata danych · odwrócona godzina, cofnięty licznik, brak pomiaru i nieruchomy odbiornik (42.7714ms)
+✔ GPX bez zegara nie wytwarza tempa (2.314275ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 569.008164
+{
+  n: 100,
+  lata: 1,
+  budowaMs: 295.94822800000003,
+  filtrMs: 6.662896999999987,
+  stertaMiB: 26.05164337158203
+}
+{
+  n: 1000,
+  lata: 3,
+  budowaMs: 2093.5678159999998,
+  filtrMs: 3.4762040000000525,
+  stertaMiB: 12.916252136230469
+}
+{
+  n: 1825,
+  lata: 5,
+  budowaMs: 3829.793462,
+  filtrMs: 3.176126999999724,
+  stertaMiB: 67.75408172607422
+}
+zmiana startu {"stan":"brak wiarygodnego GPS"}
+krócej {"stan":"brak wiarygodnego GPS"}
+ominięcie {"stan":"brak wiarygodnego GPS"}
+dodatkowa pętla {"stan":"brak wiarygodnego GPS"}
+odwrotnie {"zgodne":201,"par":201,"kierunek":-1,"offset":0,"wszystkie":201,"stan":"silne podobieństwo"}
+odwrócony stadion {"stan":"brak wiarygodnego GPS"}
+podobna {"zgodne":201,"par":201,"kierunek":1,"offset":0,"wszystkie":201,"stan":"silne podobieństwo"}
+niepełna {"stan":"brak wiarygodnego GPS"}
+Podbieg 6000–7000 m. Błąd na początku 0 s, 0 m. Pytanie 1500–1750 s.
+1 OK
+2 OK
+3 OK
+4 OK
+5 OK
+6 OK
+7 OK
+8 OK
+9 OK
+10 OK
+11 OK
+12 OK
+13 OK
+14 OK
+15 OK
+16 OK
+18 OK
+19 OK
+20 OK
+A/B · sterowanie · kontekst · przerwanie · bez rozmowy OK
+fit OK
+gpx OK
+tcx OK
+json OK
+OK 156.0.8078.79
+Dwie karty, odrębne aktywności
+Przejścia 6
+Wybór ['Przejście 1 · 0:00', 'Przejście 2 · 1:40', 'Przejście 3 · 3:20', 'Przejście 4 · 5:00', 'Przejście 5 · 6:40', 'Przejście 6 · 8:20']
+Trzecia wizyta 200
+OK · spóźniona odpowiedź, wyłączenie, symulowane ukrycie karty, odwołanie dostępu
+Chromium 156.0.8078.79 CPU 4x · pomiar jednorazowy
+Nasłuchy, węzły, sterta MiB, czas zadań s [26, 209, 1.99, 0.149]
+{"m": 3000, "n": 751, "index": 15, "open": 79.79999999981374, "select": 3.2999999998137355, "paint": 43.10000000055879, "replay": 30.200000000186265, "rafPerSecond": 56.28688152519292, "changesPerSecond": 0.9078529278256923} [26, 209, 2.07, 0.611]
+{"m": 5000, "n": 1251, "index": 25.200000000186265, "open": 91, "select": 1.699999999254942, "paint": 52.5, "replay": 31.100000000558794, "rafPerSecond": 59.92308380289985, "changesPerSecond": 0.8943743851179082} [26, 209, 2.1, 0.995]
+{"m": 10000, "n": 2501, "index": 22.40000000037253, "open": 160.70000000018626, "select": 2.8999999994412065, "paint": 46.200000000186265, "replay": 30.09999999962747, "rafPerSecond": 59.94005994002952, "changesPerSecond": 0.9081827263640837} [26, 209, 2.11, 1.516]
+{"m": 21097.5, "n": 5276, "index": 69.40000000037253, "open": 187.79999999981374, "select": 3.7000000001862645, "paint": 46.39999999944121, "replay": 33.5, "rafPerSecond": 59.0050835148575, "changesPerSecond": 0.9077705156131924} [26, 209, 2.18, 2.082]
+{"m": 42195, "n": 10550, "index": 121, "open": 351.3999999994412, "select": 4.2000000001862645, "paint": 35.10000000055879, "replay": 33.09999999962747, "rafPerSecond": 55.32879818594105, "changesPerSecond": 0.9070294784580499} [26, 209, 2.18, 2.982]
+{"m": 100000, "n": 25001, "index": 227.79999999981374, "open": 539.7000000001863, "select": 5, "paint": 71, "replay": 34.200000000186265, "rafPerSecond": 57.116953762466004, "changesPerSecond": 0.9066183136899365} [26, 209, 2.23, 4.088]
+{"m": 115200, "n": 28801, "index": 223.5, "open": 930.4000000003725, "select": 8.799999999813735, "paint": 66.70000000018626, "replay": 34.700000000186265, "rafPerSecond": 59.7176981542205, "changesPerSecond": 0.9048136083972803} [26, 209, 2.24, 5.527]
+{"m": 345600, "n": 86401, "index": 640.5999999996275, "open": 1933.6000000005588, "select": 12.099999999627471, "paint": 107.29999999981374, "replay": 30.40000000037253, "rafPerSecond": 59.80969642048029, "changesPerSecond": 0.9062075215224287} [26, 209, 2.26, 8.267]
+Zmiany {'count': 1000, 'deltaT': 0, 'deltaM': 0, 'ms': 2188.899999999441}
+Po zamknięciu [26, 209, 2.28, 10.193]
+próba,oczekiwany_zakres_odpowiedzi,wynik
+kontrola,A@1/2220,PASS
+przewijanie,A@1/2220,PASS
+następne pytanie,A@1/300,PASS
+wybór 3–5 km,A@1/3000-5000m,PASS
+inna karta B,B@1/900,PASS
+korekta i nowe pytanie,A@2/2220,PASS
+STOP offline,,PASS
+zmiana konta,,PASS
+zmiana trenera,,PASS
+zmiana klubu,,PASS
+usunięcie treningu,,PASS
+cofnięcie sportu,,PASS
+wyłączenie,,PASS
+zmiana A na B przed odpowiedzią,,PASS
+korekta przed odpowiedzią,,PASS
+zmiana źródła,,PASS
+deleteAll,,PASS
+brak zgody modelu,,PASS
+wznowienie po STOP,,PASS
+brak próbki bez obliczenia,,PASS
+Pełna treść HTML po rozpakowaniu przez przechwycony localhost, bez sieci, wybór i ruch · OK 156.0.8078.79

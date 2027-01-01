@@ -1,0 +1,26 @@
+Podbieg 6000–7000 m. Błąd na początku 0 s, 0 m. Pytanie 1500–1750 s.
+1 OK
+2 OK
+3 OK
+4 OK
+5 OK
+6 OK
+7 OK
+8 OK
+9 OK
+10 OK
+11 OK
+12 OK
+13 OK
+14 OK
+15 OK
+16 OK
+18 OK
+19 OK
+20 OK
+A/B · sterowanie · kontekst · przerwanie · bez rozmowy OK
+fit OK
+gpx OK
+tcx OK
+json OK
+OK 156.0.8078.79

@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "epoka": 1,
+  "od": 1500,
+  "koniec": 1750,
+  "odM": 6000,
+  "doM": 7000,
+  "os": "urzadzenie",
+  "rodzaj": "przedział",
+  "obliczenia": [
+    "test-1"
+  ]
+}

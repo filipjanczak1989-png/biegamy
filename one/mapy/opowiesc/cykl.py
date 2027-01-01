@@ -1,0 +1,56 @@
+from chromium import *
+with sync_playwright() as pw:
+ b=browser(pw)
+ ctx=b.new_context(locale='en-US',viewport={'width':1024,'height':750})
+ a=ctx.new_page();other=ctx.new_page()
+ for p in (a,other):p.goto(url)
+ other.select_option('#trening','7');other.get_by_label('Międzyczas').select_option('lap-3')
+ a.get_by_role('button',name='Pokaż ten fragment').click()
+ expect(a.locator('h2')).to_contain_text('Podbieg')
+ expect(other.locator('h2')).to_contain_text('Okrążenie 3')
+ print('Dwie karty, odrębne aktywności')
+ other.get_by_role('button',name='Pokaż całą trasę',exact=True).click()
+ other.wait_for_timeout(550)
+ c=other.locator('.mapa-rama canvas')
+ c.scroll_into_view_if_needed()
+ c.click(position={'x':c.bounding_box()['width']*.50,'y':c.bounding_box()['height']*.78})
+ print('Przejścia',other.get_by_role('button',name='Przejście').count())
+ if not other.get_by_role('button',name='Przejście').count():
+    for y in [.81,.84,.86,.89,.92,.94,.96]:
+     c.click(position={'x':c.bounding_box()['width']*.50,'y':c.bounding_box()['height']*y})
+     if other.get_by_role('button',name='Przejście').count():break
+ print('Wybór',other.get_by_role('button',name='Przejście').all_inner_texts())
+ other.get_by_role('button',name='Przejście 3 ·').click()
+ s=int(other.locator('.opowiesc input[type=range]').input_value())
+ assert 198<=s<=202,s
+ print('Trzecia wizyta',s)
+ other.screenshot(path=str(here/'dowody'/'stadion.png'),full_page=True)
+ print(a.evaluate("""async()=>{
+  const {proba}=await import('./scenariusze.mjs'),{otworz}=await import('./widok.mjs')
+  const host=document.createElement('div');document.body.append(host)
+  const {raw,ref}=proba(1)
+  let state={...ref,dostep:true,zgodaAnaliza:true,wieslaw:true},odpowiedz
+  const ctl=new AbortController()
+  const z=otworz(host,raw,ref,{signal:ctl.signal,aktywny:()=>state,zapytaj:()=>new Promise(r=>odpowiedz=r)})
+  z.wybierz('km-4')
+  host.querySelector('aside > button').click()
+  z.wybierz('km-8')
+  odpowiedz('Nieaktualne');await Promise.resolve()
+  if(host.innerText.includes('Nieaktualne'))throw Error()
+  const token=z.wskazanie('km-3','Próba')
+  state.wieslaw=false;z.pokaz(token)
+  if(z.stan().z.id!=='km-8')throw Error()
+  const c=host.querySelector('.plot canvas')
+  const r=c.getBoundingClientRect()
+  z.czas(500,600)
+  const play=host.querySelector('.widoki nav:nth-of-type(2) button')
+  play.click()
+  if(!z.stan().gra)throw Error()
+  Object.defineProperty(document,'hidden',{value:true,configurable:true})
+  document.dispatchEvent(new Event('visibilitychange'))
+  delete document.hidden
+  if(z.stan().gra)throw Error()
+  ctl.abort()
+  if(host.childNodes.length||z.stan())throw Error()
+  return 'OK · spóźniona odpowiedź, wyłączenie, symulowane ukrycie karty, odwołanie dostępu'
+ }"""))

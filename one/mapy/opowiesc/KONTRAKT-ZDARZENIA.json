@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "trening": "bieg-2",
+  "wersja": "1",
+  "zrodlo": "symulacja",
+  "id": "zdarzenie-1",
+  "nazwa": "Podbieg · przykład",
+  "typ": "wysokość",
+  "rodzaj": "przedział",
+  "a": 1500,
+  "b": 1750,
+  "pierwsza": 1500,
+  "ostatnia": 1750,
+  "od": 1500,
+  "do": 1750,
+  "os": "urzadzenie",
+  "odM": 6000,
+  "doM": 7000,
+  "pochodzenie": "scenariusz laboratoryjny",
+  "obliczenia": [
+    "test-1"
+  ],
+  "jakosc": "próbki",
+  "mapa": true,
+  "wykresy": true,
+  "powtorka": true,
+  "ograniczenia": []
+}

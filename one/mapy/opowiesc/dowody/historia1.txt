@@ -1,0 +1,29 @@
+{
+  n: 100,
+  lata: 1,
+  budowaMs: 325.875834,
+  filtrMs: 6.52299099999999,
+  stertaMiB: 23.19164276123047
+}
+{
+  n: 1000,
+  lata: 3,
+  budowaMs: 2324.502301,
+  filtrMs: 3.464488000000074,
+  stertaMiB: 54.599578857421875
+}
+{
+  n: 1825,
+  lata: 5,
+  budowaMs: 3622.3742869999996,
+  filtrMs: 3.018864000000576,
+  stertaMiB: 46.616371154785156
+}
+zmiana startu {"stan":"brak wiarygodnego GPS"}
+krócej {"stan":"brak wiarygodnego GPS"}
+ominięcie {"stan":"brak wiarygodnego GPS"}
+dodatkowa pętla {"stan":"brak wiarygodnego GPS"}
+odwrotnie {"zgodne":201,"par":201,"kierunek":-1,"offset":0,"wszystkie":201,"stan":"silne podobieństwo"}
+odwrócony stadion {"stan":"brak wiarygodnego GPS"}
+podobna {"zgodne":201,"par":201,"kierunek":1,"offset":0,"wszystkie":201,"stan":"silne podobieństwo"}
+niepełna {"stan":"brak wiarygodnego GPS"}

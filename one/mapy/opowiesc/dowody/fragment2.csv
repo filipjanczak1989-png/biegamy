@@ -1,0 +1,21 @@
+próba,oczekiwany_zakres_odpowiedzi,wynik
+kontrola,A@1/2220,PASS
+przewijanie,A@1/2220,PASS
+następne pytanie,A@1/300,PASS
+wybór 3–5 km,A@1/3000-5000m,PASS
+inna karta B,B@1/900,PASS
+korekta i nowe pytanie,A@2/2220,PASS
+STOP offline,,PASS
+zmiana konta,,PASS
+zmiana trenera,,PASS
+zmiana klubu,,PASS
+usunięcie treningu,,PASS
+cofnięcie sportu,,PASS
+wyłączenie,,PASS
+zmiana A na B przed odpowiedzią,,PASS
+korekta przed odpowiedzią,,PASS
+zmiana źródła,,PASS
+deleteAll,,PASS
+brak zgody modelu,,PASS
+wznowienie po STOP,,PASS
+brak próbki bez obliczenia,,PASS

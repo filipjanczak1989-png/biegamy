@@ -1,0 +1,2 @@
+SHA256 d863c06e215da55a12cbe4315127b7b7e4635657a4af746ecd93208c1b30b8f3
+Pełna treść HTML po rozpakowaniu przez przechwycony localhost, bez sieci, wybór i ruch · OK 156.0.8078.79

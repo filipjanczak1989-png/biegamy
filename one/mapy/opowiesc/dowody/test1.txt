@@ -1,0 +1,25 @@
+Wykryto kilometr
+Wykryto próbka
+Wykryto trening
+Wykryto ruch
+Wykryto oś
+Wykryto wersja
+Wykryto okrążenie
+Wykryto luka
+Wykryto korekta
+✔ Oś pomiaru · siódmy, punkt i po siedmiu (392.07156ms)
+✔ Postój 60 s · wybór pierwszej chwili na płaskim liczniku (14.826761ms)
+✔ Braki nie stają się zerami ani łącznikiem (128.9503ms)
+✔ Trzecia wizyta na stadionie i trzecie powtórzenie (16.405411ms)
+✔ Zmiana konta, sesji, treningu, źródła, zgody, starej rozmowy i wersji (37.368618ms)
+✔ Prywatne strefy na każdym okrążeniu, także pośrodku (8.612351ms)
+✔ Podobieństwo nie potwierdza identyczności (187.914425ms)
+✔ Kontrolowane uszkodzenia · niezależne wartości z konstrukcji pomiaru (46.586931ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1225.265721

@@ -1,0 +1,77 @@
+✔ FIT (42.247234ms)
+✔ GPX (63.321029ms)
+✔ TCX (31.86173ms)
+✔ Intervals (11.842342ms)
+✔ native-run-v1 · wzorzec zewnętrzny (44.378517ms)
+✔ warstwy, stopnie i źródła (217.245772ms)
+✔ most · utrata i powrót pozycji (9.619668ms)
+✔ las · utrata i powrót pozycji (7.208041ms)
+✔ tunel · utrata i powrót pozycji (5.277291ms)
+✔ wyłączenie · utrata i powrót pozycji (4.546911ms)
+✔ postój, pauza, brak zapisu (8.648419ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (5.683967ms)
+✔ północ i różne offsety (23.94997ms)
+✔ bez pozycji i czujników (2.824613ms)
+✔ zawracanie, stadion, serpentyny, miasto (55.136292ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (50.733496ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (36.425916ms)
+✔ zegar zachowuje pauzy i skale (0.239738ms)
+✔ historia i dostęp (6.654916ms)
+✔ zgoda jednego właściciela, niedozwolone mieszanie historii (0.200439ms)
+✔ Intervals: etapy z jawnych oznaczeń, czas bez strefy nie jest UTC (2.094664ms)
+✔ odwrotny kierunek poza pętlą i końcówka (51.11935ms)
+✔ słaba jakość telefonu wyłącza porównanie i tempo chwilowe (5.631289ms)
+✔ Native v1 · tylko jedna zakończona sesja i dostęp przed i po (39.314736ms)
+✔ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (34.995174ms)
+Wykryto kilometr
+Wykryto próbka
+Wykryto trening
+Wykryto ruch
+Wykryto oś
+Wykryto wersja
+Wykryto okrążenie
+Wykryto luka
+Wykryto korekta
+✔ Oś pomiaru · siódmy, punkt i po siedmiu (54.942232ms)
+✔ Postój 60 s · wybór pierwszej chwili na płaskim liczniku (14.220219ms)
+✔ Braki nie stają się zerami ani łącznikiem (107.600053ms)
+✔ Trzecia wizyta na stadionie i trzecie powtórzenie (16.577223ms)
+✔ Zmiana konta, sesji, treningu, źródła, zgody, starej rozmowy i wersji (15.061583ms)
+✔ Prywatne strefy na każdym okrążeniu, także pośrodku (20.774625ms)
+✔ Podobieństwo nie potwierdza identyczności (185.314524ms)
+✔ Kontrolowane uszkodzenia · niezależne wartości z konstrukcji pomiaru (78.543393ms)
+✔ Zdarzenie o identycznym ID z drugiej karty nie jest lokalnym zaznaczeniem (11.028898ms)
+✔ Native Run 0.4 · zestaw z trasą, podsumowanie i niespójny plik (1.740416ms)
+✖ Utrata danych · odwrócona godzina, cofnięty licznik, brak pomiaru i nieruchomy odbiornik (36.697002ms)
+✔ GPX bez zegara nie wytwarza tempa (2.479088ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 36
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 841.003551
+
+✖ failing tests:
+
+test at os.test.mjs:117:1
+✖ Utrata danych · odwrócona godzina, cofnięty licznik, brak pomiaru i nieruchomy odbiornik (36.697002ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(!index(duze).p.porownywalna)
+  
+      at TestContext.<anonymous> (file:///tmp/story13/one/mapy/opowiesc/os.test.mjs:129:2)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
