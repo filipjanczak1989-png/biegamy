@@ -65,6 +65,7 @@ jobs:
           - {proba: pomiar, api: 34, skrypt: 'proba.mjs native-run/android/build/proby/podglad.apk'}
           - {proba: aktualizacja, api: 33, skrypt: 'aktualizacja.mjs native-run/android/build/proby'}
           - {proba: odbior, api: 34, skrypt: 'odbior.mjs native-run/android/build/proby/podglad.apk'}
+          - {proba: zaklocenia, api: 34, skrypt: 'zaklocenia.mjs native-run/android/build/proby/podglad.apk'}
     name: emulator-${{ matrix.proba }}
     steps:
       - uses: actions/checkout@v4
