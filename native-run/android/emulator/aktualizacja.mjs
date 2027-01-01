@@ -73,11 +73,11 @@ try{
   const przywroc=async()=>{if(!await znajdz(/^Przywróć z kopii$/,2))przewin();await dotknij(/^Przywróć z kopii$/);await spij(3000);zdjecie('6-wybor');if(!await znajdz(/\.biegamy$/,4)){await dotknij(/Show roots/i,3);await dotknij(/^Downloads$/,5)};await dotknij(/\.biegamy$/);await spij(2000);await haslo(false);const t=await tekstOkna();await dotknij(/^Dobrze$/i);return t}
   const w1=await przywroc();zdjecie('7-przywrocone');await dotknij(/^Wróć do startu$/);const wrocily=await lista()
   zapisz('po przywróceniu są oba treningi z tymi samymi dystansami',/Przywrócone treningi: 2/.test(w1)&&[...wrocily.km].sort().join()===[...poKm.km].sort().join(),wrocily.km.join(' i '))
-  await dotknij(/\d,\d\d km/,5);await spij(1000);if(!await znajdz(/^Podsumowanie do pliku$/,2))przewin()
-  await dotknij(/^Podsumowanie do pliku$/);await dotknij(/^Wybierz miejsce$/i);await spij(2000);await dotknij(/^SAVE$|^Zapisz$/i)
+  await dotknij(/\d,\d\d km/,5);await spij(1000);if(!await znajdz(/^Zapisz do pliku$/,2))przewin()
+  await dotknij(/^Zapisz do pliku$/);await dotknij(/^Bez trasy$/i);await spij(2000);await dotknij(/^SAVE$|^Zapisz$/i)
   const podsum=await tekstOkna();await dotknij(/^Dobrze$/i);const json=pliki().find(x=>x.endsWith('.json')),o=JSON.parse(sh('cat','/sdcard/Download/'+json))
   let przyjete=false;try{sprawdzTrening(o.trening);przyjete=true}catch{}
-  zapisz('plik podsumowania: One go przyjmuje, trasy w nim nie ma',/Podsumowanie zapisane/.test(podsum)&&przyjete&&!/lat|52[.]/.test(JSON.stringify(o)),JSON.stringify(o.trening))
+  zapisz('plik podsumowania: One go przyjmuje, trasy w nim nie ma',/Trening zapisany w pliku/.test(podsum)&&przyjete&&!/lat|52[.]/.test(JSON.stringify(o)),JSON.stringify(o.trening))
   if(!await znajdz(/^Usuń trening$/,2))przewin();await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(1500);await lista();const w2=await przywroc()
   zapisz('usunięty trening nie wraca z kopii',/nie wróciły: 1/.test(w2)&&/Były już w telefonie: 1/.test(w2),w2.split('\n').filter(x=>/\d/.test(x)).join(' '))
   const log=adb('logcat','-d');zapisz('w logach aplikacji nie ma współrzędnych, hasła ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/\d{2}\.\d{3}|Probne|[0-9a-f]{8}-[0-9a-f]{4}/.test(w.replace(/^\d\d-\d\d \d\d:\d\d:\d\d\.\d+ +/,'')))&&!log.includes('FATAL EXCEPTION'))

@@ -42,7 +42,7 @@ class Ekran : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(stan: Bundle?) {
         super.onCreate(stan)
-        if (Pomiar.zajeta == null) sesje.magazyn.usunPuste()
+        if (puls().zajeta == null) sesje.magazyn.usunPuste()
         okno = WebView(this)
         okno.setBackgroundColor(Color.rgb(7, 7, 10))
         okno.fitsSystemWindows = true
@@ -76,36 +76,39 @@ class Ekran : Activity() {
             .getOrElse { linkedMapOf("v" to 1, "ok" to false, "powod" to ((it as? BladKontraktu)?.powod ?: "blad")) })
     }
     private fun ok(vararg x: Pair<String, Any?>) = linkedMapOf<String, Any?>("v" to 1, "ok" to true, *x)
-    private fun usluga(akcja: String) { if (Pomiar.aktywna == null) throw BladKontraktu("brak-treningu"); startService(Intent(this, Pomiar::class.java).setAction(akcja)) }
+    private fun puls() = Puls.czytaj(this)
+    private fun intencja(akcja: String) = Intent(this, Pomiar::class.java).setAction(akcja).putExtra("glos", sesje.glos)
+    private fun usluga(akcja: String) { if (puls().aktywna == null) throw BladKontraktu("brak-treningu"); startService(intencja(akcja)) }
 
     private fun wykonaj(q: Map<*, *>): Map<String, Any?> {
         val typ = q["typ"] as? String
-        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening", "przebieg", "podsumowanie", "trasa" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
+        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening", "przebieg", "podsumowanie" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
         if (q["v"] != 1L || q.keys != pola) throw BladKontraktu("koperta")
         val sesja = q["sesja"] as? String
-        if ("sesja" in pola && (sesja == null || sesja !in sesje.lista() || sesja == Pomiar.zajeta)) throw BladKontraktu("sesja")
+        val p = puls()
+        if ("sesja" in pola && (sesja == null || sesja !in sesje.lista() || sesja == p.zajeta)) throw BladKontraktu("sesja")
         when (typ) {
-            "stan" -> return ok("stan" to Pomiar.migawka?.takeIf { Pomiar.aktywna != null }?.let(Koperta::stan), "przerwana" to if (Pomiar.zajeta == null) sesje.przerwana(null) else null, "blad" to Pomiar.blad, "zdrowie" to if (Pomiar.aktywna == null) null else linkedMapOf("ciszaMs" to android.os.SystemClock.elapsedRealtime() - Pomiar.znak, "lokalizacja" to lokacja.isProviderEnabled(LocationManager.GPS_PROVIDER)), "opis" to Pomiar.opisTreningu?.takeIf { Pomiar.aktywna != null },
-                "glos" to linkedMapOf("wlaczony" to sesje.glos, "stan" to (Pomiar.glosStan ?: proba)?.stan))
+            "stan" -> return ok("stan" to p.stan, "przerwana" to if (p.zajeta == null) sesje.przerwana(null) else null, "blad" to p.blad, "zdrowie" to if (p.aktywna == null) null else linkedMapOf("ciszaMs" to p.ciszaMs, "lokalizacja" to lokacja.isProviderEnabled(LocationManager.GPS_PROVIDER)), "opis" to p.opis,
+                "glos" to linkedMapOf("wlaczony" to sesje.glos, "stan" to (p.glos ?: proba?.stan)))
             "trening" -> return ok("trening" to sesje.trening(sesja!!))
             "glos" -> {
                 sesje.glos = q["wlaczony"] as? Boolean ?: throw BladKontraktu("glos")
-                if (Pomiar.aktywna != null) usluga(Pomiar.GLOS)
+                if (p.aktywna != null) usluga(Pomiar.GLOS)
                 // Przed biegiem człowiek od razu słyszy, czy głos działa i skąd dochodzi.
                 else if (sesje.glos) (proba ?: Glos(this).also { proba = it }).run { ustaw(true); powiedz("Tu Wiesław. W biegu będę mówił tyle, ile trzeba.", true) }
                 else proba?.ustaw(false)
             }
-            "sesje" -> return ok("sesje" to sesje.lista().take(20).map { sesje.opis(it, Pomiar.aktywna) })
+            "sesje" -> return ok("sesje" to sesje.lista().take(20).map { sesje.opis(it, p.aktywna) })
             "przebieg" -> return ok("przebieg" to sesje.przebieg(sesja!!))
             // Wersja, podpis i telefon: do sprawdzenia aktualizacji i do karty próby. Bez numerów seryjnych.
             "oAplikacji" -> return ok("aplikacja" to linkedMapOf("wersja" to BuildConfig.VERSION_NAME, "kod" to BuildConfig.VERSION_CODE, "podpis" to podpis(), "android" to Build.VERSION.RELEASE, "telefon" to "${Build.MANUFACTURER} ${Build.MODEL}"))
-            "kopia", "przywroc", "podsumowanie", "trasa" -> {
-                if (Pomiar.zajeta != null) throw BladKontraktu("trwa-inny")
+            "kopia", "przywroc", "podsumowanie" -> {
+                if (p.zajeta != null) throw BladKontraktu("trwa-inny")
                 if (!widoczny) throw BladKontraktu("ekran-niewidoczny")
                 if (pliki.zajete) throw BladKontraktu("pliki-zajete")
                 if (typ == "kopia" && sesje.lista().isEmpty()) throw BladKontraktu("nie-ma-czego")
-                if ((typ == "podsumowanie" || typ == "trasa") && sesje.opis(sesja!!, null)["stan"] != "zakonczona") throw BladKontraktu("niezakonczony")
-                runOnUiThread { when (typ) { "kopia" -> pliki.kopia(); "przywroc" -> pliki.przywroc(); "trasa" -> pliki.trasa(sesja!!); else -> pliki.podsumowanie(sesja!!) } }
+                if (typ == "podsumowanie" && sesje.opis(sesja!!, null)["stan"] != "zakonczona") throw BladKontraktu("niezakonczony")
+                runOnUiThread { when (typ) { "kopia" -> pliki.kopia(); "przywroc" -> pliki.przywroc(); else -> pliki.podsumowanie(sesja!!) } }
             }
             "pauza" -> usluga(Pomiar.PAUZA)
             "wznow" -> usluga(Pomiar.WZNOW)
@@ -115,14 +118,14 @@ class Ekran : Activity() {
                 val rodzaj = q["rodzaj"] as? String
                 if (rodzaj == null || !Regex("[\\p{L} -]{2,40}").matches(rodzaj)) throw BladKontraktu("rodzaj")
                 Koperta.plan(q["plan"])
-                if (Pomiar.zajeta != null) throw BladKontraktu("trwa-inny")
+                if (p.zajeta != null) throw BladKontraktu("trwa-inny")
                 if (pliki.zajete) throw BladKontraktu("pliki-zajete")
                 if (!SejfTelefonu.dziala()) throw BladKontraktu("brak-klucza")
                 if (sesje.przerwana(null) != null) throw BladKontraktu("jest-przerwana")
                 if (filesDir.usableSpace < 50_000_000) throw BladKontraktu("brak-miejsca")
-                zacznij(Intent(this, Pomiar::class.java).setAction(Pomiar.START).putExtra("rodzaj", rodzaj).putExtra("plan", Json.zapisz(q["plan"])))
+                zacznij(intencja(Pomiar.START).putExtra("rodzaj", rodzaj).putExtra("plan", Json.zapisz(q["plan"])))
             }
-            "wznowPrzerwana" -> { if (Pomiar.zajeta != null) throw BladKontraktu("trwa-inny"); zacznij(Intent(this, Pomiar::class.java).setAction(Pomiar.KONTYNUUJ).putExtra("sesja", sesja)) }
+            "wznowPrzerwana" -> { if (p.zajeta != null) throw BladKontraktu("trwa-inny"); zacznij(intencja(Pomiar.KONTYNUUJ).putExtra("sesja", sesja)) }
             "zakonczPrzerwana" -> sesje.zakoncz(sesja!!)
             "wycofaj" -> sesje.wycofaj(sesja!!)
             else -> throw BladKontraktu("polecenie")

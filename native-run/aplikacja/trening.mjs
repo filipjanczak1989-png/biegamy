@@ -125,7 +125,7 @@ function widokWynik(){
         ['Pierwszy odczyt GPS po starcie',p.pierwszyOdczytMs==null?'brak':liczba(p.pierwszyOdczytMs/1000,1)+' s'],['Najdłuższa luka GPS',p.lukaGpsMs==null?'brak':liczba(p.lukaGpsMs/1000,1)+' s'],['Najdłuższa cisza dziennika',liczba((p.ciszaDziennikaMs??0)/1000,1)+' s'],
         ['Odczyty GPS',p.odczytow],['Odczyty słabe i skoki',x.jakosc.slabe+' i '+x.jakosc.skoki],['Przerwy procesu',p.przerw],['Metry zmierzone',liczba(s.metryZmierzone,0)],['Metry oszacowane',liczba(s.metrySzacowane,0)],
         ['Czas od startu, ms',s.czasCalkowityMs],['Bateria na starcie i na końcu',(p.bateriaStart??'?')+' % i '+(p.bateriaKoniec??'?')+' %'],['Zdania zlecone i wypowiedziane',(p.komunikatow??0)+' i '+(p.wypowiedzianych??0)]])+'</details>'+
-      '<footer class="dwa">'+b('gotowe','Gotowe','cta')+b('podsumowanie','Podsumowanie do pliku')+b('trasa','Trasa do pliku')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
+      '<footer class="dwa">'+b('gotowe','Gotowe','cta')+b('podsumowanie','Zapisz do pliku')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
   })
   if(s)wpisz({dystans:km(razem(s)),czas:zegar(s.czasAktywnyMs),srednie:tempo(s.tempoSrednie),ruchu:tempo(x?.tempo.wRuchu)})
 }
@@ -161,7 +161,7 @@ const CZYNNOSCI={
   wznowPrzerwana:()=>wynikPolecenia(wyslij('wznowPrzerwana',{sesja:otwarty.sesja})),
   zakonczPrzerwana:()=>{const s=otwarty.sesja;if(wynikPolecenia(wyslij('zakonczPrzerwana',{sesja:s})))otwarty={sesja:s,t:wyslij('trening',{sesja:s}).trening}},
   usun:()=>okno('Usunąć ten trening?',PYTANIE_USUN+b('takUsun','Tak, usuń','danger'),'Zostaw'),takUsun:()=>{if(wynikPolecenia(wyslij('wycofaj',{sesja:otwarty.sesja}))){otwarty=null;klucz=''}},
-  kopia:()=>wynikPolecenia(wyslij('kopia')),przywroc:()=>{if(wynikPolecenia(wyslij('przywroc')))klucz=''},podsumowanie:()=>wynikPolecenia(wyslij('podsumowanie',{sesja:otwarty.sesja})),trasa:()=>wynikPolecenia(wyslij('trasa',{sesja:otwarty.sesja})),
+  kopia:()=>wynikPolecenia(wyslij('kopia')),przywroc:()=>{if(wynikPolecenia(wyslij('przywroc')))klucz=''},podsumowanie:()=>wynikPolecenia(wyslij('podsumowanie',{sesja:otwarty.sesja})),
   gotowe:()=>{otwarty=null;historia=false},historia:()=>{otwarty=null;historia=true;klucz=''},
   motyw:()=>okno('Wygląd',b('styl','Ciemny')+b('stylday','Jasny')+b('stylsun','Słońce, wysoki kontrast')),styl:()=>motyw(''),stylday:()=>motyw('day'),stylsun:()=>motyw('sun'),
 }

@@ -11,6 +11,8 @@ import run.biegamy.bieg.silnik.*
 class Sesje(private val k: Context) {
     private val katalog = File(k.filesDir, "sesje").apply { mkdirs() }
     private val pref = k.getSharedPreferences("bieg", Context.MODE_PRIVATE)
+    // Osobny plik: ustawienia ekranu pisze tylko proces ekranu, właściciela tylko proces pomiaru. Wspólny plik jeden proces nadpisywałby drugiemu.
+    private val ekranowe = k.getSharedPreferences("ekran", Context.MODE_PRIVATE)
 
     val magazyn = Magazyn(katalog, SejfTelefonu)
     private fun zegar(sesja: String): File { require(WZOR.matches(sesja)); return File(katalog, "$sesja.zegar") }
@@ -33,8 +35,8 @@ class Sesje(private val k: Context) {
     fun zapomnijPoliczone() { zamkniete.clear(); opisy.clear() }
     // Prowadzenie głosem włącza człowiek. Ustawienie zostaje na następny trening.
     var glos: Boolean
-        get() = pref.getBoolean("glos", false)
-        set(x) { pref.edit().putBoolean("glos", x).apply() }
+        get() = ekranowe.getBoolean("glos", pref.getBoolean("glos", false))
+        set(x) { ekranowe.edit().putBoolean("glos", x).apply() }
 
     // Bateria i liczba wypowiedzianych komunikatów. Tylko do karty próby, nie są częścią treningu.
     private fun proba(sesja: String): File { require(WZOR.matches(sesja)); return File(katalog, "$sesja.proba") }

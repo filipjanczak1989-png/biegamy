@@ -135,22 +135,24 @@ fun main() {
         Samo.rowne(Podsumowanie.z(odczytaj(s2.readBytes()).zdarzenia, "UTC")!!.let { listOf(it.metry, it.ruch, it.jakosc) }, listOf(0L, null, "brak"))
     }
 
-    Samo.proba("trasa: GPX tylko z zakończonego treningu, bez pauzy, słabych odczytów, właściciela i numeru sesji, a dziura i przerwa dzielą linię") {
+    Samo.proba("trasa w pliku treningu: tylko z zakończonego treningu, bez pauzy, słabych odczytów, właściciela i planu, a ostatnia próbka ma dystans z podsumowania") {
         val f = File(dir(), "t"); val u = 1_798_617_600_000
         Dziennik.nowy(f).use {
             it.dopisz(S, 0, Start(u, "lokalny-x", "b1", "Bieg", null, "t"))
-            for (i in 1..10) it.dopisz(S, i * 1000L, Polozenie(52.0 + i * 1e-5, 17.0, 5.0, 80.0))
-            it.dopisz(S, 11_000, Polozenie(53.0, 17.0, 45.0)); it.dopisz(S, 12_000, Pauza); it.dopisz(S, 13_000, Polozenie(54.0, 17.0, 5.0)); it.dopisz(S, 20_000, Wznow)
-            for (i in 21..25) it.dopisz(S, i * 1000L, Polozenie(52.1 + i * 1e-5, 17.0, 5.0))
-            for (i in 60..64) it.dopisz(S, i * 1000L, Polozenie(52.2 + i * 1e-5, 17.0, 5.0))
-            Samo.rowne(Trasa.gpx(odczytaj(f.readBytes()).zdarzenia), null)
-            it.dopisz(S, 65_000, Zakoncz(u + 65_000))
+            for (i in 1..40) it.dopisz(S, i * 1000L, Polozenie(52.0 + i * 2.7e-5, 17.0, 5.0, 80.0))
+            it.dopisz(S, 41_000, Polozenie(53.0, 17.0, 45.0)); it.dopisz(S, 42_000, Pauza); it.dopisz(S, 43_000, Polozenie(54.0, 17.0, 5.0)); it.dopisz(S, 50_000, Wznow)
+            for (i in 51..90) it.dopisz(S, i * 1000L, Polozenie(52.1 + i * 2.7e-5, 17.0, 5.0))
+            Samo.rowne(Trasa.slad(odczytaj(f.readBytes()).zdarzenia), null)
+            it.dopisz(S, 91_000, Zakoncz(u + 91_000))
         }
-        val g = Trasa.gpx(odczytaj(f.readBytes()).zdarzenia)!!
-        Samo.rowne(listOf(Regex("<trkseg>").findAll(g).count(), Regex("<trkpt ").findAll(g).count(), Regex("<ele>").findAll(g).count()), listOf(3, 20, 10))
-        check("53.0" !in g && "54.0" !in g && "lokalny" !in g && S !in g && "<time>2026-12-30T" in g) { g.take(300) }
+        val l = odczytaj(f.readBytes()).zdarzenia
+        val s = Trasa.slad(l)!!; val p = Podsumowanie.z(l, "Europe/Warsaw")!!; val pr = s["probki"] as List<*>; val t = Trasa.plik(p, s)
+        Samo.rowne(listOf(pr.size, s["przerwy"]), listOf(81, listOf(listOf(42.0, 50.0, "pauza"))))
+        check(Math.abs((pr.last() as List<*>)[1] as Double - p.metry) <= 1.0) { "${pr.last()} wobec ${p.metry}" }
+        check(pr.zipWithNext().all { (a, b) -> ((a as List<*>)[0] as Double) < ((b as List<*>)[0] as Double) && (a[1] as Double) <= (b[1] as Double) })
+        check("53," !in t && "54," !in t && "lokalny" !in t && "plan" !in t && "\"biegamy-trening\"" in t) { t.take(300) }
         val bez = File(dir(), "bez"); Dziennik.nowy(bez).use { it.dopisz(S, 0, Start(u, "a", "b", "Bieg", null, "t")); it.dopisz(S, 9000, Zakoncz(u + 9000)) }
-        Samo.rowne(Trasa.gpx(odczytaj(bez.readBytes()).zdarzenia), null)
+        Samo.rowne(Trasa.slad(odczytaj(bez.readBytes()).zdarzenia), null)
     }
 
     // Kolejka z One udawanym w pamięci.

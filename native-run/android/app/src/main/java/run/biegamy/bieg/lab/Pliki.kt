@@ -17,8 +17,7 @@ import run.biegamy.bieg.dziennik.*
 // Pliki, które wychodzą z telefonu albo do niego wracają. Miejsce wybiera człowiek w oknie systemu, więc aplikacja nie potrzebuje uprawnień do plików.
 //   kopia          wszystkie treningi z trasami, zaszyfrowane hasłem
 //   przywracanie   niczego nie skraca i nie wskrzesza usuniętych
-//   podsumowanie   jeden trening bez trasy, do wczytania w BiegaMy One
-//   trasa          jeden trening z trasą (GPX), po osobnym ostrzeżeniu. Sama nigdzie nie wychodzi
+//   podsumowanie   jeden trening do wczytania w BiegaMy One. Trasa dochodzi tylko po wyborze „Z trasą”
 class Pliki(private val ekran: Activity, private val sesje: Sesje) {
     private var haslo: CharArray? = null
     private var tresc: String? = null
@@ -29,35 +28,29 @@ class Pliki(private val ekran: Activity, private val sesje: Sesje) {
         otworz(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "BiegaMy-kopia-${SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())}.biegamy"), KOPIA)
     }
     fun przywroc() = otworz(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), PRZYWROC)
+    // Jeden plik na trening. Bez trasy, dopóki człowiek sam nie wybierze inaczej.
     fun podsumowanie(sesja: String) {
-        val p = Podsumowanie.z(sesje.odczyt(sesja).zdarzenia, sesje.strefa(sesja)) ?: throw run.biegamy.bieg.silnik.BladKontraktu("niezakonczony")
-        AlertDialog.Builder(ekran).setTitle("Zapisać podsumowanie?").setMessage("W pliku będą: data i godzina, rodzaj, dystans, czas, postoje, przerwy i ocena pomiaru. Trasy w nim nie ma.\n\nPlik wczytasz w BiegaMy One, w zakładce Telefon.")
-            .setNegativeButton("Nie teraz", null).setPositiveButton("Wybierz miejsce") { _, _ ->
-                tresc = p.plik()
-                otworz(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, "BiegaMy-bieg-${SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.ROOT).format(Date(p.utc))}.json"), PODSUMOWANIE)
-            }.show()
-    }
-    fun trasa(sesja: String) {
         val o = sesje.odczyt(sesja)
-        val g = Trasa.gpx(o.zdarzenia)
-        if (g == null) { powiedz("Nie ma trasy", "W tym treningu nie ma wystarczająco dobrych odczytów GPS."); return }
-        val utc = (o.zdarzenia.first().tresc as run.biegamy.bieg.silnik.Start).utc
-        AlertDialog.Builder(ekran).setTitle("Zapisać trasę?").setMessage("W pliku będzie dokładna trasa z godzinami. Widać na niej, skąd wychodzisz i dokąd wracasz, na przykład dom.\n\nPlik służy Tobie, do obejrzenia mapy i powtórki w BiegaMy One. One otworzy go w przeglądarce i nigdzie nie wyśle. Nie udostępniaj go innym.")
-            .setNegativeButton("Nie teraz", null).setPositiveButton("Wybierz miejsce") { _, _ ->
-                tresc = g
-                otworz(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/gpx+xml").putExtra(Intent.EXTRA_TITLE, "BiegaMy-trasa-${SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.ROOT).format(Date(utc))}.gpx"), TRASA)
-            }.show()
+        val p = Podsumowanie.z(o.zdarzenia, sesje.strefa(sesja)) ?: throw run.biegamy.bieg.silnik.BladKontraktu("niezakonczony")
+        val slad = Trasa.slad(o.zdarzenia)
+        val wybierz = { t: String ->
+            tresc = t
+            otworz(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, "BiegaMy-bieg-${SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.ROOT).format(Date(p.utc))}.json"), PODSUMOWANIE)
+        }
+        AlertDialog.Builder(ekran).setTitle("Zapisać trening do pliku?").setMessage("W pliku będą: data i godzina, rodzaj, dystans, czas, postoje, przerwy i ocena pomiaru. Wczytasz go w BiegaMy One.\n\n" +
+            if (slad == null) "W tym treningu nie ma wystarczająco dobrych odczytów GPS, więc trasy w pliku nie będzie." else "Z trasą zobaczysz też mapę, wykresy i odtwarzanie. Widać na niej, skąd wychodzisz i dokąd wracasz, na przykład dom, więc nie udostępniaj takiego pliku innym.")
+            .apply { if (slad != null) setPositiveButton("Z trasą") { _, _ -> wybierz(Trasa.plik(p, slad)) } }
+            .setNegativeButton("Bez trasy") { _, _ -> wybierz(p.plik()) }.setNeutralButton("Nie teraz", null).show()
     }
     private fun otworz(i: Intent, nr: Int) = try { ekran.startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE), nr) } catch (_: ActivityNotFoundException) { powiedz("Nie da się wybrać pliku", "W telefonie nie ma aplikacji Pliki.") }
 
     // true: wynik był dla nas. Po odtworzeniu ekranu przez system hasła już nie ma i zaczyna się od nowa.
     fun wynik(nr: Int, uri: Uri?): Boolean {
-        if (nr !in setOf(KOPIA, PRZYWROC, PODSUMOWANIE, TRASA)) return false
+        if (nr !in setOf(KOPIA, PRZYWROC, PODSUMOWANIE)) return false
         if (uri == null) { zapomnij(); return true }
         when (nr) {
             KOPIA -> haslo?.let { h -> haslo = null; wTle("Zapisuję kopię") { zapiszKopie(uri, h) } } ?: niedokonczone(uri)
-            PODSUMOWANIE -> tresc?.let { t -> tresc = null; wTle("Zapisuję podsumowanie") { zapisz(uri) { it.write(t.toByteArray()) }; check(czytaj(uri) { it.readBytes() }.contentEquals(t.toByteArray())); "Podsumowanie zapisane" to "Wczytasz je w BiegaMy One, w zakładce Telefon." } } ?: niedokonczone(uri)
-            TRASA -> tresc?.let { t -> tresc = null; wTle("Zapisuję trasę") { zapisz(uri) { it.write(t.toByteArray()) }; check(czytaj(uri) { it.readBytes() }.contentEquals(t.toByteArray())); "Trasa zapisana" to "Mapę i powtórkę zobaczysz w BiegaMy One: Dziennik, ten trening, „Trasa, wykresy i powtórka biegu”." } } ?: niedokonczone(uri)
+            PODSUMOWANIE -> tresc?.let { t -> tresc = null; wTle("Zapisuję trening") { zapisz(uri) { it.write(t.toByteArray()) }; check(czytaj(uri) { it.readBytes() }.contentEquals(t.toByteArray())); "Trening zapisany w pliku" to "Wczytasz go w BiegaMy One: Dodaj aktywność, a potem „Wczytaj plik”." } } ?: niedokonczone(uri)
             PRZYWROC -> pytajOHaslo("Hasło do kopii", "Podaj hasło, którym kopia została zapisana.", false) { h -> wTle("Wczytuję kopię") { wczytajKopie(uri, h) } }
         }
         return true
@@ -79,8 +72,9 @@ class Pliki(private val ekran: Activity, private val sesje: Sesje) {
     private fun wczytajKopie(uri: Uri, h: CharArray): Pair<String, String> {
         // Najpierw cała kopia bez zapisywania: ucięty plik niczego nie zmieni.
         czytaj(uri) { Kopia.czytaj(it, h) {} }
+        val zajeta = Puls.czytaj(ekran).zajeta
         val w = java.util.EnumMap<Przywrocony, Int>(Przywrocony::class.java)
-        czytaj(uri) { s -> Kopia.czytaj(s, h) { p -> if (p.sesja != Pomiar.zajeta) w.merge(sesje.magazyn.przywroc(p), 1, Int::plus) } }
+        czytaj(uri) { s -> Kopia.czytaj(s, h) { p -> if (p.sesja != zajeta) w.merge(sesje.magazyn.przywroc(p), 1, Int::plus) } }
         sesje.zapomnijPoliczone()
         val dodane = listOf(Przywrocony.nowy, Przywrocony.uzupelniony, Przywrocony.naprawiony).sumOf { w[it] ?: 0 }
         return "Kopia wczytana" to "Przywrócone treningi: $dodane." + (w[Przywrocony.byl]?.let { "\nByły już w telefonie: $it." } ?: "") + (w[Przywrocony.usuniety]?.let { "\nUsunięte wcześniej, więc nie wróciły: $it." } ?: "") + (w[Przywrocony.inny]?.let { "\nInne niż w telefonie, został zapis z telefonu: $it." } ?: "")
@@ -117,5 +111,5 @@ class Pliki(private val ekran: Activity, private val sesje: Sesje) {
             }
         }
     }
-    private companion object { const val KOPIA = 21; const val PRZYWROC = 22; const val PODSUMOWANIE = 23; const val TRASA = 24 }
+    private companion object { const val KOPIA = 21; const val PRZYWROC = 22; const val PODSUMOWANIE = 23 }
 }

@@ -33,6 +33,15 @@ class Pomiar : Service(), LocationListener {
     private var ostatniTakt = 0L
     private var ostatniePowiadomienie = 0L
     private var pauza = false
+    @Volatile private var zGlosem = false
+    @Volatile private var aktywna: String? = null
+    @Volatile private var otwierana: String? = null
+    @Volatile private var migawka: Stan? = null
+    @Volatile private var blad: String? = null
+    // Chwila ostatniego zapisanego wpisu. Takt jest co sekundę także bez GPS, więc dłuższa cisza znaczy, że stoi pomiar, a nie odbiornik.
+    @Volatile private var znak = 0L
+    // Rodzaj i zatwierdzony plan trwającego treningu, z jego dziennika.
+    @Volatile private var opisTreningu: Map<String, Any?>? = null
     private var prowadzenie = Prowadzenie(true)
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -47,7 +56,7 @@ class Pomiar : Service(), LocationListener {
                 else kolejka.post { if (sesja == null) bezpiecznie { otworz(intent) } }
             }
             PAUZA -> kolejka.post { czlowiek(Pauza) }
-            GLOS -> kolejka.post { glos?.ustaw(sesje.glos) }
+            GLOS -> kolejka.post { zGlosem = intent.getBooleanExtra("glos", false); glos?.ustaw(zGlosem); oglos() }
             WZNOW -> kolejka.post { czlowiek(Wznow) }
             OKRAZENIE -> kolejka.post { czlowiek(Okrazenie) }
             ZAKONCZ -> kolejka.post { if (sesja != null) czlowiek(Zakoncz(System.currentTimeMillis())) else stopSelf() }
@@ -59,13 +68,16 @@ class Pomiar : Service(), LocationListener {
         kanaly(this)
         val p = powiadomienie("Przygotowuję pomiar.")
         if (Build.VERSION.SDK_INT >= 29) startForeground(NR, p, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(NR, p)
-    }.onFailure { Log.w(ZNAK, "start odrzucony ${it.javaClass.simpleName}"); blad = "system-odmowil" }.isSuccess
+    }.onFailure { Log.w(ZNAK, "start odrzucony ${it.javaClass.simpleName}"); blad = "system-odmowil"; oglos() }.isSuccess
 
+    // Wszystko, co widzi ekran. Ekran żyje w innym procesie i czyta to z pliku.
+    private fun oglos() = Puls.pisz(this, linkedMapOf("aktywna" to aktywna, "otwierana" to otwierana, "blad" to blad, "znak" to znak, "glos" to glos?.stan, "opis" to opisTreningu, "stan" to if (aktywna == null) null else migawka?.let(Koperta::stan)))
     private fun teraz() = SystemClock.elapsedRealtime() - poczatek
 
     @SuppressLint("WakelockTimeout")
     private fun otworz(i: Intent) {
         blad = null
+        zGlosem = i.getBooleanExtra("glos", false)
         val start: Start
         check(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         if (i.action == START) {
@@ -74,6 +86,7 @@ class Pomiar : Service(), LocationListener {
             val s = UUID.randomUUID().toString()
             // Od tej chwili ekran nie bierze powstającego pliku za przerwany trening.
             otwierana = s
+            oglos()
             poczatek = SystemClock.elapsedRealtime()
             sesje.zapiszZegar(s, poczatek)
             dziennik = sesje.nowy(s)
@@ -90,6 +103,7 @@ class Pomiar : Service(), LocationListener {
         } else {
             val s = checkNotNull(i.getStringExtra("sesja"))
             otwierana = s
+            oglos()
             val (d, o) = sesje.wznow(s)
             dziennik = d
             start = o.zdarzenia.first().tresc as Start
@@ -115,6 +129,7 @@ class Pomiar : Service(), LocationListener {
         opisTreningu = linkedMapOf("rodzaj" to start.rodzaj, "plan" to start.plan?.let(Koperta::planDoMapy))
         aktywna = sesja
         otwierana = null
+        oglos()
         // Bez tego procesor zasypia razem z ekranem i takt przestaje pilnować utraty sygnału. Zwalniamy przy każdym zakończeniu.
         procesor = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "biegamy:pomiar").apply { setReferenceCounted(false); acquire() }
         lokacja.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this, watek.looper)
@@ -123,7 +138,7 @@ class Pomiar : Service(), LocationListener {
     }
 
     // Plan z celem tempa człowiek widzi i zatwierdza w pytaniu o start, więc cel w dzienniku jest celem zatwierdzonym.
-    private fun przygotujGlos() { val g = glos ?: Glos(this).also { glos = it }; g.ustaw(sesje.glos); glosStan = g }
+    private fun przygotujGlos() { val g = glos ?: Glos(this).also { glos = it }; g.ustaw(zGlosem) }
     private fun bateria() = getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
 
     private val takt = object : Runnable {
@@ -166,6 +181,7 @@ class Pomiar : Service(), LocationListener {
         val mowa = silnik.przyjmij(e)
         val s = silnik.stan()
         migawka = s
+        oglos()
         mowa.forEach { Log.i(ZNAK, "komunikat ${it.kod}"); if (prowadzenie.wolno(it)) glos?.powiedz(Teksty.zdanie(it, s), it.kod in OD_RAZU) }
         if (mowa.isNotEmpty() || e.t - ostatniePowiadomienie >= 5000) { ostatniePowiadomienie = e.t; if (x !is Zakoncz) getSystemService(NotificationManager::class.java).notify(NR, powiadomienie(opis(s))) }
     }
@@ -189,6 +205,7 @@ class Pomiar : Service(), LocationListener {
         sesja = null
         aktywna = null
         otwierana = null
+        oglos()
         runCatching { procesor?.release() }
         procesor = null
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -203,8 +220,8 @@ class Pomiar : Service(), LocationListener {
         watek.quitSafely()
         runCatching { procesor?.release() }
         glos?.zamknij()
-        glosStan = null
         aktywna = null
+        oglos()
         super.onDestroy()
     }
 
@@ -237,16 +254,6 @@ class Pomiar : Service(), LocationListener {
         private const val NR = 41
         private const val KANAL = "pomiar"
         private const val KANAL_PRZERWA = "przerwa"
-        @Volatile var aktywna: String? = null; private set
-        @Volatile private var otwierana: String? = null
-        val zajeta: String? get() = aktywna ?: otwierana
-        @Volatile var migawka: Stan? = null; private set
-        // Chwila ostatniego zapisanego wpisu. Takt jest co sekundę także bez GPS, więc dłuższa cisza znaczy, że stoi pomiar, a nie odbiornik.
-        @Volatile var znak = 0L; private set
-        @Volatile var blad: String? = null; private set
-        @Volatile var glosStan: Glos? = null; private set
-        // Rodzaj i zatwierdzony plan trwającego treningu, z jego dziennika.
-        @Volatile var opisTreningu: Map<String, Any?>? = null; private set
         fun ekran(k: Context): PendingIntent = PendingIntent.getActivity(k, 0, Intent(k, Ekran::class.java), PendingIntent.FLAG_IMMUTABLE)
         fun kanaly(k: Context) = k.getSystemService(NotificationManager::class.java).run {
             createNotificationChannel(NotificationChannel(KANAL, "Trwający pomiar", NotificationManager.IMPORTANCE_LOW))

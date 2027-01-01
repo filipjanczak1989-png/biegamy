@@ -11,7 +11,8 @@
     <application android:label="BiegaMy Bieg • Próba" android:icon="@mipmap/biegamy" android:allowBackup="false"
         android:dataExtractionRules="@xml/bez_kopii" android:fullBackupContent="false"
         android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".Ekran" android:exported="true" android:launchMode="singleTask">
+        <!-- Ekran z WebView ma własny proces. Gdy system go zamknie, pomiar w procesie głównym biegnie dalej. -->
+        <activity android:name=".Ekran" android:process=":ekran" android:exported="true" android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
