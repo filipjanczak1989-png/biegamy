@@ -1,6 +1,7 @@
 // Świeży emulator przez pierwsze minuty aktualizuje i restartuje Usługi Google Play. Android zamyka wtedy procesy, które z nich korzystają, także ekran aplikacji (WebView i jego czcionki).
 // Czekamy, aż przestaną się restartować, i piszemy, ile razy to zrobiły. Samo zamknięcie ekranu w trakcie biegu sprawdza odbior.mjs.
 import {spawnSync} from 'node:child_process'
+import {writeFileSync} from 'node:fs'
 export async function spokoj({cisza=40,najwyzej=240}={}){
   const pid=()=>(spawnSync('adb',['shell','pidof','com.google.android.gms.persistent'],{encoding:'utf8'}).stdout??'').trim()
   let bylo=pid(),od=Date.now(),zmian=0;const start=od
@@ -23,3 +24,10 @@ export async function naWierzchu(P,otworz,{pilnuj=1}={}){
     await new Promise(r=>setTimeout(r,10000))
   }
 }
+// Drzewo dostępności WebView w emulatorze bywa niepełne, choć ekran jest narysowany poprawnie (1.01.2027: trzy razy na 40 otwarć, obrazy w przebiegu 53176680105).
+// Wtedy czytamy sam obraz, tak jak człowiek. Brak programu do odczytu albo nieczytelny obraz zostaje błędem próby.
+export function zObrazu(){
+  const p='/tmp/ekran-do-odczytu.png',s=spawnSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<27});if(s.status!==0)return ''
+  writeFileSync(p,s.stdout);return (spawnSync('tesseract',[p,'-','--psm','11'],{encoding:'utf8'}).stdout??'')
+}
+export const trwaNaObrazie=t=>/Zako.{1,4}cz\s+trening/i.test(t)&&!/przerwany/i.test(t)

@@ -7,7 +7,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
-import {naWierzchu,spokoj} from './spokoj.mjs'
+import {naWierzchu,spokoj,trwaNaObrazie,zObrazu} from './spokoj.mjs'
 const [apk,,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
 const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:90000});return (r.stdout??'')+(r.stderr??'')},sh=(...a)=>adb('shell',...a)
@@ -30,14 +30,22 @@ function dowod(nazwa){
 const otworz=()=>naWierzchu(P,async()=>{for(let i=0;i<3;i++)if(/Status: ok/.test(sh('am','start','-W','-n',P+'/.Ekran')))break})
 const plik=()=>sh('run-as',P,'ls','-t','files/sesje').split(/\s+/).find(x=>x.endsWith('.zapis')),dziennik=()=>odczytaj(execFileSync('adb',['exec-out','content','read','--uri','content://'+P+'.podglad/'+plik().replace('.zapis','')],{maxBuffer:1<<27}).toString()).zdarzenia
 const trwa=()=>/isForeground=true/.test(sh('dumpsys','activity','services',P)),puls=()=>{for(let i=0;i<5;i++)try{return JSON.parse(sh('run-as',P,'cat','files/puls.json'))}catch{}return null}
+let zObrazow=0
 const sek=t=>{const m=/(?:^|\n)(?:(\d+):)?(\d{1,2}):(\d\d)\nCzas aktywny/.exec(t??'');return m?(+(m[1]??0))*3600+ +m[2]*60+ +m[3]:null}
 // Ekran i rejestrator obok siebie: oba mówią, że trening trwa, a czas różni się najwyżej o kilka sekund, które zajmuje sam odczyt.
 async function zgodny(opis,limitS=25){
   const od=Date.now();let t=null,bezZrzutu=0
   for(;;){t=tekst();if(t===null)bezZrzutu++;else if(/Zakończ trening/.test(t))break;if(Date.now()-od>limitS*1000)break;await spij(800)}
-  const p=puls(),s=p?.stan,czasP=s?Math.round((s.czasAktywnyMs??0)/1000):null,czasE=sek(t),ok=/Zakończ trening/.test(t??'')&&!/został przerwany/.test(t)&&!!p?.aktywna&&czasE!==null&&Math.abs(czasE-czasP)<=6
+  let p=puls(),s=p?.stan,czasP=s?Math.round((s.czasAktywnyMs??0)/1000):null,czasE=sek(t),obraz=''
+  if(czasE===null||!/Zakończ trening/.test(t??'')){
+    // Drzewo nic nie mówi, więc czyta obraz: napis o zakończeniu i czas zgodny z rejestratorem.
+    const o=zObrazu();p=puls();czasP=Math.round((p?.stan?.czasAktywnyMs??0)/1000)
+    const czasy=[...o.matchAll(/\b(\d{1,2}):(\d\d)\b/g)].map(m=>+m[1]*60+ +m[2]);czasE=czasy.find(c=>Math.abs(c-czasP)<=6)??null
+    if(trwaNaObrazie(o)&&czasE!==null){t='Zakończ trening';obraz=', drzewo niepełne, odczyt z obrazu';zObrazow++}else console.log('   obraz: '+JSON.stringify(o.slice(0,300)))
+  }
+  const ok=/Zakończ trening/.test(t??'')&&!/został przerwany/.test(t)&&!!p?.aktywna&&czasE!==null&&Math.abs(czasE-czasP)<=6
   if(!ok){zdjecie('niezgodny-'+l.length);console.log('   ekran: '+(t===null?'brak zrzutu':JSON.stringify(t.slice(0,300)))+' · rejestrator: '+JSON.stringify({aktywna:!!p?.aktywna,czas:czasP,blad:p?.blad}))}
-  return {ok,szczegol:opis+'ekran '+(czasE??'bez zegara')+' s, rejestrator '+czasP+' s, po '+Math.round((Date.now()-od)/100)/10+' s'+(bezZrzutu?', bez zrzutu '+bezZrzutu+' razy':'')}
+  return {ok,szczegol:obraz+opis+'ekran '+(czasE??'bez zegara')+' s, rejestrator '+czasP+' s, po '+Math.round((Date.now()-od)/100)/10+' s'+(bezZrzutu?', bez zrzutu '+bezZrzutu+' razy':'')}
 }
 // Dziura w zapisie od podanego wpisu. Takt jest co sekundę także bez GPS, więc cisza oznacza, że stał pomiar.
 const odcinek=od=>{const z=dziennik().slice(Math.max(0,od-1)),cisza=Math.max(0,...z.slice(1).map((e,i)=>e.t-z[i].t)),pol=z.filter(e=>e.typ==='polozenie');return {wpisow:z.length-1,cisza,polozen:pol.length,przerw:z.filter(e=>e.typ==='przerwa').length,ciszaGps:Math.max(0,...pol.slice(1).map((e,i)=>e.t-pol[i].t))}}
@@ -57,7 +65,7 @@ try{
 
   // Czterdzieści zamknięć z listy ostatnich i otwarć. Liczymy każde, także wolne.
   const czasy=[];let widac=0;const RAZY=40;for(let i=0;i<RAZY;i++){sh('input','keyevent','HOME');await spij(i%2?1500:300);const z=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(z)sh('am','stack','remove',z);await spij(i%4<2?2000:100);await otworz();const w=await zgodny('');if(w.ok)widac++;else dowod('otwarcie-'+(i+1));czasy.push(w.szczegol)}
-  zapisz('czterdzieści zamknięć i otwarć: ekran za każdym razem pokazuje trwający trening',widac===RAZY,widac+' z '+RAZY+' · '+czasy.map(c=>/po ([\d.]+) s/.exec(c)?.[1]).join(', ')+' s')
+  zapisz('czterdzieści zamknięć i otwarć: ekran za każdym razem pokazuje trwający trening',widac===RAZY,widac+' z '+RAZY+', w tym z obrazu '+zObrazow+' · '+czasy.map(c=>/po ([\d.]+) s/.exec(c)?.[1]).join(', ')+' s')
 
   await zaklocenie('inne aplikacje na wierzchu',async()=>{sh('am','start','-a','android.settings.SETTINGS');await spij(6000);sh('am','start','-a','android.intent.action.VIEW','-d','https://example.test/');await spij(6000);sh('input','keyevent','APP_SWITCH');await spij(2500);sh('input','keyevent','HOME')})
   await zaklocenie('wygaszony ekran przez minutę',async()=>{sh('input','keyevent','SLEEP');await spij(60000)})

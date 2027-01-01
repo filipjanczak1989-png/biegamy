@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
-import {naWierzchu,spokoj} from './spokoj.mjs'
+import {naWierzchu,spokoj,trwaNaObrazie,zObrazu} from './spokoj.mjs'
 const [apk,,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
 const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:90000});return (r.stdout??'')+(r.stderr??'')},sh=(...a)=>adb('shell',...a)
@@ -19,6 +19,7 @@ const tekst=()=>wezly().flatMap(n=>[pole(n,'text'),pole(n,'content-desc')]).filt
 async function znajdz(wzor,prob=20){for(let i=0;i<prob;i++){const n=wezly().filter(n=>wzor.test(pole(n,'text'))||wzor.test(pole(n,'content-desc'))).at(-1),b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(n?pole(n,'bounds'):'');if(b)return [(+b[1]+ +b[3])>>1,(+b[2]+ +b[4])>>1];await spij(1000)}return null}
 async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Error('nie widać '+wzor);sh('input','tap',...x.map(String));await spij(1200)}
 const czekaj=async(wzor,s=40)=>{for(const koniec=Date.now()+s*1000;;){const t=tekst();if(wzor.test(t))return t;if(Date.now()>koniec)return '';await spij(1000)}},znika=async(wzor,s=40)=>{for(const koniec=Date.now()+s*1000;;){const t=tekst();if(t&&!wzor.test(t))return true;if(Date.now()>koniec)return false;await spij(1000)}}
+const widacTrening=async()=>{const t=await czekaj(/Zakończ trening/,20);if(t)return t;const o=zObrazu();if(trwaNaObrazie(o)){console.log('INFORMACJA: drzewo ekranu niepełne, trening widać na obrazie');return 'Zakończ trening'}return ''}
 const otworz=o=>naWierzchu(P,async()=>{for(let i=0;i<3;i++){const w=sh('am','start','-W','-n',P+'/.Ekran');if(/Status: ok/.test(w))break;console.log('   start ekranu bez potwierdzenia systemu: '+w.trim().replace(/\s+/g,' ').slice(0,200));await spij(5000)};await spij(5000)},o),gps=async tak=>{sh('settings','put','secure','location_mode',tak?'3':'0');await spij(1500)}
 const pliki=()=>sh('run-as',P,'ls','-t','files/sesje').split(/\s+/).filter(x=>x.endsWith('.zapis')),wpisow=p=>+sh('run-as',P,'wc','-l','files/sesje/'+p).trim().split(/\s+/)[0]
 const dziennik=()=>odczytaj(execFileSync('adb',['exec-out','content','read','--uri','content://'+P+'.podglad/'+pliki()[0].replace('.zapis','')],{maxBuffer:1<<27}).toString()),ile=typ=>dziennik().zdarzenia.filter(e=>e.typ===typ).length
@@ -57,9 +58,9 @@ try{
   // Zamknięcie aplikacji z listy ostatnich. Pomiar żyje w usłudze.
   const n0=ile('takt');sh('input','keyevent','HOME');await spij(1500);const zadanie=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(zadanie)sh('am','stack','remove',zadanie);await spij(8000)
   const zamkniety=!new RegExp('ActivityRecord\\{[^}]*'+P).test(sh('dumpsys','activity','activities'));zapisz('aplikacja zamknięta z listy ostatnich: pomiar trwa, powiadomienie zostaje',zamkniety&&trwa()&&ile('takt')>n0&&/Trwa pomiar biegu/.test(powiadomienia()),'ekran '+(zamkniety?'zamknięty':'NADAL OTWARTY')+', taktów '+n0+' → '+ile('takt'))
-  await otworz();const po=await czekaj(/Zakończ trening/,20);zdjecie('11-otwarta-ponownie');zapisz('ponowne otwarcie pokazuje trwający trening, a nie przerwany',po&&!/został przerwany/.test(po)&&ile('przerwa')===0,po?'':'na ekranie: '+tekst().replace(/\s+/g,' ').slice(0,200))
+  await otworz();const po=await widacTrening();zdjecie('11-otwarta-ponownie');zapisz('ponowne otwarcie pokazuje trwający trening, a nie przerwany',po&&!/został przerwany/.test(po)&&ile('przerwa')===0,po?'':'na ekranie: '+tekst().replace(/\s+/g,' ').slice(0,200))
   // Ten krok raz na pięć przebiegów nie pokazał treningu w 20 s (1.01.2027, 53144382844). Otwieramy więc ekran jeszcze trzy razy i liczymy.
-  let widac=0;for(let i=0;i<3;i++){sh('input','keyevent','HOME');await spij(1500);const z=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(z)sh('am','stack','remove',z);await spij(2000);await otworz();const t=await czekaj(/Zakończ trening/,20);if(t)widac++;else console.log('   otwarcie '+(i+2)+', na ekranie: '+tekst().replace(/\s+/g,' ').slice(0,200))}
+  let widac=0;for(let i=0;i<3;i++){sh('input','keyevent','HOME');await spij(1500);const z=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(z)sh('am','stack','remove',z);await spij(2000);await otworz();const t=await widacTrening();if(t)widac++;else console.log('   otwarcie '+(i+2)+', na ekranie: '+tekst().replace(/\s+/g,' ').slice(0,200))}
   zapisz('trzy kolejne zamknięcia i otwarcia: za każdym razem trwający trening',widac===3,widac+' z 3')
 
   // System zamyka proces z ekranem: tak robi przy aktualizacji WebView i Usług Google Play. 1.01.2027 zabił tak aplikację w chwili startu.
