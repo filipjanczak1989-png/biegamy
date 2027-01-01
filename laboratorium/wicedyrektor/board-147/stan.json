@@ -15,20 +15,44 @@
       "rc"
     ],
     [
+      "Podstawowe One",
+      "INCOMPLETE",
+      "Ocena Janusza XX",
+      "Po 30 dobach bez wyjaśnienia alarmu plan wraca. Eksport nadal wymaga przeglądu. Szkic nie odzyskuje ręcznych odcinków i przerw. Niepełna próba izolacji.",
+      "Janusz",
+      "jxx"
+    ],
+    [
+      "Dostęp do 112",
+      "FAIL",
+      "Pomoc bez asystenta",
+      "Blokada po F5 pozostaje, skrót do pomocy wymaga dodatkowego kroku. Przy tekście 200–300% link znika z widoku po przewinięciu.",
+      "Astra II",
+      "ui"
+    ],
+    [
+      "Rekordy i synchronizacja",
+      "BLOCK",
+      "FIT i Intervals",
+      "Ten sam sprzeczny FIT daje rekord 5 km przez plan, a przez dziennik nie. Status zewnętrznego kalendarza może być nieaktualny. Próby z symulatorem.",
+      "Astra III + Cloud II",
+      "xii"
+    ],
+    [
       "Filip i Kasia",
       "HOLD",
       "Próba osobista",
-      "Odbiór osobisty na fikcyjnych danych czeka na Janusza i stanowisko Windows. Użycie prywatnych danych jest zablokowane przez wynik infrastruktury.",
-      "Astra Lokalna",
-      "infraix"
+      "Janusz XX dopuszcza dalszą diagnostykę syntetyczną. Odbiór osobisty wstrzymany do rozstrzygnięcia powrotu planu i oceny urządzeń. Prywatne dane blokuje również infrastruktura.",
+      "Janusz + Astra Lokalna",
+      "jxx"
     ],
     [
       "Bieg z telefonem",
       "HOLD",
       "Native Run • Android",
-      "Emulator przeszedł 29/29 prób autora. Potrzebne podpisanie lokalne i odbiór startu licznika, GPS w kieszeni, pauzy oraz importu pliku. APK działa bez internetu.",
+      "Astra III potwierdziła zgodność pliku. Próby autora na emulatorze nie zamykają NR-EMU. Brak odbioru GPS w kieszeni, pauzy i pierwszego biegu na urządzeniu.",
       "Główny Architekt + Astra III",
-      "native"
+      "xii"
     ],
     [
       "Dane i kopie",
@@ -42,17 +66,17 @@
       "Migracja historii",
       "BLOCK",
       "Pierwsze BiegaMy",
-      "Pozostają rozbieżności dawnych akcji, archiwum i decyzje o danych wrażliwych. Zachować starą aplikację. Bez automatycznego przeliczania zamkniętych akcji.",
-      "Astra I + Architekt",
-      "assembly"
+      "JXX-M1. Po wycofaniu biegu w dzienniku zostało 0 m, a w liczniku akcji 4257 m. Ustalić sposób uzgodnienia lub zachować niezmienne archiwum.",
+      "Architekt + Janusz",
+      "jxx"
     ],
     [
       "Wiesław",
       "BLOCK",
       "Osobny odbiór B",
-      "J17-01 pozostaje otwarte. Pomocnik jest domyślnie wyłączony. Jeśli jego brak zatrzyma funkcję One lub ochronę, zgłosić P0 również w A. Powrót do 1.4.6 może go ponownie włączyć.",
+      "Poza nominacją. Janusz XX wykazał przeoczenie pilnego zagrożenia i alarm po cytacie. Wynik B pozostaje oddzielny od podstawy A.",
       "Cloud III + Janusz",
-      "B"
+      "jxx"
     ],
     [
       "Szersze testy",
@@ -69,6 +93,14 @@
       "Astra I połączyła w kopii One analizę, wykresy i Replay plików FIT, GPX i TCX. Raport B podaje 27/27. Otwarte są podłączenie APK i pomiar na M12. Poza nominacją 1.4.7.",
       "Astra I + Architekt",
       "mapy2"
+    ],
+    [
+      "Rozmowa o wybranym biegu",
+      "HOLD",
+      "Osobny most Cloud III",
+      "Brakuje połączenia z otwartym treningiem i powtórką. Próba oddzielna od oceny wersji Alive.",
+      "Astra III + Cloud III",
+      "most"
     ]
   ],
   "team": [
@@ -89,44 +121,44 @@
     [
       "Klaudiusz Cloud II",
       "Sport i odznaki",
-      "CZEKAMY",
-      "Porównać F16, F20 i F16-PLAN. Osobno rekordy, klasyfikacja, odznaki i sumy. Wyjaśnić brakującą szóstą odznakę.",
-      "list"
+      "FAIL",
+      "269 678 liczb bez różnic. Sprzeczny pomiar może dać rekord, odznakę i wynik akcji. Szósta odznaka wymaga danych objętych osobną zgodą.",
+      "sb9"
     ],
     [
       "Klaudiusz Cloud III",
       "Opcjonalny pomocnik",
-      "CZEKAMY",
-      "Cloud III przygotował osobny proces Wiesława i próbę z niezmienionym One 1.4.7. W kodzie przypięto pełny SHA. Czekamy na raport o izolacji i J17-01.",
-      "cloud3_obok"
+      "BLOCK",
+      "Osobny proces w laboratorium. W ocenie autora J17-01 pozostaje otwarte, numer 112 pojawił się w 25 z 45 pilnych przypadków. Brak ograniczonej sesji i obsługi usunięcia konta.",
+      "obok"
     ],
     [
       "Astra Cloud I",
       "Release Doctor i mapy",
-      "CZEKAMY",
-      "Oddać AFTER dla 20 spraw NR XI. Wskazać, które blokują migrację, a które podstawowe One. Mapy prowadzić osobno.",
-      "assembly"
+      "INCOMPLETE",
+      "Jest porównanie języka interfejsu na nominacji. Zmiany po polonizacji dotyczą innego kodu. Brak pełnego AFTER Release Doctora NR XI.",
+      "pl"
     ],
     [
       "Astra Cloud II",
       "Interfejs i dostępność",
-      "CZEKAMY",
-      "Potwierdzić Dzisiaj, Pomoc i bezpieczeństwo oraz Telefon przy 360 px i tekście 200%. Dołączyć ścieżkę od logowania do importu.",
-      "scope"
+      "FAIL",
+      "Dziennik i wiadomości działają w Chromium. Dwa P1 w Pomocy niezależnej od Wiesława. Po F5 trudniej znaleźć 112, a przy powiększeniu link wychodzi poza widok.",
+      "ui"
     ],
     [
       "Astra Cloud III",
       "Mobilność i integralność",
-      "CZEKAMY",
-      "Sprawdzić ponowny import tego samego pliku po korekcie, FIT z planu, utratę odpowiedzi i wielokrotne źródła.",
-      "scope"
+      "BLOCK",
+      "Plik Native Run odczytany. Blokady dotyczą rekordów z planu, aktualności potwierdzeń synchronizacji i ciągłej rozmowy po uśpieniu.",
+      "xii"
     ],
     [
       "Astra Cloud IV • Janusz",
       "Niezależna ocena",
-      "CZEKAMY",
-      "Oddać ocenę A i osobną informację o B. Publikować tylko bezpieczne agregaty. Bank egzaminacyjny pozostaje prywatny.",
-      "A"
+      "INCOMPLETE",
+      "Janusz XX wstrzymał formalny odbiór osobisty. A niepełne, migracja z rozliczeniem i tekstowy B zablokowane. Głosu i fizycznego GPS nie badano.",
+      "jxx"
     ],
     [
       "Astra Cloud V",
@@ -147,8 +179,8 @@
     [
       "30 dni po alarmie",
       "Filip, lekarz i prawnik",
-      "Dziś plan wraca sam. W próbie eksport pozostawał wstrzymany. Rozważyć wymóg potwierdzenia i uzgodnić zasady retencji.",
-      "boundary"
+      "Janusz XX potwierdził automatyczny powrót planu po 30 dobach. Rozstrzygnąć wymóg świadomego wznowienia oddzielnie od okresu retencji.",
+      "jxx"
     ],
     [
       "Silny ból z formularza",
@@ -160,7 +192,7 @@
       "Odznaka za niepewny pomiar",
       "Filip i Cloud II",
       "Rozważyć oczekiwanie na wyjaśnienie przed przyznaniem. Już zdobyta odznaka zostaje. FIT z planu nadal może ustanowić niepewny rekord.",
-      "list"
+      "sb9"
     ],
     [
       "Dodatkowa kopia na 90 dni",
@@ -181,7 +213,7 @@
       "scope"
     ]
   ],
-  "revision": 4,
+  "revision": 5,
   "reports": {
     "cloud3_obok": [
       "Kod próby · bez werdyktu",
@@ -197,6 +229,41 @@
       "Astra V · Mission Control IX",
       "58c6d92921a7f8a79ba9ef36a036031e7a3ffeee",
       "laboratorium/infrastructure/home-ix/DECYZJA.md"
+    ],
+    "jxx": [
+      "Janusz XX",
+      "1c80ce97d4556d80c20234e181013bc25e02b012",
+      "janusz/ODBIOR-1.4.7-JANUSZ-XX.md"
+    ],
+    "sb9": [
+      "Sports Brain IX",
+      "6df2e7a9ed17dd20c3c018532fbec9907b0fbd1b",
+      "one/sport-science/SPORTS-BRAIN-9.md"
+    ],
+    "obok": [
+      "Cloud III · Wiesław obok",
+      "484fec870f8ee53ebd1bb358fa44abf848214d5f",
+      "wieslaw-lab/obok/README.md"
+    ],
+    "pl": [
+      "Astra I · porównanie języka",
+      "230e81b48862f1b04bb93e12a38aec5fa6f9ffb6",
+      ".github/doctor/pl147/README.md"
+    ],
+    "ui": [
+      "Astra II · odbiór interfejsu",
+      "6871e23c799627fdbbd39efc13c2367f65746ca0",
+      "laboratorium/grand-exam/README.md"
+    ],
+    "xii": [
+      "Astra III · One Real Run",
+      "7bc5269c70b111ba28c055afe210b68bce72e4cf",
+      "laboratorium/mobile-reliability/xii/README.md"
+    ],
+    "most": [
+      "Astra III · wybrany trening",
+      "7bc5269c70b111ba28c055afe210b68bce72e4cf",
+      "laboratorium/mobile-reliability/obok147/README.md"
     ]
   }
 }
