@@ -38,10 +38,10 @@ Pliku i hasła nie wysyłaj nikomu, także agentom. Narzędzie nie założy kluc
 3. Podpisz:
 
 ```powershell
-node native-run/podpis/podpis.mjs podpisz biegamy-bieg-0.4-lab-niepodpisany.apk E:\biegamy-podpis.klucz <suma>
+node native-run/podpis/podpis.mjs podpisz biegamy-bieg-0.5-lab-niepodpisany.apk E:\biegamy-podpis.klucz <suma>
 ```
 
-Powstaje `biegamy-bieg-0.4-lab.apk`. Dalej według `../INSTALACJA.md`.
+Powstaje `biegamy-bieg-0.5-lab.apk`. Dalej według `../INSTALACJA.md`.
 
 ## Co jest sprawdzone
 

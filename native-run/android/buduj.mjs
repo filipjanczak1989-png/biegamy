@@ -12,7 +12,7 @@ import {spawnSync} from 'node:child_process'
 import {zloz} from '../aplikacja/zloz.mjs'
 import {kontrola} from '../stanowisko/apk.mjs'
 import {nowyKlucz,odciskCertyfikatu,podpisz} from '../podpis/apk.mjs'
-const WERSJA='0.4-lab',KOD=4,PAKIET='run.biegamy.bieg.lab'
+const WERSJA='0.5-lab',KOD=5,PAKIET='run.biegamy.bieg.lab'
 const root=fileURLToPath(new URL('./',import.meta.url)),win=process.platform==='win32',skrot=b=>createHash('sha256').update(b).digest('hex')
 const java=process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin',win?'java.exe':'java'):'java',sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT
 const jdk=/version "17[."]/.test(spawnSync(java,['-version'],{encoding:'utf8'}).stderr??''),android=!!sdk&&existsSync(join(sdk,'platforms/android-35/android.jar'))&&existsSync(join(sdk,'build-tools/35.0.0'))

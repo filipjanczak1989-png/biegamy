@@ -1,16 +1,16 @@
 {
- "sha": "986074e320be967f803512fb0b6ddd200b6694f2",
- "wersja": "1.4.8",
+ "sha": "ccfc436ae71e17bd2fb5c6301f5dde63c4af9561",
+ "wersja": "1.4.10",
  "pliki": {
   "one/telefon.mjs": "72375922fb49c4ba90d4dfb261ff84723a696f0cacba313f994f9b34c27bc15a",
   "one/genesis/przebieg.mjs": "3d98a7543320a2dbb1205446830297d9da64c1cd062e794a56f03ebd05208b93",
   "one/genesis/most-one.mjs": "415b85b12e52ae5cbd3a982d5088d7276f38c70f3fa25f3daf482b1a158d76fd",
   "one/przebieg.mjs": "456a97d46c9e9f7b995e754d4ba1415cfc7066d80d9c94be63fe2c4e08511ab4",
   "one/ten-sam-bieg.mjs": "7d88047c78dd86e34d38abda713e90636e053390038778fea1bed810cde3ba53",
-  "one/bramka-fit.mjs": "d7406b300f21b6441c3a65f870e5bfd945da9aa85cceac8037c6f5a50b171191",
+  "one/bramka-fit.mjs": "58d1ec855f1e16a37dc9181215f87ae66bd5198aea8b144fe7fe5984312d6bfa",
   "one/wybor-pomiaru.mjs": "fdfe1428876854dad10f544d54443501660331add9efe4620e3b0f4051dbfcf0",
   "one/convergence/bieg-z-telefonu.mjs": "57d66f4880589eca68946bab48af4bf4ce06ec40bdae1302cbadafc18e41759c",
-  "one/convergence/centrum.mjs": "1a1a6a66fb6af3e94d616017fa093bbabac0b7464113ba49dc07c4908f7b61c7",
-  "one/alpha/mobile/wydanie.json": "4fa0b8220e8294f60733ae25e6139a3baf8208b6020f6b73db16d0eaecb383cb"
+  "one/convergence/centrum.mjs": "7db12111ac46313d254aa1f96a0c15f6347793808f26b0202852bd775d594f9f",
+  "one/alpha/mobile/wydanie.json": "3834406fc44b4658beac4b3ace9d549ca75136184840a70472bc6323aebee6fe"
  }
 }

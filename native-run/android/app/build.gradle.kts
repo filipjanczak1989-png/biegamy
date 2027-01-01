@@ -18,8 +18,8 @@ android {
         minSdk = 28
         targetSdk = 35
         // Numer rośnie z każdym wydaniem: Android nie wgra starszego na nowsze. Właściwość „kod” służy wyłącznie próbie aktualizacji na emulatorze.
-        versionCode = (findProperty("kod") as String? ?: "4").toInt()
-        versionName = "0.4-lab"
+        versionCode = (findProperty("kod") as String? ?: "5").toInt()
+        versionName = "0.5-lab"
     }
     buildFeatures { buildConfig = true }
     lint { abortOnError = true; checkReleaseBuilds = false; disable += setOf("OldTargetApi", "GradleDependency", "AndroidGradlePluginVersion") }

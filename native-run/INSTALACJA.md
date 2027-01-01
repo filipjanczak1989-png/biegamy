@@ -7,7 +7,7 @@ Aplikacja „BiegaMy Bieg • Próba”, identyfikator `run.biegamy.bieg.lab`. I
 Paczki nigdzie nie publikujemy. Podpisany plik przekazuje jego właściciel:
 
 1. Podpisz paczkę według `podpis/PODPIS.md`.
-2. Włóż `biegamy-bieg-0.4-lab.apk` do prywatnego folderu na swoim dysku w chmurze, na przykład na Dysku Google. Folder udostępnij tylko Kasi. Poczta często odrzuca pliki APK.
+2. Włóż `biegamy-bieg-0.5-lab.apk` do prywatnego folderu na swoim dysku w chmurze, na przykład na Dysku Google. Folder udostępnij tylko Kasi. Poczta często odrzuca pliki APK.
 3. W telefonie włącz Wi-Fi, otwórz folder i dotknij pliku.
 4. Telefon zapyta o zgodę na instalowanie z tego źródła. Zezwól tylko tej jednej aplikacji, a po instalacji cofnij zgodę.
 5. Play Protect może zaproponować sprawdzenie pliku. To normalne, potrzebuje internetu.
