@@ -1,0 +1,14 @@
+Replay 360 fit
+Replay 360 gpx
+Replay 360 tcx
+Replay 360 json
+Replay 360 hala.tcx
+360 1825 tras ms 55.199999999953434
+Replay 1024 fit
+Replay 1024 gpx
+Replay 1024 tcx
+Replay 1024 json
+Replay 1024 hala.tcx
+1024 1825 tras ms 59.5999999998603
+Brak modułu · analiza zachowana
+OK Chromium 156.0.8078.79

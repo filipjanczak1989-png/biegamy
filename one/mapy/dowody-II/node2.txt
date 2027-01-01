@@ -1,0 +1,35 @@
+✔ zwykły bieg i zwykły błąd GPS nie dostają uwagi, a ślad stojący w miejscu albo dwa razy za długi tak (78.678612ms)
+✔ kadencja, z którą nie da się biec, dostaje uwagę i nie wchodzi do średniej ani do długości kroku. Sprint i pojedynczy skok zostają (66.256334ms)
+✔ FIT (83.67329ms)
+✔ GPX (80.579288ms)
+✔ TCX (41.546208ms)
+✔ Intervals (40.176503ms)
+✔ native-run-v1 · wzorzec zewnętrzny (108.716643ms)
+✔ warstwy, stopnie i źródła (286.082539ms)
+✔ most · utrata i powrót pozycji (15.744415ms)
+✔ las · utrata i powrót pozycji (21.974962ms)
+✔ tunel · utrata i powrót pozycji (21.620832ms)
+✔ wyłączenie · utrata i powrót pozycji (15.255466ms)
+✔ postój, pauza, brak zapisu (29.420316ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (5.431462ms)
+✔ północ i różne offsety (28.083671ms)
+✔ bez pozycji i czujników (11.472119ms)
+✔ zawracanie, stadion, serpentyny, miasto (186.642511ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (129.899064ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (108.971563ms)
+✔ zegar zachowuje pauzy i skale (0.716144ms)
+✔ historia i dostęp (28.649242ms)
+✔ zgoda jednego właściciela, niedozwolone mieszanie historii (0.338278ms)
+✔ Intervals: etapy z jawnych oznaczeń, czas bez strefy nie jest UTC (2.394333ms)
+✔ odwrotny kierunek poza pętlą i końcówka (105.281916ms)
+✔ słaba jakość telefonu wyłącza porównanie i tempo chwilowe (15.095392ms)
+✔ Native v1 · tylko jedna zakończona sesja i dostęp przed i po (86.854661ms)
+✔ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (86.895502ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1726.754439

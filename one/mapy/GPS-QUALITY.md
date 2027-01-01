@@ -1,0 +1,9 @@
+# Jak czytać ślad
+
+„Przerwa w trasie” oznacza, że nie wiemy, którędy przebiegał ten fragment. Przerywana linia wskazuje tylko granice. Zegar i czujniki mogą nadal działać. Bez znanej pozycji znika znacznik. S i M występują tylko przy znanym początku i końcu.
+
+- Urządzenie lub silnik telefonu, suma łuków GPS między wiarygodnymi sąsiadami, korekta i dystans zawodów pozostają osobne. Suma znanych fragmentów może zaniżać drogę przez lukę albo zawyżać ją przez szum. Nie ustala wyniku zawodów.
+- Odrzucamy pozycje poza zakresem rzutu, dokładność gorszą od 50 m i samotny odskok. Każdy brak punktu rozdziela odcinki. Odstęp ponad 10 s wyklucza łuk z sumy. Postój stopera w pobliżu tej samej pozycji jest oznaczony jako pauza. Skok powyżej 15 m/s w biegu lub 40 m/s na rowerze rozdziela linię. Zastój GPS przy ponad 40 m przyrostu licznika w co najmniej 15 s daje ostrzeżenie.
+- F16/F20 pozostają pod kontrolą One (lapy.mjs, przebieg.mjs, fit-wiarygodnosc.test.mjs). Dodatkowo próg JAKOSC.sladM i JAKOSC.sladCzesc porównuje licznik z obserwowanymi łukami. Nietypowa kadencja nie powinna tworzyć wiarygodnej warstwy. Wartości graniczne są filtrami laboratoryjnymi, nie kalibracją urządzeń.
+- Telefon oddaje ocenę silnika. Brak pełnej jakości blokuje tempo chwilowe i porównanie. Silnik rozpoznaje ruch z opóźnieniem. Adapter rozkłada jego przyrosty w czasie w oknach około minuty. To oszacowanie przebiegu licznika, bez uzupełniania współrzędnych.
+- Syntetyczne ulica, las, most, tunel, gęsta zabudowa, światła, wyłączenie i powrót sygnału modelują konkretne zakłócenia. Nie identyfikujemy rodzaju otoczenia z szumu. Testy obejmują pętlę, stadion, nawrót, serpentyny, podbieg, północ, powtórzoną godzinę i offsety. Ultra jest próbą objętości. Odbiornik w terenie, granica ±180° i obszary polarne pozostają poza odbiorem.

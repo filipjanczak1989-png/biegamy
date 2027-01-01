@@ -20,7 +20,29 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
   const wybor=Object.assign(el(el(dol,'label','Plik z treningiem'),'input'),{type:'file',accept:'.fit,.gpx,.tcx',multiple:true}),stan=el(dol,'p'),miejsce=el(dol,'div')
   stan.setAttribute('role','status')
   const pliki=[]
-  let nr=0
+  let nr=0,kontrola
+  function usun(){
+    nr++
+    kontrola?.abort()
+    pliki.length=0
+    wybor.value=''
+    miejsce.replaceChildren()
+    stan.textContent='Wyczyszczono widok. Pliki źródłowe pozostały na urządzeniu.'
+  }
+  if(!cel){
+    wybor.accept+=',.json'
+    el(dol,'p','Możesz też otworzyć prywatny JSON z jednego ukończonego biegu Native Run. Zawiera dokładne położenie. Użyj własnego urządzenia.')
+    przycisk(dol,'Usuń otwarte trasy z widoku',usun)
+    const obserwator=new MutationObserver(()=>{
+      if(!dol.isConnected){
+        obserwator.disconnect()
+        window.removeEventListener('pagehide',usun)
+        usun()
+      }
+    })
+    obserwator.observe(document.body,{childList:true,subtree:true})
+    window.addEventListener('pagehide',usun)
+  }
   wybor.onchange=async()=>{
     const ktory=++nr,zle=[]
     let nowy=-1,byly=0
@@ -33,6 +55,15 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
         const b=new Uint8Array(await f.arrayBuffer()),skrot=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].join()
         const juz=pliki.findIndex(x=>x.skrot===skrot)
         if(juz>=0){byly++;nowy=juz;continue}
+        if(!cel&&/\.json$/i.test(f.name)){
+          const {telefon}=await import('./mapy/telefon.mjs')
+          const z=JSON.parse(new TextDecoder().decode(b))
+          const p=telefon(z,z?.[0]?.sesja)
+          if(nr!==ktory||!dol.isConnected)return
+          nowy=pliki.push({skrot,p,nazwa:'Native Run'})-1
+          continue
+        }
+        if(nr!==ktory||!dol.isConnected)return
         const plik=czytajPrzebieg(b,f.name)
         for(const c of plik.czesci)pliki.push({skrot,p:przebieg(plik,c.nr),nazwa:f.name+(plik.czesci.length>1?' · '+c.dyscyplina:'')})
         nowy=pliki.length-plik.czesci.length+Math.max(0,plik.czesci.findIndex(c=>c.dyscyplina==='bieg'))
@@ -44,6 +75,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
     if(nowy>=0)pokaz(nowy)
   }
   function pokaz(ktory){
+    kontrola?.abort()
     const {p}=pliki[ktory]
     miejsce.replaceChildren()
     if(pliki.length>1){
@@ -98,8 +130,30 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
       const t=i=>od+(i+.5)*dt,przerwa=i=>p.przerwy.some(q=>q.od<=t(i)-dt/2&&q.do>=t(i)+dt/2)
       const seria=pole=>kubly.map((l,i)=>{const v=l.map(q=>q[pole]).filter(v=>v!==undefined&&(!['v','kad','krok'].includes(pole)||v>0));return !v.length||przerwa(i)?null:v.reduce((a,b)=>a+b,0)/v.length})
       const etykieta=i=>zegar(t(i))+(p.metry?' · '+km(kubly[i].at(-1)?.d??0):'')
+      kontrola?.abort()
+      const ctrl=kontrola=new AbortController()
       obraz.replaceChildren()
       if(p.slad)mapa(x,t)
+      if(!cel){
+        const host=el(obraz,'div')
+        const dostep=()=>host.isConnected&&!ctrl.signal.aborted
+        function otworz(tekst){
+          host.replaceChildren()
+          przycisk(host,tekst,async()=>{
+            host.textContent='Otwieram przebieg…'
+            try{
+              const {szczegoly}=await import('./mapy/widok.mjs')
+              if(!dostep())return
+              host.replaceChildren()
+              szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:ctrl.signal,dostep})
+              obraz.querySelector('figure[data-blok=mapa]')?.remove()
+            }catch{
+              if(dostep())host.textContent='Nie udało się otworzyć Replay. Analiza pozostaje dostępna. Po zakończeniu pracy odśwież stronę i otwórz plik ponownie.'
+            }
+          })
+        }
+        otworz(p.slad?'Mapa i Replay':'Replay bez GPS')
+      }
       for(const [nr,[nazwa,opis,jednostka,pole]] of jest.filter(q=>widoczne.has(q[0])).entries()){
         let w=seria(pole)
         const rower=nazwa==='tempo'&&p.dyscyplina==='rower'
@@ -120,9 +174,16 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
       s.addEventListener('pointerup',()=>{if(pierwszy!==null&&ostatni!==null&&Math.abs(ostatni-pierwszy)>2)zaznacz(t(Math.min(pierwszy,ostatni)),t(Math.max(pierwszy,ostatni)));pierwszy=null})
     }
     function mapa(x,t){
+      const segment=new Map()
+      let poprzedni,grupa=0
+      for(const q of p.probki){
+        if(q.lat===undefined||q.skok||!poprzedni||q.t-poprzedni.t>10)grupa++
+        segment.set(q,grupa)
+        poprzedni=q
+      }
       const pkt=p.probki.filter(q=>q.lat!==undefined&&!q.skok),co=Math.max(1,Math.floor(pkt.length/1500)),l=pkt.filter((_,i)=>i%co===0||i===pkt.length-1),lat0=l[0].lat,cos=Math.cos(lat0*Math.PI/180)
       const X=q=>(q.lon-l[0].lon)*cos,Y=q=>lat0-q.lat,xs=l.map(X),ys=l.map(Y),x0=Math.min(...xs),y0=Math.min(...ys),sz=Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0,1e-5),W=600,H=300,skala=Math.min((W-40)/Math.max(Math.max(...xs)-x0,1e-5),(H-40)/Math.max(Math.max(...ys)-y0,1e-5),(W-40)/sz*4)
-      const mx=(W-(Math.max(...xs)-x0)*skala)/2,my=(H-(Math.max(...ys)-y0)*skala)/2,P=q=>[(mx+(X(q)-x0)*skala).toFixed(1),(my+(Y(q)-y0)*skala).toFixed(1)],d=z=>z.map((q,i)=>(i?'L':'M')+P(q).join(' ')).join('')
+      const mx=(W-(Math.max(...xs)-x0)*skala)/2,my=(H-(Math.max(...ys)-y0)*skala)/2,P=q=>[(mx+(X(q)-x0)*skala).toFixed(1),(my+(Y(q)-y0)*skala).toFixed(1)],d=z=>z.map((q,i)=>(i&&segment.get(z[i-1])===segment.get(q)?'L':'M')+P(q).join(' ')).join('')
       const f=el(obraz,'figure'),s=rysuj(f,'svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Kształt trasy. Wskazany punkt wykresu widać na trasie.',style:'width:100%;height:auto;max-height:320px'})
       f.dataset.blok='mapa'
       rysuj(s,'path',{d:d(l),fill:'none',stroke:'currentColor','stroke-opacity':.35,'stroke-width':3,'stroke-linejoin':'round'})

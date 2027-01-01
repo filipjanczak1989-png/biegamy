@@ -1,0 +1,33 @@
+✔ Native v1 · tylko jedna zakończona sesja i dostęp przed i po (34.227893ms)
+✖ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (22.621886ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186.402677
+
+✖ failing tests:
+
+test at polaczenia.test.mjs:21:1
+✖ chronologia, błędna wysokość, utrata pozycji i rozdzielenie indeksu (22.621886ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  116.8 !== null
+
+      at TestContext.<anonymous> (file:///tmp/map12/one/mapy/polaczenia.test.mjs:28:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 116.8,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -26,6 +26,10 @@ const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/
 podstawowe.set('/wartosci-treningu.mjs','wartosci-treningu.mjs')
 podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
 podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
+podstawowe.set('/sport-science/jednostki.mjs','sport-science/jednostki.mjs')
+for(const plik of ['telefon.mjs','walidacja-v1.mjs','silnik-v1.mjs','zbior.mjs','historia.mjs','analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs']){
+  podstawowe.set('/mapy/'+plik,'mapy/'+plik)
+}
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
 // Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
 // ulic pozostają za kontrolą zywaUlica i uprawnień bieżącej sesji.
