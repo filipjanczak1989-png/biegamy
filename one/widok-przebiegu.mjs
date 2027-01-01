@@ -99,7 +99,19 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
       const seria=pole=>kubly.map((l,i)=>{const v=l.map(q=>q[pole]).filter(v=>v!==undefined&&(!['v','kad','krok'].includes(pole)||v>0));return !v.length||przerwa(i)?null:v.reduce((a,b)=>a+b,0)/v.length})
       const etykieta=i=>zegar(t(i))+(p.metry?' · '+km(kubly[i].at(-1)?.d??0):'')
       obraz.replaceChildren()
-      if(p.slad)mapa(x,t)
+      if(!cel){
+        const host=el(obraz,'div'),ctrl=new AbortController()
+        const zywy=()=>host.isConnected&&!ctrl.signal.aborted
+        host.setAttribute('aria-busy','true')
+        import('./mapy/widok.mjs').then(({szczegoly})=>{
+          if(zywy())szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:ctrl.signal,dostep:zywy})
+        }).catch(err=>{
+          if(!zywy())return
+          ctrl.abort()
+          console.error('Nie można pokazać mapy',err.name)
+          host.textContent='Mapa jest niedostępna. Nadal możesz sprawdzić wyniki i wykresy.'
+        }).finally(()=>host.removeAttribute('aria-busy'))
+      }else if(p.slad)mapa(x,t)
       for(const [nr,[nazwa,opis,jednostka,pole]] of jest.filter(q=>widoczne.has(q[0])).entries()){
         let w=seria(pole)
         const rower=nazwa==='tempo'&&p.dyscyplina==='rower'

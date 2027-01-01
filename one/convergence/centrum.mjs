@@ -957,9 +957,9 @@ const sekcje={
   // Aplikacja pomiaru biegu na telefonie. Łączenie kodem, pytania o podobne biegi i plik z podsumowaniem, gdy telefon nie ma drogi do One.
   async Telefon(s){
     const z=await one('telefonBiegu',{typ:'stan'})
-    el(s,'h2','Telefon do biegania')
+    el(s,'h2','Pomiar na Androidzie')
     // Droga bez domysłów: One nie mierzy biegu, robi to osobna aplikacja (BRING EVERYONE HOME).
-    el(s,'p','Bieg mierzy osobna aplikacja na telefon z Androidem: „BiegaMy Bieg”. Strona w przeglądarce nie utrzyma pomiaru przy zgaszonym ekranie, dlatego nie ma tu przycisku startu.')
+    el(s,'p','Otwórz „BiegaMy Bieg” na Androidzie. Pomiar działa tam również przy wygaszonym ekranie.')
     el(s,'p','Na telefonie otwórz „BiegaMy Bieg” i rozpocznij trening. Internet nie jest potrzebny.')
     el(s,'p','To wersja próbna. Plik do instalacji daje osoba, która prowadzi próby. Na iPhone jej nie ma. Bez niej dodasz bieg z zegarka, z pliku FIT albo ręcznie.','cichy')
     przycisk(s,'Wróć do One',otworzOne,'drugi')
@@ -978,7 +978,7 @@ const sekcje={
       przycisk(r,'Odłącz',async()=>{await one('telefonBiegu',{typ:'odlacz',id:t.id});return 'Telefon odłączony. Zapisane biegi zostały.'},'grozny')
     }
     el(s,'h3','Dodaj bieg z pliku')
-    el(s,'p','Po biegu wybierz w aplikacji „Podsumowanie do pliku” i wskaż ten plik tutaj. Bieg trafi do dziennika. Trasy w pliku nie ma, zostaje w telefonie. Ten sam bieg dodany drugi raz policzy się raz.')
+    el(s,'p','Po biegu wybierz w aplikacji „Podsumowanie do pliku” i wskaż ten plik tutaj. Bieg trafi do dziennika. Trasa zostaje w telefonie. Masz osobny plik z GPS? W One wybierz Trening → Historia → Mapa i analiza. Ten sam bieg dodany drugi raz policzy się raz.')
     const plik=el(s,'input'),wynik=el(s,'p')
     plik.type='file';plik.accept='.json,application/json';plik.setAttribute('aria-label','Podsumowanie biegu z telefonu')
     wynik.setAttribute('role','status')

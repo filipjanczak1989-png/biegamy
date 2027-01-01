@@ -36,14 +36,14 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
   if(beta){
     const d=el(root,'details','','reczny')
     d.dataset.blok='analiza-pliku'
-    el(d,'summary','Analiza treningu z pliku FIT, GPX lub TCX')
+    el(d,'summary','Mapa i analiza · FIT, GPX lub TCX')
     d.ontoggle=()=>{if(d.open&&d.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(cel,{root:d,el,przycisk,lista,api}))}
   }
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
   if(root.pf&&!cel){
     const d=el(root,'details','','pf-more')
-    el(d,'summary','Filtry, import i wpisy ręczne')
-    d.append(wstep,...root.querySelectorAll('[data-blok=analiza-pliku]'),skroty)
+    el(d,'summary','Filtry i wpisy ręczne')
+    d.append(wstep,skroty)
     spis.before(d)
   }
   let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
@@ -238,6 +238,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(w.tylkoMoj)el(blok,'p','Widzisz to tylko Ty. Ten trening jest sprzed zgody, którą ma teraz trener, więc on go nie dostał.','sub')
     if(w.sprzedZgody)el(blok,'p','Trener widzi ten trening. Jest sprzed Twojej obecnej zgody, ale zapisał się po niej.','sub')
     if(w.doWyjasnienia)el(blok,'p','Ślad GPS i licznik zegarka się nie zgadzały. Bieg liczy się w dzienniku, ale sam nie ustanawia rekordu. Jeśli dystans jest dobry, popraw go tutaj albo wpisz rekord ręcznie.','sub')
+    if(w.grupa==='bieg'&&!w.metry)el(blok,'p','Brak dystansu. W dzienniku widzisz czas tego biegu.','sub')
     if(w.wPlikuCm)el(blok,'p','W pliku zegarka były dwa dystanse. Zapisany jest ten, który wybrano, drugi to '+km(w.wPlikuCm/100)+'.','sub')
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
