@@ -30,6 +30,35 @@ function wiersz(t,opis,kolor=''){
   d.append(t,c)
   return d
 }
+// Karta na górze: jeden przycisk i zwykłe zdania. Bez adresu, portu, ścieżki i nazwy modułu.
+let wczesniej=null
+function prosto(x,produkt,inne){
+  const w=x.nominowana,zmiana=['zmiana','blokada'].includes(produkt.glowa)
+  wczesniej=x.wczesniej
+  $('p-nazwa').textContent=x.dziala?'BiegaMy One '+(x.wersjaDziala??'')+' działa':w?'BiegaMy One '+w:'Nie ma teraz wydania do uruchomienia'
+  $('p-opis').textContent=x.dziala?'Okno z aplikacją jest otwarte. Zamknięcie okna też zatrzymuje aplikację, a zapisane dane zostają.':
+    zmiana?'Jest nowsza informacja o wydaniach. Zamknij to okno i otwórz Centrum jeszcze raz.':inne?'Otwarta jest inna próba. Zakończ ją w „Zaawansowane”.':
+    w?(x.zainstalowana?'Gotowe do uruchomienia.':'Pierwsze uruchomienie przygotuje wersję i przykładowe dane. To potrwa kilka minut.')+' Konto próbne zaloguje się samo.':''
+  $('biegamy').hidden=!w||zmiana||inne
+  $('biegamy').textContent=x.dziala?'Wróć do BiegaMy':x.zainstalowana?'URUCHOM BIEGAMY':'PRZYGOTUJ I URUCHOM'
+  $('biegamy-kasia').hidden=!w||zmiana||inne||x.dziala
+  $('biegamy-stop').hidden=!x.dziala
+  const stoi=!x.dziala&&!inne
+  $('biegamy-kopia').hidden=!stoi||!x.zainstalowana
+  $('biegamy-przywroc').hidden=!stoi||!x.dane?.kopia
+  $('biegamy-wczesniej').hidden=!stoi||!x.wczesniej
+  $('biegamy-wczesniej').textContent='Otwórz wcześniejszą wersję'+(x.wczesniej?' '+x.wczesniej.wersja:'')
+  const wiersze=[['Wersja zainstalowana',x.zainstalowana??'jeszcze żadna'],['Wersja nominowana do odbioru',w??'żadna'],['Wersja dopuszczona do użytku',x.dopuszczona??'żadna, trwa odbiór'],
+    ['Aplikacja',x.dziala?'działa':'zatrzymana'],['Tryb','laboratorium, tylko zmyślone dane'],['Dane tej wersji',x.dane?.zmiana?'są, ostatnia zmiana '+data(x.dane.zmiana):'powstaną przy pierwszym uruchomieniu'],
+    ['Ostatnia sprawdzona kopia',x.dane?.kopia?data(x.dane.kopia):'nie ma jeszcze kopii'],['Powrót do wcześniejszej',x.wczesniej?'możliwy, wersja '+x.wczesniej.wersja+' ma osobne dane':'nie ma wcześniejszej wersji']]
+  $('p-stan').replaceChildren(...wiersze.map(([a,b])=>{const d=document.createElement('div');d.append(Object.assign(document.createElement('dt'),{textContent:a}),Object.assign(document.createElement('dd'),{textContent:b}));return d}))
+}
+// Zanim coś się zmieni, osoba czyta, co się stanie. Starsza wersja włącza Wiesława bez pytania, więc mówimy o tym przed kliknięciem.
+const pytaniaProste={
+  'biegamy-stop':()=>'Zatrzymać BiegaMy? Najpierw zapisz rozpoczętą pracę. Zapisane dane zostają.',
+  'biegamy-przywroc':()=>'Wrócić do danych z ostatniej kopii? Wpisy dodane po niej nie będą widoczne. Obecne dane zostaną na dysku, obok kopii.',
+  'biegamy-wczesniej':()=>'Otworzyć wersję '+wczesniej.wersja+'? '+(wczesniej.stan==='odrzucone'?'Nie przeszła odbioru i ma znane usterki. ':'')+(wczesniej.wieslaw?'W tej wersji Wiesław jest włączony od razu. ':'')+'Ma osobne dane, więc nie zobaczysz w niej nowych biegów.'
+}
 function widok(s){
   const hpl=s.hpl.live
   $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
@@ -120,7 +149,8 @@ function widok(s){
   $('pf-janusz').textContent=raport?.stan==='odczyt'?'Janusz · ustalenia: '+raport.ile+' · P0: '+raport.p0+' · P1: '+raport.p1+' · '+data(raport.czas):'Raport Janusza · '+(raport?.stan??'brak')
   $('pf-wersje').textContent='Wybrane · '+s.produkt.sha+' · klient '+(k?.klient??'niepotwierdzony')+' · serwer '+(k?.serwer??'niepotwierdzony')
   $('pf-telefony').textContent='Filip i Kasia · wersje telefonów niepotwierdzone. Dostęp wyłącznie lokalny.'
-  if($('produkt').hidden)$('zaawansowane').open=true
+  if($('produkt').hidden&&!s.prosto?.nominowana)$('zaawansowane').open=true
+  if(s.prosto)prosto(s.prosto,s.produkt,!!(hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala))
   rev=s.rev
   {
   const o=s.operator, live=s.wspolne.dziala, lista=$('wybor-lab')
@@ -242,19 +272,28 @@ function widok(s){
   }
 }
 let sesjaQA=false
+// Pytanie w oknie Centrum zamiast okna przeglądarki: przyciski są po polsku także w przeglądarce ustawionej na inny język. Escape znaczy „Anuluj”.
+function zapytaj(tekst){
+  const d=$('pytanie')
+  $('pytanie-tekst').textContent=tekst
+  d.returnValue='';d.showModal()
+  return new Promise(ok=>d.addEventListener('close',()=>ok(d.returnValue==='tak'),{once:true}))
+}
 async function wykonaj(akcja,cicho=false){
-  if(akcja==='pakiet-one'&&!confirm($('pakiet-one').textContent+'? Utworzę osobną kopię z danymi przykładowymi. Wydanie bieżące pozostanie bez zmian.'))return
-  if(sesjaQA&&['pakiet-one','produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-kasia','alpha-ii-vosk','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
-  if(akcja==='janusz-full'&&!confirm('Pełna próba obciąży komputer. Uruchomić teraz, gdy nikt nie korzysta z One?'))return
+  if(akcja==='pakiet-one'&&!await zapytaj($('pakiet-one').textContent+'? Utworzę osobną kopię z danymi przykładowymi. Wydanie bieżące pozostanie bez zmian.'))return
+  if(sesjaQA&&['pakiet-one','produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-kasia','alpha-ii-vosk','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});void zapytaj('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
+  if(akcja==='janusz-full'&&!await zapytaj('Pełna próba obciąży komputer. Uruchomić teraz, gdy nikt nie korzysta z One?'))return
   if(wTrakcie)return
-  if(akcja==='stop-hpl'&&!confirm('Zamknąć lustro? Najpierw pobierz raport.'))return
-  if(akcja==='stop-m1'&&!confirm('Zakończyć symulację lustra M1?'))return
-  if(akcja==='stop-gc'&&!confirm('Zakończyć GC III? Najpierw zapisz zmiany i zakończ trening.'))return
-  if(akcja==='zatwierdz'&&!confirm('Czy kopia Live przeszła Twój odbiór? One otworzy dziennik Live. Dotychczasowy dziennik pozostanie w One Demo.'))return
+  if(pytaniaProste[akcja]&&!await zapytaj(pytaniaProste[akcja]()))return
+  if(akcja==='biegamy-wczesniej')akcja='produkt'
+  if(akcja==='stop-hpl'&&!await zapytaj('Zamknąć lustro? Najpierw pobierz raport.'))return
+  if(akcja==='stop-m1'&&!await zapytaj('Zakończyć symulację lustra M1?'))return
+  if(akcja==='stop-gc'&&!await zapytaj('Zakończyć GC III? Najpierw zapisz zmiany i zakończ trening.'))return
+  if(akcja==='zatwierdz'&&!await zapytaj('Czy kopia Live przeszła Twój odbiór? One otworzy dziennik Live. Dotychczasowy dziennik pozostanie w One Demo.'))return
   const msg=$('komunikat')
   wTrakcie=true
-  const btn=document.querySelectorAll('button:not(#odsluchaj):not(#ucisz)')
-  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='pakiet-one'?'Sprawdzam nominację i przygotowuję dane przykładowe. Może to potrwać kilka minut…':akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wieslaw','nowa-rozmowa','flagship','rozmowa','wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
+  const btn=document.querySelectorAll('button:not(#odsluchaj):not(#ucisz):not(dialog button)')
+  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=['biegamy','biegamy-kasia'].includes(akcja)?'Otwieram BiegaMy. Pierwszy raz trwa kilka minut, nie zamykaj tego okna.':akcja==='pakiet-one'?'Sprawdzam nominację i przygotowuję dane przykładowe. Może to potrwać kilka minut…':akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wieslaw','nowa-rozmowa','flagship','rozmowa','wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Kandydat':$('pakiet-one').dataset.sha??'','X-Rev':String(rev),'X-Lab':String(labRev),'X-Wydanie':$('wybor-lab').value}})
     if(!r.ok&&akcja==='hpl')throw Error('Sprawdź wersję HPL, pliki modelu i zakończ poprzednią sesję.')
@@ -272,7 +311,7 @@ async function wykonaj(akcja,cicho=false){
     if(akcja==="aktualizacje")$("wersje").open=true
     if(!cicho){
       msg.className=''
-      msg.textContent=({'produkt':'Product First · Filip · dane syntetyczne','produkt-kasia':'Product First · Kasia · dane syntetyczne','stop-hpl':'Lustro zamknięte.',hpl:'Lustro M4 · aby rozpocząć, włącz kamerę w oknie treningu.','stop-rozmowa':'Zakończono próbę.',wieslaw:'Otwarto rozmowę na profilu Zawodnik 02.','stop-klub':'Zatrzymano Flagship Studio.',pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przełączono wydanie. Kliknij URUCHOM.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
+      msg.textContent=({'biegamy':'BiegaMy działa w osobnym oknie.','biegamy-kasia':'BiegaMy działa w osobnym oknie, konto Kasi.','biegamy-stop':'BiegaMy zatrzymane. Dane zostały.','biegamy-kopia':'Kopia zrobiona i sprawdzona.','biegamy-przywroc':'Wróciły dane z kopii. Poprzednie leżą obok.','produkt':'Product First · Filip · dane syntetyczne','produkt-kasia':'Product First · Kasia · dane syntetyczne','stop-hpl':'Lustro zamknięte.',hpl:'Lustro M4 · aby rozpocząć, włącz kamerę w oknie treningu.','stop-rozmowa':'Zakończono próbę.',wieslaw:'Otwarto rozmowę na profilu Zawodnik 02.','stop-klub':'Zatrzymano Flagship Studio.',pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przełączono wydanie. Kliknij URUCHOM.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
     }
   }catch(e){
     msg.className='blad'
@@ -280,7 +319,7 @@ async function wykonaj(akcja,cicho=false){
     if(e instanceof TypeError){clearInterval(odczyt);$('status').className='blad';$('status').textContent='Centrum offline'}
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
-document.querySelectorAll('button:not(#odsluchaj):not(#ucisz)').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
+document.querySelectorAll('button:not(#odsluchaj):not(#ucisz):not(dialog button)').forEach(b=>b.onclick=async()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!await zapytaj(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
 $('stan').onclick=()=>wykonaj('diagnostyka')
 $('polacz').onclick=()=>{$('dom').hidden=!$('dom').hidden;if(!$('dom').hidden)wykonaj('dom-sprawdz')}
 $('glos-sprawdz').onclick=()=>wykonaj('stan')

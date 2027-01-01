@@ -1,7 +1,7 @@
 // Tylko nominacja z przypiętego rejestru. Bez promocji, migracji i użycia baz bieżącego wydania.
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
-import {existsSync,readFileSync,mkdirSync,statfsSync,writeFileSync,lstatSync} from 'node:fs'
+import {existsSync,readFileSync,mkdirSync,statfsSync,writeFileSync,lstatSync,renameSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {freemem} from 'node:os'
 import {info,repo,sprawdzBiezace} from './rejestr.mjs'
@@ -40,7 +40,8 @@ export async function przygotujNominacje(profil,oczekiwany){
   await sprawdz(dir,sha)
   return
  }
- wymagaj(!existsSync(studio))
+ // Przygotowanie przerwane w połowie (zanik prądu, zamknięty komputer) zostawia dane bez rejestru. Odkładamy je obok i zaczynamy od nowa, zamiast odmawiać przy każdej kolejnej próbie.
+ if(existsSync(studio))renameSync(studio,join(baza,'niedokonczone-'+Date.now()))
  for(const path of [repo,profil]){
   const d=statfsSync(path)
   wymagaj(d.bsize*d.bavail>2*1024**3)
@@ -50,9 +51,9 @@ export async function przygotujNominacje(profil,oczekiwany){
   await git('worktree','add','--detach',dir,sha)
   if((await cmd(dir,'git',['config','--get','core.sparseCheckout']).catch(()=>''))==='true')
     await cmd(dir,'git',['sparse-checkout','add','one','assets/fonty','assets/miasto','assets/ulica'])
-  await sprawdz(dir,sha)
-  kopiujZaleznosci(resolve(repo,'..',katalogProduktu),dir)
  }
+ await sprawdz(dir,sha)
+ kopiujZaleznosci(resolve(repo,'..',katalogProduktu),dir)
  await sprawdz(dir,sha)
  wymagaj(zgodnyPF(JSON.parse(await cmd(dir,process.execPath,['one/convergence/manifest.mjs','--json'])),sha))
  mkdirSync(baza,{recursive:true})

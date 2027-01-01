@@ -61,3 +61,6 @@ canvas{max-width:100%}
 .rozmowca{border:2px solid #ff792e;color:#fff;min-height:54px}.rozmowca:hover{background:#ff792e;color:#07070a}
 
 #pochodzenie{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}#dowod,#online{overflow-wrap:anywhere}#rozmowa{border:2px solid #e8561e}
+
+#p-stan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 22px;margin:0 0 16px}#p-stan div{min-width:0}#p-stan dt{color:var(--muted);font-size:13px}#p-stan dd{margin:2px 0 0;font-weight:650;overflow-wrap:anywhere}
+dialog{background:#16161b;color:#fafafa;border:1px solid #40404b;border-radius:18px;padding:22px;max-width:min(520px,92vw)}dialog::backdrop{background:#000a}#pytanie-tekst{color:#fafafa;font-size:15px;margin:0 0 18px}

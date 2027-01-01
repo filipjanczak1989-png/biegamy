@@ -462,8 +462,11 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
     return {nazwa:basename(plik),tresc,rodzajow:bledy.length,razem:bledy.reduce((n,b)=>n+b.ile,0)}
   }
   async function zatrzymaj(){
+    const chrome=okno?.chrome
     if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})
     await zamkniete()
+    // Kolejny start używa tego samego profilu Chrome. Bez czekania na koniec poprzedniego procesu „Zatrzymaj”, a zaraz potem „Uruchom”, kończyło się odmową.
+    for(let i=0;chrome&&chrome.exitCode===null&&chrome.signalCode===null&&i<100;i++)await wait(100)
   }
   async function glos(){
     if(!okno||atleta!=='produkt')return null
