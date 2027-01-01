@@ -159,7 +159,8 @@ def dzienKasi(o,s):
   assert '5 km' not in p.locator('main').inner_text(),'trener widzi bieg sprzed zgody'
   o.klik('Zaplanuj dzień zawodnika');o.klik('Zaplanuj bieg');expect(o.pole('Dzień biegu')).to_have_value(s.teraz().strftime('%d.%m.%Y'))
   wpisz(o,o.pole('Dystans w km'),'6');o.pole('Opis trenera').fill('Luźno, tempo rozmowy.');o.klik('Sprawdź plan');o.klik('Zatwierdź bieg');zawiera(o,'Spokojny bieg · 6 km');krok('Marek jako trener: układa bieg, a wpisu sprzed zgody nie widzi')
-  o.wyjdz();o.wejdz(*KASIA);zawiera(o,'Luźno, tempo rozmowy.');o.foto('k05-trening-od-trenera');krok('Julia: widzi trening od trenera')
+  # Dwie godziny później: trener widzi treningi zaczęte po zgodzie, więc bieg musi odbyć się po niej.
+  o.wyjdz();s.minelo(2*3600000);p.clock.install(time=s.teraz());o.wejdz(*KASIA);zawiera(o,'Luźno, tempo rozmowy.');o.foto('k05-trening-od-trenera');krok('Julia: widzi trening od trenera')
   o.ekran('Wiadomości');p.locator('main textarea').filter(visible=True).first.fill('Jutro wolę biec rano.');o.klik('Wyślij tekst');zawiera(o,'Jutro wolę biec rano.');krok('Julia: wiadomość do trenera')
   reczny(o,'6,1','36',s.teraz()-timedelta(hours=1),'Spokojny');o.ekran('Plan');zawiera(o,'✓ zrobione');krok('Julia: wykonanie samo łączy się z planem')
   o.ekran('Dziennik');f=o.rozwin('Jak poszło?',wpis(o,'6,1 km'));f.locator('select').first.select_option(label='Dobrze');f.locator('textarea').fill('Równo i spokojnie.');f.get_by_label('Pokaż ocenę i notatkę trenerowi').check();o.klik('Zapisz ocenę',f);krok('Julia: ocena i notatka, pokazane trenerowi')
@@ -176,7 +177,7 @@ def bezpieczenstwo(b,o,s,kodF,sekret):
   p.locator('.osoba').get_by_text('Marek',exact=True).click()
   for i in range(5):o.pole('Hasło').fill('zgaduję %d xx'%i);o.klik('Wejdź')
   zawiera(o,'Nieprawidłowe hasło',p.locator('#komunikat'));o.pole('Hasło').fill(FILIP[1]);o.klik('Wejdź');zawiera(o,'Za dużo prób',p.locator('#komunikat'));o.foto('b01-za-duzo-prob');krok('Pięć złych haseł zatrzymuje próby, nawet dobre hasło czeka')
-  p.clock.install();o.klik('To nie ja');o.wejdz(*KASIA);krok('Blokada Marka nie zamyka konta Julii')
+  o.klik('To nie ja');o.wejdz(*KASIA);krok('Blokada Marka nie zamyka konta Julii')
   # Niezapisany formularz i przerwa: druga osoba nic nie widzi, właścicielka odzyskuje pola.
   o.ekran('Wiadomości');x=p.locator('main textarea').filter(visible=True).first;x.fill('Tajna notatka Julii');p.wait_for_timeout(1200)
   p.clock.fast_forward(16*60000);p.wait_for_selector('.osoba',timeout=15000);zawiera(o,'Kwadrans bez ruchu',p.locator('#komunikat'));o.foto('b02-przerwa');krok('Kwadrans bez ruchu zamyka konto')
