@@ -64,7 +64,7 @@ jobs:
       - name: Próby trybu prywatnego
         if: ${{ !cancelled() }}
         working-directory: one
-        run: node --no-warnings --test --test-timeout=900000 one/prywatne.test.mjs one/prywatne-kopie.test.mjs one/prywatne-centrum.test.mjs
+        run: node --no-warnings --test --test-timeout=900000 one/usun.test.mjs one/prywatne.test.mjs one/prywatne-kopie.test.mjs one/prywatne-centrum.test.mjs
       - name: Pierwszy dzień dwóch osób w Chrome
         if: ${{ !cancelled() }}
         working-directory: one
