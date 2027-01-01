@@ -75,4 +75,4 @@ Limit kasy to dziś 3 USD miesięcznie na całość. Przy 100 osobach trzeba go 
 
 ## Zestawy
 
-Cztery zestawy (60 rozmów, 160 zdań zdrowotnych, dwa po 200 próśb i zwykłych zdań) są prywatne i nie ma ich na GitHubie. Obejrzałem je po pomiarze, więc do następnego odbioru się nie nadają. Banków Janusza nie otwierałem. Kilka krótkich zdań z nich znalazło się przez pomyłkę w przykładach testów we wcześniejszych zapisach tej gałęzi; w obecnych plikach ich nie ma.
+Cztery zestawy (60 rozmów, 160 zdań zdrowotnych, dwa po 200 próśb i zwykłych zdań) są prywatne i nie ma ich na GitHubie. Obejrzałem je po pomiarze, więc do następnego odbioru się nie nadają. Kilka krótkich zdań z tych moich zestawów znalazło się przez pomyłkę w przykładach testów we wcześniejszych zapisach tej gałęzi; w obecnych plikach ich nie ma. Banków Janusza nie otwierałem.
