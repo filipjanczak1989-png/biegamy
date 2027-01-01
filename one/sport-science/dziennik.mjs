@@ -2,6 +2,7 @@
 // Zasada całego modułu: liczy się istniejącymi funkcjami One (forma.mjs, nauka*.mjs, rodzaje.mjs, interwaly.mjs, rekordy.mjs). Tu dochodzi tylko to,
 // czego One nie ma, i każda taka rzecz jest opisana w METODY.md.
 import {zPlanu,metryTreningu,czasTreningu} from '../rodzaje.mjs'
+import {srodowisko} from './srodowisko.mjs'
 import {porownaj as tenSam} from '../ten-sam-bieg.mjs'
 export const WERSJA='biegamy-sport-science-v1'
 export const DOBA=86400000
@@ -25,17 +26,7 @@ export const powod=w=>!w?'brak danych':w.stan==='za mało danych'?'za mało dany
 
 // Gdzie i po co był trening. Jedna klasa na zapis, w tej kolejności. World nigdy nie wchodzi do kilometrów biegowych (decyzja One).
 export const SRODOWISKA=['bieg','zawody','bieżnia','stadion','spacer','world','inne']
-export function srodowisko(w){
-  const s=w.szczegoly??{}
-  if(w.zrodlo==='gra'||w.zrodlo==='symulacja'||s.world)return 'world'
-  if(w.rodzaj==='Spacer')return 'spacer'
-  if(w.grupa!=='bieg')return 'inne'
-  // Bieżnia przed zawodami: start na taśmie nie jest wynikiem z zawodów i nie zasila prognoz (zasada rekordów One).
-  if(s.teren==='Bieżnia mechaniczna'||s.nawierzchnia==='Taśma'||w.bieznia)return 'bieżnia'
-  if(zPlanu(w.rodzaj)==='Start'||s.zawody)return 'zawody'
-  if(s.teren==='Stadion')return 'stadion'
-  return 'bieg'
-}
+export {srodowisko}
 export const biegowe=w=>w.grupa==='bieg'&&srodowisko(w)!=='world'
 
 // Z surowej historii zapisów do dziennika, z którego wolno liczyć. Poprawki są wersjami tego samego zapisu (zostaje najwyższa), usunięcie to aktywny:false,

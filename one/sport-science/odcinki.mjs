@@ -3,6 +3,8 @@
 // nie został dokończony, zestawienie pierwszego i ostatniego powtórzenia, przerwy z tętnem i porównanie z podobnymi jednostkami z historii.
 import {analizaInterwalow,podobneSerie} from '../interwaly.mjs'
 import {fakt,zaokr} from './dziennik.mjs'
+import {wobecPlanu} from './plan-powtorzen.mjs'
+export {wobecPlanu}
 const liczba=x=>typeof x==='number'&&Number.isFinite(x)&&x>0
 // odcinki: [{rodzaj:'praca'|'przerwa'|'rozgrzewka'|'schlodzenie',metry,czas,tetno?,tetnoPoczatek?,tetnoKoniec?,tetnoPoMinucie?}] w kolejności.
 // Wynik ma kształt podziału One, więc dalej liczy już interwaly.mjs. ruch = czas: odcinek pracy nie ma w sobie postoju.
@@ -18,16 +20,6 @@ export function zOdcinkow(odcinki,skad='okrążenia'){
   }
   const r=odcinki.find(o=>o.rodzaj==='rozgrzewka'),s=odcinki.find(o=>o.rodzaj==='schlodzenie')
   return powtorzenia.length?{skad,rozgrzewka:r?{metry:r.metry,czas:r.czas}:null,powtorzenia,schlodzenie:s?{metry:s.metry,czas:s.czas}:null}:null
-}
-// plan: {powtorzen,metry|sekundy,tempo:{od,do},przerwa} z jednostki planu. Parowanie po kolei. Gdy powtórzeń jest mniej niż w planie, trening jest
-// niedokończony: zrobione powtórzenia mają parę, reszta jest wymieniona jako niewykonana. Gdy jest ich więcej, nadmiar stoi osobno.
-export function wobecPlanu(plan,podzial){
-  if(!plan?.powtorzen||!podzial)return null
-  const jest=podzial.powtorzenia.length,n=Math.min(jest,plan.powtorzen)
-  return {plan:plan.powtorzen,jest,stan:jest===plan.powtorzen?'zgodny':jest<plan.powtorzen?'niedokończony':'więcej niż w planie',ukonczono:zaokr(n/plan.powtorzen*100),brakuje:Math.max(0,plan.powtorzen-jest),ponadPlan:Math.max(0,jest-plan.powtorzen),
-    pary:podzial.powtorzenia.slice(0,n).map(x=>({nr:x.nr,dlugosc:plan.metry&&x.metry?zaokr((x.metry/plan.metry-1)*100,1):plan.sekundy?zaokr((x.czas/plan.sekundy-1)*100,1):null,
-      tempo:x.tempo&&plan.tempo?zaokr(x.tempo<plan.tempo.od?x.tempo-plan.tempo.od:x.tempo>plan.tempo.do?x.tempo-plan.tempo.do:0,1):null,
-      przerwa:x.przerwa&&plan.przerwa?zaokr(x.przerwa.czas-plan.przerwa,1):null}))}
 }
 // trening: {id,dzien,odcinki,plan?}. historia: wcześniejsze treningi w tym samym kształcie. Podobne jednostki wybiera podobneSerie z One.
 export function analizaTreningu(trening,historia=[]){
