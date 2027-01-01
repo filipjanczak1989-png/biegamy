@@ -194,7 +194,7 @@ const lista=[
   ["../serwer.mjs","\n            .replace('</nav></header>','</nav><a href=\"/genesis#konto\">Moje konto</a></header>')","",Y],
   ["../platforma.mjs",",maTrenera:Boolean(a.trener),",",",C],
   // Instalacja na telefonie.
-  ["aplikacja.mjs","srodowisko==='Zamknięta Beta'?'BiegaMy One':srodowisko==='Na tym komputerze'?'BiegaMy':'One · test'","'BiegaMy One'",A],
+  ["aplikacja.mjs","srodowisko==='Zamknięta Beta'?'BiegaMy One':srodowisko==='Na tym komputerze'?'BiegaMy':srodowisko==='Demonstracja'?'BiegaMy · demonstracja':'One · test'","'BiegaMy One'",A],
   ["aplikacja.mjs","ikona('/ikona-512.png',512,'any')","ikona('/ikona-192.png',512,'any')",A],
   ["../serwer.mjs","    if(zPwa)return res.writeHead(200,{'Content-Type':zPwa.typ}).end(zPwa.tresc)\n","",Y],
   ["../serwer.mjs","?tozsamosc.aplikacja.strona(tresc):tresc)","?tresc:tresc)",Y],

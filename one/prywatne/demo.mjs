@@ -36,7 +36,7 @@ await ola.wejdz();await ola.gen({typ:'udziel',odbiorca:tomasz.numer,zakresy:['pl
 const TYDZIEN={2:['Spokojny bieg',6000,352],4:['Bieg ciągły',7000,318],6:['Spokojny bieg',5000,360],0:['Długi bieg',12000,368]}
 let wersja=0
 for(let n=35;n>=-6;n--){
-  const ms=dzis-n*DZIEN,d=dzien(ms),dt=new Prawdziwy(d+'T12:00:00Z').getUTCDay(),t=TYDZIEN[dt],fala=[1,1.08,1.15,.8,1.05][Math.floor((35-n)/7)%5]
+  const ms=dzis-n*DZIEN,d=dzien(ms),dt=new Prawdziwy(d+'T12:00:00Z').getUTCDay(),t=TYDZIEN[dt]??(n===0?TYDZIEN[2]:undefined),fala=[1,1.08,1.15,.8,1.05][Math.floor((35-n)/7)%5]
   if(n>=0)na(n?Prawdziwy.parse(d+'T17:30:00Z'):dzis)
   if(!t)continue
   const metry=Math.round(t[1]*fala/100)*100

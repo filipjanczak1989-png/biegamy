@@ -50,9 +50,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d,sync_playwrigh
     o.get_by_role('link',name='Moje konto',exact=True).click();klik('Wyloguj i zmień osobę',o);klik('Załóż konto dla kolejnej osoby',o);osoba('Julia','biały brzeg 12');assert 'zegarek' not in o.locator('main').inner_text().lower();krok('Drugie konto na tym samym komputerze')
     m.bring_to_front();widac('Nie ma jeszcze żadnej kopii');dzial('Kopia i przywracanie');b2=m.get_by_role('button',name=re.compile('^Zrób kopię · Nośnik Pendrive'));b2.click();widac('Kopia gotowa i sprawdzona');foto(m,'c03-kopia');kat=next((pen/'BiegaMy kopie').iterdir());krok('Kopia na drugim nośniku, sprawdzona')
     # Zabity serwer.
-    dzieci=[int(x) for x in sp.run(['pgrep','-P',str(c.pid)],stdout=sp.PIPE,text=True).stdout.split()] if os.name!='nt' else []
+    WIN=os.name=='nt'
+    dzieci=[int(x) for x in sp.run(['powershell','-NoProfile','-Command','Get-CimInstance Win32_Process -Filter "ParentProcessId=%d and Name=\'node.exe\'" | ForEach-Object ProcessId'%c.pid] if WIN else ['pgrep','-P',str(c.pid)],stdout=sp.PIPE,text=True).stdout.split()]
+    assert dzieci,'nie widać procesu BiegaMy'
+    pam=lambda p:(int(sp.run(['powershell','-NoProfile','-Command','(Get-Process -Id %d).WorkingSet64'%p],stdout=sp.PIPE,text=True).stdout)/1048576 if WIN else int(re.search(r'VmRSS:\s+(\d+)',Path('/proc/%d/status'%p).read_text()).group(1))/1024)
+    print('PAMIĘĆ Centrum %d MB, BiegaMy %d MB'%(pam(c.pid),pam(dzieci[0])),flush=True)
     if dzieci:
-      os.kill(dzieci[0],signal.SIGKILL);widac('zatrzymało się niespodziewanie');foto(m,'c04-padlo');klik('Uruchom BiegaMy');widac('działa');krok('Nagłe zatrzymanie: Centrum to widzi, jeden przycisk przywraca pracę')
+      sp.run(['taskkill','/F','/PID',str(dzieci[0])],stdout=sp.DEVNULL) if WIN else os.kill(dzieci[0],signal.SIGKILL);widac('zatrzymało się niespodziewanie');foto(m,'c04-padlo');klik('Uruchom BiegaMy');widac('działa');krok('Nagłe zatrzymanie: Centrum to widzi, jeden przycisk przywraca pracę')
     # Zabite Centrum: serwer nie zostaje w pamięci.
     c.kill();c.wait()
     for _ in range(100):

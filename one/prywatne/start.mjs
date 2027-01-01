@@ -16,7 +16,7 @@ export async function uruchom(dom,{port=PORT,portLogowania=PORT_LOGOWANIA,miejsc
   let adres=null
   const w=wydawcaPrywatny(u.konta,{zegar,miejsca,demonstracja,dozwolone:o=>o===adres}),wydawca=await w.start(portLogowania)
   try{
-    const s=await gospodarz({tryb:'prywatny',katalog:u.dane,kopie:u.kopie,kluczKopii:kluczKopii(dom),port,logowanie:{wydawca,klucz:w.kluczPubliczny},commit,zegar,pisz,wieslaw,poTerminieOchrony,offline:false,
+    const s=await gospodarz({tryb:'prywatny',katalog:u.dane,kopie:u.kopie,kluczKopii:kluczKopii(dom),port,logowanie:{wydawca,klucz:w.kluczPubliczny},commit,zegar,pisz,wieslaw,poTerminieOchrony,offline:false,...(demonstracja?{beta:'Demonstracja'}:{}),
       wylaczone:wieslaw?WYLACZONE.filter(x=>!/wieslaw|czeslaw/.test(x)):WYLACZONE,...reszta})
     adres='http://127.0.0.1:'+s.port
     return {...s,adres,adresLogowania:wydawca,wydawca:w,async stop(){await s.stop();await w.zamknij()}}
