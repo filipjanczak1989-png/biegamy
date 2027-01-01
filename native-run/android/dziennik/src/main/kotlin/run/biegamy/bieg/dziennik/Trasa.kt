@@ -28,7 +28,9 @@ object Trasa {
                 is Polozenie -> if (pauzaOd == null && x.dokl <= Progi.doklMax && (probki.isEmpty() || (probki.last()[0] as Double) < t)) {
                     probki.add(listOf(t, zaokr(metry(), 10.0), zaokr(x.lat, 1e6), zaokr(x.lon, 1e6), x.wys?.let { zaokr(it, 10.0) })); punktow++
                 }
+                // Koniec w tej samej dziesiątej części sekundy co ostatni odczyt nie dodaje próbki, ale dystans i tak jest z podsumowania.
                 is Zakoncz -> if (probki.isEmpty() || (probki.last()[0] as Double) < t) probki.add(listOf(t, zaokr(metry(), 10.0), null, null, null))
+                    else probki[probki.size - 1] = probki.last().toMutableList().also { it[1] = zaokr(metry(), 10.0) }
                 else -> {}
             }
         }
