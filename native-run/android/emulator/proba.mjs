@@ -133,6 +133,8 @@ try{
   if(log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0/.test(w)))console.log('GODZINA PODOBNA DO WSPÓŁRZĘDNEJ '+log.split('\n').filter(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0/.test(w)).slice(0,3).join(' | '))
   writeFileSync(join(wyniki,'stan.json'),JSON.stringify({stan:s,komunikaty},null,2))
   kod=l.every(x=>x.ok)?0:1
+  // Przyczyna ma być w logu przebiegu, a nie tylko w załączniku. Aplikacja zapisuje nazwę błędu, bez współrzędnych (kontrola wyżej).
+  if(kod)console.log('LOG APLIKACJI\n'+log.split('\n').filter(w=>/NativeRun|E AndroidRuntime|ForegroundService|(?:ActivityManager|ActivityTaskManager).*(?:biegamy|ANR)/.test(w)).slice(0,60).join('\n'))
 }catch(e){
   console.log('PRZERWANE '+e.stack);zdjecie('awaria')
   // Co widać na ekranie i co powiedział system. Bez zdjęcia, bo log czyta się bez pobierania plików.
