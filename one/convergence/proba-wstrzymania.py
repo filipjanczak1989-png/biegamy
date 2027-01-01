@@ -36,6 +36,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
             p.on('request', slad)
             p.on('pageerror', lambda e: bledy.append(str(e)[:200]))
             p.on('dialog', lambda x: x.accept())
+            p.add_locator_handler(p.locator('dialog.one-pytanie[open]'), lambda d: d.get_by_role('button').first.click())
             p.goto(url)
             p.wait_for_selector('.osoby article')
             p.locator('.osoby article', has=p.get_by_role('heading', name=kto, exact=True)).get_by_role('button', name=przycisk).first.click()

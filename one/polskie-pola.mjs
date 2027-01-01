@@ -22,6 +22,12 @@ const STYL=`.pl-pole{display:flex;position:relative;align-items:stretch;gap:6px;
 .pl-kalendarz button[aria-current]{box-shadow:inset 0 0 0 1px #ff803c}
 .pl-kalendarz button[aria-pressed=true]{background:#ff803c;color:#160a02;font-weight:700}
 .pl-kalendarz button:disabled{opacity:.35;cursor:default}
+
+.pl-plik{display:flex;position:relative;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0;max-width:100%;padding:6px;border-radius:12px;border:1px dashed color-mix(in srgb,currentColor 38%,transparent)}
+.pl-plik>button{flex:none!important;min-height:44px!important;margin:0!important}
+.pl-plik>span{min-width:0;overflow-wrap:anywhere;font-size:.95em}
+.pl-plik.nad{border-style:solid;border-color:#ff803c}
+.pl-plik>input[type=file]{position:absolute!important;inset:auto auto 0 0!important;width:2px!important;height:2px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}
 @media(prefers-color-scheme:light){html[data-jasny] .pl-kalendarz{background:#fff;color:#1b1712}}`
 const IKONA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
 const wlasciwosc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),zrobione=new WeakSet(),przesun=(iso,n)=>new Date(Date.parse(iso+'T12:00Z')+n*864e5).toISOString().slice(0,10)
@@ -194,9 +200,78 @@ function podlacz(zrodlo){
   sprawdz()
   if(mialFokus)widoczne.focus({preventScroll:true})
 }
+// Pole pliku. Przeglądarka podpisuje je we własnym języku („Choose File”, „No file chosen”), więc człowiek dostaje zwykły przycisk i zwykłe zdanie.
+// Pole przeglądarki zostaje źródłem prawdy: pliki, zdarzenia, accept i multiple. Okno wyboru pliku należy do systemu.
+let nrPliku=0
+function podlaczPlik(zrodlo){
+  if(zrobione.has(zrodlo)||!zrodlo.parentNode||zrodlo.hidden)return
+  zrobione.add(zrodlo)
+  const mialFokus=document.activeElement===zrodlo,pudlo=document.createElement('span'),guzik=document.createElement('button'),opis=document.createElement('span'),l=zrodlo.closest('label')??(zrodlo.id?document.querySelector('label[for="'+CSS.escape(zrodlo.id)+'"]'):null)
+  const nazwa=()=>zrodlo.multiple?'Wybierz pliki':'Wybierz plik',pole=(zrodlo.getAttribute('aria-label')??l?.textContent??'').replace(/\s+/g,' ').trim()
+  pudlo.className='pl-plik'
+  zrodlo.before(pudlo)
+  guzik.type='button'
+  opis.id='pl-plik-'+(++nrPliku)
+  opis.setAttribute('aria-live','polite')
+  guzik.setAttribute('aria-describedby',[opis.id,zrodlo.getAttribute('aria-describedby')].filter(Boolean).join(' '))
+  pudlo.append(guzik,opis,zrodlo)
+  zrodlo.tabIndex=-1
+  zrodlo.setAttribute('aria-hidden','true')
+  if(pole)zrodlo.setAttribute('aria-label',pole)
+  const pokaz=()=>{
+    const f=[...zrodlo.files??[]]
+    guzik.textContent=nazwa()
+    guzik.setAttribute('aria-label',nazwa()+(pole?' · '+pole:''))
+    opis.textContent=!f.length?zrodlo.dataset.wczytany?'Otwarty: '+zrodlo.dataset.wczytany:(zrodlo.multiple?'Nie wybrano plików':'Nie wybrano pliku'):f.length===1?f[0].name:'Wybrane pliki · '+f.length+' · '+f.map(x=>x.name).join(', ')
+  }
+  const dostepnosc=()=>{guzik.disabled=zrodlo.disabled;pokaz()}
+  guzik.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();zrodlo.click()})
+  zrodlo.addEventListener('click',e=>e.stopPropagation())
+  // Nasłuch przed kodem formularza: formularz potrafi od razu wyczyścić pole, a wtedy pokazujemy „Nie wybrano”.
+  zrodlo.addEventListener('change',pokaz,true)
+  zrodlo.addEventListener('invalid',e=>{e.preventDefault();opis.textContent='Najpierw wybierz plik.';guzik.focus()})
+  Object.defineProperty(zrodlo,'value',{configurable:true,enumerable:true,get:()=>wlasciwosc.get.call(zrodlo),set(v){wlasciwosc.set.call(zrodlo,v);pokaz()}})
+  zrodlo.focus=o=>guzik.focus(o)
+  for(const [n,nad] of [['dragenter',true],['dragover',true],['dragleave',false],['drop',false]])pudlo.addEventListener(n,e=>{
+    e.preventDefault();pudlo.classList.toggle('nad',nad)
+    if(n!=='drop'||zrodlo.disabled||!e.dataTransfer?.files.length)return
+    const d=new DataTransfer();for(const f of [...e.dataTransfer.files].slice(0,zrodlo.multiple?undefined:1))d.items.add(f)
+    zrodlo.files=d.files;zrodlo.dispatchEvent(new Event('change',{bubbles:true}))
+  })
+  new MutationObserver(dostepnosc).observe(zrodlo,{attributes:true,attributeFilter:['disabled','multiple']})
+  dostepnosc()
+  if(mialFokus)guzik.focus({preventScroll:true})
+}
+// Dymek przy niepoprawnym polu też jest w języku przeglądarki. Własny komunikat formularza ma pierwszeństwo.
+const KROK=n=>String(n).replace('.',',')
+function powod(p){
+  const v=p.validity,x=p.type==='number'||p.type==='range'
+  if(v.valueMissing)return p.type==='checkbox'?'Zaznacz to pole, jeśli chcesz przejść dalej.':p.tagName==='SELECT'||p.type==='radio'?'Wybierz jedną z możliwości.':'Wypełnij to pole.'
+  if(v.badInput)return 'Wpisz liczbę.'
+  if(v.typeMismatch)return p.type==='email'?'Wpisz adres e-mail, na przykład anna@przyklad.pl.':p.type==='url'?'Wpisz pełny adres strony, zaczynający się od https.':'Popraw wpis w tym polu.'
+  if(v.rangeUnderflow)return x?'Najmniej można wpisać '+KROK(p.min)+'.':'Wybierz późniejszą wartość.'
+  if(v.rangeOverflow)return x?'Najwięcej można wpisać '+KROK(p.max)+'.':'Wybierz wcześniejszą wartość.'
+  if(v.stepMismatch)return Number(p.step||1)===1?'Wpisz liczbę całkowitą.':'Wpisz wartość co '+KROK(p.step)+'.'
+  if(v.tooShort)return 'Wpisz co najmniej '+p.minLength+' znaków. Teraz jest '+p.value.length+'.'
+  if(v.tooLong)return 'Wpisz najwyżej '+p.maxLength+' znaków. Teraz jest '+p.value.length+'.'
+  if(v.patternMismatch)return p.title||'Popraw zapis w tym polu.'
+  return ''
+}
+const nadane=new WeakSet()
+function niepoprawne(e){
+  const p=e.target
+  if(!p.setCustomValidity||p.type==='file'||p.dataset?.pl||p.closest?.('.pl-pole')||p.validity.customError&&!nadane.has(p))return
+  p.setCustomValidity('')
+  const t=powod(p)
+  if(!t)return
+  p.setCustomValidity(t);nadane.add(p)
+}
+// Nadany przez nas komunikat znika przy pierwszej zmianie, inaczej poprawione pole nadal uchodziłoby za błędne.
+function zdejmij(e){const p=e.target;if(nadane.has(p)){p.setCustomValidity('');nadane.delete(p)}}
 const ZAPIS=/^\d{4}-\d\d(?:-\d\d)?$/
-const SZUKAJ='input[type=date],input[type=time],input[type=month]'
-const przejrzyj=w=>{if(w.nodeType!==1)return;if(w.matches(SZUKAJ))podlacz(w);for(const p of w.querySelectorAll(SZUKAJ))podlacz(p)}
+const SZUKAJ='input[type=date],input[type=time],input[type=month],input[type=file]'
+const jedno=p=>p.type==='file'?podlaczPlik(p):podlacz(p)
+const przejrzyj=w=>{if(w.nodeType!==1)return;if(w.matches(SZUKAJ))jedno(w);for(const p of w.querySelectorAll(SZUKAJ))jedno(p)}
 if(!globalThis.__poPolsku){
   globalThis.__poPolsku=true
   const arkusz=new CSSStyleSheet()
@@ -205,5 +280,15 @@ if(!globalThis.__poPolsku){
   new MutationObserver(lista=>{for(const m of lista)if(m.type==='attributes')przejrzyj(m.target);else for(const w of m.addedNodes)przejrzyj(w)})
     .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['type']})
   przejrzyj(document.documentElement)
+  document.addEventListener('invalid',niepoprawne,true)
+  for(const n of ['input','change'])document.addEventListener(n,zdejmij,true)
+  // W przeglądarce po angielsku pole liczbowe odrzuca przecinek. Kto pisze po polsku, wpisze 10,5 i dostanie 10,5 km, a nie 105.
+  if(Intl.NumberFormat().format(1.5)==='1.5')document.addEventListener('beforeinput',e=>{
+    if(e.inputType!=='insertText'||e.data!==','||e.target.type!=='number')return
+    e.preventDefault()
+    document.execCommand('insertText',false,'.')
+  },true)
+  // Ponowna próba zapisu bez żadnej zmiany (na przykład po wypełnieniu przez kod) liczy poprawność od nowa.
+  document.addEventListener('click',e=>{for(const p of e.target.closest?.('form')?.elements??[])if(nadane.has(p))zdejmij({target:p})},true)
   document.addEventListener('pointerdown',e=>{if(otwarty&&!otwarty.pudlo.contains(e.target))zamknij()},true)
 }

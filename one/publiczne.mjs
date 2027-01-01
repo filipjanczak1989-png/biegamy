@@ -166,7 +166,7 @@ ${adres?`<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 <a class="logo" href="/witaj"><img src="/media/logo.webp" width="360" height="107" alt="BiegaMy, strona główna"></a>
 <nav class="szeroka" aria-label="Główna">${MENU.map(x=>link(x,n)).join('')}</nav>
 <div class="wejscie"><a class="cicha" href="/genesis">Zaloguj się</a><a class="guzik glowny" href="/zacznij">Zacznij</a></div>
-<label class="ds-motyw" title="Light Editorial"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label><details class="waska"><summary><span>Menu</span></summary><nav aria-label="Menu na telefonie">${[...new Set([...MENU,'wieslaw','world','aktualnosci','kontakt','powitanie'])].map(x=>link(x,n)).join('')}<a href="/genesis">Zaloguj się</a></nav></details>
+<label class="ds-motyw" title="Jasny motyw"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label><details class="waska"><summary><span>Menu</span></summary><nav aria-label="Menu na telefonie">${[...new Set([...MENU,'wieslaw','world','aktualnosci','kontakt','powitanie'])].map(x=>link(x,n)).join('')}<a href="/genesis">Zaloguj się</a></nav></details>
 </header>
 <main id="tresc" tabindex="-1">
 <section class="gora${s.obraz?' z-obrazem':''}"><div>${s.nadtytul?`<p class="nad">${t(s.nadtytul)}</p>`:''}<h1>${t(s.naglowek)}</h1><p class="lid">${t(s.wstep)}</p>${akcje(s.akcje)}</div>${s.obraz?foto(s.obraz,'',true):''}</section>

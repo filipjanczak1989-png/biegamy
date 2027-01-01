@@ -1,3 +1,4 @@
+import {zapytaj} from './pytanie.mjs'
 import {poraDnia,powitanieDnia} from './polski.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
 import {el,ikona,rysuj} from './signature.mjs'
@@ -261,12 +262,12 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const r=el(okno,'div','','pf-row')
    el(r,'h2','Dodaj aktywność')
    okno.addEventListener('input',()=>{zmiana=true})
-   const zamknac=()=>!zmiana||confirm('Porzucić niezapisany trening? Wybierz Anuluj, aby wrócić do wpisu.')
-   okno.oncancel=e=>{if(!zamknac())e.preventDefault()}
-   btn(r,'Zamknij',()=>{if(zamknac())okno.close()})
+   const zamknac=async()=>!zmiana||zapytaj('Porzucić niezapisany trening?',{tak:'Porzuć',nie:'Wróć do wpisu'})
+   okno.oncancel=async e=>{if(!zmiana||e.target!==okno)return;e.preventDefault();if(await zamknac())okno.close()}
+   btn(r,'Zamknij',async()=>{if(await zamknac())okno.close()})
    const opcje=el(okno,'div','','pf-links dr-zrodla')
    const inne=(tytul,sel,wybor)=>btn(opcje,tytul,async()=>{
-     if(!zamknac())return
+     if(!await zamknac())return
      okno.close();await idz(HIST)
      const x=root.querySelector(sel)
      if(x){
@@ -296,35 +297,31 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    biezna.setAttribute('aria-pressed','false')
    biezna.setAttribute('aria-label','Bieżnia mechaniczna')
    btn(opcje,'Zawody',async()=>{
-     if(!zamknac())return
+     if(!await zamknac())return
      okno.close()
      await idz('Starty')
      const formularz=root.querySelector('[data-dodaj-start]')
      if(formularz){formularz.open=true;cel(formularz)}
    })
-   if(zTelefonu)btn(opcje,'Z telefonu',()=>{if(zamknac()){okno.close();location.assign('/genesis#telefon')}})
+   if(zTelefonu)btn(opcje,'Z telefonu',async()=>{if(await zamknac()){okno.close();location.assign('/genesis#telefon')}})
    const wskazowka=el(okno,'p','Wpisz czas i dystans z bieżni. Po zapisie biegu zatwierdź teren w szczegółach.','u-podpowiedz')
    wskazowka.hidden=true
    if(beta){
-     const analiza=inne('Tylko przeanalizuj plik','[data-blok=analiza-pliku]')
-     const pliki=rozwin(okno,'Plik FIT, GPX lub TCX')
-     pliki.classList.add('u-pliki')
-     const importuj=btn(pliki,'Dodaj bieg z pliku do dziennika',async()=>{
-       if(!zamknac())return
+     // Jedno wejście dla pliku: podgląd, zapis i analiza z tego samego wczytania.
+     btn(opcje,'Wczytaj plik',async()=>{
+       if(!await zamknac())return
        okno.close()
        await idz(HIST)
        const d=root.querySelector('.samodzielny-gpx')
-       if(d){d.open=true;cel(d)}
+       if(!d)return
+       d.open=true;cel(d)
+       // Okno wyboru od razu, dopóki przeglądarka pamięta to dotknięcie. Jeśli się spóźnimy, czeka przycisk „Wybierz pliki”.
+       for(let i=0;i<20;i++){
+         const plik=d.querySelector('input[type=file]')
+         if(plik){if(navigator.userActivation?.isActive)plik.click();return}
+         await new Promise(r=>setTimeout(r,50))
+       }
      })
-     importuj.hidden=true
-     api('prawoImportu').then(x=>{
-       if(!okno.isConnected)return
-       if(x.zapis)importuj.hidden=false
-       else el(pliki,'p','Tutaj zapis z pliku nie jest włączony. Analiza działa bez zapisu.')}).catch(()=>{
-       if(okno.isConnected)el(pliki,'p','Nie udało się potwierdzić możliwości zapisu pliku.')
-     })
-     pliki.append(analiza)
-     el(pliki,'p','Dodanie zapisuje bieg po Twoim potwierdzeniu. Analiza pokazuje trasę, tempo i tętno, ale niczego nie zapisuje.','sub')
    }
    const zakres=rozwin(okno,'Co mogę dodać do biegu?')
    if(document.documentElement.hasAttribute('data-beta'))el(zakres,'p','W analizie pliku sprawdzisz międzyczasy, wysokość i tętno, jeśli zegarek je zarejestrował.')
@@ -364,9 +361,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    tytul.tabIndex=-1
    tytul.autofocus=true
    const ulica=okno.querySelector('.reczny>button')
-   if(ulica)ulica.addEventListener('click',e=>{
-     if(!zamknac()){e.stopImmediatePropagation();return}
-     okno.close()
+   if(ulica)ulica.addEventListener('click',async e=>{
+     if(!zmiana)return okno.close()
+     e.stopImmediatePropagation()
+     if(await zamknac()){zmiana=false;ulica.click()}
    },true)
    okno.showModal()
    okno.scrollTop=0
@@ -410,6 +408,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    ikona(b,({Dzisiaj:'bieg',Trening:'tydzien',Wiesław:'wiadomosc',Społeczność:'ludzie',Ja:'cel'})[n])
    b.append(n)
  }
+ // Numer alarmowy pod ręką na każdym ekranie, niezależnie od przewinięcia. Nie mówi nic o stanie zdrowia, bo stoi zawsze (Astra II, 17ae2277).
+ const pomoc=el(nav,'a','112','pf-sos')
+ pomoc.href='tel:112'
+ pomoc.setAttribute('aria-label','Zadzwoń pod numer alarmowy 112')
  const oznacz=()=>[...nav.children].forEach((b,i)=>nazwy[i]===obecny()?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
  nav.obserwator=new MutationObserver(oznacz)
  nav.obserwator.observe(root,{attributes:true,attributeFilter:['data-ekran']})
@@ -737,7 +739,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
-   if(zTelefonu)btn(szybkie,'Zmierz bieg telefonem',()=>location.assign('/genesis#telefon'))
+   if(zTelefonu&&n!=='Pomoc i bezpieczeństwo')btn(akcja==='Otwórz trening'?przyciski:szybkie,'Pomiar biegu na Androidzie',()=>location.assign('/genesis#telefon'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }

@@ -17,7 +17,7 @@ export function strona(){
 <link rel="stylesheet" href="/design3/one.css">
 </head>
 <body>
-<label class="ds-motyw" title="Light Editorial"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label>
+<label class="ds-motyw" title="Jasny motyw"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label>
 <main class="dokument">
 <p><a href="/">Wróć do BiegaMy One</a></p>
 ${html(tekst)}

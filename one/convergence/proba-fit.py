@@ -175,10 +175,10 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Moje wpisy FIT i GPX')
             lista = a.locator('.linia').filter(has_text='Bieg bez planu · GPX')
             expect(lista).to_have_count(0)
-            a.locator('summary').filter(has_text='Dodaj bieg z pliku do dziennika').click()
-            for komunikat in ('Bieg GPX zapisany w dzienniku', 'Ten ślad jest już w dzienniku'):
-                a.locator('.samodzielny-gpx input').set_input_files(str(gpx))
-                klik(a, 'Potwierdzam zapis GPX do dziennika')
+            a.locator('summary').filter(has_text='Wczytaj plik treningu').click()
+            for komunikat in ('Bieg GPX zapisany w dzienniku', 'Ten bieg jest już w dzienniku'):
+                a.locator('.samodzielny-gpx input[type=file]').set_input_files(str(gpx))
+                klik(a, 'Zapisz trening')
                 expect(a.locator('.samodzielny-gpx')).to_contain_text(komunikat)
                 expect(lista).to_have_count(1)
                 expect(lista).to_contain_text('1,001 km · 3:30 z postojami')
@@ -194,13 +194,13 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Moje wpisy FIT i GPX')
             expect(lista).to_contain_text('Wycofany z dziennika')
             # Podobny trening to pytanie, a nie koniec drogi. Bez odpowiedzi nic się nie zapisuje.
-            a.locator('summary').filter(has_text='Dodaj bieg z pliku do dziennika').click()
-            a.locator('.samodzielny-gpx input').set_input_files(str(podobne[0]))
-            klik(a, 'Potwierdzam zapis GPX do dziennika')
+            a.locator('summary').filter(has_text='Wczytaj plik treningu').click()
+            a.locator('.samodzielny-gpx input[type=file]').set_input_files(str(podobne[0]))
+            klik(a, 'Zapisz trening')
             expect(lista).to_have_count(2)
             assert not odmowy, odmowy
-            a.locator('.samodzielny-gpx input').set_input_files(str(podobne[1]))
-            klik(a, 'Potwierdzam zapis GPX do dziennika')
+            a.locator('.samodzielny-gpx input[type=file]').set_input_files(str(podobne[1]))
+            klik(a, 'Zapisz trening')
             expect(a.locator('.samodzielny-gpx')).to_contain_text('Masz już podobny trening: 3 marca 2026 · 1,001 km · plik GPX. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
             expect(lista).to_have_count(2)
             foto(a, 'gpx-podobny-trening')
@@ -242,7 +242,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             # Ekran nie proponuje zapisu, którego serwer nie przyjmie, a serwer pytany wprost nadal odmawia.
             expect(k.locator('body')).to_contain_text('Zapis biegów z plików do dziennika nie jest włączony w tej organizacji.')
             expect(k.get_by_role('button', name='Sprawdź zapis FIT w dzienniku')).to_have_count(0)
-            expect(k.get_by_text('Dodaj bieg z pliku do dziennika')).to_have_count(0)
+            expect(k.get_by_text('Wczytaj plik treningu')).to_have_count(0)
             assert not odmowy, odmowy
             sesja = api('demo', {'konto': 's1'})
             assert api('prawoImportu', {}, sesja) == {'zapis': False}

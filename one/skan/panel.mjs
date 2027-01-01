@@ -249,10 +249,10 @@ export function panel(root,przenies,inne=false){
     const l=dodaj(wynik,'label')
     const zgoda=dodaj(l,'input');zgoda.type='checkbox'
     l.append(' Sprawdzono wartości i jeden trening. Przeniesienie może utworzyć szkic zgodnie z ustawieniami urządzenia.')
-    const ok=przycisk(wynik,'Uzupełnij formularz',()=>{
+    const ok=przycisk(wynik,'Uzupełnij formularz',async()=>{
      const w=kontrola()
      if(ok.disabled||!w)return
-     if(przenies(w)){wyczysc();otworz.focus()}
+     if(await przenies(w)){wyczysc();otworz.focus()}
     },'glowny')
     function kontrola(){
      const w={}

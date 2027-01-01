@@ -1,3 +1,4 @@
+import {zapytaj} from './pytanie.mjs'
 import {podgladKopii} from './widok-planu.mjs'
 import {klucz,km,czas,dodaj,dzienPl,dzis,opis,edytorJednostki,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
@@ -336,7 +337,7 @@ export async function widokWarsztatu({root,el,przycisk,lista,api,poWczytaniu}){
           if(teraz.wersja===s.wersja)return 'Nie zapisano. Sprawdź zajęte dni i treningi. Pola pozostają w formularzu.'
           if(!pasek.querySelector('[data-konflikt]')){
             const b=przycisk(pasek,'Wczytaj aktualny szkic',async()=>{
-              if(confirm('Odrzucić niezapisane pola i pobrać bieżącą wersję?'))szkic(await api('warsztat',{id:s.id}),tydzien)
+              if(await zapytaj('Odrzucić niezapisane pola i pobrać bieżącą wersję?'))szkic(await api('warsztat',{id:s.id}),tydzien)
             })
             b.dataset.konflikt=''
           }
@@ -443,7 +444,7 @@ export async function widokWarsztatu({root,el,przycisk,lista,api,poWczytaniu}){
       const adresaci=p.osoby.map(a=>a.nazwa).join(', ')
       el(decyzja,'p','Plan „'+s.nazwa+'” · '+adresaci)
       przycisk(decyzja,'Zatwierdź plan',async()=>{
-        if(!confirm('Przypisać plan „'+s.nazwa+'” od '+dzienPl(p.od)+'?\n'+adresaci+'\n'+tryb.selectedOptions[0].textContent))return 'Anulowano. Szkic pozostał bez zmian.'
+        if(!await zapytaj('Przypisać plan „'+s.nazwa+'” od '+dzienPl(p.od)+'?\n'+adresaci+'\n'+tryb.selectedOptions[0].textContent))return 'Anulowano. Szkic pozostał bez zmian.'
         let w
         try{w=await api('wdrozPlan',{...q,klucz:numer,wersja:s.wersja,osoby:p.osoby.map(a=>({cel:a.cel,wersja:a.wersja}))})}
         catch(e){decyzja.replaceChildren();return odmowa(e,'Plan któregoś zawodnika zmienił się po sprawdzeniu. Nic nie zapisano. Sprawdź ponownie.')}
@@ -480,10 +481,10 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api,poWczytaniu})
       const start=b.bloki.length?dodaj(b.bloki.at(-1).do,1):poniedzialekPo(dzis())
       const od=pole('Początek bloku','date',{value:x?.od??start}),koniec=pole('Koniec bloku','date',{value:x?.do??dodaj(start,27)}),cel=pole('Kilometry biegu na tydzień (opcjonalnie)','number',{required:false,min:.1,max:500,step:'any',value:x?.metryTygodnia?x.metryTygodnia/1000:''})
       if(rozneCele(x))el(d,'p','Cele tygodni · '+celeSlowem(x)+'. Nowa nazwa, rodzaj i przesunięcie całego bloku ich nie zmieniają. Inna liczba kilometrów albo inna długość bloku zastąpi je jednym celem.')
-      przycisk(d,x?'Zapisz blok':'Dodaj blok',()=>{
+      przycisk(d,x?'Zapisz blok':'Dodaj blok',async()=>{
         if(![nazwa,od,koniec,cel].every(p=>p.reportValidity())||!nazwa.value.trim()||od.value>koniec.value)return 'Podaj nazwę i poprawny okres.'
         const q={od:od.value,do:koniec.value,metryTygodnia:cel.value?Math.round(cel.valueAsNumber*1000):null}
-        if(zmianaCelow(x,q)&&!confirm('Zastąpić cele tygodni ('+celeSlowem(x)+') jednym celem'+(q.metryTygodnia?' '+km(q.metryTygodnia)+' na tydzień':'')+'?'))return 'Nie zapisano. Cele tygodni zostają.'
+        if(zmianaCelow(x,q)&&!await zapytaj('Zastąpić cele tygodni ('+celeSlowem(x)+') jednym celem'+(q.metryTygodnia?' '+km(q.metryTygodnia)+' na tydzień':'')+'?'))return 'Nie zapisano. Cele tygodni zostają.'
         return zmien('zapiszBlok',{id,wersja:x?.wersja??0,nazwa:nazwa.value.trim(),rodzaj:rodzaj.value,...q},x?'Zmieniono blok.':'Dodano blok.')
       },'glowny')
     }

@@ -100,7 +100,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
   const sprzedZgody=(w,od)=>od>0&&(w.start==='dzien'?w.dzien<dzienW(od):w.utc<od)
   function opis(z,w){
     const b=przyOdcinkach(z,w)
-    return {...(w.zrodloImportu?{zrodloImportu:w.zrodloImportu}:{}),...(w.odcinkiReczne?{odcinkiReczne:w.odcinkiReczne}:{}),...(w.wPlikuCm?{wPlikuCm:w.wPlikuCm}:{}),...(w.doWyjasnienia?{doWyjasnienia:true}:{}),dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,metry:w.metry,czas:w.czas,ruch:w.ruch,nazwa:w.nazwa??'',
+    return {...(w.zrodloImportu?{zrodloImportu:w.zrodloImportu}:{}),...(w.odcinkiReczne?{odcinkiReczne:w.odcinkiReczne}:{}),...(w.wPlikuCm?{wPlikuCm:w.wPlikuCm}:{}),...(w.doWyjasnienia?{doWyjasnienia:(w.pomiarZ??w).dostawca==='telefon'?'telefon':true}:{}),...(w.poprawiono?{poprawiono:true}:{}),...(w.pomiarZ&&w.pomiarZ.dostawca!==w.dostawca?{pomiarZ:w.pomiarZ.dostawca}:{}),dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,metry:w.metry,czas:w.czas,ruch:w.ruch,nazwa:w.nazwa??'',
       // Trener ma dziś zgodę, ale tego wpisu nie dostał: jest sprzed niej albo powstał, gdy jej nie było.
       ...(!z.trener&&z.odbiorca&&w.odbiorca!==undefined&&w.odbiorca!==z.odbiorca?{tylkoMoj:true}:{}),
       ...(!z.trener&&z.odbiorca&&w.odbiorca===z.odbiorca&&sprzedZgody(w,z.odZgody)?{sprzedZgody:true}:{}),grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?.startsWith('stara/')?{dawny:true}:w.zegarek?{zegarek:true}:{}),

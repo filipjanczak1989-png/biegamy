@@ -1,16 +1,16 @@
 {
- "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
- "wersja": "1.4.7",
+ "sha": "986074e320be967f803512fb0b6ddd200b6694f2",
+ "wersja": "1.4.8",
  "pliki": {
-  "one/telefon.mjs": "c9f26aafbeeb0f16a2aebabad4aaf0fac9fa90cac560f49e3191706541a7a89e",
+  "one/telefon.mjs": "72375922fb49c4ba90d4dfb261ff84723a696f0cacba313f994f9b34c27bc15a",
   "one/genesis/przebieg.mjs": "3d98a7543320a2dbb1205446830297d9da64c1cd062e794a56f03ebd05208b93",
   "one/genesis/most-one.mjs": "415b85b12e52ae5cbd3a982d5088d7276f38c70f3fa25f3daf482b1a158d76fd",
-  "one/przebieg.mjs": "9f405bd73fbeae0e96ae33d88ba853e136e990b8c09494b26c85afc3dc4f1c30",
+  "one/przebieg.mjs": "456a97d46c9e9f7b995e754d4ba1415cfc7066d80d9c94be63fe2c4e08511ab4",
   "one/ten-sam-bieg.mjs": "7d88047c78dd86e34d38abda713e90636e053390038778fea1bed810cde3ba53",
-  "one/bramka-fit.mjs": "627253cb3d576e67a99fc60eaa43d77084dd00bdf87644884e8d1e3c10a277f0",
+  "one/bramka-fit.mjs": "d7406b300f21b6441c3a65f870e5bfd945da9aa85cceac8037c6f5a50b171191",
   "one/wybor-pomiaru.mjs": "fdfe1428876854dad10f544d54443501660331add9efe4620e3b0f4051dbfcf0",
-  "one/convergence/bieg-z-telefonu.mjs": "8e5e1da10348c4191ad4e9b9eaf1f94bf9d1e1edefd171e34860aa2c411b8175",
-  "one/convergence/centrum.mjs": "11b6ddb1aeb45cabc8e5417109f8b784f7adbe6ffec0f7d6249c58bf23aa2c45",
-  "one/alpha/mobile/wydanie.json": "7ce81fca5b8dac5657a7056ab4c7feb00586c2a18b79fd558abf197b93860fb6"
+  "one/convergence/bieg-z-telefonu.mjs": "57d66f4880589eca68946bab48af4bf4ce06ec40bdae1302cbadafc18e41759c",
+  "one/convergence/centrum.mjs": "1a1a6a66fb6af3e94d616017fa093bbabac0b7464113ba49dc07c4908f7b61c7",
+  "one/alpha/mobile/wydanie.json": "4fa0b8220e8294f60733ae25e6139a3baf8208b6020f6b73db16d0eaecb383cb"
  }
 }

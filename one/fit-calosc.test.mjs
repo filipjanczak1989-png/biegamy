@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {probaFit} from './syntetyczny-fit.mjs'
 import {bezPomiarow,calyZapis,czytajFit,podsumujFit,rozbieznosc} from './lapy.mjs'
 import {swiat} from './convergence/swiat-fit.mjs'
+import {okrazenia,plik,zatwierdzenie,zlecenie} from './convergence/fit-probny.mjs'
 // Próbka: 3000 m, sześć razy 1000 m z pięcioma przerwami po 200 m i 2000 m na koniec.
 const CALOSC={cm:1200000,ms:(900+205+206+207+208+210+212+5*120+650)*1000,ruchMs:3000000}
 
@@ -52,6 +53,7 @@ test('F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sa
   await ok('koryguj',{operacja:'opis',dostawca:'gpx',id:r.id,wersja:await wersja(),opis:{nazwa:'Poranny',czas:1200,ruch:null}},s)
   assert.equal(await rekord(),null,'sama nazwa niczego nie wyjaśnia')
   await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:5010},s)
+  assert.deepEqual([w.poprawiono??false,(await ok('treningi',{},s)).wpisy.find(q=>q.id===r.id).poprawiono],[false,true],'ekran wie, skąd różnica między dziennikiem a plikiem')
   assert.ok(await rekord()!==null,'dystans podał człowiek')
   // Kontrola: ten sam plik bez sprzeczności daje rekord od razu.
   await dodaj(dzis-86400000,10000,{})
@@ -69,4 +71,39 @@ test('F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji licz�
   assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:true,akcja:12000})
   await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:9000},s)
   assert.deepEqual(await stan(),{tydzien:9000,rekord:false,odznaka:true,akcja:9000})
+})
+
+test('F16-PLAN: sprzeczny plik FIT przypisany do treningu z planu też nie ustanawia rekordu, a potwierdza go jedna świadoma decyzja osoby',async t=>{
+  const x=await swiat(t,{fit:true,srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s,start=Date.parse('2026-12-23T08:00:00Z')
+  let s=await x.wejdz('ania')
+  const wersja=async()=>(await ok('porownaj',{},s)).wersja,rekord=async()=>(await ok('analiza',{},s)).rekordy.find(r=>r.dystans==='10 km')?.wyniki[0]??null
+  const wpis=async()=>(await ok('treningi',{},s)).wpisy.find(w=>w.dostawca==='fit'),rejestr=async()=>(await ok('rejestrFit',{},s)).wpisy[0]
+  await ok('zlecBieg',zlecenie('ania','2026-12-23'),await x.wejdz('piotr','trener'))
+  // Razem dokładnie 10 km. Pierwsze okrążenie jest krótsze niż w planie, więc zostaje poza nim.
+  const lapy=okrazenia(start,l=>{l[0][3]-=200000;return l}),z=plik(lapy,{plan:1}),q={...z,mapa:z.mapa.map((n,i)=>i?n:0)}
+  for(const zle of [{slad:false},{slad:1},{slad:'tak'}])assert.equal(await x.st('importFit',{...q,...zle},s),400,JSON.stringify(zle))
+  await ok('importFit',{...q,slad:true},s)
+  const zatwierdz=async klucz=>{return x.s.her(s,zatwierdzenie(await rejestr(),klucz))}
+  await zatwierdz('a1')
+  const w=await wpis()
+  assert.deepEqual([w.doWyjasnienia,w.metry],[true,10000])
+  assert.equal(await rekord(),null,'bez automatycznego rekordu')
+  // Ten sam plik wysłany jeszcze raz bez znacznika (starsza karta) to powtórka i niczego nie zdejmuje.
+  assert.equal((await ok('importFit',q,s)).powtorzenie,true)
+  assert.equal((await wpis()).doWyjasnienia,true)
+  // Poprawka przypisania odcinków też nie.
+  const r1=await rejestr();await ok('importFit',{...q,mapa:q.mapa.map((n,i)=>i===1?0:n),nr:lapy.length,id:r1.id},s);await zatwierdz('a2')
+  assert.deepEqual([(await wpis()).doWyjasnienia,await rekord()],[true,null])
+  await x.restart();s=await x.wejdz('ania')
+  assert.deepEqual([(await wpis()).doWyjasnienia,await rekord()],[true,null],'po restarcie')
+  const w2=await wpis(),potwierdz=async o=>x.s.post('koryguj',{operacja:'potwierdz',dostawca:'fit',id:w2.id,wersja:await wersja(),...o},s)
+  for(const [zle,kod] of [[{metry:10000},400],[{wersja:0},409],[{id:'0'.repeat(64)},409]])assert.equal((await potwierdz(zle)).s,kod,JSON.stringify(zle))
+  assert.equal(await rekord(),null)
+  assert.equal((await potwierdz({})).s,200)
+  assert.deepEqual([(await wpis()).doWyjasnienia,(await wpis()).metry],[undefined,10000]);assert.ok(await rekord())
+  assert.equal((await potwierdz({})).s,409,'nie ma już czego potwierdzać')
+  assert.ok((await x.s.her(s,{typ:'sport'})).historia,'społeczność czyta dziennik z tą decyzją')
+  // Decyzja dotyczy dystansu, więc zostaje po kolejnej zmianie odcinków.
+  const r2=await rejestr();await ok('importFit',{...q,nr:2*lapy.length,id:r2.id},s);await zatwierdz('a3')
+  assert.equal((await wpis()).doWyjasnienia,undefined);assert.ok(await rekord())
 })

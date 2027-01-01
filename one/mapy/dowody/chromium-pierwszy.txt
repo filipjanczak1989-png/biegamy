@@ -1,0 +1,5 @@
+360 False {'frames': 133, 'updates': 42, 'ms': 2206.5, 'replay': 108.860000000224, 'overflow': 0}
+360 True {'frames': 133, 'updates': 10, 'ms': 2209.7000000029802, 'replay': 102.290000000074, 'overflow': 0}
+1024 False {'frames': 133, 'updates': 41, 'ms': 2210.10000000149, 'replay': 109.779999999926, 'overflow': 0}
+1024 True {'frames': 133, 'updates': 10, 'ms': 2209.5, 'replay': 102.280000000074, 'overflow': 0}
+OK Chromium 156.0.8078.79

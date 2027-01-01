@@ -53,6 +53,8 @@ export const biegZTelefonu=({zegar=Date.now,laczenie=true}={})=>({db,importy,p,p
       ON CONFLICT(org,konto,sesja) DO UPDATE SET stan=excluded.stan,odcisk=excluded.odcisk,dane=excluded.dane,kolizje=excluded.kolizje,czas=excluded.czas`)
   }
   const notuj=(k,t,stan,kolizje=null)=>sql.zapisz.run(k.org,k.konto,t.sesja,stan,odcisk(t),JSON.stringify(t),kolizje&&JSON.stringify(kolizje),zegar())
+  // Ocena pochodzi z silnika pomiaru: „słaba” to ponad jedna piąta czasu bez dobrego sygnału.
+  const watpliwy=t=>['słaba','brak'].includes(t.jakosc)
   const doBramki=t=>({id:t.sesja,utc:t.utc,strefa:t.strefa,metry:t.metry,czas:t.czas,ruch:t.ruch})
 
   // Zgadywanie kodu i zalewanie odbiornika. Liczniki w pamięci: po restarcie zaczynają od zera, a kod i tak żyje dziesięć minut.
@@ -90,7 +92,7 @@ export const biegZTelefonu=({zegar=Date.now,laczenie=true}={})=>({db,importy,p,p
     if(jest&&jest.odcisk!==odcisk(t))return {stan:'inna-tresc'}
     if(jest)return {stan:jest.stan,powtorzenie:true}
     return p.wTle(k.konto,k.org,s=>{
-      try{importy.telefon(p,s,doBramki(t),{zanotuj:()=>notuj(k,t,'zapisany')})}
+      try{importy.telefon(p,s,doBramki(t),{watpliwy:watpliwy(t),zanotuj:()=>notuj(k,t,'zapisany')})}
       catch(e){
         if(!e.kolizje)throw e
         notuj(k,t,'czeka',e.kolizje)
@@ -182,7 +184,7 @@ export const biegZTelefonu=({zegar=Date.now,laczenie=true}={})=>({db,importy,p,p
         const t=JSON.parse(w.dane)
         if(q.wybor==='duplikat')notuj(k,t,'duplikat',JSON.parse(w.kolizje))
         else{
-          importy.telefon(p,sesja,doBramki(t),q.wybor==='nowy'?{zamiast:true,zanotuj:()=>notuj(k,t,'duplikat',JSON.parse(w.kolizje))}:{osobny:true,zanotuj:()=>notuj(k,t,'zapisany')})
+          importy.telefon(p,sesja,doBramki(t),q.wybor==='nowy'?{zamiast:true,watpliwy:watpliwy(t),zanotuj:()=>notuj(k,t,'duplikat',JSON.parse(w.kolizje))}:{osobny:true,watpliwy:watpliwy(t),zanotuj:()=>notuj(k,t,'zapisany')})
           poZapisie(p.kontekst(sesja))
         }
         return {stan:q.wybor==='osobny'?'zapisany':'duplikat'}

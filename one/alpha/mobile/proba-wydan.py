@@ -67,6 +67,7 @@ with sync_playwright() as pw:
         p.set_default_timeout(30000)
         # Stare wydania pytają o zgodę na przeładowanie po wygaśnięciu sesji. Człowiek ją potwierdza.
         p.on('dialog', lambda d: (pytania.append(imie + ': ' + d.message[:120]), d.accept()))
+        p.add_locator_handler(p.locator('dialog.one-pytanie[open]'), lambda d: (pytania.append(imie + ': ' + d.locator('p').inner_text()[:120]), d.get_by_role('button').first.click()))
         p.on('pageerror', lambda e: bledy.append(imie + ': ' + str(e)[:140]))
         p.on('request', lambda r: setattr(p, 'auth', {k: r.post_data_json[k] for k in ('sesja', 'rewizja')}) if r.url.endswith('/v1') and r.method == 'POST' and (r.post_data_json or {}).get('sesja') and 'rewizja' in r.post_data_json else None)
         return p
@@ -116,6 +117,13 @@ with sync_playwright() as pw:
         try:
             with p.expect_navigation(timeout=60000):
                 glowny.click()
+                # Czekanie na nową stronę nie obsługuje pytań na stronie, więc odpowiadamy tutaj.
+                d = p.locator('dialog.one-pytanie[open]')
+                for _ in range(20):
+                    if d.count():
+                        pytania.append(p.imie + ': ' + d.locator('p').inner_text()[:120]); d.get_by_role('button').first.click(); break
+                    if glowny.count() == 0 or p.is_closed(): break
+                    p.wait_for_timeout(150)
         except Exception as e:
             if zrzuty:
                 p.screenshot(path=zrzuty / ('stop-' + p.imie + '-' + sha[:8] + '.png'), full_page=True)

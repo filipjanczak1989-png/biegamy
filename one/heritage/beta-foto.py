@@ -47,7 +47,7 @@ with Popen(['node','one/heritage/proba-foto.mjs'],stdin=PIPE,stdout=PIPE,text=Tr
     a.get_by_label('Widoczność wpisu').select_option('publiczny')
     click(a,'Dodaj wpis')
     a.get_by_text('Dodaj zdjęcie',exact=True).click()
-    f=a.get_by_label('Wybierz zdjęcie')
+    f=a.get_by_label('Wybierz zdjęcie', exact=True)
     f.set_input_files(dict(name='tekst.txt',mimeType='text/plain',buffer=b'plik'))
     expect(a.get_by_text('Wybierz plik JPEG do 1 MiB.')).to_be_visible()
     f.set_input_files('one/widoki/konta.jpg')

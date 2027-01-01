@@ -1,0 +1,29 @@
+✔ zwykły bieg i zwykły błąd GPS nie dostają uwagi, a ślad stojący w miejscu albo dwa razy za długi tak (28.662318ms)
+✔ kadencja, z którą nie da się biec, dostaje uwagę i nie wchodzi do średniej ani do długości kroku. Sprint i pojedynczy skok zostają (15.305241ms)
+✔ FIT (43.613331ms)
+✔ GPX (60.357647ms)
+✔ TCX (29.147531ms)
+✔ Intervals (9.356202ms)
+✔ native-run-v1 · wzorzec zewnętrzny (28.673133ms)
+✔ warstwy, stopnie i źródła (32.328394ms)
+✔ most · utrata i powrót pozycji (7.26996ms)
+✔ las · utrata i powrót pozycji (4.719977ms)
+✔ tunel · utrata i powrót pozycji (3.589061ms)
+✔ wyłączenie · utrata i powrót pozycji (8.756777ms)
+✔ postój, pauza, brak zapisu (7.225574ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (4.175837ms)
+✔ północ i różne offsety (51.542112ms)
+✔ bez pozycji i czujników (3.194994ms)
+✔ zawracanie, stadion, serpentyny, miasto (136.076214ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (62.258812ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (36.850045ms)
+✔ zegar zachowuje pauzy i skale (0.226548ms)
+✔ historia i dostęp (6.729373ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 708.32517

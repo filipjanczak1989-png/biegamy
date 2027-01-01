@@ -182,3 +182,18 @@ test('po restarcie serwera połączenie, numer wycofanego i decyzja zostają',as
   await x.s.stop();await x.s.start()
   assert.deepEqual([(await x.wyslij(l,b)).stan,(await x.wyslij(l,w)).stan],['zapisany','wycofany'])
 })
+test('słaby pomiar telefonu: bieg się liczy, ale rekord czeka na potwierdzenie dystansu, a dobry pomiar rekord ustanawia od razu',async t=>{
+  for(const droga of ['plik','osobny','nowy']){
+    const x=await swiat(t,{laczenie:true}),ola=await x.wejdz('ola'),rekord=async()=>(await x.s.ok('analiza',{},ola)).rekordy.find(r=>r.dystans==='10 km')?.wyniki[0]??null
+    const wgraj=b=>x.one(ola,{typ:'plik',tekst:JSON.stringify({v:1,typ:'biegamy-podsumowanie',trening:b})}),wpis=async()=>(await x.s.ok('treningi',{},ola)).wpisy.find(w=>w.metry===10000)
+    const slaby=bieg({jakosc:'słaba',metry:10000})
+    if(droga!=='plik')await x.s.ok('zapiszReczny',{utc:slaby.utc+60000,metry:9000,czas:3100,wersja:0,potwierdzam:true},ola)
+    const r=await wgraj(slaby);assert.equal(r.stan,droga==='plik'?'zapisany':'czeka')
+    if(droga!=='plik')await x.one(ola,{typ:'rozstrzygnij',sesja:slaby.sesja,wybor:droga,dziennik:(await x.one(ola,{typ:'stan'})).dziennik})
+    const w=await wpis();assert.equal(w.doWyjasnienia,'telefon',droga);assert.equal(await rekord(),null,droga)
+    await x.s.ok('koryguj',{operacja:'potwierdz',dostawca:w.dostawca,id:w.id,wersja:(await x.dziennik(ola)).wersja},ola)
+    assert.equal((await wpis()).doWyjasnienia,undefined);assert.ok(await rekord(),droga)
+  }
+  const x=await swiat(t),ola=await x.wejdz('ola');await x.one(ola,{typ:'plik',tekst:JSON.stringify({v:1,typ:'biegamy-podsumowanie',trening:bieg({jakosc:'ograniczona'})})})
+  assert.ok((await x.s.ok('analiza',{},ola)).rekordy.find(r=>r.dystans==='10 km')?.wyniki[0])
+})

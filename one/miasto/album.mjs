@@ -13,9 +13,9 @@ export function tabela(r){
  })))
 }
 export const motywy=[
- ['Classic Orange','#ff6b20','#291612','#211417'],['Midnight Performance','#101832','#9badff','#fff'],
- ['Light Editorial','#fff2dd','#c7330b','#212121'],['Club Edition','#075958','#9affcf','#fff'],
- ['Heritage','#35251f','#fbc284','#fff4d7'],['Minimal','#ebedef','#252c39','#171923'],['Championship','#141618','#f6cc6a','#fff3d4']]
+ ['Klasyczny pomarańcz','#ff6b20','#291612','#211417'],['Nocny','#101832','#9badff','#fff'],
+ ['Jasny','#fff2dd','#c7330b','#212121'],['Klubowy','#075958','#9affcf','#fff'],
+ ['Kronika','#35251f','#fbc284','#fff4d7'],['Prosty','#ebedef','#252c39','#171923'],['Mistrzowski','#141618','#f6cc6a','#fff3d4']]
 export function licz(lista){
  const dni=new Map(),typy=new Map()
  let m=0,s=0,n=0,starty=0

@@ -92,39 +92,6 @@ Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. K
 2. Commit kodu osobno od dokumentów. W opisie: pełny numer, baza, pliki, jak wycofać.
 3. Wiersz do tabeli dostaw wpisuje integrator po własnej regresji.
 
-## Native Run, baza 4
+## Operation Native Run
 
-Zamrożony numer `8a5342b3cf68cd697191dd15c31be3d0682db7b8`, gałąź `wydanie/native-run-baza-4`, wersja 0.3-lab (3). Paczka bez podpisu, SHA-256 `abc101fa458b69c7560c3bf880ba22dabf406659e5a869ae48079efaae1109ba`. Budowa jest powtarzalna: cztery przebiegi dały tę samą sumę.
-
-| Sprawdzenie | Zamrożony numer, 52664390949 | Ta sama paczka z poprawionymi próbami, 52675377254 |
-|---|---|---|
-| Silnik wobec wzorca i egzaminu | 179, 537, 3000, 1200 i 148/148 | to samo |
-| Zapis, kopia, kolejka | 16/16 | 16/16 |
-| Synchronizacja z One przez zawodną sieć | 6/6 | 6/6 |
-| Ekran | 29/29 | 29/29 |
-| Aktualizacja, kopia, plik, Android 13 | 19/19 | 19/19 |
-| Pomiar, Android 14 | **28/29** | 29/29 |
-
-Czerwony wynik: 708 zamiast 724 m. Podajnik położeń w próbie stawał nawet na 11 sekund, bo czekał na polecenia adb. Po przeniesieniu do osobnego procesu różnica wynosi 1 do 5 m. Progu 2 % nie zmieniałem. W przebiegu 52672790226 padła jeszcze kontrola logów: wzięła godzinę `04:12:52.809` za szerokość geograficzną. Aplikacja zapisuje w logach same kody.
-
-Celowe usterki zapisu i kolejki: 19 z 19 wykrytych. Fizyczny telefon: brak prób bazy 4, brak wyników bazy 3. Narzędzie podpisu brać z tej gałęzi, nie z zamrożonej: poprawiłem w nim chwilowe pokazywanie hasła.
-
-## Native Run, baza 3
-
-Zamrożona: `wydanie/native-run-baza-3`, `d423f1642d0497f6486869c195534f084903d004`. Wyniki dotyczą dokładnie tego numeru, przebieg GitHub `52645743749`.
-
-| Próba | Wynik |
-|---|---|
-| Silnik wobec wektorów kontraktu i NR-01 | 16/16, 15/15 |
-| Silnik wobec wzorca, pole po polu | 179/179, 537/537, 3000/3000, 1200/1200 |
-| Egzamin sportowy NR-01 liczony przez Kotlina | 148/148 scenariuszy, 1177/1177 warunków |
-| Dziennik, teksty, filtr głosu | 12/12 |
-| Ekran treningu w Chrome na stanach z silnika | 24/24 |
-| Kontrola statyczna paczki (NR-06) | zgodna |
-| Emulator Androida 14 | 28/28 |
-| APK 0.2-lab, SHA-256 | `a12369a5c9c7c05601b795c3b50686b702149170d2cf3cf7143fc2a193a35f53` |
-| Fizyczny telefon | brak prób |
-
-W emulatorze: przy zgaszonym ekranie najdłuższa dziura w dzienniku 1,9 s i luka GPS 2,1 s, strata po zabiciu procesu 1,2 s, dystans 683 z 690 m i 660 z 660 m. Skrypt próby zatrzymywał podawanie położenia na 10,2 s przy dotykaniu ekranu. Stąd brakujące metry na brzegach treningu, nie z aplikacji.
-
-Polecenie dla stanowiska: `native-run/POLECENIE-ASTRA-LOKALNA.md`. Przydziały Cloud II i Cloud III są na gałęzi One, w `MIEJSCA-INTEGRACJI.md`. Native Run ich nie potrzebuje i na nie nie czeka.
+Osobny projekt i osobna gałąź: `codex/native-run-integration`. Przydziały NR-00 do NR-07, kontrakt i kryteria są tam, w `one/koordynacja/NATIVE-RUN.md`. Do tej linii One nic z niego nie wchodzi bez decyzji Dyrektora.

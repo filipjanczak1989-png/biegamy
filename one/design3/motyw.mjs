@@ -122,7 +122,7 @@ function rozmowa(okno){
     tekst=document.createElement('p');tekst.className='rc6-pomoc'
     glos.after(tekst)
    }
-   tekst.textContent=mikrofon.disabled?'Sprawdź pakiet polski offline. Jeśli przeglądarka pozwoli go pobrać, zatwierdź pobranie. Do tego czasu pytanie możesz wpisać.':'Zezwól na mikrofon w ustawieniach witryny. Do swobodnej rozmowy wybierz też polski głos i włącz odczyt odpowiedzi.'
+   tekst.textContent=mikrofon.disabled?'Sprawdź polski pakiet do pracy bez internetu. Jeśli przeglądarka pozwoli go pobrać, zatwierdź pobranie. Do tego czasu pytanie możesz wpisać.':'Zezwól na mikrofon w ustawieniach witryny. Do swobodnej rozmowy wybierz też polski głos i włącz odczyt odpowiedzi.'
    glos.focus();glos.scrollIntoView({block:'start'})
   }
  }

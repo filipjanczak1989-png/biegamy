@@ -135,10 +135,18 @@ def apply(p,powrot=False):
  pytania=[]
  def odpowiedz(d):
   pytania.append(d.message);d.accept()
- if powrot:p.on('dialog',odpowiedz)
+ if powrot:
+  p.on('dialog',odpowiedz)
  try:
   with p.expect_navigation(timeout=25000):
    p.locator('#one-mobile .glowny').click()
+   # Czekanie na nową stronę nie obsługuje pytań na stronie. Pyta powrót do starszego wydania i niepewny wynik ostatniej operacji.
+   d=p.locator('dialog.one-pytanie[open]')
+   for _ in range(20):
+    try:
+     if d.count():pytania.append(d.locator('p').inner_text());d.get_by_role('button').first.click();break
+     p.wait_for_timeout(150)
+    except Exception:break
  finally:
   if powrot:p.remove_listener('dialog',odpowiedz)
  if powrot:assert any('nie otworzy rozszerzonego szkicu' in x for x in pytania),pytania
@@ -174,7 +182,7 @@ try:
     f.screenshot(path=out/'przerwa.png')
     assert f.locator('meta[name=one-alpha]').get_attribute('content')=='1.0.1'
     f.wait_for_timeout(950)
-   apply(f)
+   apply(f,powrot=step==3)
    assert k.locator('meta[name=one-alpha]').get_attribute('content')=='1.0.'+str(step-1)
    verify(f,min(step,2) if step<3 else 1)
    check(k);apply(k,powrot=step==3);verify(k,min(step,2) if step<3 else 1)

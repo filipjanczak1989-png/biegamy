@@ -113,11 +113,10 @@ try:
           process.stdout.write(doTcx(swiatPrzebiegu([{s:420,v:3},{s:65,stop:true},{s:360,v:3.3}],{utc:Date.UTC(2020,2,1,7)})))
         """],cwd=root)
         klik("Dodaj aktywność")
-        p.locator(".u-pliki > summary").filter(visible=True).click()
-        klik("Dodaj bieg z pliku do dziennika")
+        klik("Wczytaj plik")
         formularz=p.locator(".samodzielny-gpx").first
-        formularz.locator("input").set_input_files({"name":"lab.tcx","mimeType":"application/xml","buffer":tcx})
-        klik("Potwierdzam zapis TCX do dziennika")
+        formularz.locator("input[type=file]").set_input_files({"name":"lab.tcx","mimeType":"application/xml","buffer":tcx})
+        klik("Zapisz trening")
         expect(formularz).to_contain_text("Bieg TCX zapisany",timeout=20000)
         assert sum(w["metry"] for w in wpisy(True)["biegi"])==metry_przed+7310+7315+2444
         print("OK • Heritage po OCR, odcinkach i TCX")

@@ -65,7 +65,7 @@ with Popen(['node','one/heritage/proba-foto.mjs'],stdin=PIPE,stdout=PIPE,text=Tr
         click(x,n)
     sekcja(a,'Profil')
     a.get_by_text('Dodaj awatar',exact=True).click()
-    a.get_by_label('Wybierz awatar').set_input_files('one/widoki/konta.jpg')
+    a.get_by_label('Wybierz awatar', exact=True).set_input_files('one/widoki/konta.jpg')
     click(a,'Wyślij do moderacji')
     expect(a.get_by_text('trwa moderacja',exact=False)).to_be_visible()
     c=login('Studio • trzy role',390,'Zawodnik')
