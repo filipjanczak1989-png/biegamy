@@ -209,11 +209,12 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
     return {rodzaj,wersja:c?.numer??null,stanWydania:c?.stan??null,data:c?.data??null,prywatne:{stan:s.stan,powod:s.powod,konta:maKonta()},laboratorium:{stan:lab.stan().stan,powod:lab.stan().powod,gotowe:existsSync(join(laboratorium,'dane','konta.json'))},
       kopia:k&&{...k,nosnik:k.nosnik?nosniki(baza).find(n=>n.sciezka===k.nosnik)?.nazwa??'odłączony nośnik':null,stara:zegar()-k.czas>7*DOBA},nosnik:stan.nosnik??null,kopiaNaNosniku:stan.kopiaNaNosniku??null,przywrocono:stan.przywrocono??null,
       wersje:l.map(w=>({numer:w.numer,stan:w.stan,data:w.data??null,czynna:w.numer===c?.numer,poprzednia:w.numer===stan.poprzednia,wolno:wolnoSamemu(w)})),poprzednia:stan.poprzednia&&l.some(w=>w.numer===stan.poprzednia)?stan.poprzednia:null,
-      praca:praca&&{opis:praca.opis,od:praca.od},zapasowyNumer:!!stan.zapasowyNumer,pamiecMB:mb(pamiec()),dyskMB:mb(dysk(baza))}
+      praca:praca&&{opis:praca.opis,od:praca.od},zapasowyNumer:!!stan.zapasowyNumer,oszczednie:!!stan.oszczednie,pamiecMB:mb(pamiec()),dyskMB:mb(dysk(baza))}
   }
   const POLECENIA={
     stan:pokaz,
-    uruchom:q=>{opis='uruchamianie BiegaMy';return czynnosc('uruchom',()=>start(one,{mimo:q.mimo===true}))},
+    uruchom:q=>{opis='uruchamianie BiegaMy';return czynnosc('uruchom',()=>start(one,{mimo:q.mimo===true,przegladarka:q.tuOtworze!==true}))},
+    oszczednie:q=>zapisz({oszczednie:q.tak===true}),
     zatrzymaj:()=>{opis='zatrzymywanie';return czynnosc('zatrzymaj',async()=>{await one.zatrzymaj();await lab.zatrzymaj()})},
     laboratorium:q=>{opis='przygotowanie demonstracji';return czynnosc('laboratorium',()=>demonstracja(q))},
     kopia:q=>{opis='robienie kopii';return czynnosc('kopia',()=>kopia({nosnik:q.nosnik?nosniki(baza).find(n=>n.sciezka===q.nosnik)?.sciezka??(()=>{throw blad('nosnik','Nie widzę tego nośnika. Podłącz go i spróbuj ponownie.')})():null}))},
@@ -294,7 +295,9 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
   },60000)
   straz.unref?.()
   const adres='http://'+gospodarz+'/'
-  otworz(adres)
+  // Oszczędny start: ikona otwiera od razu BiegaMy, bez karty Centrum. Gdy coś pójdzie nie tak, otwiera się Centrum i mówi co. Drugie kliknięcie ikony też je otwiera.
+  if(stan.oszczednie&&maKonta())void czynnosc('uruchom',()=>start(one,{mimo:true})).catch(e=>{log('oszczędny start '+e.message);otworz(adres)})
+  else otworz(adres)
   return {adres,zeton,zamknij,one,lab,pokaz,POLECENIA,log:dziennik,stan:()=>stan}
 }
 // Domyślna przeglądarka osoby. Zawsze ta sama, bo w niej leżą zachowane trasy.

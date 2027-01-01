@@ -77,6 +77,16 @@ test('start: zajęte miejsce, zły zegar, mało pamięci, brak dysku i zepsuty p
   // Zegar komputera cofnięty o lata.
   let teraz=Date.now();const d=await pulpit(t,{zegar:()=>teraz});await d.pytaj('uruchom');await d.pytaj('zatrzymaj');teraz-=400*86400000;assert.equal((await d.pytaj('uruchom')).powod,'zegar')
 })
+test('oszczędny start: ikona otwiera od razu BiegaMy, drugie kliknięcie Centrum, a przy kłopocie Centrum otwiera się samo',async t=>{
+  const x=await pulpit(t);assert.equal((await x.pytaj('stan')).wynik.oszczednie,false);await x.pytaj('oszczednie',{tak:true});assert.equal((await x.pytaj('uruchom',{tuOtworze:true})).wynik.adres,'http://127.0.0.1:'+x.porty.prywatne[0]);assert.equal(x.okna.length,1,'strona Centrum sama przechodzi do BiegaMy')
+  await x.c.zamknij()
+  // Bez kont pierwszy start zawsze zaczyna się od Centrum.
+  const bez=[],a=await centrum({...x.opcje,otworz:u=>bez.push(u)});assert.deepEqual(bez,[a.adres]);await a.zamknij()
+  mkdirSync(join(x.baza,'prywatnie','dane'),{recursive:true});writeFileSync(join(x.baza,'prywatnie','dane','konta.json'),JSON.stringify({v:1,konta:[{id:'a',nazwa:'A'}]}))
+  const okna=[],b=await centrum({...x.opcje,otworz:u=>okna.push(u)});for(let i=0;i<100&&!okna.length;i++)await new Promise(r=>setTimeout(r,50))
+  assert.deepEqual(okna,['http://127.0.0.1:'+x.porty.prywatne[0]]);const d=await centrum({...x.opcje,otworz:u=>okna.push(u)});assert.equal(d.juz,b.adres);assert.equal(okna[1],b.adres);await b.zamknij()
+  const zajety=http.createServer().listen(x.porty.prywatne[0],'127.0.0.1');await new Promise(r=>zajety.once('listening',r));const c=[],e=await centrum({...x.opcje,otworz:u=>c.push(u)});for(let i=0;i<200&&!c.length;i++)await new Promise(r=>setTimeout(r,50));assert.deepEqual(c,[e.adres]);await e.zamknij();await new Promise(r=>zajety.close(r))
+})
 test('nagłe zatrzymanie serwera widać w Centrum, a ponowny start działa. Po zniknięciu Centrum serwer kończy się sam',async t=>{
   const x=await pulpit(t);await x.pytaj('uruchom')
   x.c.one.zabij();await new Promise(r=>setTimeout(r,300))

@@ -36,7 +36,8 @@ function pytanie(tytul,tekst,tak,grozny=false){
   })
 }
 const PRYWATNA=()=>s.rodzaj==='prywatna'
-async function uruchom(mimo=false){await zrob(PRYWATNA()?'uruchom':'laboratorium',{mimo});return 'BiegaMy jest otwarte w przeglądarce.'}
+// W oszczędnym starcie BiegaMy otwiera się w tej samej karcie, więc Centrum nie zajmuje pamięci.
+async function uruchom(mimo=false){if(PRYWATNA()&&s.oszczednie){const w=await zrob('uruchom',{mimo,tuOtworze:true});location.href=w.adres;return 'Otwieram BiegaMy.'}await zrob(PRYWATNA()?'uruchom':'laboratorium',{mimo});return 'BiegaMy jest otwarte w przeglądarce.'}
 function start(r){
   const d=el(r,'section','','start'),p=PRYWATNA()?s.prywatne:s.laboratorium,dziala=p.stan==='dziala'
   el(d,'h1',PRYWATNA()?'BiegaMy w domu':'Demonstracja BiegaMy')
@@ -125,6 +126,7 @@ function diagnostyka(r,d){
     if(!await pytanie('Nowy kod dla konta '+x.nazwa+'?',['Kod zacznie działać dopiero za dobę. Jeżeli właściciel konta w tym czasie wejdzie swoim hasłem, kod przepadnie.','Właściciel zobaczy w historii konta, że kod wydano tutaj.'],'Wydaj kod'))return
     const w=await zrob('nowyKod',{id:x.id});okno.replaceChildren();el(okno,'h2','Kod dla konta '+x.nazwa);el(okno,'output',w.kod,'kod');el(okno,'p','Przepisz go teraz. Zacznie działać '+kiedy(w.od)+'. Użyjesz go na ekranie hasła: „Nie pamiętam hasła”.');const g=el(okno,'button','Kod jest zapisany');g.onclick=()=>okno.close();okno.showModal()
   })
+  if(PRYWATNA()){const e=el(r,'div','','wiersz');el(e,'span',s.oszczednie?'Oszczędny start jest włączony: ikona otwiera od razu BiegaMy, w jednej karcie. Centrum otworzysz drugim kliknięciem ikony.':'Mało pamięci? Oszczędny start otwiera BiegaMy w jednej karcie, bez okna Centrum.');guzik(e,s.oszczednie?'Wyłącz oszczędny start':'Włącz oszczędny start',async()=>{await zrob('oszczednie',{tak:!s.oszczednie});return s.oszczednie?'Od następnego uruchomienia ikona znowu otwiera Centrum.':'Od następnego uruchomienia ikona otworzy od razu BiegaMy.'})}
   const z=el(r,'div','','wiersz');el(z,'span','Zamyka BiegaMy i Centrum, zwalnia pamięć.')
   guzik(z,'Zamknij wszystko',async()=>{await zrob('zamknij');znikl=true;document.body.replaceChildren();const m=el(document.body,'main');el(m,'h1','BiegaMy jest zamknięte');el(m,'p','To okno też możesz zamknąć. Otworzysz je znowu ikoną BiegaMy w folderze.')},'grozny')
 }
@@ -151,7 +153,7 @@ const rysuj=()=>{odcisk='';rysujWszystko()}
 async function odswiez(){
   if(znikl)return
   try{s=await zrob('stan')}catch(e){if(e.powod==='nie-ma'&&!znikl){glowne.replaceChildren();const b=el(glowne,'div','','blad');b.setAttribute('role','alert');el(b,'p',e.message)};odcisk='';return}
-  const o=JSON.stringify([s.prywatne,s.laboratorium,s.praca?.opis,s.wersja,s.kopia,s.kopiaNaNosniku,s.przywrocono,s.wersje,wiadomosc,zajete])
+  const o=JSON.stringify([s.prywatne,s.laboratorium,s.praca?.opis,s.wersja,s.kopia,s.kopiaNaNosniku,s.przywrocono,s.wersje,s.oszczednie,wiadomosc,zajete])
   if(o!==odcisk){odcisk=o;rysujWszystko()}
 }
 await odswiez()
