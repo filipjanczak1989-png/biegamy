@@ -30,7 +30,7 @@ const policzone=async b=>{await b.locator('h4').waitFor();return tekst(b)}
 async function dodajPlik(p,f){
   await klik(p,'Dziennik treningów');const d=p.locator('details.samodzielny-gpx')
   await d.locator('summary').first().click();await d.locator('input[type=file]').first().setInputFiles(f)
-  await d.getByRole('button',{name:/Potwierdzam zapis FIT/}).click();await spokoj(p);return d
+  await d.locator('[data-blok="wykresy"] svg').first().waitFor();await d.locator('[data-blok="co-sadzisz"]').waitFor();return d
 }
 try{
   const a=await konto('Zawodnik 02',390)
@@ -41,6 +41,9 @@ try{
   const d=await dodajPlik(a,plik('09-6x1km',0,1))
   await d.locator('[data-blok="wykresy"] svg').first().waitFor()
   ok('po jednym wczytaniu pliku wykresy otwierają się same')
+  await odp(d).getByRole('button',{name:'Co sądzisz o tym biegu?'}).click();let przed=await policzone(odp(d));ok('pytać można jeszcze przed zapisem, a analiza nie udaje, że zna plan',/6 (powtórzeń|×|odcink)/.test(przed)&&!/Plan miał/.test(przed))
+  await d.getByRole('button',{name:'Zapisz trening'}).click();await spokoj(a);await d.getByText('zapisany w dzienniku').waitFor();await a.waitForFunction(()=>!document.querySelector('details.samodzielny-gpx [data-blok="co-sadzisz"] h4'))
+  ok('po zapisie jest jeden panel, a nie dwa',await d.locator('[data-blok="co-sadzisz"]').count()===1)
   ok('mapa i powtórka są od razu',await d.getByRole('button',{name:'Odtwórz',exact:true}).count()===1)
   const b=odp(d);await b.getByRole('button',{name:'Co sądzisz o tym biegu?'}).click()
   let t=await policzone(b);console.log(t);await foto(a,'1-po-imporcie')
@@ -68,8 +71,13 @@ try{
   ok('bez pliku podaje dystans i czas z dziennika, a o resztę prosi plikiem',/km/.test(t)&&/Otwórz plik tego biegu/.test(t)&&!/tętno \d/i.test(t))
   await k2.getByRole('button',{name:'Otwórz plik tego biegu'}).click();const ek=a.locator('[data-trening]').first().locator('[data-blok="przebieg-pliku"]');await ek.locator('input[type=file]').setInputFiles(plik('09-6x1km',0,1))
   await ek.locator('[data-blok="wykresy"] svg').first().waitFor();await a.waitForFunction(()=>/6 (powtórzeń|×|odcink)/.test(document.querySelector('[data-blok="co-sadzisz"]').innerText));ok('po wskazaniu pliku ta sama odpowiedź uzupełnia się sama')
-  // 4. Inny bieg i plik nie od tego wpisu.
   await ek.locator('input[type=file]').setInputFiles(plik('03-spokojne-10km',3));await a.getByText('ma inną godzinę startu').waitFor();ok('plik innego biegu nie podmienia analizy',/6 (powtórzeń|×|odcink)/.test(await tekst(k2)))
+  await ek.locator('input[type=file]').setInputFiles(plik('09-6x1km',0,1));await a.getByText('ma inną godzinę startu').waitFor({state:'detached'})
+  // Trasa zapamiętana za osobną zgodą: po zamknięciu strony analiza działa bez pliku.
+  await a.getByRole('button',{name:'Zapamiętaj trasę na tym urządzeniu'}).first().click();await a.getByText('Trasa zapamiętana.').first().waitFor()
+  const zgodny=async()=>{await a.reload();await a.locator('.konta button').filter({hasText:'Zawodnik 02'}).click();await spokoj(a);await klik(a,'Dziennik treningów')}
+  await zgodny();const k3=odp(a.locator('[data-trening]').first());await k3.getByRole('button',{name:'Co sądzisz o tym biegu?'}).click();t=await policzone(k3);ok('trasa zapamiętana za zgodą wystarcza do pełnej analizy następnego dnia',/6 (powtórzeń|×|odcink)/.test(t)&&!/Otwórz plik/.test(t))
+  await k3.getByLabel('Zapytaj o ten bieg').fill('najszybszy kilometr');await k3.getByRole('button',{name:'Zapytaj',exact:true}).click();await k3.locator('h4',{hasText:'najszybszy'}).waitFor();await k3.getByRole('button',{name:'Pokaż na mapie'}).first().click();await a.locator('[data-trening]').first().locator('[data-blok="fragment"] h4').waitFor();ok('i do pokazania miejsca na mapie')
   // 5. Nic o trasie i tętnie nie wyszło.
   const ruch=wyslane.join('\n');ok('współrzędne i tętno nie wyszły do serwera',!/51[.,]1\d|17[.,]0\d|"tetno"|"lat"|"lon"|"slad":\[/.test(ruch))
   const tr=await konto('Studio • trzy role',390);ok('trener nie dostał nowego panelu',await tr.locator('[data-blok="co-sadzisz"]').count()===0)

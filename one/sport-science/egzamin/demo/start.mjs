@@ -30,7 +30,7 @@ async function pokaz(){
   const lewo=el(uklad,'section'),prawo=el(uklad,'section','','demo-zaplecze')
   el(lewo,'h2','Ekran One')
   if(bez.checked)panelBiegu(lewo,{el,przycisk,api},{wpis:w,otwarty:true})
-  else await widokPrzebiegu(null,{root:lewo,el,przycisk,lista,api},{plik:new File([x.bajty],x.id+'.fit'),wpis:w})
+  else await widokPrzebiegu(null,{root:lewo,el,przycisk,lista,api},{zapamietany:{bajty:x.bajty,nazwa:x.id+'.fit'},wpis:w})
   if(moj!==nr)return
   stan.textContent='Policzone na tym urządzeniu w '+Math.round(t2-t1)+' ms.'
   el(prawo,'h2','Co policzyły narzędzia')

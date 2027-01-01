@@ -1,10 +1,10 @@
 diff --git a/one/serwer.mjs b/one/serwer.mjs
-index 79c0e12b..bc628c0b 100644
+index d4dafd44..d89d314e 100644
 --- a/one/serwer.mjs
 +++ b/one/serwer.mjs
 @@ -28,6 +28,8 @@ podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
  podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
- for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
+ for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','jeden-plik','slad-lokalny','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
  for(const f of ['analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs'])podstawowe.set('/mapy/'+f,'mapy/'+f)
 +// Analiza jednego biegu (Sports Brain). Liczy w przeglądarce, a serwer podaje tylko kod.
 +for(const n of ['panel-biegu','calosc-biegu','analiza-biegu','charakter-biegu','fakty-biegu','historia-biegu','kontekst-biegu','odpowiedzi-biegu','plan-biegu','plan-powtorzen','powtorzenia-biegu','pytania-biegu','srodowisko','jednostki','ocena'])podstawowe.set('/sport-science/'+n+'.mjs','sport-science/'+n+'.mjs')
@@ -1254,37 +1254,11 @@ index 00000000..b39ae38a
 +  const war=i=>jest.find(f=>f.id===i)?.wartosc,zz=t.match(/\bzrobion\w*:? (\d+) z (\d+)/);if(zz&&war('plan-zrobione')!==undefined&&(+zz[1]!==war('plan-zrobione')||war('plan-powtorzen')!==undefined&&+zz[2]!==war('plan-powtorzen')))bledy.push({typ:'liczba w złym kontekście',zapis:zz[0],fakt:'plan-zrobione'})
 +  return {zgodne:!bledy.length,bledy,slady}
 +}
-diff --git a/one/widok-fit.mjs b/one/widok-fit.mjs
-index e6b1c0b1..b657bdb9 100644
---- a/one/widok-fit.mjs
-+++ b/one/widok-fit.mjs
-@@ -260,13 +260,21 @@ export function samodzielnyGpx(root,{api,el,przycisk,lista=null,poZapisie=()=>{}
-         const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(zamiast?{zamiast}:{}),...(drugi?{wPlikuCm:drugi}:{}),...(slad.jakosc?.slad?{slad:true}:{})})
-         panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':r.zamiast?'Wpis w dzienniku ma teraz pomiar z pliku · '+km(w.metry)+'. Poprzednie liczby są w jego historii.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
-         plik.value=''
-+        let trasa=null
-         if(lista&&document.documentElement.hasAttribute('data-beta')){
-           const d=el(panel,'details')
-           d.dataset.trasaWpisu=''
-           el(d,'summary','Zobacz trasę, wykresy i powtórkę tego biegu')
-           d.ontoggle=()=>{if(d.open&&d.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{plik:f}))}
-+          trasa=d
-         }
-         await poZapisie()
-+        // Jedno wczytanie pliku wystarcza: podsumowanie, mapa, wykresy i analiza otwierają się same.
-+        if(trasa?.isConnected){
-+          const widok=(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:trasa,el,przycisk,lista,api},{plik:f})
-+          trasa.open=true
-+          await widok
-+        }
-       }catch(e){
-         if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true),()=>zapisz(false,null,true))
-         wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
 diff --git a/one/widok-przebiegu.mjs b/one/widok-przebiegu.mjs
-index e08eee6b..b2313161 100644
+index 6feeb4ce..dc0f17d3 100644
 --- a/one/widok-przebiegu.mjs
 +++ b/one/widok-przebiegu.mjs
-@@ -4,6 +4,7 @@ import {kafel,plytki,rysuj,wykres,KOLORY} from './signature.mjs'
+@@ -5,6 +5,7 @@ import {kafel,plytki,rysuj,wykres,KOLORY} from './signature.mjs'
  import {csv,pobierz} from './eksport.mjs'
  import {klucz,dzienPl,dzienZRokiem,dodaj} from './widok-planu.mjs'
  import {pole} from './widok-okresu.mjs'
@@ -1292,35 +1266,50 @@ index e08eee6b..b2313161 100644
  
  // Analiza treningu z pliku. Liczy przebieg.mjs w przeglądarce, plik nigdzie nie wychodzi. Wykresy, kafle i tabele to wspólne komponenty Astry II.
  const ile=(n,m=0)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m,minimumFractionDigits:0}),dwa=n=>String(n).padStart(2,'0')
-@@ -25,7 +26,7 @@ export function zgodnyZWpisem(p,w){
-   return s<=600&&metry?'zgodny':s<=600?'dystans':'start'
- }
+@@ -28,7 +29,7 @@ export function zgodnyZWpisem(p,w){
  
--export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:gotowy=null,wpis=null}={}){
-+export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:gotowy=null,wpis=null,panel:wspolny=null}={}){
+ // Jeden wybór pliku na całą drogę: podsumowanie, zapis do dziennika, trasa, wykresy, odtwarzanie i odcinki. zapis(miejsce,plik,nr): panel zapisu od gospodarza.
+ // zapamietany: {bajty,nazwa} ze śladu trzymanego na tym urządzeniu. poOdczycie: gospodarz dowiaduje się, co właśnie otwarto.
+-export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null,zapis=null,zapamietany=null,poOdczycie=()=>{}}={}){
++export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null,zapis=null,zapamietany=null,poOdczycie=()=>{},panel:wspolny=null}={}){
    const zakres=cel?{cel}:{},dol=el(root,'section')
    dol.dataset.blok='przebieg-pliku'
-   el(dol,'p','Wybierz plik FIT, GPX albo TCX z zegarka. Policzy go Twoja przeglądarka: trasa i tętno nie wychodzą z tego urządzenia i nic się nie zapisuje w dzienniku.')
-@@ -33,7 +34,8 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+   dol.dataset.tylkoWidok=''
+@@ -37,7 +38,8 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
    stan.setAttribute('role','status')
    const pliki=[]
    let nr=0
 -  let szczegoly=null
-+  let szczegoly=null,powtorka=null
-+  const sterowanie={otwarty:false,pokaz(){},odtworz(){}}
++  let szczegoly=null,powtorka=null,ocen=null
++  const sterowanie={pokaz(){},odtworz(){}}
    const wczytaj=async podane=>{
      const ktory=++nr,zle=[]
      let nowy=-1,byly=0
-@@ -75,7 +77,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
-     if(m.tempo)kafel(k,{nazwa:p.dyscyplina==='rower'?'Prędkość':'Tempo',wartosc:p.dyscyplina==='rower'?ile(m.predkosc,1):zegar(m.tempo),jednostka:p.dyscyplina==='rower'?'km/h':'/km',opis:p.dyscyplina!=='rower'&&p.przerwy.length?'z postojami '+tempo(m.tempoCalkowite):''})
+@@ -70,6 +72,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
+   const klatka=()=>new Promise(r=>document.hidden?setTimeout(r,0):requestAnimationFrame(()=>setTimeout(r,0)))
+   const znacznik=co=>{miejsce.dataset.gotowe=co;performance.mark('one-plik-'+co)}
+   async function pokaz(ktory){
++    ocen=null
+     const moja=++odslona,{p,wejscie,nr:czesc}=pliki[ktory],aktualna=()=>moja===odslona&&miejsce.isConnected
+     miejsce.replaceChildren()
+     if(pliki.length>1){
+@@ -88,13 +91,13 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
+     if(m.tempo)kafel(k,{nazwa:p.dyscyplina==='rower'?'Prędkość':'Tempo',wartosc:p.dyscyplina==='rower'?ile(m.predkosc,1):zegar(m.tempo),jednostka:p.dyscyplina==='rower'?'km/h':'/km',opis:p.dyscyplina==='rower'?'':(p.przerwy.length?'z postojami '+tempo(m.tempoCalkowite)+' · ':'')+ile(m.predkosc,1)+' km/h'})
      if(m.tetno)kafel(k,{nazwa:'Tętno',wartosc:ile(m.tetno.srednia),jednostka:'ud./min',opis:'najwyższe '+m.tetno.max+(m.tetno.pokrycie<.95?' · pomiar z '+Math.round(m.tetno.pokrycie*100)+'% czasu':'')})
      if(m.wGore!==null)kafel(k,{nazwa:'W górę',wartosc:ile(m.wGore),jednostka:'m',opis:'w dół '+ile(m.wDol)+' m'})
 -    if(m.kadencja)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
 +    if(m.kadencja&&Math.round(m.kadencja.srednia)>0)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
      if(m.moc)kafel(k,{nazwa:'Moc',wartosc:ile(m.moc.srednia),jednostka:'W'})
      for(const u of p.uwagi)el(miejsce,'p',u,'sub')
-     // Wykresy i mapa mają jedną wspólną oś próbek, więc wskazanie punktu działa wszędzie naraz.
-@@ -90,6 +92,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+     // Najpierw liczby i decyzja o zapisie. Mapa i wykresy dużego pliku liczą się dłużej, więc dochodzą pod spodem.
+     if(zapis){const z=el(miejsce,'section');z.dataset.blok='zapis-treningu';void zapis(z,wejscie,czesc,()=>zamknij(ktory))}
+     znacznik('podsumowanie')
+-    poOdczycie(wejscie,p)
++    if(wejscie)poOdczycie(wejscie,p)
+     const czekaj=el(miejsce,'p','Przygotowuję trasę i wykresy…','sub')
+     h.focus({preventScroll:true})
+     await klatka()
+@@ -113,6 +116,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
        z.onchange=()=>{widoczne[z.checked?'add':'delete'](n);wykresy()}
      }
      let trasa=null
@@ -1328,7 +1317,7 @@ index e08eee6b..b2313161 100644
      const obraz=el(miejsce,'div'),suwaki=el(miejsce,'div','','wiersz'),frag=el(miejsce,'div')
      obraz.dataset.blok='wykresy';frag.dataset.blok='fragment'
      frag.setAttribute('aria-live','polite')
-@@ -118,13 +121,13 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+@@ -141,13 +145,13 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
        const etykieta=i=>zegar(t(i))+(p.metry?' · '+km(kubly[i].at(-1)?.d??0):'')
        obraz.replaceChildren()
        trasa?.abort()
@@ -1344,67 +1333,127 @@ index e08eee6b..b2313161 100644
 +        catch{trasa.abort();trasa=powtorka=null;host.remove()}
        }
        if(!pelna&&p.slad){
-         if(!cel)el(obraz,'p','Powtórka biegu teraz się nie wczytała. Wykresy i kształt trasy działają.','sub')
-@@ -187,8 +190,21 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+         if(!cel)el(obraz,'p','Odtwarzanie teraz się nie wczytało. Wykresy i kształt trasy działają.','sub')
+@@ -213,10 +217,26 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
      tabele(p,dzien)
      if(p.ma.tetno)obciazenieTetna(p)
      if(!cel&&dzien)komentarz(dzien,()=>[zOd,zDo],p)
 +    const przewin=gdzie=>(obraz.querySelector(gdzie==='mapa'?'[data-blok="mapa"]':'.sig-wykres')??obraz).scrollIntoView({block:'center'})
-+    Object.assign(sterowanie,{otwarty:true,pokaz(m,gdzie){zaznacz(m.odS,Math.max(m.doS,m.odS+5));przewin(gdzie)},odtworz(t){powtorka?.seek(t);przewin('mapa')}})
-+    if(!cel&&dzien&&p.dyscyplina==='bieg')ocena(rozmowa,p,dzien,zgodnosc)
-     h.focus({preventScroll:true})
++    Object.assign(sterowanie,{pokaz(m,gdzie){zaznacz(m.odS,Math.max(m.doS,m.odS+5));przewin(gdzie)},odtworz(t){powtorka?.seek(t);przewin('mapa')}})
++    if(!cel&&dzien&&p.dyscyplina==='bieg'){ocen=()=>ocena(rozmowa,p,dzien,zgodnosc,aktualna);await ocen()}
+     znacznik('calosc')
    }
-+  // „Co sądzisz o tym biegu?”. Plik sprzed chwili szuka swojego wpisu w dzienniku. Bez wpisu analiza dotyczy samego pliku.
-+  async function ocena(gdzie,p,dzien,zgodnosc){
++  // „Co sądzisz o tym biegu?”. Otwarty plik szuka swojego wpisu w dzienniku. Bez wpisu analiza dotyczy samego pliku.
++  async function ocena(gdzie,p,dzien,zgodnosc,aktualna){
 +    let w=wpis&&zgodnosc==='zgodny'?wpis:null
 +    if(!wpis&&p.utc!==null)w=(await api('treningi').catch(()=>null))?.wpisy.find(x=>x.grupa==='bieg'&&x.utc&&zgodnyZWpisem(p,x)==='zgodny')??null
 +    if(w)await trzymajPrzebieg(api,w,p)
++    if(!aktualna())return
 +    if(wspolny)return w&&wspolny.ustawPrzebieg(p)
-+    if(!gdzie.isConnected)return
 +    const m=miary(p)
++    gdzie.replaceChildren()
 +    panelBiegu(gdzie,{el,przycisk,api,zakres},{wpis:w??{dostawca:'plik',id:String(p.utc),dzien,utc:p.utc,grupa:'bieg',metry:p.metry===null?null:Math.round(p.metry),czas:Math.round(p.czas),ruch:Math.round(m.ruch),rodzaj:null},przebieg:p,pokaz:sterowanie.pokaz,odtworz:p.slad&&powtorka?sterowanie.odtworz:null,zDziennika:!!w})
 +  }
-   const opisPliku=({p,nazwa})=>(p.utc===null?'':dzienPl(new Date(p.utc).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}))+' · ')+(p.metry?km(p.metry)+' · ':'')+nazwa
-   function tabela(r,tytul,naglowki,wiersze,otwarta=false){
-     const d=el(r,'details','','sig-tabela'),t=(el(d,'summary',tytul),el(el(d,'div'),'table')),h=el(el(t,'thead'),'tr'),b=el(t,'tbody')
-@@ -328,7 +344,12 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
-   if(gotowy){
-     dol.querySelector('p').hidden=wybor.parentNode.hidden=true
-     await wczytaj([gotowy])
++  // Ten sam bieg właśnie trafił do dziennika: panel zna od teraz jego plan i historię.
++  miejsce.addEventListener('zapisano',()=>void ocen?.())
+   // Rezygnacja z zapisu: podgląd znika, a ten sam plik można potem wczytać od nowa.
+-  function zamknij(ktory){odslona++;delete wybor.dataset.wczytany;wybor.value='';const {skrot}=pliki[ktory];for(let i=pliki.length-1;i>=0;i--)if(pliki[i].skrot===skrot)pliki.splice(i,1);miejsce.replaceChildren();stan.textContent='Podgląd zamknięty. Nic nie zapisano.'}
++  function zamknij(ktory){odslona++;ocen=null;delete wybor.dataset.wczytany;wybor.value='';const {skrot}=pliki[ktory];for(let i=pliki.length-1;i>=0;i--)if(pliki[i].skrot===skrot)pliki.splice(i,1);miejsce.replaceChildren();stan.textContent='Podgląd zamknięty. Nic nie zapisano.'}
+   // Plik bez próbek, na przykład podsumowanie z telefonu bez trasy.
+   function samoPodsumowanie(wejscie,ktory){
+     const t=wejscie.telefon??wejscie.podsumowanie,dzien=new Date(t.utc).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),h=el(miejsce,'h3',dzienZRokiem(dzien)+' · bieg · '+km(t.metry)),k=plytki(miejsce)
+@@ -375,7 +395,12 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
+   if(zapamietany){
+     wstep.hidden=wybor.closest('label').hidden=true
+     await wczytaj([{name:zapamietany.nazwa,size:zapamietany.bajty.length,bajty:zapamietany.bajty}])
 +  }else if(wpis&&!cel){
-+    // Ten bieg był już otwarty w tej karcie: pokazujemy go bez ponownego wskazywania pliku.
++    // Ten bieg był już otwarty w tej karcie przeglądarki: pokazujemy go bez ponownego wskazywania pliku.
 +    const p=await trzymanyPrzebieg(api,wpis)
-+    if(p&&dol.isConnected&&!pliki.length){szczegoly=await wczytajMapy();pliki.push({skrot:null,p,nazwa:'wczytany wcześniej'});pokaz(0)}
++    if(p&&dol.isConnected&&!pliki.length){pliki.push({skrot:null,p,nazwa:'wczytany wcześniej',wejscie:null,nr:0});await pokaz(0)}
    }
 +  return sterowanie
  }
  export function komentarzeFragmentow(blok,w,fragmenty,{el,przycisk,api},odswiez,cel){
    for(const x of fragmenty.filter(f=>f.wpis===w.dostawca+'/'+w.id).sort((a,b)=>a.od-b.od)){
 diff --git a/one/widok-treningow.mjs b/one/widok-treningow.mjs
-index 48fae36e..8a8df457 100644
+index ef8766b8..64c44cb0 100644
 --- a/one/widok-treningow.mjs
 +++ b/one/widok-treningow.mjs
-@@ -1,3 +1,4 @@
+@@ -1,4 +1,5 @@
+ import {zapytaj} from './pytanie.mjs'
 +import {panelBiegu,trzymanyPrzebieg} from './sport-science/panel-biegu.mjs'
  import {km,opisOdcinka} from './wartosci-treningu.mjs'
  import {share} from './design3/share.mjs'
  import {filtrStrony} from './signature.mjs'
-@@ -289,11 +290,16 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
+@@ -306,7 +307,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
+       }
      }
-     // One nie przechowuje trasy. Kto chce ją zobaczyć, wskazuje plik, a otwiera go to samo miejsce co analizę pliku.
-     if(beta&&w.grupa==='bieg'){
--      const d=el(blok,'details')
-+      const d=document.createElement('details')
-+      let ekran=null
-+      const otworz=async()=>{d.open=true;return ekran??=import('./widok-przebiegu.mjs').then(m=>m.widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{wpis:w,panel}))}
-+      const naEkranTrasy=async()=>{const s=await otworz();d.scrollIntoView({block:'start'});return s}
-+      const panel=w.metry&&w.czas&&!cel?panelBiegu(blok,{el,przycisk,api},{wpis:w,przebieg:()=>trzymanyPrzebieg(api,w),plik:async()=>{await naEkranTrasy()},pokaz:async(m,gdzie)=>(await otworz()).pokaz(m,gdzie),odtworz:async t=>(await otworz()).odtworz(t)}):null
-+      blok.append(d)
-       d.dataset.trasaWpisu=''
-       el(d,'summary','Trasa, wykresy i powtórka biegu')
-       el(d,'p',w.dostawca==='telefon'?'Podsumowanie z telefonu nie zawiera trasy, zostaje ona w telefonie. Jeśli ten sam bieg nagrał zegarek, wskaż jego plik.':'Trasy nie przechowujemy, więc wskaż plik tego biegu z zegarka.','sub')
--      d.ontoggle=()=>{if(d.open&&d.children.length===2)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{wpis:w}))}
-+      d.ontoggle=()=>{if(d.open&&!ekran)przycisk.wykonaj(async()=>{await otworz()})}
-     }
+     // Trasa jest na serwerze nieobecna z zasady. Otwiera się z zapamiętanego na tym urządzeniu pliku albo ze wskazanego. Wpis ręczny nie ma z czego jej mieć.
+-    if(beta&&w.grupa==='bieg'&&w.dostawca!=='reczny'&&!blok.dataset.zPliku)trasaWpisu(blok,w)
++    // Zaraz po zapisie z pliku przycisk „Co sądzisz o tym biegu?” ma już otwarty plik pod spodem.
++    if(beta&&w.grupa==='bieg'&&!blok.dataset.zPliku){
++      const zPlikiem=w.dostawca!=='reczny',trasa={}
++      if(!cel&&w.metry&&w.czas)trasa.panel=panelBiegu(blok,{el,przycisk,api},{wpis:w,...(zPlikiem?{przebieg:()=>znanyPrzebieg(w),plik:async()=>{await trasa.otworz();trasa.d.scrollIntoView({block:'start'})},pokaz:async(m,gdzie)=>(await trasa.otworz()).pokaz(m,gdzie),odtworz:async t=>(await trasa.otworz()).odtworz(t)}:{})})
++      if(zPlikiem)trasaWpisu(blok,w,trasa)
++    }
      const dodatki=el(blok,'div','','dodatki-wpisu')
      share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[
+       ...(w.metry?[['Dystans',km(w.metry)]]:[]),...(w.czas?[['Czas',czas(w.czas)]]:[])
+@@ -321,29 +327,38 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
+   const mojeKonto=async()=>konto??=(await api('kontekst')).konto
+   const numer=w=>w.dostawca+'/'+w.id
+   const SAMO={telefon:'Telefon przekazał samo podsumowanie, bez trasy. Jest ona w telefonie: zapisz tam ten trening do pliku „Z trasą” i wskaż go tutaj.',intervals:'Zegarek przekazał samo podsumowanie, bez trasy i wykresów. Wskaż plik tego biegu z zegarka.',biegamy:'Z poprzedniej aplikacji przeszło samo podsumowanie. Jeśli masz plik z zegarka, wskaż go tutaj.'}
+-  function trasaWpisu(blok,w){
++  // Plik otwarty w tej karcie przeglądarki albo zapamiętany za zgodą na tym urządzeniu.
++  async function znanyPrzebieg(w){
++    const p=await trzymanyPrzebieg(api,w)
++    if(p||!slady.has(numer(w)))return p
++    const [S,{jedenPlik},{przebieg},{zgodnyZWpisem}]=await Promise.all([import('./slad-lokalny.mjs'),import('./jeden-plik.mjs'),import('./przebieg.mjs'),import('./widok-przebiegu.mjs')]),jest=await S.odczytaj(await mojeKonto(),numer(w)),plik=jest&&jedenPlik(jest.bajty,jest.nazwa).plik
++    return plik?.czesci.map(c=>przebieg(plik,c.nr)).find(p=>zgodnyZWpisem(p,w)==='zgodny')??null
++  }
++  function trasaWpisu(blok,w,trasa={}){
+     const d=el(blok,'details'),tytul=el(d,'summary','Trasa, wykresy i odtwarzanie')
+     d.dataset.trasaWpisu=''
+     if(slady.has(numer(w)))tytul.textContent+=' · na tym urządzeniu'
+-    d.ontoggle=()=>{
+-      if(!d.open||d.children.length>1)return
+-      const r=el(d,'div')
+-      przycisk.wykonaj(async()=>{
+-        const S=await import('./slad-lokalny.mjs'),k=await mojeKonto(),jest=await S.odczytaj(k,numer(w)).catch(()=>null),{widokPrzebiegu,zgodnyZWpisem}=await import('./widok-przebiegu.mjs')
++    let ekran=null
++    d.ontoggle=()=>{if(d.open&&!ekran)przycisk.wykonaj(async()=>{await trasa.otworz()})}
++    trasa.d=d
++    trasa.otworz=()=>{
++      d.open=true
++      return ekran??=(async()=>{
++        const r=el(d,'div'),S=await import('./slad-lokalny.mjs'),k=await mojeKonto(),jest=await S.odczytaj(k,numer(w)).catch(()=>null),{widokPrzebiegu,zgodnyZWpisem}=await import('./widok-przebiegu.mjs')
+         if(jest){
+-          await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,zapamietany:jest})
++          const widok=await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,zapamietany:jest,panel:trasa.panel})
+           const a=el(r,'div','','wiersz')
+           przycisk(a,'Pobierz oryginalny plik',async()=>{const {pobierz}=await import('./eksport.mjs');pobierz(jest.nazwa,jest.bajty,'application/octet-stream');return 'Plik pobrany.'})
+           przycisk(a,'Usuń trasę z tego urządzenia',async()=>{
+             if(!await zapytaj('Usunąć trasę tego biegu z tego urządzenia? Trening w dzienniku zostaje.',{tak:'Usuń'}))return
+             await S.usun(k,numer(w));slady.delete(numer(w));await jeden(blok,w);return 'Trasa usunięta z tego urządzenia.'
+           })
+-          return
++          return widok
+         }
+-        el(r,'p',(SAMO[w.dostawca]??'Trasy nie wysyłamy na serwer i nie została zapamiętana na tym urządzeniu. Wskaż jeszcze raz plik tego biegu.')+(w.zegarek&&!SAMO[w.dostawca]?' '+SAMO.intervals:''),'sub')
++        if(!await trzymanyPrzebieg(api,w))el(r,'p',(SAMO[w.dostawca]??'Trasy nie wysyłamy na serwer i nie została zapamiętana na tym urządzeniu. Wskaż jeszcze raz plik tego biegu.')+(w.zegarek&&!SAMO[w.dostawca]?' '+SAMO.intervals:''),'sub')
+         const zgoda=el(r,'div')
+-        await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,poOdczycie:(wejscie,p)=>{zgoda.replaceChildren();if(p&&zgodnyZWpisem(p,w)!=='start')void proponujSlad(zgoda,w,wejscie)}})
+-      })
++        return widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,panel:trasa.panel,poOdczycie:(wejscie,p)=>{zgoda.replaceChildren();if(p&&zgodnyZWpisem(p,w)!=='start')void proponujSlad(zgoda,w,wejscie)}})
++      })().catch(e=>{ekran=null;while(d.children.length>1)d.lastChild.remove();throw e})
+     }
+   }
+   // Osobna zgoda, przy konkretnym treningu i dopiero po zapisie. Odmowa niczego nie zabiera: wszystko działa do zamknięcia strony.
+@@ -371,6 +386,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
+     s.dataset.zPliku='tak'
+     karta(s,w)
+     await rekordyBiegu(s,w)
++    panel.dispatchEvent(new Event('zapisano',{bubbles:true}))
+     if(wejscie.plik)await proponujSlad(panel,w,wejscie)
+   }
+   // Tylko to, co One naprawdę policzyło po zapisie. Wątpliwy pomiar rekordu nie daje, dopóki osoba go nie potwierdzi.

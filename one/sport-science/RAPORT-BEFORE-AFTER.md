@@ -1,13 +1,13 @@
 # Przed i po — analiza biegu w One
 
-Porównanie dotyczy `ff9cbce1` bez łatki i z łatką 17. Wszystkie dane są zmyślone.
+Porównanie dotyczy One 1.4.8 (`96182323`) bez łatki i z łatką 17. Wszystkie dane są zmyślone.
 
 ## Co widzi zawodnik
 
 | Chwila | Przed | Po |
 |---|---|---|
-| Wgranie pliku | trening zapisany, trasa i wykresy wymagały osobnego otwarcia | trasa, wykresy i powtórka otwierają się same |
-| Otwarcie biegu później | trzeba było jeszcze raz wskazać plik | w tej samej karcie przeglądarki plik jest pamiętany; po zamknięciu karty trzeba go wskazać |
+| Wgranie pliku | jedno wczytanie (zrobił to Architekt w 1.4.8) | tak samo, a pod kafelkami jest pytanie o bieg |
+| Otwarcie biegu później | trasa zapamiętana za zgodą albo ponowne wskazanie pliku | analiza korzysta z tej samej zapamiętanej trasy; bez niej plik otwarty w tej karcie też wystarcza |
 | „Co sądzisz o tym biegu?” | nie było; zostawała rozmowa z Wiesławem, który wybierał bieg ze słów | przycisk przy biegu, odpowiedź od razu, bez pytania o dystans i datę |
 | Skąd jest liczba | nie było widać | lista źródeł pod odpowiedzią |
 | „Gdzie zwolniłem?” | trzeba było szukać na wykresie | odpowiedź i przycisk, który pokazuje miejsce |
@@ -25,7 +25,7 @@ Porównanie dotyczy `ff9cbce1` bez łatki i z łatką 17. Wszystkie dane są zmy
 | mój silnik | „Progresja” przypuszczana za często | poprawione |
 | mój silnik | niepełny miesiąc historii podawany jak pełny | poprawione, test |
 | mój silnik | pytanie o bieg bez pliku mówiło, że „nie ma zapisu z zegarka” | poprawione |
-| moja łatka | trasa nie otwierała się sama po wgraniu | poprawione, próba w przeglądarce |
+| moja łatka | pierwsza wersja nie wchodziła na 1.4.8 | napisana od nowa, próba w przeglądarce |
 | mój silnik | „odcinek 5” bez długości odcinka | poprawione |
 | mój silnik | mała różnica tętna brzmiała jak wniosek | poprawione, test |
 | wzorzec w Pythonie | własne zaokrąglenia i niepełny kilometr | poprawione we wzorcu |
@@ -52,8 +52,8 @@ Celowo zepsułem wyniki na 21 sposobów. Kontrola złapała 18. Trzech nie złap
 ## Testy
 
 - Moduł: 20 plików testów, wszystkie zaliczone. Nowe testy tej operacji: 89.
-- Całe One z łatką 17: 320 plików, 307 zaliczonych za pierwszym razem. Trzynaście padło. Jedenaście przeszło po uzupełnieniu brakujących plików w moim środowisku albo po powtórzeniu: siedem w pierwszej powtórce, a potem `czeslaw-rekomendacje`, `imie`, `universe-podstawy` (trzeba go uruchomić z głównego katalogu) i `hosting-diagnostyka` (raz przekroczył czas, także bez łatki).
-- **Dwa pliki nadal padają: `convergence-duchy` i `hosting-kopie`.** Padają tak samo na `ff9cbce1` bez łatki, więc nie są skutkiem tej zmiany. Przyczyny u mnie nie ustaliłem. Sprawdź je w swoim środowisku.
-- Prawdziwy serwer testowy One z łatką, w przeglądarce: 17 z 17.
+- Całe One 1.4.8 z łatką 17: 322 pliki, 318 zaliczonych za pierwszym razem. `universe-podstawy` przechodzi, gdy uruchomi się go z głównego katalogu.
+- **Trzy pliki padają: `convergence-duchy`, `hosting-kopie` i `czeslaw-egzamin2`.** Padają tak samo na czystym `96182323`, więc nie są skutkiem tej łatki. W `czeslaw-egzamin2` odpowiedzi różnią się od zapisanych; wśród nich są zdania o „Wczytaj plik treningu”. Dwóch pierwszych przyczyn nie ustaliłem.
+- Prawdziwy serwer testowy One 1.4.8 z łatką, w przeglądarce: 21 z 21.
 - Demonstrator: 24 biegi, 60 porównań z tym, co włożono, 0 niezgodnych.
 - Telefonu nie sprawdzałem.

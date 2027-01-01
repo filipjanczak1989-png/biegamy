@@ -1,0 +1,99 @@
+diff --git a/one/sprzeczny-slad.test.mjs b/one/sprzeczny-slad.test.mjs
+new file mode 100644
+index 00000000..beda8bc5
+--- /dev/null
++++ b/one/sprzeczny-slad.test.mjs
+@@ -0,0 +1,64 @@
++// F16, F20 i F16-PLAN: sprzeczny ślad nie ustanawia rekordu bez względu na drogę pliku, a osoba może potwierdzić dobry dystans.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {createHash} from 'node:crypto'
++import {swiat} from './convergence/swiat-fit.mjs'
++import {swiatPrzebiegu,doFit} from './swiat-przebieg.mjs'
++import {bezPomiarow,czytajFit,jakoscZapisu,kroki,proponuj,zdaniaJakosci} from './lapy.mjs'
++const UTC=Date.parse('2026-12-23T08:00:00Z'),DZIEN='2026-12-23'
++// Licznik 10 km w godzinę, ślad o jedną trzecią krótszy.
++function plik({luka=0,udzial=2/3}={}){
++  const p=swiatPrzebiegu([{s:3600,v:10000/3600*udzial}],{utc:UTC,szum:0,tetno:false}),n=p.probki.length-1
++  p.probki.forEach((x,i)=>{x.d=Math.round(1e6*i/n)/100})
++  if(luka)p.probki=p.probki.filter(x=>x.t<600||x.t>600+luka)
++  const b=doFit(p),slad={},lapy=czytajFit(b,slad)
++  return {lapy,slad,hash:createHash('sha256').update(b).digest('hex')}
++}
++async function scena(t){
++  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok,post}=x.s,s=await x.wejdz('ania'),wersja=async()=>(await ok('porownaj',{},s)).wersja
++  return {x,ok,post,s,wersja,rekord:async()=>(await ok('analiza',{},s)).rekordy.find(r=>r.dystans==='10 km')?.wyniki[0]?.czas??null,wpis:async()=>(await ok('treningi',{},s)).wpisy[0],
++    dodaj:async(f,o={})=>ok('zapiszGpx',{lapy:bezPomiarow(f.lapy),wersja:await wersja(),zrodlo:'fit',potwierdzam:true,...o},s),
++    potwierdz:async w=>post('koryguj',{operacja:'potwierdz',dostawca:w.dostawca,id:w.id,wersja:await wersja()},s)}
++}
++const ODCINKI=[{rodzaj:'Bieg',metry:10000,powtorzenia:1,tempo:null,przerwa:0}]
++
++test('F16-PLAN: plik przypisany do planu niesie znak, trzyma go po zmianie przypisania i oddaje po potwierdzeniu',async t=>{
++  const q=await scena(t),f=plik();f.lapy.at(-1)[8]=7
++  assert.ok(f.slad.jakosc.slad)
++  await q.ok('zlecBieg',{cel:'ania',data:DZIEN,typ:'Spokojny bieg',metry:10000,odcinki:ODCINKI,id:null,wersja:0},await q.x.wejdz('piotr','trener'))
++  const z={plan:1,nr:0,lapy:f.lapy,mapa:proponuj(f.lapy,kroki(ODCINKI)),hash:f.hash}
++  for(const slad of [false,'tak',1])assert.equal((await q.post('importFit',{...z,slad},q.s)).s,400)
++  await q.ok('importFit',{...z,slad:true},q.s)
++  assert.equal((await q.ok('importFit',z,q.s)).powtorzenie,true,'ekran bez śladu pod ręką nie zdejmuje znaku')
++  const r=(await q.ok('rejestrFit',{},q.s)).wpisy[0];await q.x.s.her(q.s,{typ:'zatwierdzImport',id:r.id,plan:r.plan,wersja:r.wersja,klucz:'k'})
++  assert.deepEqual([(await q.wpis()).doWyjasnienia,await q.rekord()],[true,null])
++  assert.equal((await q.potwierdz(await q.wpis())).s,200)
++  assert.deepEqual([(await q.wpis()).doWyjasnienia,await q.rekord()],[undefined,3600])
++  assert.equal((await q.x.s.her(q.s,{typ:'sport'})).biegi.length,1,'Heritage przyjmuje rewizję z potwierdzeniem')
++})
++test('znak nie ginie przy tych samych liczbach ani przy ponownym imporcie pliku sprzed sprawdzania śladu',async t=>{
++  const q=await scena(t),f=plik()
++  await q.dodaj(f);assert.equal(await q.rekord(),3600)
++  assert.equal((await q.dodaj(f,{slad:true})).powtorzenie,true)
++  assert.deepEqual([(await q.wpis()).doWyjasnienia,await q.rekord(),(await q.ok('treningi',{},q.s)).ile],[true,null,1])
++  await q.potwierdz(await q.wpis());await q.dodaj(f,{slad:true})
++  assert.deepEqual([(await q.wpis()).doWyjasnienia,await q.rekord()],[undefined,3600],'decyzja osoby wygrywa z kolejnym importem')
++  t.mock.timers.reset()
++  const r=await scena(t);await r.ok('zapiszReczny',{utc:UTC,metry:10000,czas:3600,ruch:3600,wersja:0,potwierdzam:true},r.s)
++  await r.dodaj(f,{slad:true,zamiast:true})
++  assert.deepEqual([(await r.wpis()).metry,(await r.wpis()).doWyjasnienia,await r.rekord()],[10000,true,null])
++})
++test('luka nie wyłącza porównania śladu z licznikiem, a zgodny zapis z luką dalej jest zgodny',()=>{
++  const zly=plik({luka:40}),dobry=plik({luka:40,udzial:1})
++  assert.deepEqual([!!zly.slad.jakosc.slad,zdaniaJakosci(zly.slad.jakosc).length],[true,1])
++  assert.equal(dobry.slad.jakosc.slad,undefined)
++  // Zegarek zgubił zasięg na pół kilometra: licznik szedł, punktów nie ma. To luka w śladzie, a nie sprzeczność.
++  const l=Array.from({length:601},(_,t)=>({t,cm:t*300,...(t>100&&t<270?{}:{sz:52+Math.min(t,100)*3/111195+Math.max(0,t-270)*3/111195,dl:17})}))
++  assert.equal(jakoscZapisu(l),null)
++})
++test('TCX wczytany jednym plikiem: sprzeczny licznik daje uwagę, zgodny nie',async()=>{
++  const {jedenPlik}=await import('./jeden-plik.mjs')
++  const tcx=ile=>new TextEncoder().encode('<?xml version="1.0"?><TrainingCenterDatabase><Activities><Activity Sport="Running"><Lap StartTime="2026-10-03T07:00:00Z"><TotalTimeSeconds>1800</TotalTimeSeconds><Track>'+Array.from({length:361},(_,i)=>'<Trackpoint><Time>'+new Date(Date.UTC(2026,9,3,7)+i*5000).toISOString()+'</Time><Position><LatitudeDegrees>'+(50+i*.000135)+'</LatitudeDegrees><LongitudeDegrees>20</LongitudeDegrees></Position><DistanceMeters>'+(i*15*ile).toFixed(1)+'</DistanceMeters></Trackpoint>').join('')+'</Track></Lap></Activity></Activities></TrainingCenterDatabase>')
++  const zly=jedenPlik(tcx(2),'a.tcx').doDziennika(0),dobry=jedenPlik(tcx(1),'b.tcx').doDziennika(0)
++  assert.ok(zly.obok.jakosc.slad.zeSladu);assert.deepEqual(dobry.obok,{});assert.deepEqual(zly.w.metry,dobry.w.metry)
++})
+diff --git a/one/zamiana-pory.test.mjs b/one/zamiana-pory.test.mjs
+new file mode 100644
+index 00000000..2cad795c
+--- /dev/null
++++ b/one/zamiana-pory.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {klub} from './klub.mjs'
++import {platforma} from './platforma.mjs'
++import {dane,laboratoriumFit} from './dane.mjs'
++
++// Rozgrzewka, zawody i schłodzenie z zegarka, a telefon nagrał wszystko jednym ciągiem. Po zamianie na pomiar z telefonu
++// żadna z części nie może wejść do dziennika drugi raz bez pytania, także wtedy, gdy wpis zaczyna się od ostatniej.
++const U=Date.parse('2026-06-03T07:00Z'),CZESCI=[[0,2000,720],[1800,10000,2700],[5100,1500,600]]
++for(const pierwsza of [0,1,2])test('po zamianie na dłuższy pomiar One pyta o każdą jego część, pierwsza była '+(pierwsza+1),t=>{
++  const k=klub(':memory:',laboratoriumFit);t.after(()=>k.zamknij())
++  const p=platforma(dane,()=>Date.parse('2026-07-01T12:00Z'),null,null,k.korekty,k.wyniki,k.importy.odczyt),s=p.otworz('b2','bm','zawodnik')
++  const zegarek=([o,metry,czas])=>k.importy.zrodlo(p,s,'intervals',[{id:'i'+o,utc:U+o*1000,metry,czas,strefa:'Europe/Warsaw',ruch:null,zrodlo:'sprzet'}])[0].stan
++  assert.equal(zegarek(CZESCI[pierwsza]),'zapisana')
++  k.importy.telefon(p,s,{id:'t',utc:U,metry:13700,czas:5700,strefa:'Europe/Warsaw',ruch:4100},{zamiast:true})
++  for(const c of CZESCI)if(c!==CZESCI[pierwsza])assert.equal(zegarek(c),'kolizja')
++  // Trening z innej pory nadal wchodzi bez pytania.
++  assert.equal(zegarek([40000,6000,2000]),'zapisana')
++  const {wpisy}=p.wykonaj(s,'porownaj',{})
++  assert.deepEqual(wpisy.map(x=>x.metry).sort(),[13700,6000])
++  // Podpisany start wpisu zostaje, a prawdziwa pora nowego pomiaru jest obok.
++  assert.equal(wpisy.find(x=>x.metry===13700).utc,U+CZESCI[pierwsza][0]*1000)
++})

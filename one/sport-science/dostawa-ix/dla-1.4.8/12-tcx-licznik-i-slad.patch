@@ -1,0 +1,108 @@
+diff --git a/one/bramka-fit.mjs b/one/bramka-fit.mjs
+index dd9d4515..a969d334 100644
+--- a/one/bramka-fit.mjs
++++ b/one/bramka-fit.mjs
+@@ -264,7 +264,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
+   function gpx(p,s,q,zrodlo){
+     // slad: ślad GPS i licznik zegarka się nie zgadzają (F16, F20). Trasa zostaje w przeglądarce, więc mówi o tym ekran, który ją widział.
+     const {osobny,zamiast,wPlikuCm,slad,...reszta}=q??{}
+-    wymagaj(slad===undefined||zrodlo==='fit'&&slad===true)
++    wymagaj(slad===undefined||['fit','tcx'].includes(zrodlo)&&slad===true)
+     wymagaj([undefined,true].includes(zamiast)&&!(zamiast&&osobny))
+     wymagaj(wPlikuCm===undefined||zrodlo==='fit'&&Number.isSafeInteger(wPlikuCm)&&wPlikuCm>0&&wPlikuCm<=1e9)
+     wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
+diff --git a/one/jeden-plik.mjs b/one/jeden-plik.mjs
+index 0023bdd8..5b880f5b 100644
+--- a/one/jeden-plik.mjs
++++ b/one/jeden-plik.mjs
+@@ -1,6 +1,6 @@
+ // Jeden plik, jeden odczyt. Z tych samych bajtów powstaje to, co trafia do dziennika (okrążenia albo segmenty, bez trasy, tętna i mocy), i to, co widać na mapie i wykresach.
+ // Wszystko zostaje w przeglądarce. Do serwera idzie tylko to, co osoba zatwierdzi, i nigdy położenie.
+-import {bezPomiarow,czytajFit,podsumujFit,podsumujGpx,rozbieznosc} from './lapy.mjs'
++import {bezPomiarow,czytajFit,podsumujFit,podsumujGpx,rozbieznosc,sladObokLicznika} from './lapy.mjs'
+ import {czytajPrzebieg,czytajTelefon} from './przebieg.mjs'
+ const EPOKA=Date.UTC(1989,11,31)
+ const wymagaj=(ok,opis)=>{if(!ok)throw Object.assign(Error(opis),{kod:400})}
+@@ -38,6 +38,12 @@ export function segmentySladu(plik,nr=0){
+   }
+   return l
+ }
++// TCX też niesie licznik zegarka obok śladu. Dystans dalej liczymy ze śladu, ale o sprzeczności mówimy tak samo jak przy FIT.
++function licznikTcx(plik,nr){
++  if(plik.format!=='TCX')return {}
++  const c=plik.surowe.czesci[nr],o=sladObokLicznika(plik.surowe.probki.filter(p=>p.t>=c.od&&p.t<=c.do&&p.lat!==undefined&&p.lon!==undefined).map(p=>({t:p.t,...(p.d===undefined?{}:{cm:Math.round(p.d*100)}),sz:p.lat,dl:p.lon})).filter((x,i,l)=>!i||x.t>l[i-1].t))
++  return o?{jakosc:{cofniecia:[],luki:[],slad:{...o,zeSladu:true}}}:{}
++}
+ // Zwraca {format,nazwa,bajty,plik,telefon,doDziennika(nr)}. plik: wejście dla przebieg(). null, gdy źródło podało samo podsumowanie (wtedy telefon albo podsumowanie).
+ export function jedenPlik(bajty,nazwa=''){
+   wymagaj(bajty instanceof Uint8Array&&bajty.length>20,'Ten plik jest pusty.')
+@@ -60,7 +66,7 @@ export function jedenPlik(bajty,nazwa=''){
+   }
+   return {format:plik.format.toLowerCase(),nazwa,bajty,plik,telefon:null,doDziennika}
+   function doDziennika(nr=0){
+-    if(plik&&plik.format!=='FIT'){const lapy=segmentySladu(plik,nr);return {lapy,w:podsumujGpx(lapy),roznica:null,obok:{}}}
++    if(plik&&plik.format!=='FIT'){const lapy=segmentySladu(plik,nr);return {lapy,w:podsumujGpx(lapy),roznica:null,obok:licznikTcx(plik,nr)}}
+     const obok={},lapy=bezPomiarow(czytajFit(bajty,obok))
+     return {lapy,w:podsumujFit(lapy),roznica:rozbieznosc(lapy,obok),obok}
+   }
+diff --git a/one/lapy.mjs b/one/lapy.mjs
+index 371cb2a2..0a961a3a 100644
+--- a/one/lapy.mjs
++++ b/one/lapy.mjs
+@@ -135,7 +135,7 @@ const zegarS=s=>{const x=Math.round(s),h=Math.floor(x/3600);return (h?h+':'+Stri
+ export const zdaniaJakosci=j=>!j?[]:[
+   ...j.cofniecia.map(x=>'W '+zegarS(x.s)+' licznik dystansu w zegarku cofnął się z '+kmS(x.zCm)+' do '+kmS(x.naCm)+', chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.'),
+   ...j.luki.map(x=>'Między '+zegarS(x.od)+' a '+zegarS(x.do)+' w pliku nie ma zapisu przez '+zegarS(x.s)+(x.cm?', a przybyło '+kmS(x.cm):'')+'. To nie jest postój. Nie wiadomo, jak wyglądał ten fragment, więc nic o nim nie dopisujemy.'),
+-  ...j.slad&&!j.slad.obok?['Ślad GPS i licznik zegarka się nie zgadzają: po śladzie '+kmS(j.slad.slad*100)+', według licznika '+kmS(j.slad.licznik*100)+'. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.']:[],
++  ...j.slad&&!j.slad.obok?['Ślad GPS i licznik zegarka się nie zgadzają: po śladzie '+kmS(j.slad.slad*100)+', według licznika '+kmS(j.slad.licznik*100)+'. Zapisujemy dystans '+(j.slad.zeSladu?'ze śladu':'z licznika')+'. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.']:[],
+   ...j.kadencja?['Kadencja w pliku to około '+j.kadencja+' kroków na minutę. Tak się nie da biec, więc nie bierzemy jej do analizy. Dystans i czas zostają.']:[]
+ ]
+ export function sprawdzLapy(lapy,dokladne=false){
+@@ -310,7 +310,7 @@ export function czytajGpx(b){
+ 
+ // TCX v2 zamieniamy na ślad GPX i liczymy tą samą drogą, więc ten sam bieg z obu plików daje ten sam wynik. Okrążenia rozdzielone przerwą
+ // do 10 sekund to jeden ciągły ślad. Dystansu i kalorii wpisanych w pliku nie bierzemy.
+-export function tcxNaGpx(xml){
++export function tcxNaGpx(xml,slad={}){
+   sprawdz(!/<!DOCTYPE|<!ENTITY|<\?(?!xml\s)|\0/i.test(xml),'Niedozwolona deklaracja w TCX.')
+   const ns='http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2'
+   const root=new DOMParser().parseFromString(xml,'application/xml').documentElement
+@@ -321,7 +321,7 @@ export function tcxNaGpx(xml){
+   sprawdz(treningi[0].getAttribute('Sport')==='Running','Z pliku TCX czytamy tylko bieg.')
+   const punkty=dzieci(treningi[0],'Lap').flatMap(l=>dzieci(l,'Track')).flatMap(t=>dzieci(t,'Trackpoint')).map(p=>{
+     const m=jedno(p,'Position')
+-    return m&&{czas:jedno(p,'Time')?.textContent.trim(),lat:jedno(m,'LatitudeDegrees')?.textContent.trim(),lon:jedno(m,'LongitudeDegrees')?.textContent.trim()}
++    return m&&{czas:jedno(p,'Time')?.textContent.trim(),lat:jedno(m,'LatitudeDegrees')?.textContent.trim(),lon:jedno(m,'LongitudeDegrees')?.textContent.trim(),metry:jedno(p,'DistanceMeters')?.textContent.trim()}
+   }).filter(Boolean)
+   sprawdz(punkty.length>1,'Ten plik TCX nie ma śladu trasy. Bieg z bieżni dopisz ręcznie.')
+   const liczba=t=>/^[+-]?\d{1,3}(?:\.\d+)?$/.test(t??''),czasP=t=>/^[0-9T:.Z+-]{20,35}$/.test(t??'')?Date.parse(t):NaN,segmenty=[]
+@@ -334,11 +334,14 @@ export function tcxNaGpx(xml){
+     segmenty.at(-1).push('<trkpt lat="'+p.lat+'" lon="'+p.lon+'"><time>'+p.czas+'</time></trkpt>')
+     t=c
+   }
++  // TCX też niesie licznik zegarka obok śladu. Dystans dalej liczymy ze śladu, ale o sprzeczności mówimy tak samo jak przy FIT.
++  const obok=sladObokLicznika(punkty.map(p=>({t:czasP(p.czas)/1000,...(/^\d{1,7}(?:\.\d+)?$/.test(p.metry??'')?{cm:Math.round(p.metry*100)}:{}),sz:+p.lat,dl:+p.lon})).filter((x,i,l)=>!i||x.t>l[i-1].t))
++  if(obok)slad.jakosc={cofniecia:[],luki:[],slad:{...obok,zeSladu:true}}
+   return '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="One"><trk>'+segmenty.filter(s=>s.length>1).map(s=>'<trkseg>'+s.join('')+'</trkseg>').join('')+'</trk></gpx>'
+ }
+-export function czytajTcx(b){
++export function czytajTcx(b,slad={}){
+   sprawdz(b instanceof Uint8Array&&b.length&&b.length<=limitPliku)
+-  const gpx=new TextEncoder().encode(tcxNaGpx(new TextDecoder('utf-8',{fatal:true}).decode(b)))
++  const gpx=new TextEncoder().encode(tcxNaGpx(new TextDecoder('utf-8',{fatal:true}).decode(b),slad))
+   sprawdz(gpx.length<=limitPliku,'Plik TCX jest za długi.')
+   return czytajGpx(gpx)
+ }
+diff --git a/one/mutacje-serwera.mjs b/one/mutacje-serwera.mjs
+index acecf960..415dfd80 100644
+--- a/one/mutacje-serwera.mjs
++++ b/one/mutacje-serwera.mjs
+@@ -212,7 +212,7 @@ const lista=[
+   ["bramka-fit.mjs","nowy.doWyjasnienia;nowy.poprawiono=true}","nowy.doWyjasnienia}","fit-calosc.test.mjs"],
+   ["analiza.mjs","&&!w.doWyjasnienia).map",").map","fit-calosc.test.mjs"],
+   ["bramka-fit.mjs","      if(q.operacja==='dystans'){delete nowy.doWyjasnienia;nowy.poprawiono=true}\n","      if(q.operacja==='dystans')nowy.poprawiono=true\n","fit-calosc.test.mjs"],
+-  ["bramka-fit.mjs","slad===undefined||zrodlo==='fit'&&slad===true","slad===undefined||slad===true","fit-calosc.test.mjs"],
++  ["bramka-fit.mjs","slad===undefined||['fit','tcx'].includes(zrodlo)&&slad===true","slad===undefined||slad===true","fit-calosc.test.mjs"],
+   ["pomiar-biegu.mjs","...(uwagi?.slad?{doWyjasnienia:true}:{})","","fit-calosc.test.mjs"],
+   ["pomiar-biegu.mjs","(q.slad===true||poprzednie.some(","(q.slad===true||[].some(","fit-calosc.test.mjs"],
+   ["pomiar-biegu.mjs","wymagaj(q.slad===true&&!gpx)","wymagaj(true)","fit-calosc.test.mjs"],

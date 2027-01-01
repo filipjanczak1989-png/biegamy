@@ -1,0 +1,30 @@
+diff --git a/one/fit-calosc.test.mjs b/one/fit-calosc.test.mjs
+index f6ee97b6..6f2c31c6 100644
+--- a/one/fit-calosc.test.mjs
++++ b/one/fit-calosc.test.mjs
+@@ -68,7 +68,7 @@ test('F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji licz
+     return {tydzien:a.tygodnie.at(-1).metry,rekord:!!a.rekordy.find(r=>r.dystans==='10 km')?.wyniki[0],odznaka:h.historia.some(o=>o.id==='dwucyfrowy'&&o.stan==='ważna'),akcja:(await x.s.her(s,{typ:'akcje'})).wklad.metry}}
+   assert.deepEqual(await stan(),{tydzien:0,rekord:false,odznaka:false,akcja:0})
+   const r=await ok('zapiszGpx',{lapy:[[(utc-Date.UTC(1989,11,31))/1000,3600000,null,1200000,null,null,null,null,null]],wersja:await wersja(),zrodlo:'fit',potwierdzam:true,slad:true},s)
+-  assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:false,akcja:12000})
++  assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:false,akcja:0})
+   await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:9000},s)
+   assert.deepEqual(await stan(),{tydzien:9000,rekord:false,odznaka:false,akcja:9000})
+ })
+diff --git a/one/heritage/ulica-one.mjs b/one/heritage/ulica-one.mjs
+index d0657886..97cbf4c6 100644
+--- a/one/heritage/ulica-one.mjs
++++ b/one/heritage/ulica-one.mjs
+@@ -64,9 +64,10 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now,zglos=()=
+   // nie ma godziny, więc z niczym się nie nakłada.
+   function jedenNaCzas(zmiany,{czeka=false}={}){
+     const ostatnie=new Map(zmiany.map(z=>[z.id,z])),teraz=zegar()
+-    const biegi=[...ostatnie.values()].filter(z=>!z.bezGodziny&&z.sekundy>0&&rozlicz({...u.okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,ext:z.ext??null,wersja:1}],teraz).metry)
++    const sprzeczne=[...ostatnie.values()].filter(z=>z.aktywna&&z.doWyjasnienia&&rozlicz({...u.okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,ext:z.ext??null,wersja:1}],teraz).metry)
++    const biegi=[...ostatnie.values()].filter(z=>!z.bezGodziny&&!z.doWyjasnienia&&z.sekundy>0&&rozlicz({...u.okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,ext:z.ext??null,wersja:1}],teraz).metry)
+       .map(z=>({id:z.id,utc:z.utc,czas:z.sekundy,metry:z.metry,zrodlo:z.zrodlo}))
+-    const odpada=new Map(podzielNaWysilki(biegi).filter(w=>w.length>1).flatMap(w=>{const z=zostaja(w);return w.filter(b=>!z.includes(b)).map(b=>[b.id,b.metry])}))
++    const odpada=new Map(podzielNaWysilki(biegi).filter(w=>w.length>1).flatMap(w=>{const z=zostaja(w);return w.filter(b=>!z.includes(b)).map(b=>[b.id,b.metry])}).concat(sprzeczne.map(z=>[z.id,z.metry])))
+     return czeka?[...odpada.values()].reduce((n,m)=>n+m,0):zmiany.filter(z=>!odpada.has(z.id))
+   }
+   // Ten sam zestaw pól dla obecnych i odchodzących, żeby obie sumy powstawały z tych samych danych.
