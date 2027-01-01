@@ -7,7 +7,7 @@ Aplikacja „BiegaMy Bieg • Próba”, identyfikator `run.biegamy.bieg.lab`. I
 Paczki nigdzie nie publikujemy. Podpisany plik przekazuje jego właściciel:
 
 1. Podpisz paczkę według `podpis/PODPIS.md`.
-2. Włóż `biegamy-bieg-0.3-lab.apk` do prywatnego folderu na swoim dysku w chmurze, na przykład na Dysku Google. Folder udostępnij tylko Kasi. Poczta często odrzuca pliki APK.
+2. Włóż `biegamy-bieg-0.4-lab.apk` do prywatnego folderu na swoim dysku w chmurze, na przykład na Dysku Google. Folder udostępnij tylko Kasi. Poczta często odrzuca pliki APK.
 3. W telefonie włącz Wi-Fi, otwórz folder i dotknij pliku.
 4. Telefon zapyta o zgodę na instalowanie z tego źródła. Zezwól tylko tej jednej aplikacji, a po instalacji cofnij zgodę.
 5. Play Protect może zaproponować sprawdzenie pliku. To normalne, potrzebuje internetu.
@@ -54,7 +54,12 @@ Treningi są tylko w telefonie i zaszyfrowane jego kluczem. Odinstalowanie albo 
 
 ## Bieg w BiegaMy One
 
-W wyniku treningu wybierz „Podsumowanie do pliku”, a w One wczytaj ten plik w zakładce Telefon. Trasy w nim nie ma. Ten sam plik wczytany dwa razy to nadal jeden trening.
+1. W aplikacji otwórz zakończony trening i dotknij „Zapisz do pliku”.
+2. Wybierz „Bez trasy” albo „Z trasą”. Plik „Bez trasy” przyjmuje One 1.4.7 i nowsze. Plik „Z trasą” wymaga One 1.4.8.
+3. Przenieś plik na urządzenie, na którym masz One, na przykład kablem albo na pendrivie.
+4. W One: „Dziennik” → „Wczytaj plik treningu” → „Wybierz pliki”. Obejrzyj trening i wybierz „Zapisz trening”. W One 1.4.7 ten sam plik wczytujesz w zakładce „Telefon” w „Moje konto”.
+
+Aplikacja nie ma internetu, więc nic nie przechodzi samo. Ten sam plik wczytany dwa razy to nadal jeden trening. Plik „Z trasą” pokazuje, skąd wychodzisz i gdzie wracasz: nie wysyłaj go nikomu, komu nie chcesz tego pokazać. One nie wysyła trasy na serwer, także z takiego pliku.
 
 ## Wycofanie
 

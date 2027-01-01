@@ -27,7 +27,7 @@ const samples=[intervals,...plans.slice(1).map((name,i)=>[
 ])]
 const issues={
  gps:'Brak GPS. Czas biegnie podczas ruchu. Tempo i nowe metry są niedostępne.',
- net:'Offline. Zapis na urządzeniu. Wysyłka po odzyskaniu sieci i za zgodą.',
+ net:'Bez sieci. Zapis na urządzeniu. Wysyłka po odzyskaniu sieci i za zgodą.',
  battery:'Bateria 9%. Wygasz ekran lub zakończ trening.',
  audio:'Słuchawki odłączone. Głos wyciszony, wskazówki na ekranie.',
  voice:'Głos niedostępny. Czytaj wskazówki na ekranie.',
@@ -68,7 +68,7 @@ function start(){
  ${mode?'':b('plan','2 km rozgrzewki · 1 km schłodzenia ›','link')}
  <div class="device"><span>${icon('gps')}GPS ${lost()?'szuka':'gotowy'}</span><span>${icon('heart')}${hr?'Pulsometr':'Bez tętna'}</span><span>${icon('audio')}${issue==='audio'?'Odłączone':'Słuchawki'}</span><span>Lektor ${silent()?'niedostępny':guide?'włączony':'wyłączony'}</span></div>
  <label class="row between"><b>Wiesław prowadzi</b><input type="checkbox" id="guide" ${guide?'checked':''}></label>
- <small>${issue==='net'?'Offline':'Działa też offline'} · zapis na telefonie</small>
+ <small>${issue==='net'?'Bez sieci':'Działa też bez sieci'} · zapis na telefonie</small>
  <footer>${b('go',icon('play')+(lost()?'Start bez GPS':'Zacznij trening'),'cta')}</footer>`
 }
 function live(){
