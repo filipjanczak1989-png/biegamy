@@ -57,7 +57,10 @@ try{
   // Zamknięcie aplikacji z listy ostatnich. Pomiar żyje w usłudze.
   const n0=ile('takt');sh('input','keyevent','HOME');await spij(1500);const zadanie=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(zadanie)sh('am','stack','remove',zadanie);await spij(8000)
   const zamkniety=!new RegExp('ActivityRecord\\{[^}]*'+P).test(sh('dumpsys','activity','activities'));zapisz('aplikacja zamknięta z listy ostatnich: pomiar trwa, powiadomienie zostaje',zamkniety&&trwa()&&ile('takt')>n0&&/Trwa pomiar biegu/.test(powiadomienia()),'ekran '+(zamkniety?'zamknięty':'NADAL OTWARTY')+', taktów '+n0+' → '+ile('takt'))
-  await otworz();const po=await czekaj(/Zakończ trening/,20);zdjecie('11-otwarta-ponownie');zapisz('ponowne otwarcie pokazuje trwający trening, a nie przerwany',po&&!/został przerwany/.test(po)&&ile('przerwa')===0)
+  await otworz();const po=await czekaj(/Zakończ trening/,20);zdjecie('11-otwarta-ponownie');zapisz('ponowne otwarcie pokazuje trwający trening, a nie przerwany',po&&!/został przerwany/.test(po)&&ile('przerwa')===0,po?'':'na ekranie: '+tekst().replace(/\s+/g,' ').slice(0,200))
+  // Ten krok raz na pięć przebiegów nie pokazał treningu w 20 s (1.01.2027, 53144382844). Otwieramy więc ekran jeszcze trzy razy i liczymy.
+  let widac=0;for(let i=0;i<3;i++){sh('input','keyevent','HOME');await spij(1500);const z=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(z)sh('am','stack','remove',z);await spij(2000);await otworz();const t=await czekaj(/Zakończ trening/,20);if(t)widac++;else console.log('   otwarcie '+(i+2)+', na ekranie: '+tekst().replace(/\s+/g,' ').slice(0,200))}
+  zapisz('trzy kolejne zamknięcia i otwarcia: za każdym razem trwający trening',widac===3,widac+' z 3')
 
   // System zamyka proces z ekranem: tak robi przy aktualizacji WebView i Usług Google Play. 1.01.2027 zabił tak aplikację w chwili startu.
   const ekranPid=()=>sh('pidof',P+':ekran').trim()||sh('pidof',P).trim(),n1=dziennik().zdarzenia.length;sh('run-as',P,'kill','-9',ekranPid());await spij(9000)
