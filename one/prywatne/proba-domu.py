@@ -212,7 +212,7 @@ def bezpieczenstwo(b,o,s,kodF,sekret):
   o.pole('Kod odzyskania').fill(kodF.upper().replace('-',' '));p.get_by_label('Nowe hasło, co').fill('jeziorna mgła 5');o.pole('Powtórz hasło').fill('jeziorna mgła 5');o.klik('Ustaw nowe hasło');nowy=p.locator('output.kod').inner_text();assert nowy!=kodF;o.pole('Kod jest zapisany').check();p.get_by_role('button',name='Dalej').click();p.wait_for_selector('main h1');o.spokoj();zawiera(o,'5,8 km');krok('Marek: nowe hasło kodem odzyskania, dziennik na miejscu')
   o.konto('Hasło');zawiera(o,'ustawiono nowe hasło kodem odzyskania');zawiera(o,'pięć nieudanych prób hasła');krok('Historia konta mówi, co się z nim działo')
   # Nagła śmierć serwera i ponowny start.
-  o.klik('Konto',p.locator('#zakladki'));o.klik('Otwórz One');s.zabij();p.wait_for_timeout(500);s.wstan();p.goto(s.url);p.wait_for_selector('.osoba');krok('Po zabiciu serwera i starcie trzeba zalogować się od nowa')
+  o.klik('Konto',p.locator('#zakladki'));o.klik('Otwórz One');s.zabij();o.klik('Trening');zawiera(o,'Brak połączenia',p.locator('body'));assert '/genesis' not in p.url,'brak serwera wyrzucił z ekranu';krok('Program się zatrzymał: ekran zostaje i mówi, że nie ma połączenia');s.wstan();p.goto(s.url);p.wait_for_selector('.osoba');krok('Po zabiciu serwera i starcie trzeba zalogować się od nowa')
   o.wejdz('Marek','jeziorna mgła 5');o.ekran('Dziennik');zawiera(o,'5,8 km');assert s('dziennik')['ok'];krok('Dane po nagłym zatrzymaniu są całe')
 def glowna():
   global KAT
