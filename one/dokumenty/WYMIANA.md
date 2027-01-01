@@ -3,7 +3,7 @@
 | Kierunek | Format | Gdzie | Uwagi |
 | --- | --- | --- | --- |
 | Do One | GPX, TCX, FIT | dziennik | istniejąca droga z zatwierdzaniem i wykrywaniem duplikatów |
-| Do One, tylko do analizy | FIT, GPX, TCX | „Analiza treningu z pliku” | nic nie jest wysyłane |
+| Do One, podgląd i zapis | FIT, GPX, TCX, plik BiegaMy Bieg | „Wczytaj plik treningu” | podgląd niczego nie wysyła. Zapis wysyła czas i dystans, nigdy trasę |
 | Do One | GPX bez czasu | plan startu, „Dopisz punkty z profilu” | podejścia odcinkami |
 | Z One | FIT Workout | szczegóły jednostki ze strukturą | do ręcznego wgrania na zegarek |
 | Z One | ICS (RFC 5545) | kalendarz okresu | wydarzenia całodniowe, zdjęcie planu z chwili pobrania |

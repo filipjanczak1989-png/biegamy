@@ -99,8 +99,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const watpliwy={doWyjasnienia:nowy.doWyjasnienia,wyjasniono:undefined,poprawiono:undefined}
     if(nowy.metry!==z.metry)zapisz(k,z={...z,...poKorekcie(z,'dystans',nowy.metry),nazwa:z.nazwa??'',pomiarZ,...watpliwy})
     if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z={...z,...poKorekcie(z,'opis',undefined,{nazwa:z.nazwa??'',czas:nowy.czas,ruch:nowy.ruch}),pomiarZ,...watpliwy})
-    // Te same liczby nie zmieniają dystansu, ale nowy pomiar mógł przynieść wątpliwość albo ją zdjąć.
-    if(z===bylo&&!!nowy.doWyjasnienia!==!!z.doWyjasnienia)zapisz(k,z={...z,typ:'pomiar',wersja:z.wersja+1,nazwa:z.nazwa??'',pomiarZ,...watpliwy})
+    // Rewizja ma znany typ „dystans”, więc starsze wydanie po powrocie ją przeczyta. Te same liczby nie zmieniają dystansu, ale nowy pomiar mógł przynieść wątpliwość albo ją zdjąć.
+    if(z===bylo&&!!nowy.doWyjasnienia!==!!z.doWyjasnienia)zapisz(k,z={...z,typ:'dystans',wersja:z.wersja+1,nazwa:z.nazwa??'',pomiarZ,...watpliwy})
     return z!==bylo
   }
   // Podpowiedź przy pytaniu o ten sam trening. null: nie ma czego podpowiadać, bo wpisu nie da się zamienić.
@@ -285,7 +285,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         wymagaj(istnieje.wersje.at(-1).aktywny,409)
         // Plik zapisany, zanim One sprawdzało ślad, dostaje znak przy ponownym dodaniu. Dystans podany później przez osobę zostaje jej decyzją.
         const z=odczyt(k.org,k.konto).findLast(x=>tenSam(x,w))
-        if(slad&&!z.doWyjasnienia&&!istnieje.wersje.some(x=>['dystans','potwierdzenie','pomiar'].includes(x.typ)))zapisz(k,{...z,typ:'pomiar',wersja:z.wersja+1,nazwa:z.nazwa??'',doWyjasnienia:true,poprawkaZrodla:z.wersja+1})
+        if(slad&&!z.doWyjasnienia&&!istnieje.wersje.some(x=>x.typ==='dystans'))zapisz(k,{...z,typ:'dystans',wersja:z.wersja+1,nazwa:z.nazwa??'',doWyjasnienia:true,poprawkaZrodla:z.wersja+1})
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)
