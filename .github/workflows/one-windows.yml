@@ -175,3 +175,4 @@ jobs:
           node --test --test-isolation=none --test-timeout=18000 one/delivery/sprzet.test.mjs one/delivery/start-centrum.test.mjs one/delivery/centrum.test.mjs
           if ($a -or $LASTEXITCODE) { exit 1 }
 # Czysta powtórka na db5785954e252a2d7feb81374f271eba37c54613. Wcześniej: 52912088386 (9 z 10) i 52920458323 (8 z 10, w tym jeden przez dołożony plik diagnostyczny).
+# Powtórka: 4a26efa24c374c6832dfd71c248f0777e93240ae, po 53077082390
