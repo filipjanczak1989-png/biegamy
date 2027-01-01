@@ -1,5 +1,5 @@
 {
- "sha": "b710dbcf200a0e4683ec1c862c5902a5b990e80e",
+ "sha": "b3251af9fe3a91bfd334e8be9f13ddfb067342cc",
  "wersja": "1.4.7",
  "pliki": {
   "one/telefon.mjs": "c9f26aafbeeb0f16a2aebabad4aaf0fac9fa90cac560f49e3191706541a7a89e",
@@ -9,8 +9,8 @@
   "one/ten-sam-bieg.mjs": "7d88047c78dd86e34d38abda713e90636e053390038778fea1bed810cde3ba53",
   "one/bramka-fit.mjs": "627253cb3d576e67a99fc60eaa43d77084dd00bdf87644884e8d1e3c10a277f0",
   "one/wybor-pomiaru.mjs": "fdfe1428876854dad10f544d54443501660331add9efe4620e3b0f4051dbfcf0",
-  "one/convergence/bieg-z-telefonu.mjs": "8e79cc2d6af742b331e3ff8e16359ddefc3b5ea3267f1e0da7137db786d5e4a2",
-  "one/convergence/centrum.mjs": "0127f41d8825f95de0c171b830231d4cdd60105d6be86b2e2997b03b17c822f1",
+  "one/convergence/bieg-z-telefonu.mjs": "8e5e1da10348c4191ad4e9b9eaf1f94bf9d1e1edefd171e34860aa2c411b8175",
+  "one/convergence/centrum.mjs": "11b6ddb1aeb45cabc8e5417109f8b784f7adbe6ffec0f7d6249c58bf23aa2c45",
   "one/alpha/mobile/wydanie.json": "7ce81fca5b8dac5657a7056ab4c7feb00586c2a18b79fd558abf197b93860fb6"
  }
 }
