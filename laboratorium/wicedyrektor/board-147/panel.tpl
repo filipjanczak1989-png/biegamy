@@ -10,18 +10,18 @@
 <span class=k>Board of Directors &nbsp; / &nbsp; Sekwencja 24</span><h1>Odbiór One 1.4.7</h1>
 <p>Laboratorium działa na danych syntetycznych. Prywatne użycie czeka na odbiór jakości i urządzeń. Wiesław pozostaje wyłączony.</p>
 <div class=row><button onclick="location.hash='zespol'">Raporty zespołu →</button><button onclick="copyText(d.one)" title="Kopiuj pełny SHA One">4a26efa2 ⧉</button></div></div></section>
-<div class=stats id=stats></div>
+<div class=row style="margin-top:16px"><span id=sync role=status style="flex:1;font-size:14px"></span><button class=soft id=refresh onclick="refresh()">↻ Sprawdź teraz</button></div><div class=stats id=stats></div>
 <nav aria-label="Widoki panelu" id=tabs></nav><section id=content></section><footer id=foot></footer></main><div role=status id=toast></div>
 <script>
-const d=DATA_JSON;
+let d=DATA_JSON;
 const el=id=>document.getElementById(id),views={stan:'Gotowość',zespol:'Zespół',decyzje:'Decyzje',dowody:'Dowody',wersje:'Wersje'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const tag=s=>'<span class="tag '+esc(s)+'">'+esc(s)+'</span>',link=k=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(d.refs[k][1])+'">'+esc(d.refs[k][0])+' ↗</a>';
 const grid=a=>'<div class=grid>'+a.join('')+'</div>',head=(a,b)=>'<h2>'+esc(a)+'</h2><p class=sub>'+esc(b)+'</p>';
 const card=(a,b,c,e,k,extra='')=>'<article><div class=row><h3>'+esc(a)+'</h3>'+tag(b)+'</div><small>'+esc(c)+'</small><p>'+esc(e)+'</p><div class=row>'+link(k)+extra+'</div></article>';
 el('track').innerHTML=Array.from({length:8},(_,i)=>'<rect x="'+(21+i*16)+'" y="'+(18+i*16)+'" width="'+(312-32*i)+'" height="500" rx="'+(156-16*i)+'" stroke="'+(i===3?'#ff8b45':'#455a74')+'" stroke-width="'+(i===3?6:2)+'"/>').join('');
-el('stats').innerHTML=[['Raporty na SHA',d.team.filter(t=>t[2]!=='CZEKAMY').length+' / '+d.team.length,'w tym nominacja autora'],['Konta RC XL','500','dane syntetyczne'],['Odzyskane biegi','1 500','w każdej z pięciu rund'],['Decyzje otwarte',d.decisions.length,'do uzgodnienia']].map(([a,b,c])=>'<article><small>'+a+'</small><strong class=big>'+b+'</strong><small>'+c+'</small></article>').join('');
-el('foot').textContent='BiegaMy One 1.4.7 · Stan na '+d.date+' · Zapis z GitHub. Panel działa offline. Aktualizacje wymagają pobrania nowej wersji.';
+function stats(){el('stats').innerHTML=[['Raporty na SHA',d.team.filter(t=>t[2]!=='CZEKAMY').length+' / '+d.team.length,'w tym nominacja autora'],['Konta RC XL','500','dane syntetyczne'],['Odzyskane biegi','1 500','w każdej z pięciu rund'],['Decyzje otwarte',d.decisions.length,'do uzgodnienia']].map(([a,b,c])=>'<article><small>'+a+'</small><strong class=big>'+b+'</strong><small>'+c+'</small></article>').join('');
+} stats()
 let timer;
 async function copyText(s){clearTimeout(timer);try{await navigator.clipboard.writeText(s);el('toast').textContent='Skopiowano'}catch{prompt('Skopiuj tekst',s)}timer=setTimeout(()=>el('toast').textContent='',2500)}
 function report(i){copyText(['BiegaMy One 1.4.7 · 24',d.one,d.team[i][0],d.team[i][1],'Wynik [PASS / BLOCK / FAIL / INCOMPLETE / NOT TESTED]','Środowisko i zakres A / B / Native Run','Pierwszy przebieg i powtórki','Obserwacja oraz wpływ na użytkownika','Dowód publiczny z pełnym SHA dostawy','Właściciel i warunek zamknięcia','Bez danych osób i prywatnego banku.'].join('\n'))}
@@ -38,7 +38,7 @@ function render(){
  el('tabs').innerHTML=Object.entries(views).map(([k,t])=>'<button '+(k===v?'class=active aria-current=page':'')+' onclick="location.hash=this.value" value="'+k+'">'+t+'</button>').join('')
  if(v==='stan')c.innerHTML=head('Co możemy uruchomić?','Ocena koordynacyjna • Pełny werdykt jakości pozostaje otwarty.')+grid(d.areas.map(([a,b,f,e,o,k])=>card(a,b,o+' · '+f,e,k)))
  if(v==='zespol'){
- c.innerHTML=head('Wspólny odbiór','CZEKAMY oznacza brak potwierdzonego raportu na tej nominacji. Przy takich kartach link prowadzi do zakresu pracy. Skopiowany formularz uzupełnij na swojej gałęzi.')+'<div class=tools><input id=q type=search aria-label="Szukaj w zespole" placeholder="Szukaj osoby lub zadania"><select id=filter aria-label="Status"><option value="">Wszystkie stany</option>'+[...new Set(d.team.map(t=>t[2]))].map(s=>'<option>'+esc(s)+'</option>').join('')+'</select><span id=count role=status></span></div><div id=list></div>'
+ c.innerHTML=head('Wspólny odbiór','CZEKAMY oznacza brak potwierdzonego raportu na tej nominacji. Przy takich kartach link prowadzi do zakresu pracy. Opublikuj pełny SHA One i wynik na swojej gałęzi. Raporty prywatne pozostają poza panelem.')+'<div class=tools><input id=q type=search aria-label="Szukaj w zespole" placeholder="Szukaj osoby lub zadania"><select id=filter aria-label="Status"><option value="">Wszystkie stany</option>'+[...new Set(d.team.map(t=>t[2]))].map(s=>'<option>'+esc(s)+'</option>').join('')+'</select><span id=count role=status></span></div><div id=list></div>'
  const update=()=>{const a=d.team.flatMap(([n,b,s,e,k],i)=>(!el('filter').value||el('filter').value===s)&&[n,b,e].join(' ').toLowerCase().includes(el('q').value.trim().toLowerCase())?[card(n,s,b,e,k,'<button class=soft onclick="report('+i+')">Kopiuj formularz</button>')]:[]);el('list').innerHTML=a.length?grid(a):'Brak dopasowań';el('count').textContent=a.length+' / '+d.team.length}
  el('q').oninput=el('filter').onchange=update;update()
  }
@@ -47,4 +47,5 @@ function render(){
  if(v==='wersje')c.innerHTML=head('Identyfikatory i źródła','One 1.4.7 • Sekwencja 24 • Linki do konkretnych rewizji wymagają internetu.')+'<div class=box>'+Object.entries({one:'One • wydanie/one-1.4.7',registry:'Rejestr Architekta',native:'Native Run • Android',apk:'APK bez podpisu • SHA-256 z raportu autora',rc:'RC XL • Wicedyrektor'}).map(([k,t])=>'<div class=row><b>'+t+'</b><button class="soft end" value="'+k+'" onclick="copyText(d[this.value])">Kopiuj</button></div><p><code>'+esc(d[k])+'</code></p>').join('')+'</div><div class="grid box">'+Object.keys(d.refs).map(link).join('')+'</div>'
 }
 onhashchange=render;render()
+LIVE_CODE
 </script></html>

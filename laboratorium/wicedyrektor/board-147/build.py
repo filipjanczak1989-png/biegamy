@@ -41,9 +41,11 @@ check(len(set(x[0] for x in d['team']))==len(d['team'])==10)
 for row in d['areas']+d['team']+d['decisions']:
  check(row[-1] in refs and all(isinstance(s,str) and s.strip() and s[0] not in '=+-@' and '|' not in s for s in row))
 for row in d['team']:
- check(row[2] in ['NOMINACJA','PASS','CZEKAMY','BLOCK','INCOMPLETE','FAIL'])
+ check(row[2] in ['NOMINACJA','PASS','CZEKAMY','BLOCK','INCOMPLETE','FAIL','NOT TESTED'])
  if row[2]!='CZEKAMY':check(d['one'].encode() in subprocess.check_output(['git','show',refs[row[-1]][1][len(base):].replace('/',':',1)]))
-html=read('panel.tpl').replace('DATA_JSON',json.dumps(d,ensure_ascii=False).replace('<','\\u003c'))
+check(type(d['revision']) is int and d['revision']>0)
+(root/'live.json').write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+html=read('panel.tpl').replace('LIVE_CODE',read('live.js')).replace('DATA_JSON',json.dumps(d,ensure_ascii=False).replace('<','\\u003c'))
 (root/'Panel.html').write_text(html,encoding='utf-8')
 md=['# BiegaMy One 1.4.7 · Wspólny odbiór','Stan '+d['date']+' · sekwencja 24 · [instrukcja](README.md) · [panel do pobrania](Panel.html)','','One `'+d['one']+'` · Dane syntetyczne. Użytkowanie prywatne pozostaje wstrzymane.','']
 with (root/'Odbior.csv').open('w',encoding='utf-8-sig',newline='') as f:
