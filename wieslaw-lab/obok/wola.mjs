@@ -19,17 +19,17 @@ const R_WYLACZ=/\b(?:wy[lw]an?cz|wylaczyc|wylaczam|dezaktywuj|dezaktywowac|usun|
 const R_CISZA=/\b(?:zamilkn\w*|zamilcz|pomilcz\w*|milcz|przymknij|ucisz sie|zamknij sie|stul|sza|c+s+|cii+)\b|\b(?:siedz|badz)\b(?: \w+){0,3}? cicho\b|\bcicho\b(?: \w+){0,2}? badz\b|\bnie (?:gadaj|nawijaj|odzywaj sie|przemawiaj)\b|\b(?:sie )?nie odzywac\b|\bnic (?:\w+ ){0,3}?nie mow(?:ic)?\b|\bprzesta[nc](?: \w+){0,3}? (?:mowic|muwic|gadac|nawijac|paplac)\b|\b(?:wstrzymaj|pauz\w*|przerw\w*)(?: \w+){0,2}? (?:mowieni\w*|gadani\w*)|\bdosc (?:gadania|mowienia)\b|\bbez gadania\b|\bani slowa\b|\bchwil\w* (?:ciszy|milczenia)\b|\b(?:pobiec|biec|pobyc|posiedziec) w ciszy\b|\b(?:morda w kubel|buzia na klodke|geba na klodke)\b/
 const R_KONIEC=/\b(?:rozlacz\w* sie|rozlaczam|(?:konczymy|skonczmy|konczmy)(?: juz| na tym| na dzis\w*| te rozmowe| gadanie)*(?=$|[,.!])|do ?widzenia|dozobaczenia|papatki|bywaj|kolorowych snow|z panem bogiem)\b|\b(?:koncze|musze (?:\w+ )?konczyc|bede (?:juz )?konczy\w*)\b|\bkoniec (?:pogaduszek|gadania|rozmowy|pogawedki)\b|\b(?:odezwe sie|pogadamy|dokonczymy|wroce do ciebie) (?:jutro|pozniej|potem|wieczorem|kiedy indziej|innym razem)\b|\bna (?:dzis|dzisiaj)(?: \w+){0,2}? gadania\b/
 const NIE_KONIEC=/\b(?:nie|zanim|nim|najpierw)(?: \w+)? (?:koncz\w*|skoncz\w*|rozlacz\w*|koniec)\b/,PRZESZLE=/\b(?:wylaczyl\w*|skonczyl\w*|zamilk\w{0,2}|usunal\w*|milczal\w*|pozegnal\w*|bylo|byla|byl)\b/
-// czlony: po przecinku, kropce, myślniku i „bo…”. Powód („bo pies śpi”) nie zmienia polecenia, więc odpada.
+// czlony: po przecinku, kropce, myślniku i „bo…”. Powód („bo czytam”) nie zmienia polecenia, więc odpada.
 export function wola(tekst,{cicho=false}={}){
   const surowy=String(tekst),k=plaski(surowy).replace(/\s+/g,' ').trim();if(!k||k.length>120||k.includes('?')&&!GRZECZNIE.test(k)&&!R_WYLACZ.test(k)||/["„”»«]/.test(surowy))return null
   const czlony=k.replace(/\b(?:bo|poniewaz|gdyz)\b.*$/,'').split(/[,.!;:()…]+| - | i (?=(?:nie|ladnie|badz)\b)/).map(x=>x.trim()).filter(Boolean);if(!czlony.length||czlony.length>5)return null
-  // Kto inny w pierwszym członie: opowieść. Dalej („…, żona coś woła”) jest tylko powodem.
+  // Kto inny w pierwszym członie: opowieść. Dalej (ktoś woła, ktoś dzwoni) jest tylko powodem.
   const inny=OPOWIESC.test(k.replace(/\bkiedy (?:indziej|mozesz)\b/g,''))||OSOBY.test(czlony[0])
   if(!CUDZE.test(k)&&czlony.some(x=>WYLACZ.test(x)))return inny?null:'wylacz'
   if(inny)return null
   const ostatni=czlony.at(-1);if(!k.includes('?')&&czlony.some(x=>KONIEC.test(x))||czlony.length>1&&NA_KONCU.test(ostatni)&&!/^(?:no |to |dobra )*(?:czesc|hej|siema|siemka|elo)$/.test(czlony[0]))return 'koniec'
   if(czlony.some(x=>CISZA.test(x))||cicho&&DALEJ.test(k))return 'cisza'
-  // „Da się wyłączyć podgląd”: to „się” nie jest Wiesławem. Cisza o jednym temacie („koniec gadania o diecie”) to nie koniec rozmowy.
+  // „Da się wyłączyć mapę”: to „się” nie jest Wiesławem. Cisza o jednym temacie („dość gadania o butach”) to nie koniec rozmowy.
   const bez=k.replace(/\b(?:bo|poniewaz|gdyz)\b.*$/,'').replace(/\b(da|daje|mozna|udalo|udaje|boje|chce mi|wie|jak) sie\b/g,'$1').replace(/\b(?:koniec|dosc) (?:gadania|rozmowy|pogaduszek|mowienia) (?:o|na temat|ze?)\b.*$/,'')
   if(PRZESZLE.test(bez))return null
   // „nie” tuż przed czasownikiem wyłączenia odwraca sens; rzecz, którą się kończy albo wyłącza, nie jest Wiesławem.

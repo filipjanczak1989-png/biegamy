@@ -49,9 +49,9 @@ test('zdanie modelu o czynności, której nie ma, nie dochodzi i nie wraca do ni
 })
 test('cisza, koniec i wyłączenie rozstrzyga kod: bez modelu i bez One; pytanie, cytat i cudze urządzenie nie są poleceniem',{skip},async t=>{
   const m=modelProbny(),w=await obok(t,{model:m}),l=JSON.stringify(w.drzwi.ania.licznik())
-  let r=await w.pyta('Nic nie mów, bo pies śpi');assert.deepEqual([r.silent,r.text],[true,'']);assert.equal((await w.pyta('jeszcze chwilę')).silent,true);assert.equal((await w.pyta('dobra, kończymy, pa')).sterowanie,'koniec');assert.equal(m.zadania.length,0);assert.equal(JSON.stringify(w.drzwi.ania.licznik()),l)
-  for(const x of ['Cześć Wiesław!','Trener krzyknął: cicho!','Nie wyłączaj się.','Wyłącz mi ten budzik','Kończę trening o osiemnastej.','Na razie idzie mi średnio.','Nie mów mi, co mam robić.','Kiedy koniec zapisów?','Jeszcze nie kończymy.','Skończmy najpierw temat tętna.','Wyłączyłem się na podbiegu.'])assert.equal(wola(x),null,x)
-  assert.equal((await w.pyta('a teraz się ładnie wyłącz')).wylaczony,true);assert.equal(w.pokoj().obok.stan().wlaczony,false)
+  let r=await w.pyta('Nie gadaj, bo czytam');assert.deepEqual([r.silent,r.text],[true,'']);assert.equal((await w.pyta('jeszcze chwilę')).silent,true);assert.equal((await w.pyta('dobra, kończymy, pa')).sterowanie,'koniec');assert.equal(m.zadania.length,0);assert.equal(JSON.stringify(w.drzwi.ania.licznik()),l)
+  for(const x of ['Cześć Wiesław!','Trener krzyknął: cicho!','Nie wyłączaj się.','Wyłącz mi ten budzik','Kończę trening o osiemnastej.','Na razie idzie mi średnio.','Nie mów mi, co mam robić.','Kiedy koniec zapisów?','Nie kończymy jeszcze, słuchaj.','Skończmy najpierw temat butów.','Wyłączyłem się na podbiegu.'])assert.equal(wola(x),null,x)
+  assert.equal((await w.pyta('Wyłącz się, proszę, całkiem')).wylaczony,true);assert.equal(w.pokoj().obok.stan().wlaczony,false)
 })
 test('człowiek zmienia plan sam, a Wiesław tylko mówi, co widzi: najpierw bez zmian, potem zmienione',{skip},async t=>{
   const w=await obok(t);await w.pyta('Przenieś jutrzejszy trening na piątek');assert.equal((await w.pokoj().obok.sprawdzProsbe()).stan,'bez-zmian')
