@@ -4,7 +4,7 @@
 // Odmowa to nie błąd: wyjątek z kodem 4xx jest zwykłą odpowiedzią serwera. Opis i zasady: hosting/DIAGNOSTYKA.md.
 import {execFileSync} from 'node:child_process'
 import {createHash,randomBytes} from 'node:crypto'
-import {appendFileSync,existsSync,mkdirSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
+import {appendFileSync,existsSync,mkdirSync,readFileSync,readdirSync,statSync,unlinkSync,writeFileSync} from 'node:fs'
 import {constants} from 'node:os'
 import {join} from 'node:path'
 
@@ -144,7 +144,7 @@ export function rozpoznaj(e){
 }
 
 const dzien=ms=>new Date(ms).toISOString().slice(0,10),godzina=ms=>Math.floor(ms/H)
-const DYSK={appendFileSync,mkdirSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync}
+const DYSK={appendFileSync,mkdirSync,readFileSync,readdirSync,statSync,unlinkSync,writeFileSync}
 // Laboratorium działa z kopii repozytorium, więc numer wydania zna Git. Serwer podaje go sam.
 export function wydanieLaboratorium(){
   try{return execFileSync('git',['rev-parse','HEAD'],{cwd:KORZEN,encoding:'utf8',stdio:['ignore','pipe','ignore'],windowsHide:true}).trim()}catch{return 'laboratorium'}
@@ -194,7 +194,7 @@ export function diagnostyka({katalog,wydanie='nieznany',zegar=Date.now,pisz=()=>
     try{
       for(const n of dysk.readdirSync(katalog)){
         const d=PLIK.exec(n)?.[1]??PACZKA.exec(n)?.slice(1).join('-')
-        if(d&&Date.parse(d)<Date.parse(dzis)-(dni-1)*DOBA)dysk.rmSync(join(katalog,n))
+        if(d&&Date.parse(d)<Date.parse(dzis)-(dni-1)*DOBA)dysk.unlinkSync(join(katalog,n))
       }
       sprzatano=dzis
     }catch(e){if(pole(e,'code')==='ENOENT')sprzatano=dzis}

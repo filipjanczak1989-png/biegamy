@@ -1,15 +1,16 @@
 // Dane przykładowe: zawodniczka Ola i trener Tomasz, oboje zmyśleni. Pięć tygodni treningów kończy się dziś, więc ekrany nigdy nie są z innego miesiąca.
 // Wszystko powstaje tymi samymi poleceniami, którymi posługuje się człowiek. Osobny katalog, żadnego związku z prawdziwymi kontami.
-import {existsSync,mkdirSync,renameSync,rmSync} from 'node:fs'
+import {existsSync,mkdirSync,renameSync} from 'node:fs'
 import {join} from 'node:path'
 import {bezCzekania} from '../convergence/bez-czekania.mjs'
 import {totp} from '../convergence/wydawca-probny.mjs'
+import {usun} from '../usun.mjs'
 bezCzekania()
 const Prawdziwy=Date,DZIEN=86400000;let przesun=0
 globalThis.Date=class Date extends Prawdziwy{constructor(...a){super(...(a.length?a:[Prawdziwy.now()+przesun]))}static now(){return Prawdziwy.now()+przesun}}
 const {uruchom,uklad}=await import('./start.mjs'),{czytajKonta,zapiszKonta}=await import('./konta.mjs')
 const cel=process.argv[2];if(!cel)process.exit(2)
-const praca=join(cel,'.w-budowie');rmSync(praca,{recursive:true,force:true});mkdirSync(praca,{recursive:true})
+const praca=join(cel,'.w-budowie');usun(praca);mkdirSync(praca,{recursive:true})
 const HASLO='przyklad-biegamy',dzis=Prawdziwy.now(),na=ms=>{przesun=ms-Prawdziwy.now()}
 const dzien=ms=>new Prawdziwy(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),osmaRano=d=>Prawdziwy.parse(d+'T06:10:00Z')
 na(dzis-36*DZIEN)
@@ -51,8 +52,8 @@ await ola.wejdz();const r=await ola.ok('rozmowy',{}).catch(()=>null);void r
 await s.stop()
 const plik=uklad(praca).konta,k=czytajKonta(plik)
 k.przyklady=[{login:ola.login,nazwa:'Ola',opis:'Zawodniczka. Pięć tygodni treningów, plan od Tomasza i dzisiejszy dzień do uzupełnienia.',haslo:HASLO},{login:tomasz.login,nazwa:'Tomasz',opis:'Trener Oli i zawodnik. Żeby zobaczyć rolę trenera, wejdź w „Moje konto” i wybierz „Przełącz”.',haslo:HASLO,sekret:tomasz.sekret}]
-zapiszKonta(plik,k);rmSync(plik+'.poprzedni',{force:true})
-for(const n of ['dane','kopie','kopie.klucz'])if(existsSync(join(praca,n))){rmSync(join(cel,n),{recursive:true,force:true});renameSync(join(praca,n),join(cel,n))}
-rmSync(praca,{recursive:true,force:true})
+zapiszKonta(plik,k);usun(plik+'.poprzedni')
+for(const n of ['dane','kopie','kopie.klucz'])if(existsSync(join(praca,n))){usun(join(cel,n));renameSync(join(praca,n),join(cel,n))}
+usun(praca)
 console.log('Gotowe. Treningów: '+wersja)
 process.exit(0)

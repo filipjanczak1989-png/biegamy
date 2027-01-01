@@ -87,7 +87,7 @@ const lista=[
   ["diagnostyka.mjs","      const ile=w.ile??1\n      g.ile+=ile\n","      const ile=1\n      g.ile+=ile\n",D],
   ["diagnostyka.mjs","ROZMIAR_DNIA*(w.co==='seria'?1.1:1)","Infinity",D],
   ["diagnostyka.mjs","ROZMIAR_DNIA*(w.co==='seria'?1.1:1)","ROZMIAR_DNIA",D],
-  ["diagnostyka.mjs","-(dni-1)*DOBA)dysk.rmSync(join(katalog,n))","-(dni+30)*DOBA)dysk.rmSync(join(katalog,n))",D],
+  ["diagnostyka.mjs","-(dni-1)*DOBA)dysk.unlinkSync(join(katalog,n))","-(dni+30)*DOBA)dysk.unlinkSync(join(katalog,n))",D],
   ["diagnostyka.mjs","PLIK.exec(n)?.[1]??PACZKA.exec(n)?.slice(1).join('-')","PLIK.exec(n)?.[1]",D],
   ["diagnostyka.mjs","for(const d of Object.keys(r.dni))if(d<granica){r.ile-=r.dni[d];delete r.dni[d]}","",D],
   ["diagnostyka.mjs","      if(!Object.keys(r.dni).length)rodzaje.delete(blad)\n","",D],

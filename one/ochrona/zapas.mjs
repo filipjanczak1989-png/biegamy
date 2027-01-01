@@ -14,10 +14,11 @@
 // sekund zapisuje, że żyje i zapisuje. Gdy zginął nagle, a ostatni taki ślad jest starszy niż kilkanaście sekund, trening osób, które wtedy rozmawiały
 // z Wiesławem, stoi do jednego potwierdzenia, a pozostali widzą zdanie o przerwie. Tak samo po powrocie z kopii zapasowej bez tego pliku.
 import {DatabaseSync} from 'node:sqlite'
-import {closeSync,existsSync,fsyncSync,openSync,readSync,renameSync,rmSync,writeSync} from 'node:fs'
+import {closeSync,existsSync,fsyncSync,openSync,readSync,renameSync,writeSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
 import {join} from 'node:path'
 import {WAGA} from './straz.mjs'
+import {usun} from '../usun.mjs'
 const DOBA=86400000,MIEJSC=128,ROZMIAR=512,PUSTE=Buffer.alloc(ROZMIAR,32)
 export const TETNO=5000,PRZERWA=12000,ROZMOWA=2*3600000,CZEKANIE=120
 // gdzie: {katalog,id} świadka poza katalogiem danych (swiadek.mjs). Bez niego pliki leżą obok bazy.
@@ -90,8 +91,8 @@ function przeniesDoSwiadka(plik,gdzie){
   stary.zamknij()
   const nowy=slad(tam.slad)
   try{if(!w||!w.wpisy.every(([k,m])=>nowy.dopisz(k,m)))return}finally{nowy.zamknij()}
-  rmSync(obok.baza,{force:true})
-  rmSync(obok.slad,{force:true})
+  usun(obok.baza)
+  usun(obok.slad)
 }
 
 export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null,gosc=false}={}){
@@ -260,7 +261,7 @@ export function ochronaPoKopii(plik,{od,poprzednia=null,zegar=Date.now}){
   const nowe=plikiOchrony(plik),stare=poprzednia&&plikiOchrony(poprzednia)
   // Tu już leży ochrona pracującego serwera. Żadna kopia jej nie cofa.
   if(existsSync(nowe.baza))return 'zostaje'
-  rmSync(nowe.slad,{force:true})
+  usun(nowe.slad)
   if(stare&&existsSync(stare.baza))try{
     const db=new DatabaseSync(stare.baza)
     try{db.prepare('VACUUM INTO ?').run(nowe.baza)}finally{db.close()}
@@ -273,7 +274,7 @@ export function ochronaPoKopii(plik,{od,poprzednia=null,zegar=Date.now}){
       if(komplet)return 'przeniesiona'
     }
   }catch{}
-  rmSync(nowe.baza,{force:true})
+  usun(nowe.baza)
   const z=zapasOchrony(plik,{zegar})
   try{if(!z.oznaczNiepewne(od))throw Error('Nie da się zapisać niepewności po odtworzeniu')}finally{z.zamknij()}
   return 'niepewna'

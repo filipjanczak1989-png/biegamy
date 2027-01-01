@@ -8,7 +8,7 @@
 // Przywracanie nigdy niczego nie kasuje: dotychczasowe dane przechodzą do „poprzednie”. Gdy nie wiadomo, czy kopia zna wszystkie cofnięte zgody, wracają dane,
 // a zgody dla trenera nie. Każdy udziela ich wtedy od nowa.
 import {createHash,randomBytes} from 'node:crypto'
-import {closeSync,cpSync,existsSync,fsyncSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,rmSync,statSync,statfsSync,writeFileSync} from 'node:fs'
+import {closeSync,existsSync,fsyncSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,statSync,statfsSync,writeFileSync} from 'node:fs'
 import {basename,dirname,join,relative,sep} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM,genesis} from '../genesis/genesis.mjs'
@@ -19,6 +19,7 @@ import {zapasOchrony} from '../ochrona/zapas.mjs'
 import {czytajKonta} from './konta.mjs'
 import {kluczKopii,plikKlucza} from './klucz.mjs'
 import {glowa} from '../hosting/usuniecia.mjs'
+import {kopiuj,usun} from '../usun.mjs'
 
 const SPIS='kopia-domu.json',FORMAT='biegamy-kopia-domu',NAZWA=/^kopia-domu-\d{4}-\d\d-\d\d-\d{6}-[0-9a-f]{4}$/,ZAMIANA='.zamiana.json'
 export const KATALOG_NA_NOSNIKU='BiegaMy kopie'
@@ -44,7 +45,7 @@ export function pelnaKopia(dom,cel,{obraz=null,wersja='nieznana',zegar=Date.now}
   const nazwa='kopia-domu-'+znacznikCzasu(zegar())+'-'+randomBytes(2).toString('hex'),tmp=join(cel,'.w-toku-'+nazwa)
   try{
     mkdirSync(join(tmp,'kopie'),{recursive:true,mode:0o700})
-    cpSync(join(m.kopie,obraz),join(tmp,'kopie',obraz),{recursive:true})
+    kopiuj(join(m.kopie,obraz),join(tmp,'kopie',obraz))
     przeniesRejestr(m.kopie,join(tmp,'kopie'),{klucz})
     const sw=swiadekPrzyKopiach(m.kopie)
     if(existsSync(sw))for(const f of readdirSync(sw)){
@@ -52,10 +53,10 @@ export function pelnaKopia(dom,cel,{obraz=null,wersja='nieznana',zegar=Date.now}
       mkdirSync(dirname(d),{recursive:true})
       // Świadek pracuje razem z serwerem, więc jego bazy kopiujemy tak jak pozostałe: w jednym spójnym obrazie.
       if(f.endsWith('.sqlite')){const db=new DatabaseSync(p);try{db.exec('PRAGMA busy_timeout=5000');db.prepare('VACUUM INTO ?').run(d)}finally{db.close()}}
-      else if(!/-(journal|wal|shm)$/.test(f))cpSync(p,d)
+      else if(!/-(journal|wal|shm)$/.test(f))kopiuj(p,d)
     }
-    cpSync(m.konta,join(tmp,'konta.json'))
-    cpSync(plikKlucza(dom),join(tmp,'kopie.klucz'))
+    kopiuj(m.konta,join(tmp,'konta.json'))
+    kopiuj(plikKlucza(dom),join(tmp,'kopie.klucz'))
     for(const f of pliki(tmp))naDysk(join(tmp,f))
     const lista=Object.fromEntries(pliki(tmp).map(f=>[f,suma(join(tmp,f))]))
     writeFileSync(join(tmp,SPIS),JSON.stringify({format:FORMAT,wersja:1,czas:zegar(),program:wersja,obraz,osob:czytajKonta(m.konta).konta.length,pliki:lista},null,1),{flag:'wx',flush:true})
@@ -64,7 +65,7 @@ export function pelnaKopia(dom,cel,{obraz=null,wersja='nieznana',zegar=Date.now}
     renameSync(tmp,gotowa)
     return {katalog:gotowa,...sprawdzKopieDomu(gotowa)}
   }catch(e){
-    try{rmSync(tmp,{recursive:true,force:true})}catch{}
+    try{usun(tmp)}catch{}
     if(['ENOSPC','EDQUOT'].includes(e.code))throw blad('miejsce','Zabrakło miejsca w trakcie kopiowania. Poprzednie kopie są całe.')
     if(['EIO','ENODEV','ENOENT','EPERM','EACCES','EROFS'].includes(e.code))throw blad('nosnik','Nie udało się zapisać kopii na tym nośniku. Sprawdź, czy jest podłączony i czy nie jest zablokowany przed zapisem.')
     throw e
@@ -89,7 +90,7 @@ export function kopieDomu(cel){
   return readdirSync(cel).filter(n=>NAZWA.test(n)&&existsSync(join(cel,n,SPIS))).map(n=>{try{return {nazwa:n,katalog:join(cel,n),czas:JSON.parse(readFileSync(join(cel,n,SPIS),'utf8')).czas}}catch{return null}}).filter(k=>Number.isSafeInteger(k?.czas)).sort((a,b)=>b.czas-a.czas)
 }
 // Ostatnie kopie na tym nośniku. Nowsza sprawna zastępuje najstarszą, ale trzy zostają zawsze.
-export function przerzedz(cel,ile=10){for(const k of kopieDomu(cel).slice(Math.max(3,ile)))rmSync(k.katalog,{recursive:true,force:true})}
+export function przerzedz(cel,ile=10){for(const k of kopieDomu(cel).slice(Math.max(3,ile)))usun(k.katalog)}
 
 const nrDziennika=plik=>{const db=new DatabaseSync(plik,{readOnly:true});try{return {nr:db.prepare('SELECT max(nr) n FROM g_zdarzenia').get().n??0,id:db.prepare('SELECT skrot FROM g_zdarzenia WHERE nr=1').get()?.skrot.slice(0,32)??null}}catch{return {nr:0,id:null}}finally{db.close()}}
 // Czy ten komputer pamięta dalszy ciąg tej samej historii: świadek decyzji leży obok i sięga co najmniej tak daleko jak kopia.
@@ -114,7 +115,7 @@ export function przywrocDom(dom,katalog,{zegar=Date.now,punkt=()=>{}}={}){
       const rejestr=czytajRejestr(m.kopie,{klucz})
       odtworz({kopia:obraz,cel:nowe.dane,rejestr,dowod:glowa(rejestr),zegar,klucz,swiadek:swiadekPrzyKopiach(m.kopie)})
     }else{
-      cpSync(join(katalog,'kopie'),nowe.kopie,{recursive:true})
+      kopiuj(join(katalog,'kopie'),nowe.kopie)
       odtworz({kopia:join(nowe.kopie,s.obraz),cel:nowe.dane,kwarantanna:true,zegar,klucz,swiadek:swiadekPrzyKopiach(nowe.kopie)})
       if(existsSync(join(nowe.dane,'kwarantanna')))zwolnij({katalog:nowe.dane,kopie:nowe.kopie,klucz,zegar,oswiadczenie:'Przywrócono z kopii domu. Zgody dla trenera wyłączone, bo nie wiadomo, czy kopia jest najnowsza.'})
       // Alarm zgłoszony po tej kopii jest nieznany. Każdy raz potwierdza, że nic się nie działo, zanim zobaczy plan.
@@ -132,8 +133,8 @@ export function przywrocDom(dom,katalog,{zegar=Date.now,punkt=()=>{}}={}){
     // Hasła: gdy komputer pamięta nowsze, zostają. Inaczej wracają razem z kopią.
     let konta=join(katalog,'konta.json')
     if(pewne)try{if(czytajKonta(m.konta).konta.length)konta=m.konta}catch{}
-    cpSync(konta,nowe.konta)
-    if(!pewne)cpSync(join(katalog,'kopie.klucz'),plikKlucza(praca))
+    kopiuj(konta,nowe.konta)
+    if(!pewne)kopiuj(join(katalog,'kopie.klucz'),plikKlucza(praca))
     punkt('gotowe')
     const do_=join(dom,'poprzednie',znacznikCzasu(zegar())+'-'+randomBytes(2).toString('hex'))
     mkdirSync(do_,{recursive:true})
@@ -144,7 +145,7 @@ export function przywrocDom(dom,katalog,{zegar=Date.now,punkt=()=>{}}={}){
     writeFileSync(join(dom,'przywrocono.json'),JSON.stringify(wynik))
     return wynik
   }catch(e){
-    if(!existsSync(join(dom,ZAMIANA)))rmSync(praca,{recursive:true,force:true})
+    if(!existsSync(join(dom,ZAMIANA)))usun(praca)
     throw e
   }
 }
@@ -160,8 +161,8 @@ export function dokonczZamiane(dom,punkt=()=>{}){
     renameSync(join(praca,n),join(dom,n))
     punkt('wstawione '+n)
   }
-  rmSync(praca,{recursive:true,force:true})
-  rmSync(p)
+  usun(praca)
+  usun(p)
   return true
 }
 export {spisKopii}

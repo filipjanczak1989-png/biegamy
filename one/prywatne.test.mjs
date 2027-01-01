@@ -176,8 +176,8 @@ test('90 dni: dwie osoby, trener, restarty, zmiana czasu, kopie i cofnięta zgod
   }
   await jako(f,'trener')
   const t2=await f.ok('raportTreningow',{cel:k.id,od:'2027-01-04',do:'2027-04-03'})
-  const odPowrotu=zeszyt.k.filter(w=>w.d>=new Date(Date.parse('2027-01-04T12:00:00Z')+50*DZIEN).toISOString().slice(0,10))
-  // Po cofnięciu i ponownej zgodzie trener widzi zapisy od tej zgody. Dawniejszych nie.
+  const odPowrotu=zeszyt.k.filter(w=>w.d>new Date(Date.parse('2027-01-04T12:00:00Z')+50*DZIEN).toISOString().slice(0,10))
+  // Po cofnięciu i ponownej zgodzie trener widzi treningi od chwili tej zgody. Dawniejszych nie, także porannego z tego samego dnia.
   assert.deepEqual([t2.grupy.bieg.ile,t2.grupy.bieg.metry],[odPowrotu.length,suma(odPowrotu)])
   assert.ok(plan.length>8)
   const g=s.s.g.sprawdz();assert.ok(g.ok)

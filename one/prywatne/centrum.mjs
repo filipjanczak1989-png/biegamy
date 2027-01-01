@@ -6,7 +6,7 @@
 // Centrum samo niczego nie usuwa: ani wydań, ani danych, ani profili przeglądarki.
 import {fork,spawn} from 'node:child_process'
 import {createHash,randomBytes} from 'node:crypto'
-import {createWriteStream,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,statSync} from 'node:fs'
+import {createWriteStream,existsSync,mkdirSync,mkdtempSync,readFileSync,statSync} from 'node:fs'
 import http from 'node:http'
 import {freemem,homedir,platform,release,totalmem} from 'node:os'
 import {join,resolve} from 'node:path'
@@ -15,6 +15,7 @@ import {fileURLToPath} from 'node:url'
 import {KATALOG_NA_NOSNIKU,dokonczZamiane,kopieDomu,pelnaKopia,przerzedz,przywrocDom,sprawdzKopieDomu,wolne} from './kopie-domu.mjs'
 import {czytajKonta,noweOdzyskanie} from './konta.mjs'
 import {czytajStan,posprzatajPoPrzerwanych,przyjmijPaczke,sprawdzWydanie,wydania,zapiszStan} from './wersje.mjs'
+import {usun} from '../usun.mjs'
 
 const TU=fileURLToPath(new URL('.',import.meta.url)),MB=1048576,GODZINA=3600000,DOBA=86400000
 export const PORTY={centrum:[47310,47330,47350],prywatne:[47311,47312],zapasowe:[47341,47342],laboratorium:[47321,47322]}
@@ -48,7 +49,7 @@ function serwerOne({dom,drzewo,porty,wersja,srodowisko={},argumenty=[],cierpliwo
   function raz(){
     return new Promise((ok,nie)=>{
       ustaw('rusza')
-      const d=dziecko=fork(join(drzewo(),'one','prywatne','start.mjs'),[dom,wersja(),...porty().map(String),...argumenty],{stdio:['ignore','pipe','pipe','ipc'],windowsHide:true,execArgv:['--no-warnings','--max-old-space-size=256'],env:{...process.env,...srodowisko,TZ:'Europe/Warsaw'}})
+      const d=dziecko=fork(join(drzewo(),'one','prywatne','start.mjs'),[dom,wersja(),...porty().map(String),...argumenty],{stdio:['ignore','pipe','pipe','ipc'],windowsHide:true,execArgv:['--no-warnings','--max-old-space-size=256','--max-semi-space-size=1'],env:{...process.env,...srodowisko,TZ:'Europe/Warsaw'}})
       let gotowe=false,ogon='',bufor=''
       const limit=setTimeout(()=>{powiedz(blad('dlugo','Start trwa za długo. Komputer jest bardzo zajęty. Zamknij inne programy i spróbuj ponownie.'));d.kill('SIGKILL')},CZAS_STARTU)
       const powiedz=e=>{if(gotowe)return;gotowe=true;clearTimeout(limit);ustaw('blad',{powod:e.powod,tekst:e.message});nie(e)}
@@ -165,7 +166,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
       const r=await fetch(p.stan().adres+'/').then(r=>r.status,()=>0)
       await p.zatrzymaj()
       if(r!==200)throw blad('proba','Nowa wersja nie otworzyła ekranu.')
-    }finally{rmSync(katalog,{recursive:true,force:true})}
+    }finally{usun(katalog)}
   }
   async function przelacz(wydanie,co){
     const stare=czynne(),dzialalo=one.stan().stan==='dziala'
@@ -256,7 +257,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
           let ile=0
           await pipeline(req,async function*(s){for await(const b of s){ile+=b.length;if(ile>500*MB)throw blad('paczka','Ten plik jest za duży na paczkę BiegaMy.');yield b}},createWriteStream(tmp))
           opis='aktualizacja';return daj(200,JSON.stringify({wynik:await czynnosc('aktualizacja',()=>aktualizuj(tmp))??null}))
-        }finally{rmSync(tmp,{force:true})}
+        }finally{usun(tmp)}
       }
       let t='';for await(const b of req){t+=b;if(t.length>10000)throw blad('zle','Za dużo danych.')}
       const q=JSON.parse(t)

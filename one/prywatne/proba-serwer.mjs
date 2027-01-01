@@ -10,7 +10,7 @@ Date.now=zegar
 const pisz=x=>console.log(JSON.stringify(x)),ust=JSON.parse(opcje)
 const start=async()=>{s=await uruchom(dom,{port:0,portLogowania:0,zegar,commit:'proba',...ust});return {adres:s.adres}}
 const robi={start,async stop(){await s.stop();s=null;return {}},dodaj:({ms})=>{przesuniecie+=ms;return {przesuniecie}},kod:({sekret})=>({kod:totp(sekret,zegar())}),kopia:()=>({nazwa:s.kopia('proba')?.nazwa??null}),czas:()=>({teraz:zegar()}),
-  pamiec:()=>({rss:process.memoryUsage().rss}),dziennik:()=>({nr:s.g.stan().nr,ok:s.g.sprawdz().ok})}
+  pamiec:()=>({...process.memoryUsage(),uchwyty:process.getActiveResourcesInfo().length}),dziennik:()=>({nr:s.g.stan().nr,ok:s.g.sprawdz().ok})}
 for await(const l of createInterface({input:process.stdin})){
   const q=JSON.parse(l)
   try{pisz({nr:q.nr,...await robi[q.co](q)})}catch(e){pisz({nr:q.nr,blad:e.message})}

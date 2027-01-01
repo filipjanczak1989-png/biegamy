@@ -1,9 +1,10 @@
 // Wydania zainstalowane obok siebie. Nowe trafia do osobnego katalogu, przechodzi sumy i start na kopii danych, a dopiero potem staje się czynne.
 // Poprzednie zostaje. Powrót do niego to zmiana jednego wpisu, a nie ponowna instalacja.
 import {createHash} from 'node:crypto'
-import {existsSync,mkdirSync,readFileSync,readdirSync,renameSync,rmSync,statSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,readdirSync,renameSync,statSync,writeFileSync} from 'node:fs'
 import {join,relative,sep} from 'node:path'
 import {rozpakuj} from './zip.mjs'
+import {usun} from '../usun.mjs'
 const blad=(powod,tekst)=>Object.assign(Error(tekst),{powod})
 const numer=v=>/^\d+\.\d+\.\d+$/.test(v)?v.split('.').map(Number):null
 export const porownaj=(a,b)=>{const x=numer(a),y=numer(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0}
@@ -28,7 +29,7 @@ export function wydania(miejsca){
 export function przyjmijPaczke(zip,cel,{czynna,wezel=process.versions.node}){
   mkdirSync(cel,{recursive:true})
   const praca=join(cel,'.nowa-'+process.pid)
-  rmSync(praca,{recursive:true,force:true})
+  usun(praca)
   try{
     let nr=null
     rozpakuj(zip,praca,{wybierz(n){
@@ -44,16 +45,16 @@ export function przyjmijPaczke(zip,cel,{czynna,wezel=process.versions.node}){
     if(porownaj(o.numer,czynna)<=0)throw blad('nie-nowsza','To nie jest nowsza wersja. Masz '+czynna+', a w pliku jest '+o.numer+'.')
     if(o.wezel&&porownaj(wezel,o.wezel)<0)throw blad('paczka','To wydanie potrzebuje całej nowej paczki, a nie samej aktualizacji. Rozpakuj ją w nowym folderze.')
     const gotowe=join(cel,nr)
-    if(existsSync(gotowe)){try{sprawdzWydanie(gotowe);rmSync(praca,{recursive:true,force:true});return {...o,katalog:gotowe}}catch{renameSync(gotowe,gotowe+'.uszkodzona-'+Date.now())}}
+    if(existsSync(gotowe)){try{sprawdzWydanie(gotowe);usun(praca);return {...o,katalog:gotowe}}catch{renameSync(gotowe,gotowe+'.uszkodzona-'+Date.now())}}
     renameSync(praca,gotowe)
     return {...o,katalog:gotowe}
   }catch(e){
-    try{rmSync(praca,{recursive:true,force:true})}catch{}
+    try{usun(praca)}catch{}
     if(['ENOSPC','EDQUOT'].includes(e.code))throw blad('miejsce','Zabrakło miejsca na dysku. Dotychczasowa wersja działa dalej.')
     throw e
   }
 }
-export const posprzatajPoPrzerwanych=cel=>{if(existsSync(cel))for(const n of readdirSync(cel))if(n.startsWith('.nowa-')&&Date.now()-statSync(join(cel,n)).mtimeMs>0)rmSync(join(cel,n),{recursive:true,force:true})}
+export const posprzatajPoPrzerwanych=cel=>{if(existsSync(cel))for(const n of readdirSync(cel))if(n.startsWith('.nowa-')&&Date.now()-statSync(join(cel,n)).mtimeMs>0)usun(join(cel,n))}
 // Katalog drzewa z kodem, który właśnie pracuje, gdy nie ma wersja.json (próby z repozytorium).
 export const zapiszStan=(plik,stan)=>{writeFileSync(plik+'.nowy',JSON.stringify(stan,null,1),{flush:true});renameSync(plik+'.nowy',plik)}
 export const czytajStan=plik=>{try{return JSON.parse(readFileSync(plik,'utf8'))}catch{return {}}}
