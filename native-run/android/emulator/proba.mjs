@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
+import {spokoj} from './spokoj.mjs'
 
 const [apk,lib,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
@@ -38,6 +39,7 @@ const usluga=()=>spokojnie('dumpsys','activity','services',P)
 
 let kod=1
 try{
+  await spokoj()
   adb('install','-r',apk)
   zapisz('aplikacja nie prosi o internet, mikrofon ani lokalizację w tle',!/INTERNET|RECORD_AUDIO|ACCESS_BACKGROUND_LOCATION/.test((sh('dumpsys','package',P).match(/requested permissions:[\s\S]*?install permissions:/)??[''])[0]))
   for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)

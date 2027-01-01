@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
+import {spokoj} from './spokoj.mjs'
 const [apk,,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
 const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:90000});return (r.stdout??'')+(r.stderr??'')},sh=(...a)=>adb('shell',...a)
@@ -25,6 +26,7 @@ const trwa=()=>/isForeground=true/.test(sh('dumpsys','activity','services',P)),p
 const NIE=/^Don.t allow$/i,stany={}
 let kod=1
 try{
+  await spokoj()
   zapisz('aplikacja instaluje się',/Success/.test(adb('install','-r',apk)))
   sh('settings','put','system','screen_off_timeout','1800000');sh('settings','put','global','window_animation_scale','0');sh('settings','put','global','transition_animation_scale','0')
   await gps(true);sh('cmd','connectivity','airplane-mode','enable');sh('logcat','-c');await otworz();zdjecie('01-pierwsze-uruchomienie')
@@ -48,7 +50,7 @@ try{
   zapisz('utrata sygnału: ekran to mówi, zegar i zapis idą dalej',stany.utrata&&trwa()&&wpisow(pliki()[0])>przed,'wpisów '+przed+' → '+wpisow(pliki()[0]));await gps(true);zapisz('po powrocie sygnału ostrzeżenie znika',await znika(/Bez sygnału GPS/,60));await spij(5000)
 
   // Pauza i powrót z powiadomienia, bez otwierania aplikacji.
-  const zPowiadomienia=async wzor=>{sh('input','keyevent','HOME');await spij(1500);sh('cmd','statusbar','expand-notifications');await spij(2000);if(!await znajdz(wzor,3)){const r=await znajdz(/^Expand$/i,3);if(r){sh('input','tap',...r.map(String));await spij(1000)}}zdjecie('09-powiadomienie');await dotknij(wzor,5);sh('cmd','statusbar','collapse')}
+  const zPowiadomienia=async wzor=>{sh('input','keyevent','HOME');await spij(1500);sh('cmd','statusbar','expand-notifications');await spij(2000);if(!await znajdz(wzor,3)){const w=wezly(),y=n=>+/\[\d+,(\d+)\]/.exec(pole(n,'bounds'))?.[1],nasze=y(w.find(n=>/Trwa pomiar biegu/.test(pole(n,'text')))??''),r=w.filter(n=>/^Expand$/i.test(pole(n,'content-desc'))).sort((a,b)=>Math.abs(y(a)-nasze)-Math.abs(y(b)-nasze))[0],b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(r?pole(r,'bounds'):'');if(b){sh('input','tap',String((+b[1]+ +b[3])>>1),String((+b[2]+ +b[4])>>1));await spij(1000)}}zdjecie('09-powiadomienie');await dotknij(wzor,5);sh('cmd','statusbar','collapse')}
   await zPowiadomienia(/^Pauza$/i);await otworz();stany.pauza=await czekaj(/^Pauza$/m,15);zdjecie('10-pauza');zapisz('pauza z powiadomienia: zapisana i widoczna na ekranie',ile('pauza')===1&&stany.pauza&&/Wznów/.test(stany.pauza)&&trwa())
   await zPowiadomienia(/^Wznów$/i);await otworz();zapisz('wznowienie z powiadomienia',ile('wznow')===1&&await czekaj(/Zakończ trening/,15))
 

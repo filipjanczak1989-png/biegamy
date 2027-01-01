@@ -25,10 +25,10 @@ object Trasa {
                 Wznow -> pauzaOd?.let { if (t > it) przerwy.add(listOf(it, t, "pauza")); pauzaOd = null }
                 is Przerwa -> przerwy.add(listOf(zaokr(x.od / 1000.0, 10.0), zaokr(x.`do` / 1000.0, 10.0), "przerwa"))
                 Okrazenie -> { if (t > okrOd) okrazenia.add(listOf(okrOd, t)); okrOd = t }
-                is Polozenie -> if (pauzaOd == null && x.dokl <= Progi.doklMax && (probki.isEmpty() || probki.last()[0] as Double < t)) {
+                is Polozenie -> if (pauzaOd == null && x.dokl <= Progi.doklMax && (probki.isEmpty() || (probki.last()[0] as Double) < t)) {
                     probki.add(listOf(t, zaokr(metry(), 10.0), zaokr(x.lat, 1e6), zaokr(x.lon, 1e6), x.wys?.let { zaokr(it, 10.0) })); punktow++
                 }
-                is Zakoncz -> if (probki.isEmpty() || probki.last()[0] as Double < t) probki.add(listOf(t, zaokr(metry(), 10.0), null, null, null))
+                is Zakoncz -> if (probki.isEmpty() || (probki.last()[0] as Double) < t) probki.add(listOf(t, zaokr(metry(), 10.0), null, null, null))
                 else -> {}
             }
         }

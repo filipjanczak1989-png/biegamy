@@ -8,6 +8,7 @@ import {mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSync} from 'node
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
+import {spokoj} from './spokoj.mjs'
 import {sprawdzTrening} from '../../../one/convergence/bieg-z-telefonu.mjs'
 const [paczki,lib,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',HASLO='ProbneHaslo2026',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
@@ -37,6 +38,7 @@ async function haslo(dwaRazy){
 }
 let kod=1
 try{
+  await spokoj()
   adb('root');await spij(4000);adb('wait-for-device')
   zapisz('wydawana wersja instaluje się',/Success/.test(adb('install',join(paczki,'wydanie.apk')))&&wersja()===WYDANIE)
   const zgody=()=>{for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)}
