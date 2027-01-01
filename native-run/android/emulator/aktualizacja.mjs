@@ -24,7 +24,7 @@ async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Er
 const przewin=()=>sh('input','swipe','500','1500','500','500','300')
 const wersja=()=>+(/versionCode=(\d+)/.exec(sh('dumpsys','package',P))?.[1]??0)
 const skroty=()=>sh('sh','-c',"'sha256sum /data/data/"+P+"/files/sesje/*'").split('\n').filter(w=>/^[0-9a-f]{64}/.test(w)).sort()
-const otworz=()=>naWierzchu(P,async()=>{sh('am','start','-W','-n',P+'/.Ekran');await spij(5000)})
+const otworz=o=>naWierzchu(P,async()=>{sh('am','start','-W','-n',P+'/.Ekran');await spij(5000)},o)
 async function trening(s){
   await dotknij(/^Zacznij trening$/);await dotknij(/^Rozpocznij$/i,40);await spij(s*1000)
 }
@@ -44,7 +44,7 @@ try{
   const zgody=()=>{for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)}
   zgody();sh('settings','put','secure','location_mode','3');sh('settings','put','system','screen_off_timeout','1800000');sh('settings','put','global','window_animation_scale','0');sh('settings','put','global','transition_animation_scale','0')
   zapisz('paczka do instalacji nie daje się debugować',/not debuggable|run-as/.test(sh('run-as',P,'ls')))
-  sh('logcat','-c');await otworz();zdjecie('1-start')
+  sh('logcat','-c');await otworz({pilnuj:12});zdjecie('1-start')
   await trening(45);await dotknij(/^Zakończ trening$/);await dotknij(/^Tak, zakończ trening$/);await spij(3000);await dotknij(/^Gotowe$/)
   const przedKm=(await lista()).km;zapisz('pierwszy trening jest na liście',przedKm.length===1,przedKm.join());await dotknij(/^Wróć do startu$/)
   await trening(30)

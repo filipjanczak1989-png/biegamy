@@ -9,13 +9,17 @@ export async function spokoj({cisza=40,najwyzej=240}={}){
 }
 // Ekran mógł zniknąć razem z procesem Usług Google. Wtedy otwieramy go jeszcze raz, najwyżej trzy razy, i zawsze mówimy, że tak było. Każdy inny powód zostaje błędem próby.
 const sh=(...a)=>(spawnSync('adb',['shell',...a],{encoding:'utf8',maxBuffer:1<<27}).stdout??'')
-export async function naWierzchu(P,otworz){
-  for(let i=0;i<3;i++){
+export async function naWierzchu(P,otworz,{pilnuj=1}={}){
+  const jest=()=>new RegExp('ResumedActivity.*'+P.replaceAll('.','\\.')+'/').test(sh('dumpsys','activity','activities'))
+  for(let i=0;i<4;i++){
     await otworz()
-    if(new RegExp('ResumedActivity.*'+P.replaceAll('.','\\.')+'/').test(sh('dumpsys','activity','activities')))return
+    // Przy pierwszym otwarciu po instalacji proces Google ginie czasem dopiero po kilku sekundach, więc patrzymy dłużej.
+    let widac=jest()
+    for(let k=1;k<pilnuj&&widac;k++){await new Promise(r=>setTimeout(r,2000));widac=jest()}
+    if(widac)return
     const powod=(spawnSync('adb',['logcat','-d'],{encoding:'utf8',maxBuffer:1<<27}).stdout??'').split('\n').filter(w=>w.includes('Killing')&&w.includes(P)).at(-1)??''
     if(!/in dying proc com\.google\.android\.gms/.test(powod))return
     console.log('INFORMACJA: system zamknął ekran aplikacji razem z Usługami Google Play, otwieram ponownie ('+(i+1)+')')
-    await new Promise(r=>setTimeout(r,15000))
+    await new Promise(r=>setTimeout(r,10000))
   }
 }

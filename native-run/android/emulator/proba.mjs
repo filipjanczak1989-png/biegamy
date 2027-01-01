@@ -44,7 +44,7 @@ try{
   zapisz('aplikacja nie prosi o internet, mikrofon ani lokalizację w tle',!/INTERNET|RECORD_AUDIO|ACCESS_BACKGROUND_LOCATION/.test((sh('dumpsys','package',P).match(/requested permissions:[\s\S]*?install permissions:/)??[''])[0]))
   for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)
   sh('settings','put','secure','location_mode','3');sh('svc','power','stayon','false');sh('settings','put','system','screen_off_timeout','600000')
-  sh('logcat','-c');await naWierzchu(P,async()=>{console.log(sh('am','start','-W','-n',P+'/.Ekran').trim());await spij(6000)});zdjecie('1-start')
+  sh('logcat','-c');await naWierzchu(P,async()=>{console.log(sh('am','start','-W','-n',P+'/.Ekran').trim());await spij(6000)},{pilnuj:12});zdjecie('1-start')
   zapisz('ekran aplikacji jest na wierzchu',new RegExp('topResumedActivity.*'+P).test(spokojnie('dumpsys','activity','activities')))
   zapisz('ekran nie zaczyna pomiaru sam',pliki().length===0)
   if(!await dotknij('Zacznij trening'))throw Error('nie widać przycisku startu')
