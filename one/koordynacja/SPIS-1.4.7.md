@@ -103,3 +103,14 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Cloud II, zegar | `802c4da9` | łatka 03 w całości |
 | Wicedyrektor RC XXXVIII, XXXIX | `9e74b2d7`, `d22b940c` | wyjaśnienie bez rozmowy, wariant po 30 dniach, świadek wpisów |
 | Cloud III, Wiesław IX | `c4a6bdd4`, `ccb2f7de` | nic. To umowa i koszty drugiego czytnika z modelem, czyli płatny eksperyment poza podstawowym One |
+
+## Dopisane 1 stycznia 2027
+
+| Nr | Waga | Stan |
+|---|---|---|
+| F16-PLAN | P2, otwarte | FIT przypisany do treningu z planu nie niesie znacznika sprzecznego śladu i może ustanowić rekord. FIT dodany do dziennika już go niesie |
+| TEL-KOD | P1, naprawione | ekran Telefon proponował łączenie kodem, a wydana aplikacja nie ma internetu. Teraz kodu nie ma tam, gdzie nic by nie dał |
+| GPS-DROGA | P1, naprawione | z „Dzisiaj” nie było drogi do pomiaru GPS ani informacji, że to osobna aplikacja (Astra II) |
+| AKT-ODZNAKI | próba, naprawiona | próba aktualizacji z Convergence III do RC2 nie znała pięciu nowych odznak i padała na `fafa86dd`. Kod był dobry |
+| WIN-ŚCIEŻKA | próba, naprawiona | test narzędzia odznak budował złą ścieżkę na Windows i padał na `fafa86dd` |
+| BETA23-WISI | próba, naprawiona | gdy próba 23 kroków padała, serwer zostawał i cały zestaw czekał bez końca (widziała to też Cloud II) |

@@ -6,6 +6,7 @@ Sekwencja 24. Numer i stan: `REJESTR-WYDAN.json` na gałęzi `codex/claudius-mas
 
 - **Pomoc i bezpieczeństwo.** Numery pomocy, przycisk „Coś mi dolega. Wstrzymaj treningi” i świadome wyjaśnienie sprawy. Bez rozmowy, bez AI, na każdym telefonie tej osoby. Numery stoją też na stronie bez internetu.
 - **Wiesław jest opcjonalny i wyłączony.** Reszta działa bez niego.
+- **Pomiar GPS ma jasną drogę.** „Dzisiaj” → „Zmierz bieg telefonem” wyjaśnia, że mierzy osobna aplikacja na Androida, i przyjmuje z niej bieg z pliku.
 - **Jeden bieg, jeden wpis.** Gdy telefon, zegarek i plik mierzyły to samo, One pyta, także przy zegarze przestawionym o 1 do 3 godzin albo zostawionym przy polskiej godzinie w podróży. Wybierasz pomiar, oceny i komentarze zostają.
 - **Trening usunięty albo przesunięty w intervals.icu** niczego sam nie kasuje. Widzisz różnicę i wybierasz.
 - **Odznaki tygodniowe i miesięczne** liczą się z całej historii według daty treningu, gdy operator to włączy. Zdobyte zostają.
@@ -19,7 +20,7 @@ Alarm, plan, treningi i wiadomości przeżywają awarię bazy i powrót starszej
 
 ## Co działa bez internetu
 
-Plan z ostatniego odczytu (za zgodą i z hasłem, do 14 dni), zaczęty wpis, który nie ginie, i numery pomocy. Zapis czeka na połączenie. Native Run nagrywa bez internetu i wysyła później.
+Plan z ostatniego odczytu (za zgodą i z hasłem, do 14 dni), zaczęty wpis, który nie ginie, i numery pomocy. Zapis czeka na połączenie. Aplikacja na telefon nagrywa bez internetu, a bieg przenosisz plikiem.
 
 ## Jak uruchomić
 
@@ -35,6 +36,14 @@ node one/product-first/director.mjs   # pełne laboratorium z wyborem osoby
 ```
 
 Wiesław do prób, w osobnej instalacji: przed ostatnim poleceniem ustaw `BM_WIESLAW=1`. To inny produkt i inny odbiór.
+
+## Zmyślone biegi do próby
+
+```bash
+node one/koordynacja/zestaw-probny.mjs probne-biegi
+```
+
+Powstają trzy pliki: poranny bieg z telefonu, ten sam z zegarka (FIT) i osobny wieczorny. Kolejność i oczekiwany wynik wypisuje polecenie: dwa biegi w dzienniku, nie trzy. Osoby, plany i zespół daje samo laboratorium.
 
 ## Jak zaktualizować i wycofać
 
