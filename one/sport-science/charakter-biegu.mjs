@@ -5,7 +5,7 @@ import {suma,sr,mediana} from './fakty-biegu.mjs'
 export const NIE_WIEM='Nie mam wystarczających danych, żeby jednoznacznie określić charakter tego biegu.'
 export const ROZSADZA=Object.freeze({dlugi:1.5,biegow:5,progresja:.05,przebiezkaS:35,spokojnie:.97,szybko:.92})
 const SERIE=new Set(['Interwały','Rytmy','Podbiegi','Fartlek'])
-export function charakterBiegu({bieg,plan=null,historia=null,p=null,tempo=null,powtorzenia=null,trasa=null}){
+export function charakterBiegu({sporny=false,bieg,plan=null,historia=null,p=null,tempo=null,powtorzenia=null,trasa=null}){
   const zaplanowane=plan?.typ?zPlanu(plan.typ):null,zadeklarowane=bieg.rodzaj?zPlanu(bieg.rodzaj):null,widac=[],w=powtorzenia?.wiarygodne?powtorzenia:null,bieznia=!!p?.wewnatrz||bieg.srodowisko==='bieżnia'
   let stopien=0
   if(bieznia)widac.push('bieżnia')
@@ -30,7 +30,7 @@ export function charakterBiegu({bieg,plan=null,historia=null,p=null,tempo=null,p
     else daj('Interwały',w.pewnosc,w.skad==='kroki zegarka'?'zegarek prowadził trening po krokach':'powtórzenia mają równą albo typową długość, a między nimi są przerwy')
   }
   if(!w&&p&&widac.includes('coraz szybciej'))daj('Progresja',stopien>=.08?'prawdopodobne':'niepewne','każda trzecia część biegu była szybsza od poprzedniej')
-  if(!w&&historia){
+  if(!w&&historia&&!sporny){
     const m=bieg.metry,d=historia.dystanse??[],t=historia.spokojneTempo,x=(bieg.ruch||bieg.czas)/bieg.metry*1000
     if(m>0&&d.length>=ROZSADZA.biegow&&m>=mediana(d)*ROZSADZA.dlugi&&m>=Math.max(...d)*.9)daj('Długi','prawdopodobne','bieg jest dużo dłuższy od Twoich zwykłych z ostatnich tygodni')
     else if(m>0&&t>0&&x>=t*ROZSADZA.spokojnie&&x<=t*1.15)daj('Spokojny','prawdopodobne','tempo jest takie jak w Twoich biegach oznaczonych jako spokojne')

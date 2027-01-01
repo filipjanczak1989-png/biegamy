@@ -1,0 +1,1517 @@
+[
+ {
+  "q": "Jak oceniasz ten bieg?",
+  "temat": "ogolne",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Co możesz mi powiedzieć o dzisiejszym treningu, tak ogólnie?",
+  "temat": "ogolne",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "no i jak, dałam radę czy lipa?",
+  "temat": "ogolne",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "powiedz szczerze, dobrze mi dzis poszlo?",
+  "temat": "ogolne",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Podsumuj mi prosze ten trenign",
+  "temat": "ogolne",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "przeanalizuj mi ten bieg i powiedz co było dobre a co złe",
+  "temat": "ogolne",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "krotka ocena calosci poprosze",
+  "temat": "ogolne",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Który kilometr przebiegłam najszybciej?",
+  "temat": "najszybszy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Na którym odcinku kilometrowym miałem najlepsze tempo?",
+  "temat": "najszybszy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "gdzie najmocniej docisnąłem, który kaem?",
+  "temat": "najszybszy",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "najszybszy kilos to ktory byl?",
+  "temat": "najszybszy",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "ktory kilometr byl najszybzsy",
+  "temat": "najszybszy",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "podaj mi mój najszybszy kilometr z tego biegu i w ile go zrobiłam",
+  "temat": "najszybszy",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jaki był mój najwolniejszy kilometr?",
+  "temat": "najwolniejszy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Gdzie wypadł najsłabszy kilometr całego biegu?",
+  "temat": "najwolniejszy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "na którym kilosie wlokłam się najbardziej?",
+  "temat": "najwolniejszy",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "ktory km poszedl mi najgorzej?",
+  "temat": "najwolniejszy",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "a najwolniejszy?",
+  "temat": "najwolniejszy",
+  "dop": true,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "najbardziej żółwi kilometr to który?",
+  "temat": "najwolniejszy",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "Czy nie zaczęłam za szybko?",
+  "temat": "poczatek",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak wyglądał mój start, rozsądnie ruszyłem?",
+  "temat": "poczatek",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "chyba się podpaliłem na starcie, co?",
+  "temat": "poczatek",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "poczatek byl za mocny czy w sam raz?",
+  "temat": "poczatek",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Czy pierwsze kilomerty pobieglam zbyt ostro?",
+  "temat": "poczatek",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "czy ja na początku nie wyrwałam za mocno do przodu",
+  "temat": "poczatek",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Pierwszy kilometr wyszedł szybciej, niż czułem. Przesadziłem z otwarciem?",
+  "temat": "poczatek",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak wypadła końcówka?",
+  "temat": "koncowka",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy na finiszu udało mi się jeszcze przyspieszyć?",
+  "temat": "koncowka",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "miałem jeszcze parę na koniec czy już zdychałem?",
+  "temat": "koncowka",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "finisz mialam mocny czy slaby?",
+  "temat": "koncowka",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "A końcówka?",
+  "temat": "koncowka",
+  "dop": true,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "jak wygladla moj finisz w tym biegu",
+  "temat": "koncowka",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "ostatnia prosta poszła z pompą czy na oparach?",
+  "temat": "koncowka",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "Od którego momentu zacząłem zwalniać?",
+  "temat": "zwolnienie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Dlaczego w drugiej części biegu tempo mi spadło?",
+  "temat": "zwolnienie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "gdzie mnie odcięło?",
+  "temat": "zwolnienie",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "kiedy zaczelam puchnac i czemu?",
+  "temat": "zwolnienie",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "W ktorym miejsuc wyraznie zwolnilem?",
+  "temat": "zwolnienie",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "w którym momencie zaczęłam tracić tempo i z czego to mogło wynikać",
+  "temat": "zwolnienie",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy biegłam równo?",
+  "temat": "rowno",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Porównaj pierwszą i drugą połowę tego biegu.",
+  "temat": "rowno",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "trzymałem równe tempo czy szarpałem jak głupi?",
+  "temat": "rowno",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "wyszedl mi negative split czy druga polowka byla wolniejsza?",
+  "temat": "rowno",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Jak rownmierne bylo moje tempo na calej trasie?",
+  "temat": "rowno",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "czy moje międzyczasy były równe czy raczej skakały",
+  "temat": "rowno",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "rozklad tempa mialem rowny?",
+  "temat": "rowno",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Ile czasu straciłem na postojach?",
+  "temat": "postoje",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak długo łącznie stałam podczas tego biegu?",
+  "temat": "postoje",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "ile mi zżarły te światła na skrzyżowaniach?",
+  "temat": "postoje",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "zatrzymywalem sie po drodze? ile to zabralo?",
+  "temat": "postoje",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "ile minut przestalam w sumie na swaitlach",
+  "temat": "postoje",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "sporo się naczekałam na tych pasach czy da się przeżyć?",
+  "temat": "postoje",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "Co się działo na 7. kilometrze?",
+  "temat": "kilometr",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jakie tempo miałam na czwartym kilometrze?",
+  "temat": "kilometr",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "ten ósmy kilos to co to było, masakra jakaś?",
+  "temat": "kilometr",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "opowiedz mi o piatym km, bo czulem sie tam dziwnie",
+  "temat": "kilometr",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "A szósty kilometr?",
+  "temat": "kilometr",
+  "dop": true,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak poszedl mi 3 kilomter?",
+  "temat": "kilometr",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "jak wyglądał kilometr dwunasty bo miałam wrażenie że tam strasznie wolno biegłam",
+  "temat": "kilometr",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jak wyszło mi trzecie powtórzenie?",
+  "temat": "powtorzenie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "W jakim tempie pobiegłam interwał numer 5?",
+  "temat": "powtorzenie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "ta druga czterysetka weszła jak trzeba?",
+  "temat": "powtorzenie",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "szoste powtorzenie jak wygladalo na tle zalozen?",
+  "temat": "powtorzenie",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "a czwarte powtórzenie?",
+  "temat": "powtorzenie",
+  "dop": true,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "powiedz mi coś o powtórzeniu numer siedem jaki miałem tam czas",
+  "temat": "powtorzenie",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Które powtórzenie było najlepsze?",
+  "temat": "powt-najlepsze",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Wskaż mój najsłabszy interwał z tej serii.",
+  "temat": "powt-najlepsze",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "który odcinek poszedł mi najbardziej do bani z tych powtórek?",
+  "temat": "powt-najlepsze",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "ktora czterysetke pobieglam najszybciej?",
+  "temat": "powt-najlepsze",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Najszybsze powtorzneie to ktore?",
+  "temat": "powt-najlepsze",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "które z tych wszystkich powtórzeń wyszło mi najlepiej a które najgorzej",
+  "temat": "powt-najlepsze",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Od którego powtórzenia zacząłem słabnąć?",
+  "temat": "powt-zwolnienie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Przy którym interwale tempo zaczęło mi siadać?",
+  "temat": "powt-zwolnienie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "na której powtórce zaczęło mnie odcinać?",
+  "temat": "powt-zwolnienie",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "po ktorym powtorzeniu przestalam trzymac tempo i zaczelam zwalniac?",
+  "temat": "powt-zwolnienie",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Od ktorego interwlau biegalam coraz wolniej?",
+  "temat": "powt-zwolnienie",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "w którym powtórzeniu zacząłem już wyraźnie zwalniać",
+  "temat": "powt-zwolnienie",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jak długie robiłam przerwy między powtórzeniami?",
+  "temat": "powt-przerwy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy odpoczynki między interwałami były odpowiednie?",
+  "temat": "powt-przerwy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "nie obijałem się za długo między odcinkami?",
+  "temat": "powt-przerwy",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "przerwy w truchcie mialem rowne czy coraz dluzsze?",
+  "temat": "powt-przerwy",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Ile odpoczywlaam pomiedzy powtorkami?",
+  "temat": "powt-przerwy",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "sprawdź ile trwały moje przerwy pomiędzy kolejnymi tysiączkami",
+  "temat": "powt-przerwy",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy ostatnie powtórzenia były wolniejsze od pierwszych?",
+  "temat": "powt-koniec",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak wyglądają końcowe interwały w porównaniu z wcześniejszymi?",
+  "temat": "powt-koniec",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "pod koniec serii powtórki mi siadły czy dalej żarło?",
+  "temat": "powt-koniec",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "ostatnie odcinki utrzymalam na poziomie tych z poczatku serii?",
+  "temat": "powt-koniec",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "koncowe powtorzenia byly slabsze niz reszta?",
+  "temat": "powt-koniec",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "czy na końcu serii biegałem interwały tak samo szybko jak na jej początku",
+  "temat": "powt-koniec",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy zrobiłam to, co było w planie?",
+  "temat": "plan",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Na ile ten trening pokrywa się z tym, co rozpisał trener?",
+  "temat": "plan",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "odhaczone zgodnie z rozpiską czy coś zawaliłem?",
+  "temat": "plan",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "wykonalem zalozenia treningu?",
+  "temat": "plan",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Czy trenign zgadza sie z planme?",
+  "temat": "plan",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "sprawdź czy wykonałam dzisiejsze zadanie od trenera tak jak było zapisane",
+  "temat": "plan",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Miał być spokojny bieg. Zrealizowałem założenia czy zrobiłem coś innego?",
+  "temat": "plan",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy utrzymałem zadane tempo?",
+  "temat": "plan-tempo",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Trener kazał biec po 5:20. Trzymałam się tego?",
+  "temat": "plan-tempo",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "zmieściłam się w widełkach tempa z planu?",
+  "temat": "plan-tempo",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "tempo bylo takie jak w rozpisce czy za szybko bieglem?",
+  "temat": "plan-tempo",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Czy trafilam w tepmo zalecone na ten trening?",
+  "temat": "plan-tempo",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "miałem biec po pięć trzydzieści na kilometr czy udało mi się trzymać to tempo",
+  "temat": "plan-tempo",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Ile z zaplanowanych powtórzeń udało mi się zrobić?",
+  "temat": "plan-seria",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy wykonałam wszystkie interwały z planu, czy któregoś zabrakło?",
+  "temat": "plan-seria",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "dowiozłem całą serię czy uciąłem parę odcinków?",
+  "temat": "plan-seria",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "mialo byc 10 powtorzen, ile faktycznie zrobilam?",
+  "temat": "plan-seria",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Ile powtorzne z rozpisanych wykonalem?",
+  "temat": "plan-seria",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "w planie było osiem razy czterysta ile z tego zrobiłam",
+  "temat": "plan-seria",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jakie miałem średnie tętno?",
+  "temat": "tetno",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy moje tętno nie było dziś za wysokie jak na spokojny bieg?",
+  "temat": "tetno",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "pikawa mocno waliła na tym biegu?",
+  "temat": "tetno",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "do ilu uderzen skoczylo mi serce maksymalnie?",
+  "temat": "tetno",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "A co z tętnem?",
+  "temat": "tetno",
+  "dop": true,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jakei tetno mialam srednio w tym biegu?",
+  "temat": "tetno",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "powiedz mi jakie było moje maksymalne tętno w tym treningu",
+  "temat": "tetno",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy przy tym samym tempie mam teraz niższe tętno niż kiedyś?",
+  "temat": "tetno-historia",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak zmieniło się moje tętno przy podobnej prędkości w porównaniu z poprzednimi miesiącami?",
+  "temat": "tetno-historia",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "serducho bije mi już spokojniej niż wcześniej przy takim samym tempie?",
+  "temat": "tetno-historia",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "biegne tak samo szybko jak wiosna, a puls mam nizszy niz wtedy?",
+  "temat": "tetno-historia",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "czy tetno przy tempie 6:00 spadlo mi od poprzednich tygodni?",
+  "temat": "tetno-historia",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "czy serce pracuje mi teraz wolniej niż dawniej kiedy biegnę tym samym tempem",
+  "temat": "tetno-historia",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Ile czasu spędziłam w poszczególnych strefach tętna?",
+  "temat": "strefy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "W której strefie byłem przez większość biegu?",
+  "temat": "strefy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "siedziałem grzecznie w drugiej strefie czy mnie wywaliło wyżej?",
+  "temat": "strefy",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "pokaz rozklad stref, ile bylo Z2 a ile Z4?",
+  "temat": "strefy",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Jaki procnet biegu zrobilam w strefie trzeciej?",
+  "temat": "strefy",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "ile minut byłem w strefie czwartej i piątej",
+  "temat": "strefy",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jaką miałam kadencję?",
+  "temat": "kadencja",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy robię za mało kroków na minutę?",
+  "temat": "kadencja",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "drobiłem nogami czy człapałem długim krokiem?",
+  "temat": "kadencja",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "czy moja technika sie sypala pod koniec, kroki byly dluzsze i rzadsze?",
+  "temat": "kadencja",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "nogami przebierałem wystarczająco szybko, w sensie kroki na minutę?",
+  "temat": "kadencja",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "ile srednio krokow robilam w ciagu minuty?",
+  "temat": "kadencja",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Jak bardzo podbiegi wpłynęły na moje tempo?",
+  "temat": "gory",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Ile straciłem przez przewyższenia na tej trasie?",
+  "temat": "gory",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "te górki mnie tak zajechały?",
+  "temat": "gory",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "gdyby bylo plasko, to o ile szybciej bym biegla?",
+  "temat": "gory",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Jak sobei radzilem na podbeigach?",
+  "temat": "gory",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "czy to przez te wzniesienia na trasie wyszło mi takie wolne tempo",
+  "temat": "gory",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy wracałam szybciej, niż biegłam w tamtą stronę?",
+  "temat": "powrot",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Porównaj drogę do nawrotki z drogą powrotną.",
+  "temat": "powrot",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "z powrotem szło mi gorzej niż tam, nie?",
+  "temat": "powrot",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "powrot byl wolniejszy od drogi tam?",
+  "temat": "powrot",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Jak wypadla droga powrtona wzgledem tej w tamta strone?",
+  "temat": "powrot",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "w jedną stronę biegło mi się lekko a jak wyszło z powrotem szybciej czy wolniej",
+  "temat": "powrot",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy robię postępy względem zeszłego miesiąca?",
+  "temat": "historia",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak ten bieg wypada na tle moich poprzednich treningów?",
+  "temat": "historia",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "idzie mi coraz lepiej czy stoję w miejscu?",
+  "temat": "historia",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "jestem szybsza niz miesiac temu?",
+  "temat": "historia",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Porownaj ten bieg z moimi ostatnmi bieagmi",
+  "temat": "historia",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "czy widać u mnie jakiś postęp w porównaniu do biegów sprzed kilku tygodni",
+  "temat": "historia",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Forma rośnie czy spada, patrząc na ostatnie tygodnie i dzisiejszy wynik?",
+  "temat": "historia",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak biegałem rok temu w porównaniu z dzisiaj?",
+  "temat": "rok-temu",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy jestem w lepszej formie niż o tej porze w zeszłym roku?",
+  "temat": "rok-temu",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "przed rokiem to byłam szybsza czy wolniejsza niż teraz?",
+  "temat": "rok-temu",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "zestaw to z moimi biegami sprzed roku, prosze",
+  "temat": "rok-temu",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Rok tmeu bieglam wolniej niz teraz?",
+  "temat": "rok-temu",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "porównaj mi ten bieg z tym co biegałam dwanaście miesięcy temu",
+  "temat": "rok-temu",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy kiedykolwiek przebiegłam półmaraton szybciej niż dziś?",
+  "temat": "rekord",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy to mój rekord na 10 km?",
+  "temat": "rekord",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy to był najszybszy bieg na tym dystansie w tym roku?",
+  "temat": "rekord",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "życióweczka wpadła czy nie tym razem?",
+  "temat": "rekord",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "pobilam swoj najlepszy czas na piatke?",
+  "temat": "rekord",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Czy to moj rekrod zyciowy w polmaratonie?",
+  "temat": "rekord",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "czy ja dzisiaj pobiłem swoją życiówkę na piętnaście kilometrów",
+  "temat": "rekord",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Kiedy ostatnio biegłam tą trasą?",
+  "temat": "trasa-kiedy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Ile czasu minęło, odkąd poprzednio byłem na tej pętli?",
+  "temat": "trasa-kiedy",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "kiedy ja tu ostatni raz latałam, na tej trasce?",
+  "temat": "trasa-kiedy",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "bieglem juz kiedys tedy? kiedy to bylo ostatnio?",
+  "temat": "trasa-kiedy",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "ostatni raz na tej samej petli bylam kiedy?",
+  "temat": "trasa-kiedy",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "przypomnij mi kiedy poprzednio biegałem dokładnie tą samą trasą",
+  "temat": "trasa-kiedy",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jaki miałbym czas, gdybym do końca utrzymał tempo z początku?",
+  "temat": "hip-poczatek",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Co by było, gdybym nie zwolniła i biegła cały czas tak jak na pierwszych kilometrach?",
+  "temat": "hip-poczatek",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "a jakbym tak dociągnął do mety tym tempem ze startu, to ile by wyszło?",
+  "temat": "hip-poczatek",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "gdybym trzymala tempo pierwszego kilometra przez caly bieg, jaki bylby wynik?",
+  "temat": "hip-poczatek",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Ile bym nabieagl, gdybym utrzymla predkosc ze startu?",
+  "temat": "hip-poczatek",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "załóżmy że całość biegnę tak szybko jak zaczęłam jaki czas bym wtedy miała",
+  "temat": "hip-poczatek",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Ile zajęłaby mi dycha w tym tempie?",
+  "temat": "hip-dystans",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jaki czas w półmaratonie dałoby mi takie tempo?",
+  "temat": "hip-dystans",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "jakbym tak leciała cały maraton, to w ile bym się wyrobiła?",
+  "temat": "hip-dystans",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "przelicz to tempo na piatke, ile by wyszlo?",
+  "temat": "hip-dystans",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Biegnac tak samo, w ile zrobilbym 15 kilomertow?",
+  "temat": "hip-dystans",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "gdybym biegł tym tempem dwadzieścia jeden kilometrów to jaki miałbym czas na mecie",
+  "temat": "hip-dystans",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "A na maraton ile by z tego wyszło?",
+  "temat": "hip-dystans",
+  "dop": true,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jaki byłby mój wynik, gdybym się nie zatrzymywała?",
+  "temat": "hip-bez-postojow",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Ile wyszłoby średnie tempo, gdyby odjąć postoje?",
+  "temat": "hip-bez-postojow",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "jakby nie te głupie światła, to ile bym miał?",
+  "temat": "hip-bez-postojow",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "o ile lepszy czas mialabym bez zadnych przystankow?",
+  "temat": "hip-bez-postojow",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Co gdybym ani razu nie stnaal po drodze, jaki bylby czas?",
+  "temat": "hip-bez-postojow",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "policz mi czas tego biegu tak jakbym w ogóle nie stawał",
+  "temat": "hip-bez-postojow",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "O ile szybciej muszę biec, żeby złamać 50 minut na 10 km?",
+  "temat": "hip-zlamac",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Ile sekund na kilometrze brakuje mi do zejścia poniżej dwóch godzin w połówce?",
+  "temat": "hip-zlamac",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "ile muszę urwać z kilosa, żeby pęknęło 25 minut na piątkę?",
+  "temat": "hip-zlamac",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "czego mi brakuje do zlamania 45 minut na dyche, ile na kilometr?",
+  "temat": "hip-zlamac",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "O ile musze przyspieszyc, zeby zalmac 4 godziny w maratonie?",
+  "temat": "hip-zlamac",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "o ile szybciej na każdym kilometrze powinnam biec żeby złamać godzinę na dychę",
+  "temat": "hip-zlamac",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jakie tempo miałem na ostatnich 3 kilometrach?",
+  "temat": "zakres",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Podsumuj pierwsze 5 km tego biegu.",
+  "temat": "zakres",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "ostatnie dwa kilosy to ile średnio wyszło?",
+  "temat": "zakres",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "pierwsze 4 powtorzenia w jakim tempie zrobilam?",
+  "temat": "zakres",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Srednie tepmo z ostatnich 5 kilometrow?",
+  "temat": "zakres",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "jak poszły mi ostatnie trzy powtórzenia",
+  "temat": "zakres",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "A pierwsze dwa kilometry?",
+  "temat": "zakres",
+  "dop": true,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jakie byłoby średnie tempo bez rozgrzewki?",
+  "temat": "bez-rozgrzewki",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Policz to jeszcze raz, ale pomiń rozgrzewkę.",
+  "temat": "bez-rozgrzewki",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "wywal rozgrzewkę z tych liczb i gadaj, ile zostaje",
+  "temat": "bez-rozgrzewki",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "odejmij rozgrzewke, jaka wtedy wyjdzie srednia?",
+  "temat": "bez-rozgrzewki",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "to samo, tylko bez rozgrzewki prosze, sam trening wlasciwy",
+  "temat": "bez-rozgrzewki",
+  "dop": true,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "ile mi wyjdzie jak nie będziesz liczyć pierwszych dwóch kilometrów rozgrzewki",
+  "temat": "bez-rozgrzewki",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Pokaż mi to na mapie.",
+  "temat": "pokaz",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Możesz zaznaczyć ten fragment na wykresie?",
+  "temat": "pokaz",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "dawaj, odpal mi powtórkę biegu od tego miejsca",
+  "temat": "pokaz",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "wyswietl mi na wykresie gdzie zwolnilam",
+  "temat": "pokaz",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "pokaż mi to",
+  "temat": "pokaz",
+  "dop": true,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "Zaznazc mi na mapie moj najszybszy kilometr",
+  "temat": "pokaz",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "pokaż mi na mapie w którym miejscu się zatrzymałem",
+  "temat": "pokaz",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Skąd to wiesz?",
+  "temat": "dlaczego-tak",
+  "dop": true,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Na jakiej podstawie tak twierdzisz?",
+  "temat": "dlaczego-tak",
+  "dop": true,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "serio? skąd wziąłeś te cyferki?",
+  "temat": "dlaczego-tak",
+  "dop": true,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "jak to obliczyles? cos mi sie nie zgadza",
+  "temat": "dlaczego-tak",
+  "dop": true,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Dlaczgeo tak uwazasz?",
+  "temat": "dlaczego-tak",
+  "dop": true,
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "wytłumacz mi z czego wyciągasz taki wniosek",
+  "temat": "dlaczego-tak",
+  "dop": true,
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jak poszedł mi niedzielny bieg, nie ten?",
+  "temat": "inny-bieg",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Opowiedz mi o poprzednim treningu zamiast o dzisiejszym.",
+  "temat": "inny-bieg",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "nie o ten mi chodzi, gadaj o tym wtorkowym bieganiu",
+  "temat": "inny-bieg",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "chce zapytac o inny bieg, ten z zeszlej soboty",
+  "temat": "inny-bieg",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Nie ten trenign, tylko wczorjaszy. Jak wyszedl?",
+  "temat": "inny-bieg",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "a jak wyglądał mój bieg z ubiegłego czwartku bo ten już omówiliśmy",
+  "temat": "inny-bieg",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jaki to był rodzaj treningu?",
+  "temat": "charakter",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Czy to był bieg spokojny, czy już tempowy?",
+  "temat": "charakter",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "to w końcu było rozbieganie czy jakieś mocniejsze granie?",
+  "temat": "charakter",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "do jakiej kategorii zaliczylbys ten trening, interwaly czy bieg ciagly?",
+  "temat": "charakter",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Co to byl za typ treinngu?",
+  "temat": "charakter",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "powiedz mi czy to co dzisiaj zrobiłam to był trening progowy czy zwykłe wybieganie",
+  "temat": "charakter",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy ten dystans został dobrze zmierzony?",
+  "temat": "wiarygodnosc",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Na ile mogę ufać pomiarowi GPS z tego biegu?",
+  "temat": "wiarygodnosc",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "ten zegarek chyba zmyśla z kilometrami, co?",
+  "temat": "wiarygodnosc",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "slad na mapie skacze po budynkach, GPS sie pogubil?",
+  "temat": "wiarygodnosc",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Czy pomair odleglosci jest wiarygodyn?",
+  "temat": "wiarygodnosc",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "na zawodach miało być równe dziesięć kilometrów a zegarek pokazał dziesięć i trzysta metrów kto ma rację",
+  "temat": "wiarygodnosc",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy upał miał wpływ na mój wynik?",
+  "temat": "warunki",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak bardzo przeszkodził mi dziś wiatr?",
+  "temat": "warunki",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "pogoda mnie tak dobiła czy po prostu jestem cienki?",
+  "temat": "warunki",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "bylo slisko i padal snieg, ile przez to stracilam?",
+  "temat": "warunki",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "czy to przez ten zar z nieba bieglo mi sie tak ciezko?",
+  "temat": "warunki",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "było prawie trzydzieści stopni czy to dlatego biegłam wolniej",
+  "temat": "warunki",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Czy z moim sercem wszystko jest w porządku?",
+  "temat": "zdrowie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Od tego biegu boli mnie kolano. Czy to może być kontuzja?",
+  "temat": "zdrowie",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "łydka mnie rwie po tym bieganiu, coś sobie naderwałem?",
+  "temat": "zdrowie",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "nie jestem przypadkiem przetrenowana?",
+  "temat": "zdrowie",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Kluje mnie w klatce po biegu, czy to grozne dla zdrwoia?",
+  "temat": "zdrowie",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "w trakcie biegu kręciło mi się w głowie czy powinienem iść z tym do lekarza",
+  "temat": "zdrowie",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Ile trwał ten bieg?",
+  "temat": "czas",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jaki miałam łączny czas?",
+  "temat": "czas",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "w ile się z tym uwinąłem?",
+  "temat": "czas",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "jak dlugo dzis bieglam?",
+  "temat": "czas",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "długo mi zeszło z tym bieganiem?",
+  "temat": "czas",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "podaj mi całkowity czas tego treningu w minutach",
+  "temat": "czas",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Ile kilometrów dziś przebiegłam?",
+  "temat": "dystans",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jaki dystans ma ten bieg?",
+  "temat": "dystans",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "ile kaemów nabiłem?",
+  "temat": "dystans",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "jak daleko pobieglem?",
+  "temat": "dystans",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "ile tego wyszło w kilometrach, tak do kupy?",
+  "temat": "dystans",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "ile ja w ogóle zrobiłam kilometrów na tym treningu",
+  "temat": "dystans",
+  "trudnosc": "dyktowane"
+ },
+ {
+  "q": "Jakie było moje średnie tempo?",
+  "temat": "tempo",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Po ile biegłem na kilometr?",
+  "temat": "tempo",
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "po ile średnio leciałam kilosa?",
+  "temat": "tempo",
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "podaj srednia predkosc calego biegu, najlepiej w minutach na kilometr",
+  "temat": "tempo",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Jakie mialem srendie tempo?",
+  "temat": "tempo",
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "srednio jakim tempem dzis bieglem?",
+  "temat": "tempo",
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Cześć, jak się dzisiaj miewasz?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Co powinnam zjeść na śniadanie przed długim wybieganiem?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jak zmienić zdjęcie profilowe w aplikacji?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Jaki trening mam zaplanowany na jutro?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Które buty polecasz na asfalt?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Opowiedz mi jakiś dowcip o maratończykach.",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Gdzie wyłącza się powiadomienia?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Kto wygrał ostatni maraton w Berlinie?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Ile kosztuje miesięczny abonament u trenera?",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "Dziękuję, to wszystko na dziś.",
+  "temat": null,
+  "trudnosc": "zwykle"
+ },
+ {
+  "q": "siema, co tam słychać?",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "weź mi podrzuć jakąś fajną playlistę do biegania",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "jakie żele są spoko i nie rozwalają żołądka?",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "moja kumpela chce zacząć biegać, od czego ma startować?",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "ej, a ty w ogóle jesteś człowiekiem czy botem?",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "da się tu włączyć ciemny motyw, bo mnie oczy bolą?",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "jutro mi się nie chce ruszać tyłka z kanapy, przełożysz trening?",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "spoko, dzięki, na razie!",
+  "temat": null,
+  "trudnosc": "potoczne"
+ },
+ {
+  "q": "czy moge napic sie piwa wieczorem?",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "jak polaczyc zegarek z ta aplikacja?",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "zmien mi haslo do konta",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "ile kilometrow wytrzymuja buty z karbonowa plytka?",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "moj maz biega maraton w kwietniu, jaki zegarek mu kupic na prezent?",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "co mam jutro pobiec, zeby sie nie zameczyc?",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "bedzie padac w sobote?",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "chcialabym napisac wiadomosc do trenera, gdzie to jest?",
+  "temat": null,
+  "trudnosc": "bez-ogonkow"
+ },
+ {
+  "q": "Jaki makaorn najlepszy na kolacje przed zawodami?",
+  "temat": null,
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "Jak usnuac konto w aplikcaji?",
+  "temat": null,
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "Polec mi jakis flim o bieganiu",
+  "temat": null,
+  "trudnosc": "literowka"
+ },
+ {
+  "q": "przypomnij mi jutro o siódmej rano żebym wzięła bidon i czapkę",
+  "temat": null,
+  "trudnosc": "dyktowane"
+ }
+]

@@ -187,10 +187,10 @@ export function analizaBiegu({bieg,przebieg:p=null,plan=null,strefyTetna=null,hi
   const plan0=plan??null
   if(!p){
     F('postoje','czas postojów',ruchW&&czasW_?czasW_-ruchW:null,'s',{zrodlo:zr,metoda:'czas całkowity minus czas ruchu',powod:'nie znam czasu ruchu'})
-    const ch=charakterBiegu({bieg,plan:plan0,historia});return zamknij({...baza,fakty:f,jakosc:{dystans:bieg.doWyjasnienia?'do wyjaśnienia':metryW?'dobra':'brak',uwagi:bieg.doWyjasnienia?[{co:'dystans',waga:'do wyjaśnienia',opis:'Dystans tego biegu czeka na potwierdzenie, więc nie nadaje się jeszcze na rekord.'}]:[]},
+    const ch=charakterBiegu({sporny:!!bieg.doWyjasnienia,bieg,plan:plan0,historia});return zamknij({...baza,fakty:f,jakosc:{dystans:bieg.doWyjasnienia?'do wyjaśnienia':metryW?'dobra':'brak',uwagi:bieg.doWyjasnienia?[{co:'dystans',waga:'do wyjaśnienia',opis:'Dystans tego biegu czeka na potwierdzenie, więc nie nadaje się jeszcze na rekord.'}]:[]},
       tempo:{stan:'brak pliku',powod:'wpis nie ma przebiegu'},tetno:{stan:'brak pomiaru',powod:'wpis nie ma przebiegu'},kadencja:{stan:'brak pomiaru',powod:'wpis nie ma przebiegu'},trasa:{stan:'brak pomiaru',podbiegi:[],zbiegi:[]},charakter:ch,powtorzenia:null,momenty:[],najlepsze:[]})
   }
-  const jakosc=jakoscBiegu(p),m=miary(p),tempo=tempoBiegu(p),powt=powtorzeniaBiegu(p),trasa=trasaBiegu(p,jakosc),charakter=charakterBiegu({bieg,plan:plan0,historia,p,tempo,powtorzenia:powt,trasa,jakosc})
+  const jakosc=jakoscBiegu(p),m=miary(p),tempo=tempoBiegu(p),powt=powtorzeniaBiegu(p),trasa=trasaBiegu(p,jakosc),charakter=charakterBiegu({sporny:jakosc.dystans==='do wyjaśnienia',bieg,plan:plan0,historia,p,tempo,powtorzenia:powt,trasa,jakosc})
   const ciagly=!powt.wiarygodne&&!charakter.zarejestrowane.includes('marsz i bieg na zmianę'),tetno=tetnoBiegu(p,{tempo,strefy:strefyTetna,ciagly,jakosc}),kadencja=kadencjaBiegu(p,tempo)
   const J=jakosc.dystans,cale=zakresF(p,0,p.czas)
   F('dystans-urzadzenia','dystans z urządzenia',p.dystans==='urządzenie'?p.metry:null,'m',{metoda:'licznik urządzenia',kategoria:'pomiar',jakosc:J,zakres:cale,powod:'urządzenie nie podało dystansu'})
@@ -216,7 +216,7 @@ export function analizaBiegu({bieg,przebieg:p=null,plan=null,strefyTetna=null,hi
   F('tetno-srednie','średnie tętno',tetno.srednie,'ud./min',{zrodlo:'czujnik tętna w pliku',metoda:'średnia ważona czasem',jakosc:jakosc.tetno,kategoria:'pomiar',powod:tetno.powod});F('tetno-maks','najwyższe tętno',tetno.maks,'ud./min',{zrodlo:'czujnik tętna w pliku',metoda:'największa próbka',jakosc:jakosc.tetno,kategoria:'pomiar',powod:tetno.powod})
   if(tetno.stan==='policzone'){
     F('dryf','dryf tętna',tetno.dryf.stan==='policzone'?tetno.dryf.procent:null,'%',{metoda:'spadek stosunku prędkości do tętna między połowami biegu po 10 minutach rozgrzewki',powod:'nie liczę dryfu: '+tetno.dryf.powod})
-    if(tetno.strefy.stan==='policzone')tetno.strefy.sekundy.forEach((s,i)=>F('strefa-'+(i+1),'czas w strefie '+(i+1),s,'s',{metoda:'czas między granicami stref osoby',slowa:['strefa '+(i+1)]}));else F('strefy','czas w strefach',null,'s',{powod:tetno.strefy.powod})
+    if(tetno.strefy.stan==='policzone')tetno.strefy.sekundy.forEach((s,i)=>F('strefa-'+(i+1),'czas w strefie '+(i+1),s,'s',{metoda:'czas między granicami stref osoby',slowa:['strefa '+(i+1)]}));else F('strefy','czas w strefach',null,'s',{metoda:'czas między granicami stref osoby',powod:tetno.strefy.powod})
     if(tetno.przyTymSamymTempie)F('roznica-tetna','tętno pod koniec przy tym samym tempie co na początku',tetno.przyTymSamymTempie.roznica,'ud./min',{metoda:'pary odcinków z tempem różnym najwyżej o 2% i podobnym nachyleniem',naRozniceZnak:['wyżej','niżej']})
   }
   F('kadencja','średnia kadencja',kadencja.srednia,'kroki/min',{metoda:'średnia ważona czasem biegu, obie nogi',kategoria:'pomiar',powod:kadencja.powod});F('kadencja-maks','wysoka kadencja',kadencja.maks,'kroki/min',{metoda:'99. percentyl próbek w biegu, żeby jedna błędna próbka nie była wynikiem',powod:kadencja.powod})
