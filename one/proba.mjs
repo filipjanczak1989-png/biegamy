@@ -63,12 +63,10 @@ proc.stdio[4].on('data',fragment=>{
     const m=JSON.parse(bufor.slice(0,i))
     bufor=bufor.slice(i+1)
     if(m.method==='Fetch.requestPaused'&&m.sessionId===sessionId)void izolacja.przechwyc(m.params)
+    // Okno przeglądarki ma przyciski w jej języku, więc One go nie używa. Pytania stoją na stronie i odpowiada na nie ekran().
     if(m.method==='Page.javascriptDialogOpening'){
-      const dozwolone=['Odebrać dostęp w tym studiu do restartu próby?',
-        'Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.']
-      const accept=m.params.type==='confirm'&&dozwolone.includes(m.params.message)&&m.params.url===adres+'/'
-      if(!accept)blad=true
-      void polecenie('Page.handleJavaScriptDialog',{accept})
+      blad=true
+      void polecenie('Page.handleJavaScriptDialog',{accept:false})
     }
     if(m.method==='Runtime.executionContextCreated'&&m.params.context.auxData?.isDefault)ramkaId=m.params.context.id
     if(m.method==='Network.requestWillBeSent')zasoby.push(m.params.request.url)
@@ -109,8 +107,14 @@ async function js(expression){
 // Wielkie litery nagłówków to sprawa wyglądu, więc próba porównuje słowa bez względu na wielkość liter.
 // Data w próbie jest zapisana tak jak w danych, a ekran pokazuje ją po polsku (polski.mjs). Porównujemy z tym, co widzi człowiek.
 const jakNaEkranie=t=>[...new Set([t,naEkran(t)])].map(x=>x.toLocaleLowerCase('pl'))
+const DOZWOLONE=['Odebrać dostęp w tym studiu do restartu próby?','Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.']
+// Tylko pytania z listy dostają „tak”. Każde inne dostaje „nie” i zostaje błędem próby.
+async function odpowiedz(){
+  if(await js("(()=>{const d=document.querySelector('dialog.one-pytanie[open]');if(!d)return true;const tak="+JSON.stringify(DOZWOLONE)+".includes(d.querySelector('p').textContent),b=[...d.querySelectorAll('button')];b[tak?0:b.length-1].click();return tak})()")===false)blad=true
+}
 async function ekran(t){
   for(let i=0;i<80;i++){
+    await odpowiedz()
     if(await js("document.querySelector('main')!==null && !document.querySelector('main').inert && "+JSON.stringify(jakNaEkranie(t))+".some(t=>document.body.innerText.toLocaleLowerCase('pl').includes(t))"))return
     await czekaj(80)
   }

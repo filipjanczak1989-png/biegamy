@@ -111,7 +111,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             gotowe(p)
             p.locator('.fit-lapy summary').first.click()
             with p.expect_file_chooser() as okno:
-                p.locator('.fit-lapy input[type=file]').click()
+                p.locator('.fit-lapy .pl-plik button').click()
             p.evaluate('zaslon(true)')
             p.wait_for_timeout(2500)
             okno.value.set_files({'name': 'bieg.fit', 'mimeType': 'application/octet-stream', 'buffer': bieg})
