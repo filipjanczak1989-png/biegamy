@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync,readdirSync} from 'node:fs'
+import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -15,7 +15,7 @@ const repo=fileURLToPath(new URL('../../',import.meta.url)),BOL='Mam silny ból 
 // Obraz wszystkiego, co człowiek widzi w One: plan, dziennik, zgody, relacje, ochrona.
 async function obraz(w,n='ania'){const s=await w.one.wejdz(n),l={};for(const typ of ['tydzienPlanu','treningi','mojeStarty','analiza','ochrona','profilSportowy','rozmowy'])l[typ]=await w.one.s.ok(typ,{},s);l.zgody=await w.one.s.ok('genesis',{q:{typ:'zgody'}},s).catch(()=>null);return JSON.stringify(l)}
 
-test('kopia One jest dokładnie nominacją: każdy plik ma skrót z gita, a znacznika i poleceń Wiesława nie ma',{skip},async t=>{
+test('kopia One jest dokładnie nominacją: każdy plik ma skrót z gita, a znacznika i poleceń Wiesława nie ma',{skip:skip||(existsSync(join(repo,'.git'))?false:'sprawdzenie skrótów wymaga repozytorium')},async t=>{
   const spis=execFileSync('git',['-C',repo,'ls-tree','-r',SHA_ONE,'one/'],{maxBuffer:2**28}).toString().trim().split('\n');let n=0
   for(const l of spis){const [m,f]=l.split('\t'),[mode,,h]=m.split(' ');if(mode==='120000'||f.startsWith('"'))continue;const b=readFileSync(join(KATALOG,f));assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),h,f);n++}
   assert.ok(n>500);const w=await obok(t),s=await w.one.wejdz('ania');assert.equal((await w.one.s.post('czeslaw',{tekst:'hej',miejsce:'ogolne'},s)).s,503);assert.doesNotMatch(await (await fetch(w.one.adres+'/')).text(),/data-czeslaw/)
