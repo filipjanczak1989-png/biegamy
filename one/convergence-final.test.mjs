@@ -167,7 +167,9 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     const biegi=JSON.stringify((await s.ok('historiaSerii',{},await wejdz('ania','gorka','zawodnik'))).biegi)
     assert.ok(biegi.includes('6000'),'zawodniczka widzi bieg od nowej trenerki')
     assert.ok(biegi.includes('8000'),'zawodniczka zachowuje bieg od poprzedniego trenera')
-    assert.ok(!JSON.stringify((await s.ok('historiaBiegow',{cel:'ania',wersja:1,od:1},one['tola/trener']))).includes('8000'),'nowa trenerka go nie dostaje')
+    // Same wpisy, bez znacznika czasu: cyfry „8000” trafiają się też w milisekundach.
+    const uTolki=(await s.ok('historiaBiegow',{cel:'ania',wersja:1,od:1},one['tola/trener'])).historia
+    assert.deepEqual(uTolki.map(w=>w.metry),[6000],'nowa trenerka go nie dostaje')
   })
   await krok(13,'Cofnięcie zgody',async()=>{
     const ania=one['ania/zawodnik']
