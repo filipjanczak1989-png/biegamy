@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 import os, re, sys
 
 ONE = Path(__file__).parent.parent
-SERWER = "import {serwer} from './serwer.mjs';const s=serwer().listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+s.address().port))"
+SERWER = "import {serwer} from './serwer.mjs';const s=serwer(...Array(9).fill(undefined),{wieslaw:true}).listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+s.address().port))"
 GLUCHA = "Element.prototype.requestFullscreen=function(){window.prosby=(window.prosby??0)+1;return new Promise(()=>{})}"
 ODMOWA = "Element.prototype.requestFullscreen=()=>Promise.reject(new TypeError('odmowa'))"
 BEZ_FUNKCJI = "delete Element.prototype.requestFullscreen;Object.defineProperty(Document.prototype,'fullscreenEnabled',{get:()=>false})"

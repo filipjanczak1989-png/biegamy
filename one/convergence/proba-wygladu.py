@@ -112,10 +112,19 @@ def sprawdz(p, nazwa):
         # Kalendarz tygodnia rysuje się w ramce. Motyw dostaje od strony, która ją trzyma.
         for f in p.frames:
             w = f.evaluate(KONTRAST)
+            # Miejsca napisów i zrzut muszą pochodzić z tego samego układu. Ekran, który jeszcze dosuwa treść, mierzymy od nowa, a nie porównujemy z cudzym tłem.
+            if f == p.main_frame and w['obrazy']:
+                for _ in range(12):
+                    wynik, po = na_obrazie(p, w['obrazy']), f.evaluate(KONTRAST)
+                    if [o[:6] for o in po['obrazy']] == [o[:6] for o in w['obrazy']]:
+                        break
+                    w = po
+                    p.wait_for_timeout(250)
+                else:
+                    wynik = ['układ nie przestaje się przesuwać']
+                zle.extend(x for x in wynik if x not in zle)
             ile = max(ile, w['policzone'])
             zle.extend(x for x in w['zle'] if x not in zle)
-            if f == p.main_frame and w['obrazy']:
-                zle.extend(x for x in na_obrazie(p, w['obrazy']) if x not in zle)
     def bok(gdzie):
         o = p.evaluate('document.documentElement.scrollWidth-innerWidth')
         if o > 1:

@@ -74,7 +74,7 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
             expect(p.locator('#kto')).to_contain_text('Zawodnik ·')
             p.get_by_role('button', name='Otwórz One').click()
             one(p)
-            for nazwa, dowod in [('Kalendarz', 'Wolny dzień.'), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Wiesław Next', 'BiegaMy')]:
+            for nazwa, dowod in [('Kalendarz', 'Wolny dzień.'), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.')]:
                 p.get_by_role('button', name=nazwa, exact=True).click()
                 tresc = p.locator('main') if nazwa == 'Kalendarz' else p.frame_locator('main iframe').locator('body')
                 if nazwa == 'World':
@@ -91,6 +91,8 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
                     p.screenshot(path=str(Path(zrzuty) / ('https-' + nazwa.replace(' ', '-') + '.png')))
                 p.reload()
                 one(p)
+            # Hosting podaje podstawowe One: opcjonalnego Wiesława nie ma na ekranach.
+            assert p.get_by_role('button', name=re.compile('Wiesław')).count() == 0
             c = k.new_cdp_session(p)
             m = c.send('Page.getAppManifest')
             assert m['errors'] == [] and json.loads(m['data'])['name'] == 'BiegaMy One', m

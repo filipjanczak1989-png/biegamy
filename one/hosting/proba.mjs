@@ -92,7 +92,9 @@ try{
     assert.equal(r.status,403)
   })
   await krok('Kalendarz i World: polityka wymienia adres publiczny, a skrypty dochodzą do ramki bez własnego adresu',async()=>{
-    for(const sciezka of ['/tydzien.html','/world/index.html','/podcast.html']){
+    // Strona głosowa należy do opcjonalnego Wiesława. Hosting podstawowego One jej nie podaje.
+    assert.equal((await zapytaj('/podcast.html')).s,503)
+    for(const sciezka of ['/tydzien.html','/world/index.html']){
       const r=await zapytaj(sciezka),polityka=r.n['content-security-policy']
       assert.equal(r.s,200,sciezka)
       for(const co of ['script-src','style-src','img-src'])assert.ok(polityka.includes(co+' '+strona),sciezka+' '+polityka)
