@@ -19,7 +19,7 @@ const tekst=()=>wezly().flatMap(n=>[pole(n,'text'),pole(n,'content-desc')]).filt
 async function znajdz(wzor,prob=20){for(let i=0;i<prob;i++){const n=wezly().filter(n=>wzor.test(pole(n,'text'))||wzor.test(pole(n,'content-desc'))).at(-1),b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(n?pole(n,'bounds'):'');if(b)return [(+b[1]+ +b[3])>>1,(+b[2]+ +b[4])>>1];await spij(1000)}return null}
 async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Error('nie widać '+wzor);sh('input','tap',...x.map(String));await spij(1200)}
 const czekaj=async(wzor,s=40)=>{for(const koniec=Date.now()+s*1000;;){const t=tekst();if(wzor.test(t))return t;if(Date.now()>koniec)return '';await spij(1000)}},znika=async(wzor,s=40)=>{for(const koniec=Date.now()+s*1000;;){const t=tekst();if(t&&!wzor.test(t))return true;if(Date.now()>koniec)return false;await spij(1000)}}
-const otworz=()=>naWierzchu(P,async()=>{sh('am','start','-W','-n',P+'/.Ekran');await spij(5000)}),gps=async tak=>{sh('settings','put','secure','location_mode',tak?'3':'0');await spij(1500)}
+const otworz=()=>naWierzchu(P,async()=>{const w=sh('am','start','-W','-n',P+'/.Ekran');if(!/Status: ok/.test(w))console.log('   start ekranu: '+w.trim().replace(/\s+/g,' ').slice(0,300));await spij(5000)}),gps=async tak=>{sh('settings','put','secure','location_mode',tak?'3':'0');await spij(1500)}
 const pliki=()=>sh('run-as',P,'ls','-t','files/sesje').split(/\s+/).filter(x=>x.endsWith('.zapis')),wpisow=p=>+sh('run-as',P,'wc','-l','files/sesje/'+p).trim().split(/\s+/)[0]
 const dziennik=()=>odczytaj(execFileSync('adb',['exec-out','content','read','--uri','content://'+P+'.podglad/'+pliki()[0].replace('.zapis','')],{maxBuffer:1<<27}).toString()),ile=typ=>dziennik().zdarzenia.filter(e=>e.typ===typ).length
 const trwa=()=>/isForeground=true/.test(sh('dumpsys','activity','services',P)),powiadomienia=()=>sh('dumpsys','notification','--noredact')
@@ -60,8 +60,10 @@ try{
   await otworz();const po=await czekaj(/Zakończ trening/,20);zdjecie('11-otwarta-ponownie');zapisz('ponowne otwarcie pokazuje trwający trening, a nie przerwany',po&&!/został przerwany/.test(po)&&ile('przerwa')===0)
 
   // System zamyka proces z ekranem: tak robi przy aktualizacji WebView i Usług Google Play. 1.01.2027 zabił tak aplikację w chwili startu.
-  const ekranPid=()=>sh('pidof',P+':ekran').trim()||sh('pidof',P).trim(),n1=ile('takt');sh('run-as',P,'kill','-9',ekranPid());await spij(9000);const n2=trwa()?ile('takt'):0
-  zapisz('system zabija proces ekranu: pomiar biegnie dalej bez przerwy',trwa()&&n2-n1>4&&ile('przerwa')===0,'taktów '+n1+' → '+n2+(trwa()?'':', usługa STOI'));await otworz();zapisz('po tym ekran wraca do trwającego treningu',await czekaj(/Zakończ trening/,20));zdjecie('11a-po-zabiciu-ekranu')
+  const ekranPid=()=>sh('pidof',P+':ekran').trim()||sh('pidof',P).trim(),n1=dziennik().zdarzenia.length;sh('run-as',P,'kill','-9',ekranPid());await spij(9000)
+  // Takt zapisuje się tylko wtedy, gdy przez sekundę nie było innego wpisu, więc liczymy wszystkie wpisy i najdłuższą ciszę między nimi.
+  const po2=trwa()?dziennik().zdarzenia.slice(n1-1):[],n2=po2.length-1,ciszaMs=Math.max(0,...po2.slice(1).map((e,i)=>e.t-po2[i].t))
+  zapisz('system zabija proces ekranu: pomiar biegnie dalej bez przerwy',trwa()&&n2>=7&&ciszaMs<=3000&&ile('przerwa')===0,'nowych wpisów '+n2+' w 9 s, najdłuższa cisza '+ciszaMs+' ms'+(trwa()?'':', usługa STOI'));await otworz();zapisz('po tym ekran wraca do trwającego treningu',await czekaj(/Zakończ trening/,20));zdjecie('11a-po-zabiciu-ekranu')
   if(!trwa()){await dotknij(/^Wznów trening$/,5);await dotknij(/^(Rozpocznij|Zacznij bez GPS)$/i,40);await spij(5000)}
 
   // Cofnięcie zgody w trakcie: system zabija aplikację.
@@ -92,7 +94,7 @@ try{
   przewin();await spij(1200);await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(2000);const zostalo=pliki().length?dziennik().zdarzenia.filter(e=>e.typ==='polozenie').length:0;zapisz('usunięcie w telefonie zabiera trasę',zostalo===0)
 
   // NR-EMU: pierwszy pomiar z 31.12 miał jeden wpis i stanął. Układ kluczy odmawia zaraz po założeniu zapisu.
-  sh('pm','clear',P);for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)
+  console.log('   czyszczenie danych: '+sh('pm','clear',P).trim());for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)
   await otworz();await dotknij(/^Zacznij trening$/);await znajdz(/^Rozpocznij$/i,40);const uzbrojone=sh('content','delete','--uri','content://'+P+'.podglad/klucz');await dotknij(/^Rozpocznij$/i,5);await spij(20000);zdjecie('16-klucz')
   const log=adb('logcat','-d').split('\n').filter(w=>/NativeRun/.test(w)),odebrany=log.some(w=>/klucz odebrany/.test(w)),[p]=pliki(),w1=p?wpisow(p):0;await spij(6000);const w2=p?wpisow(p):0
   zapisz('NR-EMU: odmowa układu kluczy zaraz po starcie nie zatrzymuje pomiaru',odebrany&&trwa()&&w2>w1&&w1>15,'klucz '+(odebrany?'odebrany':'NIE ODEBRANY '+uzbrojone.trim())+', wierszy '+w1+' → '+w2+', usługa '+(trwa()?'trwa':'stoi')+', log: '+log.filter(w=>/zatrzymany/.test(w)).map(w=>w.split('NativeRun').at(-1).trim()).join(' | '))
@@ -102,5 +104,6 @@ try{
   adb('uninstall',P);zapisz('ponowna instalacja',/Success/.test(adb('install',apk)));await otworz();await dotknij(/^Zacznij trening$/);zapisz('po ponownej instalacji nie ma treningów i system znowu pyta o lokalizację',await znajdz(NIE,15)&&!pliki().length);zdjecie('17-od-nowa')
   kod=l.every(x=>x.ok)?0:1
 }catch(e){console.log('PRZERWANE '+e.stack);zdjecie('awaria');console.log('EKRAN\n'+tekst())}
+if(kod)console.log('OKNA '+sh('dumpsys','window','displays').split('\n').filter(w=>/mCurrentFocus|mFocusedApp/.test(w)).join(' ')+'\nOSTATNI LOG SYSTEMU\n'+adb('logcat','-d').split('\n').slice(-40).map(w=>w.slice(0,200)).join('\n'));
 if(kod)console.log('LOG APLIKACJI\n'+adb('logcat','-d').split('\n').filter(w=>/NativeRun|E AndroidRuntime|(?:ActivityManager|ActivityTaskManager).*(?:biegamy|ANR)/.test(w)).slice(-60).join('\n'))
 podajnik.kill();writeFileSync(join(wyniki,'odbior.json'),JSON.stringify(l,null,2));console.log(l.filter(x=>x.ok).length+'/'+l.length);process.exit(kod)
