@@ -182,7 +182,7 @@ test('cofnięta zgoda na dane o zdrowiu przy pracującym serwerze: najpierw wpis
   renameSync(join(bazy,'odlozony'),join(katalog,manifest))
   assert.ok(nieudane().powod&&nieudane().proba===1)
   await u.oczyszczone()
-  assert.equal(await stan(),200)
+  assert.deepEqual([await stan(),u.sprawdz().uwagi],[200,[]],'gdy nadzór ma uwagi, próba mówi jakie')
   assert.deepEqual([u.g.zdrowie(ania.konto).odczucia.stan,u.sprawdz().zalegleUsuniecia,czytajRejestr(kopie,{klucz}).length],['cofnieta',0,2])
   const opis=JSON.stringify(dziennik)
   assert.ok(dziennik.some(x=>x.co==='dane-o-zdrowiu-usuniete')&&!dziennik.some(x=>x.co==='konto-usuniete'))
@@ -251,7 +251,7 @@ test('poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią 
     const konto=await (await fetch(host+'/genesis')).text(),pwa=await Promise.all(['/aplikacja.webmanifest','/ikona-512.png'].map(async x=>{const r=await fetch(host+x);return (r.headers.get('content-type')??'brak').split(';')[0]+' '+r.status}))
     assert.deepEqual([pwa,strona.includes('rel="manifest"'),konto.includes('rel="manifest"')],nazwa?[['application/manifest+json 200','image/png 200'],true,true]:[['brak 403','brak 403'],false,false])
     // Rozmowa z Wiesławem istnieje tylko w laboratorium (moduly.mjs). Serwer jej nie zna, nawet gdy strona wygląda jak próba.
-    assert.deepEqual([strona.includes('data-czeslaw'),[400,403,404].includes((await post('czeslawStart',{miejsce:'ogolne'},rewizja)).s)],[false,true])
+    assert.deepEqual([strona.includes('data-czeslaw'),[400,403,404,503].includes((await post('czeslawStart',{miejsce:'ogolne'},rewizja)).s)],[false,true])
     return [(await post('importuj',{},rewizja)).s,(await post('porownaj',{},rewizja)).j.wpisy.length,...['data-beta','<span>Zamknięta Beta</span>','Dane testowe','Panel testowy','<a href="/genesis#konto">Moje konto</a></header>'].map(x=>strona.includes(x))]
   }
   let u=await gospodarz({...opcje,beta:'Zamknięta Beta'})
@@ -610,7 +610,7 @@ test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego 
   assert.deepEqual([(await h.stan()).od,wersja(),h.nazwa()],[od,77,['Wiola']])
   h.wydanie(A)
   const c=await cofnij({...h.o,sha:A,kopia,zDanymi:true})
-  assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan())?.commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,[]])
+  assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan())?.commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,['Wiola']],'treningi są z kopii, a konto, zgody i współpraca idą dalej od świadka')
   assert.ok(existsSync(join(h.kopie,c.bazy.odlozone,'genesis.sqlite')),'zapisy z czasu po aktualizacji leżą obok')
   assert.equal(oPowrocie(c),null)
 })

@@ -82,7 +82,7 @@ const lista=[
   ['../pomiar-biegu.mjs',"&&[jak(a),jak(b)].includes(bezA)","",Z],
   // Usuwanie po cofnięciu: całe, tylko tego rodzaju i nie do przywrócenia.
   ['dane-osobowe.mjs',"    try{zarejestruj(wpisCofniecia({konto,kategoria,nr}))}catch(e){blad=e}\n","",K],
-  ['dane-osobowe.mjs',"    wyczyscZdrowie(pliki,konto,kategoria)\n    if(blad)throw blad\n","    wyczyscZdrowie(pliki,konto,kategoria)\n",Z],
+  ['dane-osobowe.mjs',"    if(blad)throw blad\n    g.odnotujWyczyszczenieZdrowia(","    g.odnotujWyczyszczenieZdrowia(",K],
   ['dane-osobowe.mjs',"      if(zmiany)db.exec('VACUUM')\n","",Z],
   ['dane-osobowe.mjs',"...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])","",Z],
   ['dane-osobowe.mjs',".length+cofniecia().length",".length",Z],
@@ -101,7 +101,7 @@ const lista=[
   // Kopie zapasowe.
   [kopie,"if(!zaleglosci(plikiW(k.katalog),usuniete,KOPIA)){","if(!duchy(plikiW(k.katalog).genesis,usuniete).length){",K],
   [kopie,"    if(zaleglosci(plikiW(katalog),usuniete,KOPIA)){","    if(duchy(plikiW(katalog).genesis,usuniete).length){",K],
-  [kopie,"zaleglosci(pliki,usuniete,{naStart:true})?","duchy(pliki.genesis,usuniete).length?",K],
+  [kopie,"!zaleglosci(pliki,usuniete,{naStart:true})","!duchy(pliki.genesis,usuniete).length",K],
   // Tekst: każda zgoda ma własną wersję, a nieczytelny plik zatrzymuje start.
   ['dokumenty.mjs',"wersja:skrot(wspolna.trim()+'\\n'+r.trim())","wersja:skrot(r.trim())",Z],
   ['dokumenty.mjs',"wersja:skrot(wspolna.trim()+'\\n'+r.trim())","wersja:skrot(tekst)",Z],

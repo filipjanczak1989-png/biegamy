@@ -213,6 +213,8 @@ export const MAPA={
     heritage_decyzje:{kolumny:"nr,org,konto,id,stan,czas,autor,powod",usun:"konto=:k",zostaje:{autor:"Decyzja o cudzej odznace"},kopia:zwykla("Historia decyzji o odznakach","konto=:k",{pomin:["autor"]})},
     heritage_oceny:{kolumny:"org,konto,nr,czas,reguly,wynik",usun:"konto=:k",kopia:zwykla("Oceny odznak","konto=:k",{json:["wynik"]})},
     heritage_medale:{kolumny:"org,konto,id,nr,czas",usun:"konto=:k",kopia:zwykla("Przyznane odznaki","konto=:k")},
+    heritage_przeliczenia:{kolumny:"nazwa,stan,od,zmiana",powstaje:true,osobowe:false,powod:'Stan przeliczenia odznak, wspólny dla wszystkich'},
+    heritage_odzyskane:{kolumny:"org,konto,id,nr,czas,zapisano,wlasna",powstaje:true,usun:"konto=:k",kopia:zwykla("Odzyskane odznaki","konto=:k",{pomin:["wlasna"]})},
     heritage_import:{kolumny:'nr,org,konto,para,n,podpis,pomiar',usun:'konto=:k',kopia:zwykla('Aktywności widoczne dla Heritage','konto=:k',{pomin:['podpis'],json:['pomiar']})},
     heritage_stan:{kolumny:'org,konto,v,h',usun:'konto=:k',technika:'Numer wersji i skrót aktywności, bez treści'},
     heritage_sygnaly:{kolumny:'org,konto,lista',usun:'konto=:k',kopia:zwykla('Sygnały sportowe','konto=:k',{json:['lista']})},

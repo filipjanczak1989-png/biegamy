@@ -74,6 +74,8 @@ export function studioOs(db,{terminy,sposobOsoby=()=>null,zegar=Date.now}){
   // Zamknięta nie przyjmuje poleceń, ale jej ograniczenia zostają: karnet poranny nie staje się całodniowym, a maszyna po naprawie nie rusza sama.
   let otwarta=false
   function otworzSilownie(tak){otwarta=tak;produkt.otworz(tak);if(tak)obiekt.straz.funkcje=FUNKCJE_PERSONELU}
+  // Serwer bez opcjonalnego Wiesława wyłącza go też tutaj: jego zdania na ekranach, ustawienia i imię przy zajęciach.
+  function pomocnik(tak){produkt.pomocnik(tak);karnety.straz.pomocnik=tak}
   karnety.straz.karnet=kasa.ograniczenie
   karnety.straz.wejscie=bramka.pelny
   karnety.straz.rezerwacja=k=>{if(otwarta)terminarz.zwolnijPrzepadle(k)}
@@ -124,7 +126,7 @@ export function studioOs(db,{terminy,sposobOsoby=()=>null,zegar=Date.now}){
     return kontekstPortu(port,opcje)
   }
   const kontekstPortu=(port,{konto='',kim,rola='urzadzenie',miejsca=port.miejsca,p=null,s=null})=>{
-    const f=new Set(kim==='O'?Object.keys(FUNKCJE):produkt.funkcje(port.org))
+    const f=new Set((kim==='O'?Object.keys(FUNKCJE):produkt.funkcje(port.org)).filter(x=>x!=='wieslaw'||produkt.maPomocnika()))
     return {org:port.org,nazwa:port.nazwa,konto,kim,rola,miejsca,port,p,s,limity:port.limity,ma:x=>f.has(x),scenariusz:id=>scenariusze.jeden(port.org,id),zmiana:()=>port.przyjmij?.()}
   }
   function kontekst(p,s){
@@ -222,5 +224,5 @@ export function studioOs(db,{terminy,sposobOsoby=()=>null,zegar=Date.now}){
     return otwarta&&k.ma('wieslaw')?{...w,wieslaw:wieslaw.mow(k.org,'ekran',u=>przyGrafiku(w,c.minuta,u))}:w
   }
   const urzadzenie=(p,q)=>urzadzenia.urzadzenie(q,{ekran,marka:markaEkranu,zywa:zywe,kontekst:(org,miejsca)=>zPortu(p.obiektUrzadzenia(org,miejsca),{kim:'U',miejsca})})
-  return {polecenie,urzadzenie,otworzSilownie,rozszerzenie:[...zNowych],pokrycie:karnety.pokrycie,oddajStanowiska:karnety.oddajStanowiska,struktura:org=>obiekt.struktura(org,produkt.markaOne),nazwy:Object.keys(WSZYSTKIE),dostep:Object.fromEntries(Object.entries(WSZYSTKIE).map(([n,[kto,f]])=>[n,{kto,funkcja:f}]))}
+  return {polecenie,urzadzenie,otworzSilownie,pomocnik,rozszerzenie:[...zNowych],pokrycie:karnety.pokrycie,oddajStanowiska:karnety.oddajStanowiska,struktura:org=>obiekt.struktura(org,produkt.markaOne),nazwy:Object.keys(WSZYSTKIE),dostep:Object.fromEntries(Object.entries(WSZYSTKIE).map(([n,[kto,f]])=>[n,{kto,funkcja:f}]))}
 }

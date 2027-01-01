@@ -43,6 +43,9 @@
 | Co | Dziś w kodzie | Propozycja | Po co |
 |---|---|---|---|
 | Rejestr usunięć kont i cofniętych zgód na dane o zdrowiu: zaszyfrowany skrót i dzień | 90 dni | **90 dni, do zatwierdzenia** | żeby stara kopia nie przywróciła konta ani danych, na które nie ma już zgody. Najstarsza kopia ma 14 dni, reszta to zapas na kopie odłączone |
+| Świadek decyzji i planów, poza bazami: zgody, relacje i wersje planów z ostatnich 90 dni, rodzaj alarmu i godzina do 30 dni | 90 i 30 dni. Po usunięciu konta znikają plany i alarmy, a z decyzji zostaje to samo, co w rejestrze usunięć | **jak obok, do zatwierdzenia przez prawnika** | żeby starsza kopia nie cofnęła zgody, alarmu ani planu |
+| Świadek wpisów, poza bazami: treningi (w tym tętno, jeśli jest w pomiarze) i wiadomości zapisane w ostatnich 90 dniach. Bez ocen, notatek, bólu, jedzenia i zdjęć | 90 dni. Po usunięciu konta nic, po cofnięciu zgody to, co zostało w bazie | **jak obok, do zatwierdzenia przez prawnika** | żeby starsza kopia nie zabrała treningów, które serwer potwierdził |
+| Pamięć alarmu na urządzeniu osoby: numer i rodzaj sprawy, bez słów | tylko dopóki serwer nie potwierdzi zapisu, najwyżej 30 dni | bez zmian | żeby alarm przeżył awarię serwera |
 | Role, relacje i zgody z datami, pod losowym numerem | bezterminowo | **3 lata od usunięcia konta, do potwierdzenia przez prawnika** | dowód, że zgoda istniała i została uszanowana |
 | Fakt usunięcia w dzienniku tożsamości: numer i czas | bezterminowo | razem z powyższym | żeby numer nie wrócił do obiegu |
 | Plan i oceny, które usunięty trener dał zawodnikowi | do usunięcia konta zawodnika | bez zmian | należą do historii zawodnika |

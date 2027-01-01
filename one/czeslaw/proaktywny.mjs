@@ -7,7 +7,7 @@
 // Wykrywanie działa na żądanie, z tych samych odczytów i tą samą sesją co rozmowa. Nie ma zadań w tle ani powiadomień.
 // Zapisywana jest wyłącznie decyzja pod kluczem sytuacji („start:2027-01-03:14”), nigdy treść. Klucze podpowiedzi trenera
 // nie zawierają zawodników: nazwy osób powstają na nowo przy każdym odczycie, więc cofnięta zgoda od razu je zabiera.
-import {kasowanie} from './kasowanie.mjs'
+import {kasowanie} from '../ochrona/kasowanie.mjs'
 
 export const NARAZ=3,DZIENNIE=6,ODLOZENIE=86400000,SLAD_DECYZJI=60*86400000,ODRZUCEN=3,WYCISZENIE=30*86400000
 export const DECYZJE=Object.freeze(['przyjmij','odrzuc','odloz'])

@@ -1,4 +1,10 @@
-import {projekcja,wersja,wymagaj} from './reguly.mjs'
+import {projekcja,okresowe,wersja,wymagaj} from './reguly.mjs'
+import {odzyskane,stanPrzeliczenia} from './przeliczenie.mjs'
+import {ODZNAKI} from '../sport-science/odznaki-okresy.mjs'
+
+const OKRESOWE=new Set(ODZNAKI)
+// Pięć odznak, którym One od tej dostawy podaje fakty. Ich pierwsze przyznanie po włączeniu też idzie do podsumowania.
+const NOWE_FAKTY=new Set(['pierwszy_start','stary_druh','pliszka','coach_whisperer','spam_friend'])
 
 const pamiec=new WeakMap()
 function ewaluator(db,org,konto){
@@ -18,6 +24,8 @@ export function historia(db,{org,konto}){
   const ostatnia=db.prepare('SELECT * FROM heritage_oceny WHERE org=? AND konto=? ORDER BY nr DESC LIMIT 1')
   const dodaj=db.prepare('INSERT INTO heritage_oceny VALUES(?,?,?,?,?,?)')
   const medal=db.prepare('INSERT INTO heritage_medale VALUES(?,?,?,?,?) ON CONFLICT(org,konto,id) DO NOTHING')
+  let dopisz=null
+  const dopiszOdzyskana=(...a)=>(dopisz??=db.prepare('INSERT INTO heritage_odzyskane VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING')).run(...a)
   function odczyt(){
     const lista=db.prepare('SELECT id,nr,czas FROM heritage_medale WHERE org=? AND konto=? ORDER BY nr,id').all(org,konto)
     const decyzje=db.prepare('SELECT id,stan,czas,nr,podstawa FROM heritage_decyzje LEFT JOIN heritage_podstawy USING(nr) WHERE org=? AND konto=? ORDER BY nr').all(org,konto)
@@ -28,19 +36,26 @@ export function historia(db,{org,konto}){
     const p=ostatnia.get(org,konto)
     return {lista,nr:p?.nr??0,spelnione:p?JSON.parse(p.wynik):[]}
   }
-  async function ocen({nr,teraz,zmiany,fakty,sprawdz,bezPowtorzen=false}){
+  async function ocen({nr,teraz,zmiany,fakty,sprawdz,rowery=[],bezPowtorzen=false}){
     wymagaj(Number.isSafeInteger(nr)&&nr>0)
-    const ids=await ewaluator(db,org,konto)(zmiany,teraz,fakty)
+    const dotychczas=await ewaluator(db,org,konto)(zmiany,teraz,fakty),przeliczenie=stanPrzeliczenia(db)
+    // Przy czynnym przeliczeniu odznaki okresowe daje tylko nowa ocena. Dawna liczyłaby ten sam bieg z dwóch urządzeń dwa razy.
+    const kiedy=przeliczenie?.stan==='czynne'?okresowe(zmiany,teraz,rowery):null
+    const ids=kiedy?[...dotychczas.filter(id=>!OKRESOWE.has(id)),...kiedy.keys()].sort():dotychczas
     const wynik=JSON.stringify(ids)
     db.exec('BEGIN IMMEDIATE')
     try{
       sprawdz?.()
-      const p=ostatnia.get(org,konto)
+      wymagaj(JSON.stringify(stanPrzeliczenia(db))===JSON.stringify(przeliczenie))
+      const p=ostatnia.get(org,konto),pierwsze=!!kiedy&&!!p&&p.czas<przeliczenie.od
       if(nr===p?.nr)wymagaj(wynik===p.wynik&&teraz===p.czas&&wersja===p.reguly)
       else{
         wymagaj(nr===(p?.nr??0)+1&&(!p||teraz>=p.czas))
-        if(!bezPowtorzen||p?.wynik!==wynik||p.reguly!==wersja)dodaj.run(org,konto,nr,teraz,wersja,wynik)
-        for(const id of ids)medal.run(org,konto,id,nr,teraz)
+        if(!bezPowtorzen||pierwsze||p?.wynik!==wynik||p.reguly!==wersja)dodaj.run(org,konto,nr,teraz,wersja,wynik)
+        for(const id of ids){
+          const czas=kiedy?.get(id)??teraz,nowa=medal.run(org,konto,id,nr,czas).changes>0
+          if(nowa&&(kiedy?.get(id)<przeliczenie?.od||pierwsze&&NOWE_FAKTY.has(id)))dopiszOdzyskana(org,konto,id,nr,czas,teraz,dotychczas.includes(id)?1:0)
+        }
       }
       db.exec('COMMIT')
     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
@@ -48,10 +63,10 @@ export function historia(db,{org,konto}){
   }
   // Powtórny podgląd tej samej oceny nie tworzy zdarzenia. Wersja źródła i
   // numer decyzji są niezależne (np. po zmianie tygodnia, relacji lub roku).
-  async function ocenMigawke(m,teraz,fakty){
+  async function ocenMigawke(m,teraz,fakty,rowery=[]){
     wymagaj(m.org===org&&m.konto===konto&&m.zakres==='sport')
     const p=odczyt()
-    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,sprawdz:m.sprawdzAktualnosc,
+    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,rowery,sprawdz:m.sprawdzAktualnosc,
       bezPowtorzen:true})
   }
   // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.
@@ -72,7 +87,7 @@ export function historia(db,{org,konto}){
       db.exec('COMMIT')
     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
-  return {ocen,ocenMigawke,odczyt,decyzja}
+  return {ocen,ocenMigawke,odczyt,decyzja,odzyskane:()=>odzyskane(db,org,konto)}
 }
 
 export function utworzTabeleOdznak(db){

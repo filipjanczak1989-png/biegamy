@@ -112,7 +112,7 @@ function ustawWidok(root,typ,punkt){
 export function dzisiaj({t,tr,startDzis}){
  if(!t)return ['Nie udało się odczytać planu','Spróbuj odświeżyć dzień.','Odśwież',DOM]
  // Wstrzymany trening jest ważniejszy niż plan, start i wynik. Powodu tu nie ma, bo ekran widzą też inni.
- if(t.wstrzymane)return ['Treningi są wstrzymane','Plan zostaje w kalendarzu, ale na razie nie zaczynaj żadnego treningu. Dalszy krok jest w rozmowie z Wiesławem.','Otwórz rozmowę','Wiesław']
+ if(t.wstrzymane)return ['Treningi są wstrzymane','Plan zostaje w kalendarzu, ale na razie nie zaczynaj żadnego treningu. Dalszy krok jest w „Pomoc i bezpieczeństwo”.','Zobacz, co dalej','Pomoc i bezpieczeństwo']
  const plan=t.jednostki.filter(j=>j.data===t.dzis),w=tr?.wpisy[0]
  const bieg=w?.dzien===t.dzis?w:plan.find(j=>j.wykonanie)?.wykonanie??t.pozaPlanem.find(j=>j.dzien===t.dzis)
  const czeka=plan.find(j=>['zaplanowany','brak danych'].includes(j.stan))
@@ -203,7 +203,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
  const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra',LUDZIE,
-  'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
+  'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
   ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
  const wejdz=async(n,d)=>{
    if(n===DOM||n==='Ja')return pokaz(n)
@@ -223,6 +223,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const stan=()=>root.dataset.ekran||DOM
  const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:(ludzie.includes(stan())||stan()==='Profil')?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
+ // Pomiar GPS jest w osobnej aplikacji. Przycisk prowadzi do wyjaśnienia i do wczytania biegu, i jest tylko tam, gdzie serwer to przyjmuje.
+ const zTelefonu=document.documentElement.hasAttribute('data-bieg-telefon')&&!!document.querySelector('header a[href="/genesis#konto"]')
  function dodaj(data,przywroc=false){
    if(data>dzien)data=dzien
    const okno=el(root,'dialog','','pf-add')
@@ -300,6 +302,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      const formularz=root.querySelector('[data-dodaj-start]')
      if(formularz){formularz.open=true;cel(formularz)}
    })
+   if(zTelefonu)btn(opcje,'Z telefonu',()=>{if(zamknac()){okno.close();location.assign('/genesis#telefon')}})
    const wskazowka=el(okno,'p','Wpisz czas i dystans z bieżni. Po zapisie biegu zatwierdź teren w szczegółach.','u-podpowiedz')
    wskazowka.hidden=true
    if(beta){
@@ -733,6 +736,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const przeniesiony=inne.find(x=>x.przesunieto)
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
+   if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
+   if(zTelefonu)btn(szybkie,'Zmierz bieg telefonem',()=>location.assign('/genesis#telefon'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }

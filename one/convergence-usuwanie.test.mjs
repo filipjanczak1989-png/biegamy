@@ -1,4 +1,5 @@
 import {dokumentSerii} from './seria-sqlite.mjs'
+import {tabelePrzeliczenia} from './heritage/przeliczenie.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {copyFileSync,existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
@@ -173,6 +174,8 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'heritage_podstawy',[{nr,podstawa:'ocena'}])
     wiersze(db,'heritage_oceny',[{...o,nr,czas:1,reguly:'v1',wynik:'[]'}])
     wiersze(db,'heritage_medale',[{...o,nr,id:'easy_rider',czas:1}])
+    tabelePrzeliczenia(db)
+    wiersze(db,'heritage_odzyskane',[{...o,id:'60km_tydzien',nr,czas:1,zapisano:2,wlasna:0}])
     wiersze(db,'heritage_import',[{...o,para:K('para'),n:1,podpis:'p',pomiar:'2026-12-20 5000 m'}])
     wiersze(db,'heritage_stan',[{...o,v:1,h:K('stan')}])
     wiersze(db,'heritage_sygnaly',[{...o,lista:JSON.stringify([K('sygnal sportowy')])}])
@@ -239,7 +242,8 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
 // Tabela tworzona dopiero przy pierwszym użyciu nie istnieje przy starcie i powyższy test jej nie widzi. Tak umknęły tabele
 // odznak: po pierwszej ocenie eksport i usunięcie konta stawały (znalazła to Astra Cloud, black-box B10/C13).
 // Dlatego czytamy też źródła wszystkich modułów, do których działający serwer ma drogę.
-const POZA_MAPA={}
+// Pliki świadka poza pięcioma bazami. Konto usunięte znika z nich przez usunZOchrony() i dopisz() (próby niżej, swiadek.test.mjs i ochrona-trwala.test.mjs).
+const POZA_MAPA={decyzje:'swiadek.mjs',wpisy:'swiadek-wpisow.mjs',wpisy_stan:'swiadek-wpisow.mjs',...Object.fromEntries(['ochrona','zamkniecia','rozmowy','niepewni','przerwy','potwierdzili','powroty','biegi'].map(t=>[t,'ochrona/zapas.mjs'])),...Object.fromEntries(['plany','okresy_planu','zmiany_bolu','niepotwierdzone'].map(t=>[t,'swiadek-planow.mjs']))}
 test('każda tabela, którą serwer może utworzyć, jest w mapie danych',()=>{
   const katalog=import.meta.dirname,kolej=[join(katalog,'hosting','gospodarz.mjs')],widziane=new Set(),tabele=new Map()
   while(kolej.length){

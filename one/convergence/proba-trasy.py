@@ -756,7 +756,7 @@ class Serwer:
         self.katalog, self.proces = katalog, None
     def postaw(self):
         global url
-        self.proces = Popen(['node', '--no-warnings', 'one/zywe/start.mjs'], cwd=GLOWNY, env={**os.environ, 'BM_ZYWE': self.katalog}, stdin=PIPE, stdout=PIPE, stderr=STDOUT, text=True, encoding='utf-8',
+        self.proces = Popen(['node', '--no-warnings', 'one/zywe/start.mjs'], cwd=GLOWNY, env={**os.environ, 'BM_ZYWE': self.katalog, 'BM_WIESLAW': '1'}, stdin=PIPE, stdout=PIPE, stderr=STDOUT, text=True, encoding='utf-8',
                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         wydruk = []
         for linia in self.proces.stdout:

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {podobnyDystans,porownaj,rodzaj,sasiedniDzien,start,tenSamDystans,wyrazne} from './ten-sam-bieg.mjs'
+import {podobnyDystans,porownaj,przestawionyZegar,rodzaj,sasiedniDzien,start,tenSamDystans,wyrazne} from './ten-sam-bieg.mjs'
 
 const U=Date.parse('2026-12-20T07:00:00Z'),MIN=60000,H=60*MIN
 const z=(utc,metry,czas,dodatek={})=>({utc,metry,czas,ruch:null,start:'urzadzenie',...dodatek}),reka=(utc,metry,czas,dodatek={})=>z(utc,metry,czas,{start:'dzien',...dodatek})
@@ -52,6 +52,26 @@ test('ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigd
   wObie(z(U,5000,1500,{start:'podany'}),z(U+40*MIN,5000,1500,{start:'podany'}),'inny','dwa starty podane przez tę samą osobę')
   wObie(z(U,5000,1500),z(U,5000,1500,{start:'podany'}),'moze','godzina z pamięci nie jest dowodem, nawet gdy wszystko się zgadza')
   wObie(z(U,5000,1500,{start:'podany'}),z(U+10*MIN,8000,2500,{start:'podany'}),'moze','podane godziny zachodzą na siebie')
+})
+
+test('zegar przestawiony o równe godziny: pytanie, nigdy cichy wniosek',()=>{
+  const p=(ms,metry=10040,czas=3310,o={})=>[z(U,10000,3300),z(U+ms,metry,czas,o)],g=(...a)=>{const [x,y]=p(...a);assert.equal(przestawionyZegar(x,y),przestawionyZegar(y,x));return przestawionyZegar(x,y)}
+  for(const n of [1,2,3]){wObie(...p(n*H),'moze','dokładnie '+n+' godz.');assert.deepEqual([g(n*H),g(-n*H),g(n*H+2*MIN),g(n*H-2*MIN)],[n,n,n,n])}
+  assert.deepEqual([g(0),g(4*H),g(H+2*MIN+1),g(H-2*MIN-1),g(1.5*H)],[0,0,0,0,0]);wObie(...p(H+3*MIN),'inny','trzy minuty obok równej godziny');wObie(...p(4*H),'inny','cztery godziny')
+  // Dystans do 5 procent, czas do jednego procenta, a przy krótkich biegach do 10 sekund. Wystarczy zgoda czasu w ruchu.
+  assert.deepEqual([g(H,10500),g(H,10540),g(H,10000,3333),g(H,10000,3334),g(H,10000,3334,{ruch:3300})],[1,0,1,0,1]);assert.deepEqual([610,611].map(c=>przestawionyZegar(z(U,2000,600),z(U+H,2000,c))),[1,0])
+  assert.deepEqual([g(H,10000,3300,{start:'podany'}),g(H,10000,3300,{start:'dzien'}),g(H,10000,3300,{rodzaj:'marsz'})],[0,0,0])
+  const z2=(x,y)=>przestawionyZegar(z(U,10000,3300,{dostawca:x}),z(U+H,10000,3300,{dostawca:y}));assert.deepEqual([z2('telefon','telefon'),z2('telefon','intervals'),z2('intervals','intervals'),z2('gpx','telefon')],[0,1,1,1])
+})
+
+test('zegarek przy godzinie z domu: pytanie, gdy starty dzieli dokładnie różnica stref',()=>{
+  const g=(strefa,h,o={})=>{const [x,y]=[z(U,10000,3300,{strefa}),z(U+h*H,10040,3310,{strefa:'Europe/Warsaw',...o})];assert.equal(przestawionyZegar(x,y),przestawionyZegar(y,x));return przestawionyZegar(x,y)}
+  // Zima: Tokio 8 godzin, Delhi 4,5, Nowy Jork 6, Kiritimati 13. Obca różnica i bieg w Polsce nie pytają.
+  assert.deepEqual([g('Asia/Tokyo',8),g('Asia/Tokyo',-8),g('Asia/Kolkata',4.5),g('America/New_York',6),g('Pacific/Kiritimati',13)],[8,8,4.5,6,13])
+  assert.deepEqual([g('Asia/Tokyo',7),g('Asia/Tokyo',8+3/60),g('Europe/Warsaw',8),g(undefined,8),g('Asia/Tokyo',8,{czas:3400}),g('Asia/Tokyo',8,{start:'podany'}),g('Asia/Tokyo',32)],[0,0,0,0,0,0,0])
+  // Latem ta sama strefa jest godzinę bliżej: liczy się dzień biegu, a nie stała liczba.
+  const L=Date.parse('2026-07-01T07:00:00Z');assert.equal(przestawionyZegar(z(L,10000,3300,{strefa:'Asia/Tokyo'}),z(L+7*H,10000,3300)),7)
+  wObie(z(U,10000,3300,{strefa:'Asia/Tokyo'}),z(U+8*H,10000,3300),'moze','pytanie, nigdy cichy wniosek')
 })
 
 test('ten sam trening: progi, rodzaje i poszlaki',()=>{

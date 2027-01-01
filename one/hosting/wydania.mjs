@@ -3,7 +3,7 @@ import {existsSync,mkdirSync,readlinkSync,renameSync,rmSync,symlinkSync} from 'n
 import {basename,join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {wymagaj} from '../genesis/zdarzenia.mjs'
-import {BAZY,czytajRejestr,odtworz,plikiW,przeniesRejestr,sprawdzKopie,usunieciaZBazy,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {BAZY,czytajRejestr,odtworz,plikiW,przeniesRejestr,sprawdzKopie,swiadekPrzyKopiach,usunieciaZBazy,zapiszRejestr,zrobKopie} from './kopie.mjs'
 import {NIEZNANE} from './nadzor.mjs'
 import {glowa} from './usuniecia.mjs'
 
@@ -101,7 +101,7 @@ export async function cofnij({baza,sha,bazy,kopie,usluga,kopia,zDanymi=false,pro
     odlozone=join(kopie,'odlozone-'+new Date().toISOString().replace(/[-:]|\.\d+/g,''))
     mkdirSync(odlozone,{mode:0o700})
     for(const [n,p] of Object.entries(plikiW(bazy)))for(const s of ['','-journal'])if(existsSync(p+s))renameSync(p+s,join(odlozone,n+'.sqlite'+s))
-    odtworz({kopia,cel:bazy,klucz,...naMiejscu})
+    odtworz({kopia,cel:bazy,klucz,...naMiejscu,swiadek:swiadekPrzyKopiach(kopie)})
   }
   if(zKopii)oddajDane()
   przelacz(baza,sha)

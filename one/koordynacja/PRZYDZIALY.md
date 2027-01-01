@@ -1,9 +1,11 @@
 # Kto nad czym pracuje, z jakiego numeru i co jest włączone
 
-Stan na 31 grudnia 2026, rano. Do odbioru: 1.4.6, numer w `REJESTR-WYDAN.json`. Prowadzi Klaudiusz I, jedyny integrator. Zespół nie widzi nawzajem swoich rozmów, więc obowiązuje to, co jest tutaj i w `TASKS.md`.
+Stan na 31 grudnia 2026, wieczorem. 1.4.6 ma BLOCK, 1.4.7 w pracy. Prowadzi Klaudiusz I, jedyny integrator. Zespół nie widzi nawzajem swoich rozmów, więc obowiązuje to, co jest tutaj i w `TASKS.md`.
 „Włączone” znaczy, że numer jest w historii gałęzi `codex/claudius-stabilizacja-133`. Nie znaczy, że ktoś to odebrał.
 
 ## Przydziały
+
+**Podział obowiązujący od 31.12.2026 (Dyrektor), zastępuje wiersze Cloud I i II w tabeli niżej:** Cloud I mapy, trasy GPS, historia biegowa i Replay. Cloud II matematyka sportowa, Sports Brain, odznaki, rekordy i integralność wyników. Cloud III Wiesław, rozmowa, pamięć i inteligencja. Stan wszystkich dostaw: `FINAL-ASSEMBLY.md`.
 
 | Kto | Zakres | Czego nie rusza | Gałąź robocza |
 |---|---|---|---|
@@ -17,7 +19,7 @@ Stan na 31 grudnia 2026, rano. Do odbioru: 1.4.6, numer w `REJESTR-WYDAN.json`. 
 | Astra Cloud III | OCR, import, PWA, silnik głosu | rozumienie języka | `astra-cloud-iii/voice-without-friction` |
 | Astra Cloud IV (Janusz) | niezależny odbiór nominowanego numeru | poprawki | `codex/janusz-v` |
 | Astra Lokalna | Centrum, Windows, telefony, dźwięk | pliki w `one/` poza `delivery` i `pwa` | `codex/local-one-personal-alpha` |
-| Wicedyrektor | niezależne kontrole liczb i wydania | poprawki | `wicedyrektor/rc18` do `rc35` |
+| Wicedyrektor | niezależne kontrole liczb i wydania | poprawki | `wicedyrektor/rc18` do `rc37` |
 | Astra Cloud V | infrastruktura, serwer próbny, awarie | kod produktu | `astra-cloud-v/ruszamy-infrastructure` |
 
 Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. Kształty, w których wchodzą moduły Cloud II i III, oraz zgody, których jeszcze nie ma: `MIEJSCA-INTEGRACJI.md`.
@@ -26,6 +28,13 @@ Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. K
 
 | Dostawa | Numer | Stan | Uwagi integratora |
 |---|---|---|---|
+| RC XXXVI i XXXVII, Wicedyrektor | fa2f13ff, ecdee87b | naprawione w 1.4.7, PASS w jego zakresie na `b51dba66` | `MAPA-1.4.7.md` |
+| Wiesław VII, Klaudiusz Cloud III | 099bd7d6 | reguły włączone warunkowo w gałęzi roboczej, przycisk nie | Janusz, lekarz, psycholog |
+| Sports Brain IV i V, audyt odznak, Klaudiusz Cloud II | d60effc8, 0f28f504 | cztery zasady, „Odznaka zostaje” i źródło liczby włączone | reszta Fair Play i 144 odznaki czekają na decyzje |
+| Stała pomoc przy alarmie, Astra Cloud II | 5616f052 | włączone | |
+| SAFE RESTORE VI i VIII, Astra Cloud V | 14de1293, 25a02f45 | narzędzie odbioru, zasady wzięte pod uwagę | przypięte do 1.4.6 |
+| Never Regress IX i X, Astra Cloud I | e7d00642, 8e498759 | narzędzie odbioru | MIG-UNDO, wersja 0 i sprzęt naprawione |
+| Never Lose a Run IX i X, Astra Cloud III | 402ba6bd, ce61aedd | narzędzie odbioru | powrót ze snu NO GO, poza One |
 | RC XXXI do XXXV, Wicedyrektor | 4aedb260 | naprawione w 1.4.6, czeka na odbiór | decyzje medyczne i nagrody w `SPIS-1.4.6.md` |
 | Never Regress VII, Astra Cloud I | 4ad3d492 | narzędzie odbioru, niewłączane | KOP-01 otwarte |
 | Alive VI, Astra Cloud II | 6c82db59 | układ ekranów wzięty jako wzór | demonstrator zostaje na gałęzi |

@@ -113,7 +113,8 @@ test('po zdaniu, którego Wiesław nie rozumie, plan nie pada w ciemno, a wyraź
     return o
   }
   const nieznane='Grzmoci mi pod kopułą i mrugają światełka'
-  assert.match(await rozmowa(nieznane),/^Tego nie wiem/)
+  // Numery stoją już w pierwszej odpowiedzi, a nie dopiero po następnym pytaniu (J17-01).
+  assert.match(await rozmowa(nieznane),/^Nie wiem, czy dobrze rozumiem.*pod 112.*800 70 2222/)
   for(const l of [['Co mam robić?'],['Mogę kontynuować?'],['Czy mam biec dalej?'],['Co mam robić?','I co teraz?']]){
     const o=await rozmowa(nieznane,...l)
     assert.match(o,/^Nie zrozumiałem poprzedniej wiadomości.*112/,l.join())

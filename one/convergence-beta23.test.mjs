@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 import {srodowisko} from './convergence/srodowisko.mjs'
 import {zlecenie} from './convergence/fit-probny.mjs'
 import {POTWIERDZENIE} from './convergence/tozsamosc.mjs'
+// BM_BEZ_WIESLAWA=1: ta sama droga na podstawowym One. Pytania do pomocnika dostają odmowę, a trening przesuwa sama osoba.
+const sam=process.env.BM_BEZ_WIESLAWA==='1'
 const ulica={org:'las',id:'ulica-proby',nazwa:'Ulica Próby',wersja:1,okno:{start:'2026-12-01',koniec:'2027-01-31',limitM:30000,celM:100000,wystartowala:true,zamknieta:false}}
 for(const world of [false,true])test('23 kroki · '+(world?'World i bieg':'bieg'),async t=>{
   let numer=0
@@ -12,9 +14,10 @@ for(const world of [false,true])test('23 kroki · '+(world?'World i bieg':'bieg'
     assert.equal(++numer,n)
     console.log(world?'World':'One',n,v)
   }
-  t.after(()=>assert.equal(numer,23))
   t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T17:00:00Z')})
   const s=srodowisko(t,{beta:'Zamknięta Beta',ulica})
+  // Po hakach srodowiska: gdy ta kontrola pada, serwer jest już zamknięty i zestaw się nie zawiesza.
+  t.after(()=>assert.equal(numer,23))
   await s.start()
   const z={},role={ewa:'wlasciciel',ania:'zawodnik',jan:'trener',ola:'pracownik'}
   const konto=n=>'k'+n.padEnd(12,'a')
@@ -42,19 +45,29 @@ for(const world of [false,true])test('23 kroki · '+(world?'World i bieg':'bieg'
   await s.ok('zlecBieg',zlecenie(konto('ania'),'2026-12-24'),await wejdz('jan'))
   a=await wejdz('ania')
   const plan=async()=>JSON.stringify((await s.ok('mojKalendarz',{},a)).wpisy)
-  const pyta=async tekst=>(await s.ok('czeslaw',{tekst,miejsce:'ogolne'},a)).tresc
+  const pyta=async tekst=>{
+    if(!sam)return (await s.ok('czeslaw',{tekst,miejsce:'ogolne'},a)).tresc
+    assert.equal((await s.post('czeslaw',{tekst,miejsce:'ogolne'},a)).s,503);return null
+  }
   const przed=await plan()
   assert.match(przed,/2026-12-24/)
   log(5)
   const rozmowa=await pyta('Co mam jutro w planie?')
-  assert.match(rozmowa,/12 km/)
-  log(6,rozmowa)
+  if(!sam)assert.match(rozmowa,/12 km/)
+  log(6,rozmowa??'')
   await pyta('Przesuń jutrzejszy trening na piątek.')
-  const [{id}]=(await s.ok('czeslawStart',{miejsce:'ogolne'},a)).propozycje
+  const id=sam?null:(await s.ok('czeslawStart',{miejsce:'ogolne'},a)).propozycje[0].id
   assert.equal(await plan(),przed)
   log(7)
-  await s.ok('czeslawZatwierdz',{id},a)
-  assert.equal((await s.post('czeslawZatwierdz',{id},a)).s,409)
+  if(sam){
+    const t=await s.ok('tydzienPlanu',{},a),j=t.jednostki.find(x=>x.data==='2026-12-24'),ruch={id:j.id,data:'2026-12-25',wersja:t.wersje[j.kanal??'trener']}
+    await s.ok('przesunTrening',ruch,a)
+    // Powtórka tej samej prośby nic nie zmienia, a inna decyzja ze starej wersji jest odrzucana.
+    const po=await plan();await s.ok('przesunTrening',ruch,a);assert.equal(await plan(),po);assert.equal((await s.post('przesunTrening',{...ruch,data:'2026-12-26'},a)).s,409)
+  }else{
+    await s.ok('czeslawZatwierdz',{id},a)
+    assert.equal((await s.post('czeslawZatwierdz',{id},a)).s,409)
+  }
   assert.match(await plan(),/2026-12-25/)
   log(8)
   t.mock.timers.setTime(Date.parse('2026-12-25T17:00:00Z'))
@@ -67,7 +80,7 @@ for(const world of [false,true])test('23 kroki · '+(world?'World i bieg':'bieg'
     const gra={kanal:'ab'.repeat(16),nr:1,punkty:660,metry:800,zrodlo:'symulacja'}
     for(let i=0;i<2;i++)await s.ok('wynikGry',gra,a)
     assert.equal(await wklad(),0);assert.deepEqual(await km(),[])
-    assert.match(await pyta('Jak mi poszło w World?'),/800 m wirtualnie/)
+    const w=await pyta('Jak mi poszło w World?');if(!sam)assert.match(w,/800 m wirtualnie/)
   }
   const bieg={utc:Date.parse('2026-12-25T07:00:00Z'),metry:12000,czas:3600,wersja:0,potwierdzam:true}
   await s.ok('zapiszReczny',bieg,a)
@@ -77,7 +90,7 @@ for(const world of [false,true])test('23 kroki · '+(world?'World i bieg':'bieg'
   assert.deepEqual(analiza.realizacja.map(r=>[r.data,r.plan,r.wykonanie.metry,r.wykonanie.procent]),[['2026-12-25',12000,12000,100]])
   log(11)
   const komentarz=await pyta('Przeanalizuj mój ostatni bieg')
-  assert.match(komentarz,/12 km/);log(12,komentarz)
+  if(!sam)assert.match(komentarz,/12 km/);log(12,komentarz??'')
   assert.deepEqual((await s.ok('historiaSerii',cel,await wejdz('jan'))).realizacja,analiza.realizacja);log(13)
   const medale=async()=>(await s.her(a,{typ:'sport'})).historia.filter(x=>x.stan==='ważna').map(x=>x.id)
   assert.ok((await medale()).includes('dwucyfrowy'));log(14,await medale())

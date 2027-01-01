@@ -171,10 +171,10 @@ def dzien_studia(b):
         foto(w, 'modele')
 
         # Cztery urządzenia mówią tym samym kontraktem.
-        sciana = urzadzenie(b, s, w, 'Ekran', 'Ekran przy wejściu')
-        kiosk = urzadzenie(b, s, w, 'Wiesław w recepcji', 'Kiosk')
+        sciana = urzadzenie(b, s, w, 'Ekran informacyjny', 'Ekran przy wejściu')
+        kiosk = urzadzenie(b, s, w, 'Ekran recepcji', 'Kiosk')
         tablet = urzadzenie(b, s, w, 'Tablet', 'Tablet bieżni', 'Bieżnia 1', 1024, 768)
-        glos = urzadzenie(b, s, w, 'Wiesław prowadzący', 'Głos sali')
+        glos = urzadzenie(b, s, w, 'Ekran prowadzącego', 'Głos sali')
         expect(sciana.locator('.u-marka')).to_contain_text('Las wita!')
         expect(sciana.locator('.u-marka img')).to_be_visible()
         expect(sciana.locator('main')).to_contain_text('Interwały z Tomkiem')

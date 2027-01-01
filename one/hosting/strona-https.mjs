@@ -39,7 +39,8 @@ async function zamknij(kod){
   process.exit(kod)
 }
 caddy.once('error',()=>{console.error('Brak programu caddy');void zamknij(2)})
-caddy.once('exit',()=>void zamknij(3))
+// Powód trzeba nazwać: port z listy wolnych potrafi w tej chwili zająć inna próba i Caddy wtedy nie wstaje.
+caddy.once('exit',kod=>{if(!koniec)console.error('Caddy zakończył pracę, kod '+kod);void zamknij(3)})
 let kolejka=Promise.resolve()
 createInterface({input:process.stdin}).on('line',polecenie=>{kolejka=kolejka.then(async()=>{
   await usluga?.stop()

@@ -5,6 +5,7 @@ import {readFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {runInNewContext} from 'node:vm'
 import {katalog,wyzwania} from '../odznaki.mjs'
+import {jedenWysilek,osiagniecia} from '../sport-science/odznaki-okresy.mjs'
 import {isRunType,rodzajBiegu} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 
 const root=new URL('../../',import.meta.url)
@@ -67,11 +68,19 @@ const program=[
   funkcja,'_checkBadgeRules(logs,ctx)'
 ].join('\n')
 
+const doOceny=(zmiany,teraz)=>aktywnosci(zmiany,teraz).filter(z=>isRunType(z.typ)||
+  (z.typ==='Mobilność'&&z.metry===0&&z.zrodlo==='recznie'))
+// Tygodnie i miesiące, także minione: te same warunki po każdej aktywności, według jej daty. Jeden wysiłek z kilku urządzeń liczy się raz.
+// rowery: jazdy z zegarka [{utc,czas}]. Wynik: odznaka i chwila treningu, który spełnił warunek.
+export function okresowe(zmiany,teraz,rowery=[]){
+  const bezGodziny=new Set(zmiany.filter(z=>z.bezGodziny).map(z=>z.id))
+  const l=jedenWysilek(doOceny(zmiany,teraz).map(z=>bezGodziny.has(z.id)?{...z,bezGodziny:true}:z),rowery)
+  return new Map(osiagniecia(l,{teraz}).map(x=>[x.id,x.utc]))
+}
 // Tylko liczniki serwera. Brak danych nie jest podstawą do cofania decyzji.
 export async function ocena(zmiany,teraz,fakty={}){
   wymagaj(Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Warsaw')
-  const logs=logi(aktywnosci(zmiany,teraz).filter(z=>isRunType(z.typ)||
-    (z.typ==='Mobilność'&&z.metry===0&&z.zrodlo==='recznie')))
+  const logs=logi(doOceny(zmiany,teraz))
   const ids=new Set()
   const licznik=k=>{const n=fakty[k]??null;wymagaj(n===null||Number.isSafeInteger(n)&&n>=0);return n}
   const ctx={znajomi:licznik('znajomi'),signups:licznik('signups')}
@@ -99,6 +108,10 @@ export async function ocena(zmiany,teraz,fakty={}){
   if(licznik('wygrane')>=1)ids.add('zwyciezca_pojedynku')
   if(licznik('wygrane')>=10)ids.add('mistrz_pojedynkow')
   if(fakty.logo===true)ids.add('easter_egg')
+  // Odczucia przychodzą jako dwie liczby, bez treningu i bez treści. Progi z _checkBadgeRules, zawodnik.html 15572–15575 i 15681–15682.
+  if(licznik('zle')>=1)ids.add('kiepski_dzien')
+  if(licznik('dobre')>=7)ids.add('7_usmiechow')
+  if(licznik('dobre')>=10)ids.add('wieczny_optymista')
   return [...ids].sort()
 }
 

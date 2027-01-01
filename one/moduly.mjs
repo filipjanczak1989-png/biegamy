@@ -13,14 +13,21 @@ export const MODULY=Object.freeze([
   {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud III (świat), Astra Cloud I (mechanika)',galaz:'codex/world-living-world',commit:'76aebc90edc7c4c7c9bba3c34be65ccb3080a067',
     czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world','world-wyprawa','world-plan'],
     adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','zycie.mjs','laboratorium.mjs','fitness.mjs','dekodery.mjs','kolekcja.mjs','audio-world.mjs','bieznia.mjs','lekko.mjs','stadion.mjs','obiekt.mjs','wieslaw.webp','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
-  {id:'czeslaw-next',nazwa:'Wiesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
-  {id:'czeslaw-prowadzenie',nazwa:'Wiesław prowadzi ćwiczenia',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],
-    adresy:['/prowadzenie.mjs','/podcast.html','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/','/postac/']},
+  {id:'czeslaw-next',nazwa:'Wiesław Next',pomocnik:true,stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
+  // Opisy ćwiczeń mobilności i licznik potwierdzeń. Same słowa i liczby, bez postaci i głosu, więc należą do podstawowego One.
+  {id:'cwiczenia',nazwa:'Ćwiczenia mobilności',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:[],proby:[],
+    adresy:['/prowadzenie.mjs','/silnik/czeslaw-next/body/']},
+  {id:'czeslaw-prowadzenie',nazwa:'Wiesław prowadzi ćwiczenia',pomocnik:true,stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],
+    adresy:['/podcast.html','/podcast.mjs','/pokaz.mjs','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/js/','/silnik/czeslaw-next/vision/','/postac/']},
   {id:'kalendarz',nazwa:'Kalendarz',stan:'dopuszczony',wlasciciel:'BiegaMy.run, przypięty plik',galaz:'main',commit:'08ee2340aea33b1aa0718655a1f67aa6466e0786',czyta:'plan tygodnia, który zawodnik ma już na ekranie',zapisuje:'nic',polecenia:[],testy:[],proby:[],
     adresy:['/tydzien.html','/tydzien.js','/tydzien.css']},
   // Rozmowa jest częścią wydania, a nie przypiętym plikiem. Serwer włącza ją wyłącznie w laboratorium (serwer.mjs), więc w Becie jej nie ma.
-  {id:'czeslaw-rozmowa',nazwa:'Wiesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II (inteligencja, osobowość), Klaudiusz I (złożenie)',galaz:'codex/czeslaw-next-intelligence',commit:'2d00ed02f2fc73c3e7212a9c34fd165eadbd8f54',wlasne:true,
-    czyta:'to, co pytający sam widzi w One, jego sesją',zapisuje:'rozmowę na 30 dni, propozycje, które zatwierdza człowiek, preferencje zapisane za jego zgodą i decyzje o podpowiedziach',polecenia:['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawWyjasnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'],testy:['czeslaw','czeslaw-alarmy','czeslaw-bezpieczenstwo','czeslaw-codziennie','czeslaw-dokonczenie','czeslaw-dzialania','czeslaw-egzamin','czeslaw-egzamin2','czeslaw-glos','czeslaw-http','czeslaw-jezyk','czeslaw-kontrakty','czeslaw-kryzys','czeslaw-kontrola','czeslaw-odcinek','czeslaw-nagle','czeslaw-domysl','czeslaw-negocjacje','czeslaw-objawy','czeslaw-okresy','czeslaw-osoby','czeslaw-pamiec','czeslaw-poczatek','czeslaw-proaktywny','czeslaw-router','czeslaw-sport','czeslaw-sportpro','czeslaw-trening','czeslaw-wariant','czeslaw-wiedza','czeslaw-zmiany-planu','fundament','tozsamosc-wieslawa','wieslaw','wieslaw-galeria'].map(n=>'one/'+n+'.test.mjs'),proby:['czeslaw'],adresy:['/widok-czeslawa.mjs']},
+  {id:'czeslaw-rozmowa',nazwa:'Wiesław',pomocnik:true,stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II (inteligencja, osobowość), Klaudiusz I (złożenie)',galaz:'codex/czeslaw-next-intelligence',commit:'2d00ed02f2fc73c3e7212a9c34fd165eadbd8f54',wlasne:true,
+    czyta:'to, co pytający sam widzi w One, jego sesją',zapisuje:'rozmowę na 30 dni, propozycje, które zatwierdza człowiek, preferencje zapisane za jego zgodą i decyzje o podpowiedziach',polecenia:['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawWyjasnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'],testy:['czeslaw','czeslaw-alarmy','czeslaw-bezpieczenstwo','czeslaw-codziennie','czeslaw-dokonczenie','czeslaw-dzialania','czeslaw-egzamin','czeslaw-egzamin2','czeslaw-glos','czeslaw-http','czeslaw-jezyk','czeslaw-kontrakty','czeslaw-kryzys','czeslaw-kontrola','czeslaw-odcinek','czeslaw-nagle','czeslaw-domysl','czeslaw-negocjacje','czeslaw-objawy','czeslaw-okresy','czeslaw-osoby','czeslaw-pamiec','czeslaw-poczatek','czeslaw-proaktywny','czeslaw-router','czeslaw-sport','czeslaw-sportpro','czeslaw-trening','czeslaw-wariant','czeslaw-wiedza','czeslaw-zagrozenia','czeslaw-zagrozenia-bez','czeslaw-zrodlo','czeslaw-zmiany-planu','fundament','tozsamosc-wieslawa','wieslaw','wieslaw-galeria'].map(n=>'one/'+n+'.test.mjs'),proby:['czeslaw'],adresy:['/widok-czeslawa.mjs']},
+  // Część rozmowy z osobnym wyłącznikiem (Dyrektor, 31.12.2026, J17-01): bez niej Wiesław czyta plan i dziennik i pilnuje alarmów, ale nie radzi, jak trenować.
+  // Zależności i zakres: czeslaw/REKOMENDACJE.md. Dziennik, plan, wiadomości i pozostałe funkcje jej nie używają.
+  {id:'wieslaw-rekomendacje',nazwa:'Rekomendacje treningowe Wiesława',pomocnik:true,stan:'tylko-laboratorium',wlasciciel:'Klaudiusz I (wyłącznik), Cloud III (treść)',galaz:'codex/claudius-stabilizacja-133',commit:'8a223bf73ca65cdb4219a44aee66a7a6f618d915',wlasne:true,
+    czyta:'to, co rozmowa Wiesława',zapisuje:'propozycje zmian w planie, które zatwierdza człowiek',polecenia:[],testy:['one/czeslaw-rekomendacje.test.mjs'],proby:[]},
   {id:'studio-os',nazwa:'Studio OS',stan:'dopuszczony',wlasciciel:'Klaudiusz IV, zespół Studio OS',galaz:'codex/studio-os-intelligent-gym',commit:'6d9b081eae8192fb453eb9925c9d118c60963b3c',wlasne:true,zapowiedz:'Studio, które prowadzi klientów w One',
     czyta:'role i osoby swojej organizacji z Genesis, grafik i wizyty z dziennika One, nazwę i kroki treningu, gdy zawodnik sam ustawi swój plan na maszynie',zapisuje:'kartoteki, karnety, rezerwacje, wejścia i urządzenia w tabelach studio_*. Obecność na zajęciach wyłącznie w dzienniku wizyt One',
     polecenia:['studioOs','urzadzenie'],testy:['centrum','dostep','granice','innowacje','karnety','obiekt','produkt','urzadzenia','zywe'].map(n=>'one/studio-os-'+n+'.test.mjs'),proby:['studio-os'],adresy:['/studio/','/stanowisko']},
@@ -43,16 +50,19 @@ export const MODULY=Object.freeze([
 ])
 const nalezy=(m,adres)=>(m.adresy??[]).some(a=>a.endsWith('/')?adres.startsWith(a):adres===a)
 
-export function dopuszczenia(wylaczone=[],{dziala=sprawny,polityka=null}={}){
+// wieslaw: czy ten serwer ma opcjonalnego pomocnika. Domyślnie nie (Dyrektor, INDEPENDENT ONE, 31.12.2026): podstawowe One jest bez niego kompletne,
+// a jego własny werdykt jest osobny. Włącza go tylko świadome „wieslaw: true” w konfiguracji.
+export function dopuszczenia(wylaczone=[],{dziala=sprawny,polityka=null,wieslaw=false}={}){
   // Literówka w wyłączniku nie może po cichu zostawić modułu włączonego.
   for(const id of wylaczone)if(!MODULY.some(m=>m.id===id&&m.stan!=='niedopuszczony'))throw Object.assign(Error('Nieznany moduł w konfiguracji: '+id),{kod:503})
-  const powody=new Map(MODULY.map(m=>[m,m.stan==='niedopuszczony'?m.powod:wylaczone.includes(m.id)?'Wyłączony w ustawieniach serwera.':
+  const powody=new Map(MODULY.map(m=>[m,m.stan==='niedopuszczony'?m.powod:m.pomocnik&&wieslaw!==true?'Wiesław jest wyłączony na tym serwerze.':wylaczone.includes(m.id)?'Wyłączony w ustawieniach serwera.':
     m.zapowiedz&&polityka!==null&&!polityka.includes(m.zapowiedz)?'Polityka prywatności jeszcze o nim nie mówi.':
     m.wlasne||dziala(a=>nalezy(m,a))?null:'Pliki modułu nie zgadzają się z przypiętym wydaniem.']))
   const zamkniete=MODULY.filter(m=>powody.get(m))
   return {
     // Tylko moduły, które mają swoje ekrany. O pozostałych nie ma czego mówić osobie.
     zamkniete:zamkniete.filter(m=>m.adresy).map(m=>m.nazwa),
+    dziala:id=>!zamkniete.some(m=>m.id===id),
     adres:a=>zamkniete.some(m=>nalezy(m,a)),
     polecenie:t=>zamkniete.some(m=>m.polecenia?.includes(t)),
     lista:()=>MODULY.map(m=>({id:m.id,nazwa:m.nazwa,stan:powody.get(m)?'niedopuszczony':m.stan,...(powody.get(m)?{powod:powody.get(m)}:{})}))

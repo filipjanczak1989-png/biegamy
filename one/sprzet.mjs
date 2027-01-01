@@ -4,10 +4,13 @@
 // Buty zbierają bieganie i spacery, a nie basen ani jogę.
 const PASUJE={Buty:w=>w.grupa==='bieg'||w.rodzaj==='Spacer',Rower:w=>w.grupa==='rower',Trenażer:w=>w.grupa==='rower',Bieżnia:w=>w.grupa==='bieg'}
 export const pasuje=(sprzet,w)=>PASUJE[sprzet.rodzaj]?.(w)??true
+// Bieżnia i trenażer stoją w miejscu. Trening opisany jako stadion, ulica albo las nie dopisuje się do nich sam (Z04, Z05). Bez opisu miejsca zostaje domyślne.
+const STOI={Bieżnia:'Bieżnia mechaniczna',Trenażer:'Hala'}
+const naMiejscu=(sprzet,teren)=>!teren||!STOI[sprzet.rodzaj]||teren===STOI[sprzet.rodzaj]
 export function przypisane(sprzety,w,szczegoly){
   const reczne=szczegoly?.sprzet
   if(reczne)return {lista:sprzety.filter(x=>reczne.includes(x.id)),sposob:'ręcznie'}
-  const czynne=sprzety.filter(x=>x.od<=w.dzien&&(!x.archiwum||w.dzien<=x.archiwum)&&pasuje(x,w)),wynik=[]
+  const czynne=sprzety.filter(x=>x.od<=w.dzien&&(!x.archiwum||w.dzien<=x.archiwum)&&pasuje(x,w)&&naMiejscu(x,szczegoly?.teren)),wynik=[]
   for(const rodzaj of new Set(czynne.map(x=>x.rodzaj))){
     const l=czynne.filter(x=>x.rodzaj===rodzaj),dokladne=l.filter(x=>w.rodzaj&&x.domyslny.includes(w.rodzaj)),k=dokladne.length?dokladne:l.filter(x=>x.domyslny.includes('*'))
     // Dwie pary domyślne dla tego samego rodzaju: nie zgadujemy, która to była.

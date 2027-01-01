@@ -4,6 +4,7 @@ import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
 import {szkicPol,zbierz} from '/szkic-pol.mjs'
+import {oddaj as oddajOchrone} from './ochrona-urzadzenia.mjs'
 // Miejsce, które „Sprawdź teraz” czyta od nowa po chwilowej przerwie w sieci.
 let tutaj=pokaz
 // Tylko losowe klucze w historii. Funkcje odczytu żyją do zmiany roli lub sesji.
@@ -116,13 +117,13 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   el(gora,'small',a.nazwa+' · '+nazwa+(beta?'':' · dane testowe'))
   const {LABORATORIUM,zamkniety,ZAMKNIETY}=lokalny?{}:await import('./laboratorium.mjs')
   if(sygnal.aborted)return
-  if(zamkniety?.(nazwa==='Mobilność'?'Wiesław prowadzi ćwiczenia':nazwa)){
+  if(zamkniety?.(nazwa==='Mobilność'?'Ćwiczenia mobilności':nazwa)){
     el(root,'p',ZAMKNIETY,'uwaga')
     return
   }
   if(nazwa==='Mobilność'){
     const panel=el(root,'section','','prowadzenie')
-    el(panel,'small','Wiesław · bez kamery')
+    el(panel,'small',(zamkniety?.('Wiesław prowadzi ćwiczenia')?'Ćwiczenia':'Wiesław')+' · bez kamery')
     const {prowadz}=await import('/prowadzenie.mjs')
     const pomoc=lokalny?(await import('./asysta.mjs')).asysta:null
     if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,pomoc,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
@@ -322,6 +323,7 @@ const znaki={
   Sprzęt:'M3 17h17a2 2 0 0 0 1-3l-6-2-4-5-3 2H4Zm0 0v2h18v-2M10 11l2-1.5',
   'Dziennik żywieniowy':'M4 3v6q3 6 6 0V3M7 3v18m12 0V3q-6 4-5 11h5',
   'Ból i dyskomfort':'M12 3v10m0 5v.5M3 21h18L12 3Z',
+  'Pomoc i bezpieczeństwo':'M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6ZM12 8v8M8 12h8',
   'Profil sportowy':'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
   Porównywarka:'M4 20V10h5v10m6 0V4h5v16M2 20h20',
   Pojedynki:'M3 4l17 16M4 20 21 3M3 9V3h6m6 0h6v6',
@@ -342,7 +344,7 @@ function znak(b){
 }
 // Menu w stałych grupach. Nazwa spoza listy (na przykład nowa wizyta albo seria mobilności) trafia na początek, do spraw na dziś.
 const GRUPY_MENU=[['Na dziś',['Mój dzień','Wiesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Siła','Starty','Sprzęt','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
-  ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
+  ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
 function grupujMenu(menu){
   const wszystkie=[...menu.children],znane=GRUPY_MENU.flatMap(g=>g[1])
   menu.replaceChildren()
@@ -379,7 +381,7 @@ async function sciezki(a,datowane){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty',...(beta?['Siła','Sprzęt']:[])])przycisk(menu,t,()=>sekcja(t))
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty',...(beta?['Siła','Sprzęt']:[])])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Wiesław',()=>sekcja('Wiesław'))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.studio&&maStudioOs)przycisk(menu,'Moje studio',studioOs)
@@ -1301,7 +1303,7 @@ async function trener(k){
   }
   const realizacja=celTygodnia(a)
   const uwaga=!realizacja?'Nie można obliczyć postępu.':a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':realizacja.pozostalo===0?'Cel tygodnia osiągnięty.':'W tym tygodniu do celu brakuje '+km(realizacja.pozostalo)+'. To podsumowanie, nie dodatkowe zadanie.'
-  el(root,'p','Wiesław  /  '+uwaga,'uwaga')
+  el(root,'p',uwaga,'uwaga')
   for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
 }
 // Przy prawdziwych kontach trener ma jeden plan. Ten ekran tylko go pokazuje, a zmiany wprowadza się w kalendarzu.
@@ -1376,16 +1378,15 @@ async function studio(k){
   if(maStudioOs)(await import('./widok-startu.mjs')).drzwiPracy(root,{wykonaj,otworz:sekcja,studio:studioOs,czeslaw:['wlasciciel','pracownik'].includes(k.rola)})
   await wejscieModeracji()
   const czyny=el(root,'div','','sig-czyny')
-  if(s.obsluga)przycisk(czyny,'Oprowadź gościa',async()=>{
+  const {zamkniety}=lokalny?{}:await import('./laboratorium.mjs'),prowadzacy=!zamkniety?.('Wiesław prowadzi ćwiczenia')
+  if(s.obsluga&&prowadzacy)przycisk(czyny,'Oprowadź gościa',async()=>{
     zamknijModul()
     const kontrola=otwarty=new AbortController()
     const {prezentacja}=await import('/pokaz.mjs')
     if(!kontrola.signal.aborted)prezentacja({root,el,lista,api,powrot:()=>wykonaj(pokaz),
       sygnal:kontrola.signal,stanowiska:s.stanowiska.map(w=>w.id)})
   })
-  if(wl)przycisk(czyny,'Podcast Studio',async()=>{
-    const {zamkniety,ZAMKNIETY}=await import('./laboratorium.mjs')
-    if(zamkniety('Wiesław prowadzi ćwiczenia'))return ZAMKNIETY
+  if(wl&&prowadzacy)przycisk(czyny,'Podcast Studio',async()=>{
     zamknijModul()
     const {podcast}=await import('/podcast.mjs')
     otwarty=new AbortController()
@@ -1789,6 +1790,8 @@ async function pokaz(widokStartowy){
   rewizja=k.rewizja
   potwierdzony=Date.now()
   void szkic?.wejscie(k)
+  // Alarm, którego serwer nie utrwalił, wraca z urządzenia, zanim pojawi się jakikolwiek plan.
+  if(k.rola==='zawodnik'&&k.konto)await oddajOchrone(k.konto,api)
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
   try{for(const [m,n] of [[sessionStorage,'one-rola'],[localStorage,'one-rola-telefon']])if(m.getItem(n))m.setItem(n,JSON.stringify({org:k.org,rola:k.rola}))}catch{}
   if(!odswieza){

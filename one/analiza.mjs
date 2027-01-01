@@ -51,7 +51,8 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[],teczkaOsoby
     const opisy=zTeczki('szczegoly'),luzne=new Set(opisy.filter(x=>x.luzno).map(x=>x.id)),biezni=new Set(opisy.filter(x=>x.teren==='Bieżnia mechaniczna'||x.nawierzchnia==='Taśma').map(x=>x.id)),wpis=zTeczki('wynik')
     return {wpis,wyniki:[...starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik).map(w=>({metry:w.metry,setne:w.wynik*100,dzien:w.dzien,zrodlo:'zawody',nazwa:w.nazwa})),
       ...wpisane.all(z.k.org,z.konto).filter(w=>w.czas).map(w=>({metry:DYSTANSE[w.dystans],setne:w.czas*100,dzien:w.dzien??null,zrodlo:'wpisany'})),
-      ...z.wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0).map(w=>({metry:w.metry,setne:Math.round(w.czas*100),dzien:w.dzien,zrodlo:biezni.has(w.dostawca+'/'+w.id)?'bieżnia':'trening',nazwa:w.rodzaj??'',...(luzne.has(w.dostawca+'/'+w.id)?{luzno:true}:{})})),
+      // Pomiar, którego ślad przeczy licznikowi, zostaje w dzienniku i w sumach, ale sam nie ustanawia rekordu. Osoba może go wpisać świadomie.
+      ...z.wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0&&!w.doWyjasnienia).map(w=>({metry:w.metry,setne:Math.round(w.czas*100),dzien:w.dzien,zrodlo:biezni.has(w.dostawca+'/'+w.id)?'bieżnia':'trening',nazwa:w.rodzaj??'',...(luzne.has(w.dostawca+'/'+w.id)?{luzno:true}:{})})),
       ...wpis.map(({id,wersja,metry,setne,dzien,zrodlo,nazwa})=>({id,wersja,metry,setne,dzien,zrodlo,nazwa}))]}
   }
   function podsumowanieRekordow(p,s,z){

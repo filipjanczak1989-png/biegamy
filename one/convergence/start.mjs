@@ -54,7 +54,7 @@ if(!process.exitCode){
     treningiProbne(icu)
     zegarek={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:8191/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
   }
-  const bramka=bilety(),uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,biegZTelefonu:biegZTelefonu(),...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
+  const bramka=bilety(),uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,biegZTelefonu:biegZTelefonu({laczenie:false}),...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.
@@ -69,7 +69,7 @@ if(!process.exitCode){
     dostawcy.unshift(dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny}))
   }
   const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,beta:process.argv.includes('--beta')?'Laboratorium':null,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}),
-    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy,laboratorium:true})}),null,{diagnostyka:diagnostyka({katalog:join(katalog,'diagnostyka-lokalna'),wydanie:wydanieLaboratorium()})})
+    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy,laboratorium:true})}),null,{wieslaw:process.argv.includes('--wieslaw'),diagnostyka:diagnostyka({katalog:join(katalog,'diagnostyka-lokalna'),wydanie:wydanieLaboratorium()})})
   const konta=g.spis(SYSTEM).konta
   const terminal=createInterface({input:process.stdin,output:process.stdout})
   console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')

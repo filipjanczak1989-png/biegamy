@@ -508,7 +508,7 @@ export async function otworz({scena,pas,api,port,idz}){
    const w=wybor(wyborWidoku,'Kierunek',widoki,widok),r=box(a,'list')
    w.onchange=()=>{widok=w.selectedIndex;r.replaceChildren();profil(r)}
    w.onchange()
-  }],['Edytuj',edytuj],['Karta',karta],['Oś czasu',os],['Mapa',mapa],['Medale',sciana],['Rekordy',rekordy],['DNA',dna],['Porównaj',porownaj],['Album',rok],['CV',cv],['Razem',razem],['Widoczność',wizytowka],['Wiesław',wieslaw]]
+  }],['Edytuj',edytuj],['Karta',karta],['Oś czasu',os],['Mapa',mapa],['Medale',sciana],['Rekordy',rekordy],['DNA',dna],['Porównaj',porownaj],['Album',rok],['CV',cv],['Razem',razem],['Widoczność',wizytowka],...(document.documentElement.hasAttribute('data-czeslaw')?[['Wiesław',wieslaw]]:[])]
  function render(i=nr){
   nr=i;p={...d.profil};wyborMobilny.selectedIndex=i
   info.textContent=''

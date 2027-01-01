@@ -156,7 +156,7 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
       return !w.some(x=>x.c>teraz-MIN&&x.c<=teraz)
     }).map(pol=>pol.konto)
   }
-  // Aktywna blokada treningu (czeslaw/straz.mjs) wstrzymuje wysyłkę (RC XXXIV). Nic nowego ani zmienionego nie wychodzi, także przy ponowieniu i po restarcie.
+  // Aktywna blokada treningu (ochrona/straz.mjs) wstrzymuje wysyłkę (RC XXXIV). Nic nowego ani zmienionego nie wychodzi, także przy ponowieniu i po restarcie.
   // To, co wyszło wcześniej, zostaje: osoba widzi listę i może ją zdjąć jednym przyciskiem. Koniec blokady niczego nie wysyła, o tym decyduje osoba po przejrzeniu planu.
   // Znak stoi przed odciskiem w plan_odcisk: '!czeka ' albo '!zdejmij '. Bez nowej kolumny, więc powrót do wcześniejszego wydania zna całą bazę.
   // Powodu tu nie ma i nie wychodzi on ani do trenera, ani do intervals.icu.

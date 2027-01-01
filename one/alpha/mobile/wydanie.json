@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.6",
-  "sequence": 23,
+  "version": "1.4.7",
+  "sequence": 24,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Po poważnym objawie nie ma zachęt do treningu, a telefon 112 jest na ekranie także po odświeżeniu strony.",
-    "Trener przejrzy cały zespół bez pominięć, także po przerwie i po wyszukiwaniu innych osób.",
-    "Trening zrobiony częściowo i trening wpisany po czasie są wyraźnie oznaczone.",
-    "Plik FIT z luką albo cofniętym licznikiem dostaje ostrzeżenie przed zapisem.",
-    "Dawne treningi w kalendarzu zegarka usuwamy tylko wtedy, gdy na pewno są nasze."
+    "Nowy ekran „Pomoc i bezpieczeństwo”: numery pomocy i przycisk, który wstrzymuje treningi. Wyjaśnisz tam też zgłoszoną sprawę, na każdym swoim telefonie.",
+    "BiegaMy One działa w całości bez Wiesława. W tym wydaniu jest wyłączony.",
+    "Ten sam bieg z dwóch urządzeń: widzisz oba pomiary i wybierasz, który zostaje. Także gdy zegar był przestawiony o godzinę.",
+    "Po odtworzeniu danych z kopii wracają też nowsze treningi i wiadomości, a cofnięte zgody i stare plany nie wracają.",
+    "Zdobyta odznaka zostaje także po poprawieniu treningu."
   ]
 }

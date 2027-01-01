@@ -1,11 +1,13 @@
-# Stan na 31 grudnia 2026
+# Stan na 1 stycznia 2027
 
 Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`. Kto nad czym pracuje: `PRZYDZIALY.md`. Głos: `KONTRAKT-GLOSU.md`. Wyniki odbioru całego zespołu: `ODBIOR.md`.
 
 ## Które wydanie
 
-- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.4.6, sekwencja 23. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
-- **1.4.6, sekwencja 23:** zamrożone `db578595`, gałąź `wydanie/one-1.4.6`. Regresja bez błędów, Linux 35 z 36, po jednej powtórce 36 z 36, Windows 9 z 10, druga próba 8 z 10, czysta powtórka 10 z 10. Przy alarmie nowy trening nie idzie na zegarek, dawny plan nie wraca sam po powrocie trenera, szkic przeżywa utratę sesji, zespół do 1000 osób jest kompletny. Bez rozmowy z modelem. Co otwarte: `SPIS-1.4.6.md`. Jak odebrać: `ODBIOR-1.4.6.md`.
+- **Cały zespół, stan dostaw i decyzje:** `FINAL-ASSEMBLY.md`. Uruchomienie i powrót: `WYDANIE-1.4.7.md`.
+- **Nominowane, do niezależnego odbioru:** 1.4.7, `4a26efa24c374c6832dfd71c248f0777e93240ae`, gałąź `wydanie/one-1.4.7`, podstawowe One bez Wiesława. Odbiór: `ODBIOR-1.4.7.md`. Wiesław: BLOCK (J17-01), nienominowany.
+- **Wersja robocza:** gałąź `codex/claudius-stabilizacja-133`. Nie jest wydaniem, nie oceniamy jej.
+- **1.4.6, sekwencja 23:** odrzucone, werdykt BLOCK (Janusz XVII, Wicedyrektor, Astra I). Zamrożone `db578595` jako wersja BEFORE.
 - **1.4.5, sekwencja 22, SAFETY & INTEGRITY:** zastąpione przez 1.4.6, zamrożone `9ed3b0cb`, gałąź `wydanie/one-1.4.5`. Regresja bez błędów, Linux 36 z 36, Windows 10 z 10. Alarm oddzielony od rozmowy i zamykany tylko świadomym potwierdzeniem, propozycje sprzed alarmu nieważne, Intervals i FIT bez cichych pomyłek, mile i prędkości. Lista: WIE-11 do WIE-16, XVII, XV-05, INT-04 do INT-07, FIT-01, SER-01 w `KNOWN-ISSUES.md`. Wyniki i instrukcja: `ODBIOR.md`. Wicedyrektor: XVII-01 do XVII-05, 23 z 23 PASS. Astra III: odbiór częściowy. Otwarte: werdykt Janusza, rozpoznawanie objawów bez słów kluczowych (WIE-19, WIE-21) i cztery ustalenia RC XV dla trenera (RC15-02 do RC15-05). Bez werdyktu Janusza nie jest gotowe.
 - **1.4.4, sekwencja 21:** zamrożone `e7702923`, wynik wspólny BLOCK, zastępuje je 1.4.5. 1.4.3 oraz potwierdzenia Intervals, trwały alarm, poprawki trenera z RC XV i liczenie odcinków. Lista: INT, WIE-02, WIE-08, WIE-09, XV i TEST-11 w `KNOWN-ISSUES.md`. Wyniki dokładnego numeru dopiszę po próbach.
 - **1.4.3, sekwencja 20:** kandydat do prób, nienominowany. 1.4.2 oraz poprawki z Reality Check XIV (XIV-01 do XIV-04) i trwalsze dowody w zestawie usterek (TEST-09). Numer zamrożony `65bf4e3e`: regresja 2282 z 2283, zero błędów, jeden test tylko dla Windows pominięty. Linux 35 z 36, jedyne czerwone zadanie to TEST-11, po stronie próby. Windows 9 z 10, po jednej powtórce 10 z 10 (TEST-10).
@@ -41,7 +43,10 @@ Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komput
 | Silny ból z formularza: czy ma wstrzymywać trening (XXXIV-03), decyzja z lekarzem | dziś ból stoi przed planem, ale niczego nie blokuje |
 | Ciąża i dolegliwość: czy mają zatrzymywać wysyłkę na zegarek, decyzja z lekarzem | dziś nie zatrzymują |
 | Trening wysłany przed 112: zdejmować samemu czy zostawić przycisk | dziś zdejmuje osoba |
-| Regulamin nagród i zatwierdzanie wyniku (XXXII-01) | pucharu z nagrodami nie wolno uruchomić |
+| Trwała odznaka z biegu, którego ślad GPS przeczy licznikowi | dziś się przyznaje i zostaje |
+| Kiedy i komu włączyć Wiesława | podstawowe One wychodzi bez niego. Rekomendacje mają nadal osobny wyłącznik (`czeslaw/REKOMENDACJE.md`) |
+| Cztery odznaki z danych o samopoczuciu: treść zgody | nie da się ich zdobyć w One, dawne zostają |
+| Reguły rozpoznania zagrożeń: lekarz i psycholog | blokuje Wiesława, nie One |
 | Fizjoterapeuta do przeglądu 130 ćwiczeń | biblioteka Astry I nie wejdzie do Studia |
 | Jak Wiesław ma rozumieć zwykłą mowę (`dokumenty/WIESLAW-WARIANTY.md`) | bez modelu rozumie mniej więcej co trzecie nowe zdanie |
 | Uruchomienie audytu liczników akcji, tylko odczyt (`migracja/MIGRACJA.md`) | nie wiadomo, czy i o ile publiczny licznik jest zawyżony |

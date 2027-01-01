@@ -234,7 +234,8 @@ test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafi
   assert.equal(osoba('celina').widok,'prywatny')
   assert.equal(w.wpisy.find(x=>x.autor===ath('celina')).widok,'prywatny','wpis z prywatnego profilu nie staje się publiczny')
   const opisPary=p=>p.treningi.map(id=>A.paczka.dane.training_logs.find(l=>l.id===id)).map(l=>[l.source,Number(l.distance_km)]).sort((a,b)=>a[1]-b[1])
-  assert.deepEqual(w.pary.map(opisPary).sort((a,b)=>a[0][1]-b[0][1]),[[['manual',5],['manual',5]],[['manual',10],['intervals',10.02]]],'6 km w 33 i w 50 minut to dwa treningi, a krótkie odcinki jeden po drugim nie są powtórzeniem')
+  // Trener ma w próbie dwa zapisy z zegarka co do sekundy równe i dokładnie godzinę od siebie: to może być przestawiony zegar, więc pytamy (decyzja Dyrektora).
+  assert.deepEqual(w.pary.map(opisPary).sort((a,b)=>a[0][1]-b[0][1]||(a[0][0]<b[0][0]?1:-1)),[[['manual',5],['manual',5]],[['intervals',5],['intervals',5]],[['manual',10],['intervals',10.02]]],'6 km w 33 i w 50 minut to dwa treningi, a krótkie odcinki jeden po drugim nie są powtórzeniem')
   assert.equal(w.uwagi.wpisyZeZdjeciem,1)
   // Ta sama paczka daje ten sam wynik.
   assert.equal(JSON.stringify(przeklad(A.paczka).los),JSON.stringify(w.los))

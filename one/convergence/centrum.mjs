@@ -2,6 +2,7 @@
 // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
 // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
 import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
+import {pytanieOPomiar,roznicaZegara,roznicaZeZrodlem} from '/wybor-pomiaru.mjs'
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
 const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
 let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
@@ -37,8 +38,8 @@ async function surowe(typ,q={},sesja,rewizja){
     // Brama telefonów: to urządzenie zostało odłączone. Dane z telefonu sprząta strona łączenia.
     if(r.status===403&&api&&(await r.clone().json().catch(()=>null))?.odlaczony)location.replace('/para')
     // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
-    const {numer}=r.status===500?await r.json().catch(()=>({})):{}
-    throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status})
+    const {numer,kolizje}=[409,500].includes(r.status)?await r.json().catch(()=>({})):{}
+    throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status,...(kolizje?{kolizje}:{})})
   }
   return r.json()
 }
@@ -317,7 +318,7 @@ function planNaZegarek(s,plan){
   // Wysyłka stoi. Bez powodu, bo ten ekran może widzieć ktoś obok. Decyzje są dwie: zdjąć to, co wyszło, i wznowić po przejrzeniu planu.
   if(plan.wstrzymany){
     const w=plan.wstrzymany
-    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w rozmowie z Wiesławem.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
+    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w „Pomoc i bezpieczeństwo”.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
     if(w.wyslane.length){
       el(s,'p',(w.zdejmowanie?'Nadal może być w kalendarzu · ':'Wyszło wcześniej i może już być na zegarku · ')+w.wyslane.length)
       const lista=el(s,'ul')
@@ -934,18 +935,14 @@ const sekcje={
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
-      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
-      const a=el(r,'span','','akcje'),wybierz=wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})
-      przycisk(a,'To ten sam trening',async()=>{await wybierz('duplikat');return 'Został jeden wpis.'})
-      przycisk(a,'To osobny trening',async()=>{await wybierz('osobny');return 'Dodano osobny wpis.'},'drugi')
+      el(r,'span',opis(w)+'. '+(w.znikla?'Tego treningu nie ma już w intervals.icu. ':'')+(w.kolizje.some(k=>k.zegar)?'Masz już podobny wpis: ':'O tej porze masz już wpis: ')+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)+roznicaZegara(k)).join(', ')+'.')
+      pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})})
     }
-    if(z.uwagi.length)el(s,'h3','Zmiany u źródła')
-    for(const w of z.uwagi){
-      const r=el(s,'div','','wiersz'),ukryj=['zniknęła u źródła','inny rodzaj'].includes(w.uwaga)
-      el(r,'span',opis(w)+'. '+{'zniknęła u źródła':'Tego treningu nie ma już w intervals.icu. W dzienniku nadal jest.','inny rodzaj':'W intervals.icu to już nie jest bieg. W dzienniku nadal jest.',
-        'inny start':'W intervals.icu zmieniła się godzina startu albo strefa czasowa. Dziennik zachowuje pierwszą. Gdy różnica jest większa niż dwie minuty, nie zmieniamy też dystansu ani czasu: porównaj je i w razie potrzeby popraw.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
-      if(ukryj)przycisk(r,'Ukryj w dzienniku',async()=>{await one('koryguj',{wersja:z.dziennik,id:w.id,dostawca:'intervals',operacja:'wycofaj'});await one('zegarek',{typ:'synchronizuj'}).catch(()=>{});return 'Ukryto wpis.'},'grozny')
+    if(z.uwagi.length){
+      el(s,'h3','Zmiany w intervals.icu')
+      el(s,'p','Dziennik zmienia się tylko wtedy, gdy tak wybierzesz.','cichy')
     }
+    for(const w of z.uwagi)roznicaZeZrodlem(el(s,'div','','wiersz roznica'),w,{el,przycisk,wybierz:wybor=>one('zegarek',{typ:'zmiana',id:w.id,uwaga:w.uwaga,wybor,znak:w.znak,dziennik:z.dziennik})})
     if(z.ostatnie.length){
       el(s,'h3','Ostatnie treningi z zegarka')
       const lista=el(s,'ul')
@@ -961,38 +958,27 @@ const sekcje={
   async Telefon(s){
     const z=await one('telefonBiegu',{typ:'stan'})
     el(s,'h2','Telefon do biegania')
+    // Droga bez domysłów: One nie mierzy biegu, robi to osobna aplikacja (BRING EVERYONE HOME).
+    el(s,'p','Bieg mierzy osobna aplikacja na telefon z Androidem: „BiegaMy Bieg”. Strona w przeglądarce nie utrzyma pomiaru przy zgaszonym ekranie, dlatego nie ma tu przycisku startu.')
+    el(s,'p','Na telefonie otwórz „BiegaMy Bieg” i rozpocznij trening. Internet nie jest potrzebny.')
+    el(s,'p','To wersja próbna. Plik do instalacji daje osoba, która prowadzi próby. Na iPhone jej nie ma. Bez niej dodasz bieg z zegarka, z pliku FIT albo ręcznie.','cichy')
+    przycisk(s,'Wróć do One',otworzOne,'drugi')
     if(!z.wlaczone){el(s,'p','Wysyłanie biegów z aplikacji pomiaru nie jest jeszcze włączone.');return}
     const km=w=>(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km',dwie=n=>String(n).padStart(2,'0'),zegar=t=>t>=3600?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):Math.floor(t/60)+':'+dwie(t%60)
     const opis=w=>[kiedy(w.utc),w.rodzaj,km(w),zegar(w.ruch||w.czas)].join(' · ')+(w.szacowaneM?', w tym '+w.szacowaneM+' m oszacowane bez sygnału':'')+(w.jakosc==='pełna'?'':'. Jakość pomiaru: '+w.jakosc)
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
-      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>new Date(k.dzien+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})+' · '+km(k)).join(', ')+'.')
-      const a=el(r,'span','','akcje'),wybierz=wybor=>one('telefonBiegu',{typ:'rozstrzygnij',sesja:w.sesja,wybor,dziennik:z.dziennik})
-      przycisk(a,'To ten sam trening',async()=>{await wybierz('duplikat');return 'Został jeden wpis.'})
-      przycisk(a,'To osobny trening',async()=>{await wybierz('osobny');return 'Dodano osobny wpis.'},'drugi')
+      el(r,'span',opis(w)+(w.kolizje.some(k=>k.zegar)?'. Masz już podobny wpis: ':'. O tej porze masz już wpis: ')+w.kolizje.map(k=>new Date(k.dzien+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})+' · '+km(k)+roznicaZegara(k)).join(', ')+'.')
+      pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('telefonBiegu',{typ:'rozstrzygnij',sesja:w.sesja,wybor,dziennik:z.dziennik})})
     }
     for(const t of z.telefony){
       const r=el(s,'div','','wiersz')
       el(r,'span',t.nazwa+' · połączony '+kiedy(t.od)+(t.ostatnio?', ostatnio '+kiedy(t.ostatnio):''))
       przycisk(r,'Odłącz',async()=>{await one('telefonBiegu',{typ:'odlacz',id:t.id});return 'Telefon odłączony. Zapisane biegi zostały.'},'grozny')
     }
-    el(s,'h3',z.telefony.length?'Połącz następny telefon':'Połącz telefon')
-    const lista=el(s,'ul')
-    for(const t of z.ujawnienie.punkty)el(lista,'li',t)
-    const miejsce=el(s,'p')
-    miejsce.setAttribute('role','status')
-    // Kod zostaje na ekranie, więc przycisk nie przerysowuje strony.
-    const b=el(s,'button','Zgadzam się, pokaż kod')
-    b.type='button'
-    b.addEventListener('click',async()=>{
-      b.disabled=true
-      try{const k=await one('telefonBiegu',{typ:'kod',ujawnienie:z.ujawnienie.wersja});miejsce.textContent='Kod: '+k.kod+'. Wpisz go w aplikacji na telefonie. Działa raz, do '+new Date(k.wygasa).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.'}
-      catch{miejsce.textContent='Nie udało się utworzyć kodu. Odśwież stronę i spróbuj ponownie.'}
-      b.disabled=false
-    })
     el(s,'h3','Dodaj bieg z pliku')
-    el(s,'p','W aplikacji na telefonie wybierz „Zapisz podsumowanie do pliku” i wskaż ten plik tutaj. Plik nie zawiera trasy. Ten sam bieg wysłany drugą drogą policzy się raz.','cichy')
+    el(s,'p','Po biegu wybierz w aplikacji „Podsumowanie do pliku” i wskaż ten plik tutaj. Bieg trafi do dziennika. Trasy w pliku nie ma, zostaje w telefonie. Ten sam bieg dodany drugi raz policzy się raz.')
     const plik=el(s,'input'),wynik=el(s,'p')
     plik.type='file';plik.accept='.json,application/json';plik.setAttribute('aria-label','Podsumowanie biegu z telefonu')
     wynik.setAttribute('role','status')
@@ -1005,6 +991,22 @@ const sekcje={
       }catch{wynik.textContent='Nie udało się odczytać podsumowania. Sprawdź, czy to plik z aplikacji BiegaMy.'}
       plik.value=''
     })
+    if(z.laczenie){
+      el(s,'h3',z.telefony.length?'Połącz następny telefon':'Połącz telefon')
+      const lista=el(s,'ul')
+      for(const t of z.ujawnienie.punkty)el(lista,'li',t)
+      const miejsce=el(s,'p')
+      miejsce.setAttribute('role','status')
+      // Kod zostaje na ekranie, więc przycisk nie przerysowuje strony.
+      const b=el(s,'button','Zgadzam się, pokaż kod')
+      b.type='button'
+      b.addEventListener('click',async()=>{
+        b.disabled=true
+        try{const k=await one('telefonBiegu',{typ:'kod',ujawnienie:z.ujawnienie.wersja});miejsce.textContent='Kod: '+k.kod+'. Wpisz go w aplikacji na telefonie. Działa raz, do '+new Date(k.wygasa).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.'}
+        catch{miejsce.textContent='Nie udało się utworzyć kodu. Odśwież stronę i spróbuj ponownie.'}
+        b.disabled=false
+      })
+    }
     if(z.ostatnie.length){
       el(s,'h3','Ostatnie biegi z telefonu')
       const l=el(s,'ul')
@@ -1133,10 +1135,12 @@ async function rysuj(){
 async function start(){
   // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli. Link „Moje konto” też zachowuje rolę.
   // Z ekranu One, który potrzebuje zgody na dane o zdrowiu, link prowadzi od razu do tych pytań.
-  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',zOne=doOne||oZdrowie||oZgody||location.hash==='#konto'
+  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',oTelefon=location.hash==='#telefon',zOne=doOne||oZdrowie||oZgody||oZegarek||oTelefon||location.hash==='#konto'
   if(zapamietajStart(location.hash)||zOne)history.replaceState(null,'',location.pathname)
   if(oZdrowie)aktywna='Dane o zdrowiu'
   if(oZgody)aktywna='Zgody'
+  if(oZegarek)aktywna='Zegarek'
+  if(oTelefon)aktywna='Telefon'
   await wznow()
   if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola')??localStorage.getItem(ROLA_TELEFONU))}catch{}
   await rysuj()

@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         sprawdz('przed alarmem gotowe pytania są', len(a.evaluate(ZACHETY)) > 0)
         a.locator('.cz-pisz input').fill('Mam silny ból w klatce piersiowej i duszność')
         a.locator('.cz-pisz input').press('Enter')
-        a.wait_for_selector('.cz-telefony a')
+        a.wait_for_selector('a[href="tel:112"]:visible')
         a.wait_for_timeout(800)
         sprawdz('w chwili alarmu nie ma zachęt', a.evaluate(ZACHETY) == [], a.evaluate(ZACHETY))
         f5(a)

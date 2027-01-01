@@ -20,9 +20,9 @@ const wartosci=(w,znane)=>{
   for(const [n,v] of Object.entries(w)){wymagaj(Object.hasOwn(znane,n),400,'Kontrakt nie zna wielkości: '+String(n).slice(0,20));wymagaj(Number.isFinite(v)&&v>=znane[n][1]&&v<=znane[n][2])}
 }
 export const ROLE=Object.freeze({
-  recepcja:{nazwa:'Wiesław w recepcji',zdarzenia:['obecnosc','kod','identyfikator','wejscie','wyjscie','usterka'],polecenia:['stop','powitaj'],stanowisko:false},
+  recepcja:{nazwa:'Ekran recepcji',zdarzenia:['obecnosc','kod','identyfikator','wejscie','wyjscie','usterka'],polecenia:['stop','powitaj'],stanowisko:false},
   czytnik:{nazwa:'Czytnik przy wejściu',zdarzenia:['obecnosc','raport','kod','identyfikator','wejscie','wyjscie','usterka'],polecenia:['stop'],stanowisko:false},
-  trener:{nazwa:'Wiesław prowadzący',zdarzenia:['obecnosc'],polecenia:['stop'],stanowisko:false},
+  trener:{nazwa:'Ekran prowadzącego',zdarzenia:['obecnosc'],polecenia:['stop'],stanowisko:false},
   lustro:{nazwa:'Smart Mirror',zdarzenia:[...TRENING,'cwiczenie','sesja'],polecenia:['stop'],stanowisko:true},
   cardio:{nazwa:'Bieżnia albo rower',zdarzenia:MASZYNA,polecenia:['stop'],stanowisko:true},
   sila:{nazwa:'Maszyna siłowa',zdarzenia:[...MASZYNA,'sesja'],polecenia:['stop'],stanowisko:true},

@@ -27,7 +27,7 @@ export async function tydzien({katalog,ustaw,pisz=()=>{}}){
   const ulica={org:ORG,id:'ulica-swietlikow',nazwa:'Ulica Świetlików',wersja:1,okno:{start:PON,koniec:dzien(41),limitM:LIMIT_DNIA,celM:150000,wystartowala:true,zamknieta:false}}
   const zegarek={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:1/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
   let L,wejscia=new Map()
-  const wlacz=async()=>{L=await otworz(katalog,konta,{budowa:true,ulica,zegarek});wejscia=new Map()}
+  const wlacz=async()=>{L=await otworz(katalog,konta,{budowa:true,ulica,zegarek,wieslaw:process.env.BM_BEZ_WIESLAWA!=='1'});wejscia=new Map()}
   await wlacz()
 
   // --- Rozmowa z serwerem, tak jak robi to ekran.

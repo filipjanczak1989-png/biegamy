@@ -71,7 +71,7 @@ test('VII • archiwum zachowuje kolejność, osobne okna i zapisy bez wersji',(
   assert.deepEqual(r.proby.map(w=>w.stan),['przyznana','starszy zapis bez metadanych','brak zapisu nadania'])
   assert.deepEqual(r.proby[0].zmiany,one.zmiany.slice(0,3))
   assert.equal(r.nieustalone,true)
-  assert.equal(rejestr({...one,zmiany:one.zmiany.slice(0,2)},h).proby[0].stan,'unieważniona')
+  assert.equal(rejestr({...one,zmiany:one.zmiany.slice(0,2)},h).proby[0].stan,'przyznana · po korekcie')
 })
 
 test('VII • próg, daty i identyfikatory wydarzeń muszą się zgadzać',()=>{

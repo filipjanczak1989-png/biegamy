@@ -78,7 +78,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api,pozycja={}},id
     przerysujMiesiac()
     // Konflikt widać zawsze w całości, także gdy filtr chowa jedną z jego stron.
     uwagi.replaceChildren()
-    if(k.wpisy.some(w=>w.wstrzymany))el(uwagi,'p','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w rozmowie z Wiesławem.','uwaga')
+    if(k.wpisy.some(w=>w.wstrzymany))el(uwagi,'p','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w „Pomoc i bezpieczeństwo”.','uwaga')
     kolizjeTygodnia(uwagi,k,{el})
     const wKonflikcie=new Set(k.kolizje.flatMap(c=>c.wpisy))
     siatka.replaceChildren()

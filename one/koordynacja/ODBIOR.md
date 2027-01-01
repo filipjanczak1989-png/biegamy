@@ -1,6 +1,53 @@
-# Centralny rejestr odbioru: 1.4.4, 1.4.5 i 1.4.6
+# Centralny rejestr odbioru: od 1.4.4 do 1.4.7
 
 Prowadzi Klaudiusz I. Każdy wynik należy do jednego pełnego numeru i nie przechodzi na następny. Kolumna „Kto” to autor wyniku, nie autor poprawki. Moje próby nie są niezależnym odbiorem.
+
+## 1.4.7, gałąź `wydanie/one-1.4.7`
+
+Numer zamrożony: `4a26efa24c374c6832dfd71c248f0777e93240ae`, wersja 1.4.7, sekwencja 24. **Nominowane podstawowe One, czeka na niezależny odbiór.** Wiesław nie jest nominowany. Kto co sprawdza: `ODBIOR-1.4.7.md`.
+
+### Dowody autora
+
+| Próba | Wynik na dokładnym numerze | Dowód |
+|---|---|---|
+| Pełna regresja | 2608 z 2610, zero błędów, 2 pominięte. W niej `convergence-beta23` i `hosting-diagnostyka` | log lokalny |
+| Próby w Chrome | 83 z 83, jeden przebieg | log lokalny |
+| Linux, 36 zadań | 33 z 36. Powtórka dwóch zadań: 2 z 2 | Actions 53077079512, 53090221324 |
+| Windows, 10 zadań | 9 z 10. Jedna powtórka całości: 10 z 10 | Actions 53077082390, 53084225296 |
+| Aktualizacja 1.4.5, 1.4.6, 1.4.7, powrót do 1.4.6 i ponownie 1.4.7 | PASS, dwa profile, wpisy zostały | `proba-wydan.py` |
+| Trwający i zamknięty alarm przez oba wydania | 12 z 12 | próba fazowa |
+| Instrukcja z czystej kopii | instalacja, budowa i start | `WYDANIE-1.4.7.md` |
+| Native Run z tym numerem w środku | 4 z 4 zadań, emulator 29 z 29 | Actions 53077086786, `9ff22dfc83342cc5f27809fb4989ec464fb867cd` |
+
+Regresja bez Wiesława była na `0106a71b`, nie na tym numerze: 2283 z 2604, wszystkie 319 czerwonych to testy Wiesława. Na tym numerze One bez Wiesława sprawdzają `niezalezne-one`, próby `niezalezne*`, `droga`, `https` i hosting.
+
+### Czerwone zadania i ich przyczyny
+
+| Przebieg | Co padło | Przyczyna |
+|---|---|---|
+| Linux, `regresja +58 h` | `convergence-final`, krok 12: „nowa trenerka go nie dostaje” | test szuka cyfr „8000” w całej odpowiedzi, a trafił na nie w znaczniku czasu. Nowa trenerka dostaje tylko swój wpis. Sprawdzone na treści odpowiedzi. Poprawka testu w następcy |
+| Linux, `proby +87 h` | próba `fit`, jedno z siedmiu przesunięć | „Odznaki” otwierały się dłużej niż 5 s na obciążonej maszynie. Przyczyna prawdopodobna, nie dowiedziona |
+| Linux, `usterki 19` | jedna podłożona usterka niewykryta | luka w teście Wiesława: alarm pamiętany przez urządzenie a pierwsze otwarcie okna rozmowy. W podstawowym One tę drogę obsługuje `ochrona` i ma ona własne testy. Zapisane do karty B |
+| Windows, `testy 1/8` | miesiąc klubu ponad 15 minut | próba trwa tam zwykle 12,5 minuty, także przed zmianami 1.4.7. Limitu nie podniosłem |
+
+### Numery odrzucone po drodze
+
+| Numer | Co pokazał |
+|---|---|
+| `37a8c607` | regresja 2573 z 2587, 12 czerwonych po rozdzieleniu z Wiesławem |
+| `fafa86dd` | próba aktualizacji ze starszych wydań nie znała pięciu nowych odznak, test odznak miał złą ścieżkę na Windows |
+| `b710dbcf` | trzy trasy na Windows i jeden test kolejki. Regresja przerwana, bez wyniku |
+| `b3251af9` | regresja zielona, siedem prób czekało na Wiesława, którego w podstawowym One nie ma |
+
+### Niezależny odbiór
+
+| Kto | Wynik na `4a26efa2` |
+|---|---|
+| Wicedyrektor, Reality Check XL | nie otrzymano |
+| Astra I, Release Doctor AFTER | nie otrzymano |
+| Astra II, III, V | nie otrzymano |
+| Janusz XX, A i B | nie otrzymano, blokuje dopuszczenie |
+| Astra Lokalna | nie otrzymano |
 
 ## 1.4.6, gałąź `wydanie/one-1.4.6`
 

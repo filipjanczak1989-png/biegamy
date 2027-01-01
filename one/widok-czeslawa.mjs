@@ -1,6 +1,7 @@
 import {wykres} from './signature.mjs'
 import {share} from './design3/share.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
+import {zapamietaj,zapomnij} from './ochrona-urzadzenia.mjs'
 import {postac,ustawWybor,wybor,wybory} from './widok-postaci.mjs'
 import {stanRozmowy} from './czeslaw/stany.mjs'
 import {poLudzku,doPrzeczytania,bezSkrotow,HIPOTEZA,NAZWA_CZESCI} from './odpowiedz.mjs'
@@ -24,7 +25,8 @@ const GDY_ZLE='Jeśli dzieje się coś złego ze zdrowiem, nie czekaj na mnie: z
 const BLEDY={'423':'Trening jest teraz wstrzymany, więc nic nie zapisuję. Gdy sprawa będzie wyjaśniona, poproś o zmianę jeszcze raz.','400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 // Tylko w pamięci otwartej karty: po restarcie serwera Wiesław nie wraca do zaleceń, o których wstrzymaniu już wiadomo (WIE-02).
-let czuwanie=null
+let czuwanie=null,konto=null
+const naSerwer=o=>o?{dla:o.dla,poziom:o.poziom,nr:o.nr}:null
 export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia,pytanie=null,idz=null},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
@@ -209,12 +211,25 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
   // Otwarta sprawa zdrowotna. Zdanie w rozmowie jej nie zamyka: człowiek wybiera pełne zdanie i potwierdza je drugim dotknięciem.
   // Numer sprawy pochodzi z serwera. Gdy na innym urządzeniu doszło coś nowego, stare potwierdzenie niczego nie zamknie.
+  // Pomoc pozostaje poza wymienianą treścią obu etapów wyjaśnienia.
+  const pomoc=rodzic=>{
+    const a=el(rodzic,'a','Zadzwoń · 112','cz-ratunek')
+    a.href='tel:112'
+    a.setAttribute('aria-label','Zadzwoń · 112 — numer alarmowy')
+    return a
+  }
+  const ratunek=pomoc(okno)
+  kto.after(ratunek)
+  const ogloszenie=el(czat,'div','','cz-alarm-status')
+  ogloszenie.setAttribute('role','alert')
   const sprawa=el(czat,'section','','cz-sprawa')
   sprawa.setAttribute('aria-label','Sprawa zdrowotna')
   rozmowa.after(sprawa)
   let wstrzymany=false
   const pokazSprawe=(w,pokaz=false)=>{
     if(!osoba.cel&&!!w?.blokada!==wstrzymany){wstrzymany=!wstrzymany;dispatchEvent(new Event('one:wstrzymanie'))}
+    ratunek.hidden=!w?.blokada
+    if(!w?.blokada)ogloszenie.textContent=''
     sprawa.replaceChildren()
     sprawa.hidden=!w
     // Dopóki trening jest wstrzymany, obok rozmowy nie ma zachęt do planu. Także po odświeżeniu strony.
@@ -225,10 +240,12 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     if(uwaga){
       el(sprawa,'p',uwaga)
       const dzwon=el(sprawa,'div','','cz-telefony')
-      for(const [n,nr] of Object.entries(TELEFONY))if(uwaga.includes(n))el(dzwon,'a','Zadzwoń · '+n,'sig-przycisk').href='tel:'+nr
+      for(const [n,nr] of Object.entries(TELEFONY))if(n!=='112'&&uwaga.includes(n))el(dzwon,'a','Zadzwoń · '+n,'sig-przycisk').href='tel:'+nr
     }
     if(!pokaz){przycisk(sprawa,w.przycisk,()=>{pokazSprawe(w,true)});return}
-    el(sprawa,'p',w.pytanie)
+    const pytanie=el(sprawa,'p',w.pytanie)
+    pytanie.tabIndex=-1
+    pytanie.focus()
     const zamknij=o=>async()=>{
       let r
       try{r=await api('czeslawWyjasnij',{nr:w.nr,powod:o.powod,potwierdzam:true})}catch(e){
@@ -236,18 +253,20 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
         pokazSprawe((await api('czeslawStart',{miejsce:m})).wyjasnienie??null)
         return 'Od tamtej pory coś się zmieniło. Sprawdź jeszcze raz.'
       }
-      if(r.zamkniete)czuwanie=null
+      if(r.zamkniete){czuwanie=null;if(konto)zapomnij(konto)}
       dymek('czeslaw',r.tresc,'brak',{zdrowie:true})
       pokazSprawe(r.wyjasnienie)
       return r.zamkniete?'Potwierdzone.':'Nie zapisałem.'
     }
     for(const o of w.opcje)przycisk(sprawa,o.tekst,()=>{
       sprawa.replaceChildren()
-      el(sprawa,'p','Potwierdzasz: „'+o.tekst+'”')
+      const opis=el(sprawa,'p','Potwierdzasz: „'+o.tekst+'”')
+      opis.tabIndex=-1
+      opis.focus()
       przycisk(sprawa,'Tak, potwierdzam',zamknij(o),'glowny')
-      przycisk(sprawa,'Wróć',()=>{pokazSprawe(w,true)})
+      przycisk(sprawa,'Wróć do pytania',()=>{pokazSprawe(w,true)})
     })
-    przycisk(sprawa,'Jeszcze nie',()=>{pokazSprawe(w);return 'Trening dalej czeka.'})
+    przycisk(sprawa,'Jeszcze nie',()=>{pokazSprawe(w);sprawa.querySelector('button')?.focus();return 'Trening dalej czeka.'})
   }
   pokazSprawe(start.wyjasnienie??null)
   // Po zgubionej odpowiedzi nie wiadomo, czy powstała propozycja: następna udana odpowiedź odświeża listę.
@@ -260,7 +279,10 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     stan('czeka','Analizuję…')
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba,...(czuwanie&&!osoba.cel?{ostroznosc:czuwanie}:{})})
-      if(!osoba.cel){czuwanie=w.ostroznosc??null;pokazSprawe(w.wyjasnienie??null);if(w.wyjasnienie?.blokada)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)}
+      if(!osoba.cel){czuwanie=naSerwer(w.ostroznosc);if(w.ostroznosc?.dla)konto=w.ostroznosc.dla;if(konto)zapamietaj(konto,w.ostroznosc);pokazSprawe(w.wyjasnienie??null);if(w.wyjasnienie?.blokada)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)}
+      if(!osoba.cel&&w.wyjasnienie?.blokada&&w.zapisAlarmu==='nieudany'){
+        ogloszenie.textContent='Rozpoznałem alarm, ale serwer nie potwierdził zapisu. Pamięta go to urządzenie. Na innym powiedz mi o tym jeszcze raz. Nie zaczynaj treningu. W razie zagrożenia dzwoń pod 112.'
+      }else ogloszenie.textContent=''
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
@@ -426,7 +448,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       przycisk(reszta,'Usuń także ten zapis',()=>{
         reszta.replaceChildren()
         el(reszta,'p','Zapomnę, że coś Ci dolegało, i znowu będę podawać treningi. Jeśli to nadal trwa, nie biegnij. Przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112. Gdy jest Ci ciężko: 800 70 2222, całą dobę.','sub')
-        przycisk(reszta,'Usuń zapis',async()=>{await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true});czuwanie=null;pokazSprawe(null);reszta.replaceChildren();reszta.hidden=true;return 'Zapis usunięty.'})
+        przycisk(reszta,'Usuń zapis',async()=>{await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true});czuwanie=null;if(konto)zapomnij(konto);pokazSprawe(null);reszta.replaceChildren();reszta.hidden=true;return 'Zapis usunięty.'})
         przycisk(reszta,'Zostaw',()=>{reszta.replaceChildren();reszta.hidden=true;return 'Zapis zostaje.'})
       })
       return 'Rozmowa usunięta. Trening nadal poczeka.'
@@ -542,6 +564,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       const gora=el(ok,'div','','cz-gora')
       el(gora,'h2',n)
       ikona(el(gora,'button'),'Zamknij','M6 6l12 12M6 18 18 6').onclick=()=>ok.close()
+      pomoc(gora)
       const b=d?ikona(el(kto,'button'),n,d):el(pasek,'button',n)
       b.onclick=()=>ok.showModal()
       return {ok,b}
@@ -572,7 +595,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     const strumien=el(czat,'div','','cz-strumien')
     strumien.tabIndex=0
     strumien.setAttribute('aria-label','Wiadomości i decyzje')
-    strumien.append(rozmowa,czekajace)
+    strumien.append(ogloszenie,rozmowa,sprawa,czekajace)
     czat.prepend(strumien)
     const powitanie=kto.querySelector(':scope>p')
     zacheta.replaceChildren(powitanie)
@@ -671,9 +694,18 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     vv?.addEventListener('scroll',dopasuj,{signal})
     window.addEventListener('resize',dopasuj,{signal})
     let koniec=true
+    czat.onscroll=()=>{
+      if(okno.hasAttribute('data-wstrzymany'))koniec=czat.scrollHeight-czat.scrollTop-czat.clientHeight<60
+    }
     strumien.onscroll=()=>{koniec=strumien.scrollHeight-strumien.scrollTop-strumien.clientHeight<30}
     const przewin=()=>requestAnimationFrame(()=>{
       if(!signal.aborted&&strumien.isConnected){
+        if(sprawa.contains(document.activeElement))return
+        if(okno.hasAttribute('data-wstrzymany')){
+          const cel=ogloszenie.textContent?ogloszenie:rozmowa.lastElementChild
+          if(cel)czat.scrollTop+=cel.getBoundingClientRect().top-czat.getBoundingClientRect().top
+          return
+        }
         const d=czekajace.firstChild?czekajace:rozmowa.lastElementChild
         if(d)strumien.scrollTop=Math.min(strumien.scrollHeight-strumien.clientHeight,d.getBoundingClientRect().top-strumien.getBoundingClientRect().top+strumien.scrollTop)
       }

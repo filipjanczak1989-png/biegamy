@@ -42,8 +42,9 @@ export function kontaOsob(katalog,osoby){
 // budowa: dostawca testowy, którym historia wchodzi na konta bez haseł. W zwykłym starcie go nie ma.
 // telefon: wejście przez bramę telefonów (brama.mjs). Dostawca dowodów z parowanie.mjs. Wtedy nie ma listy osób próbnych ani logowania hasłem.
 // ruch: ten sam dostawca przy otwartym klubie Flagship. Wydaje dowody tylko w tym procesie, dla zmyślonych ludzi na maszynach (ruch.mjs).
+// wieslaw: opcjonalny pomocnik, domyślnie wyłączony. Na własnym komputerze włącza go BM_WIESLAW=1.
 // zegarek: ustawienia próbnego intervals.icu, jak w convergence/start.mjs. ulica: opis ulicy Miasta Dobra (heritage/ulica-one.mjs).
-export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null,ulica=null,trasa=()=>[],port=0,director=false,paraOne,telefon=null}={}){
+export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null,ulica=null,trasa=()=>[],port=0,director=false,paraOne,telefon=null,wieslaw=process.env.BM_WIESLAW==='1'}={}){
   const pliki=bazy(katalog),g=genesis(pliki.genesis),testowy=budowa||ruch?dostawcaTestowy():null
   let http,straznik=null
   // Znak usunięcia konta: stały dla osoby w tym laboratorium i nie zdradza jej numeru.
@@ -53,7 +54,7 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   await zrodlo.odswiez()
   const dostawca=dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny})
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
-  const uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,biegZTelefonu:biegZTelefonu(),...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
+  const uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,biegZTelefonu:biegZTelefonu({laczenie:false}),...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   // Kod z aplikacji liczymy przy każdym pytaniu, bo żyje pół minuty.
   const osobyProbne=()=>trasa(konta.filter(k=>!g.usuniete(k.konto)).map(k=>({...k,kod:totp(k.totp,Date.now())})))
@@ -63,7 +64,7 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   // Zasady są tu do przeczytania jako projekty, z miejscami do uzupełnienia. Nikt ich nie przyjmuje, bo nie są jeszcze zatwierdzone.
   wspolna.publiczne=publiczne({podglad:true,zasady:dokumenty()})
   const bledy=dziennikBledow(katalog)
-  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},sekretSzkicow:zalozKlucz(katalog),diagnostyka:bledy,director,paraOne})
+  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{wieslaw,ulica:ulica&&{opis:ulica,znak},sekretSzkicow:zalozKlucz(katalog),diagnostyka:bledy,director,paraOne})
   http.listen(port,'127.0.0.1')
   await once(http,'listening')
   async function zamknij(){
