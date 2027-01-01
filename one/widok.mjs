@@ -1344,10 +1344,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     el(prawa,'h2',d.lista.length?'Jedzenie · '+d.kcal+' kcal':'Jedzenie')
     el(prawa,'p',d.lista.length?'Posiłki w dzienniku · '+d.lista.length:'Brak posiłków w dzienniku.')
     przycisk(akcje,'Jedzenie',()=>otworz('Jedzenie'))
-    el(prawa,'h2','Miasto Dobra')
-    const ulica=el(prawa,'p','Prawdziwe kilometry z dziennika wydłużają wspólną ulicę.')
-    void api('heritage',{typ:'akcje'}).then(m=>{if(m.udzial&&m.ulica?.metry)ulica.textContent=m.ulica.nazwa+' · '+Math.floor(m.ulica.procent)+'% drogi'}).catch(()=>{})
-    przycisk(prawa,'Zobacz ulicę',()=>otworz('Miasto Dobra'))
+    if(!globalThis.document?.documentElement?.hasAttribute('data-dom')){
+      el(prawa,'h2','Miasto Dobra')
+      const ulica=el(prawa,'p','Prawdziwe kilometry z dziennika wydłużają wspólną ulicę.')
+      void api('heritage',{typ:'akcje'}).then(m=>{if(m.udzial&&m.ulica?.metry)ulica.textContent=m.ulica.nazwa+' · '+Math.floor(m.ulica.procent)+'% drogi'}).catch(()=>{})
+      przycisk(prawa,'Zobacz ulicę',()=>otworz('Miasto Dobra'))
+    }
     const r=el(kolumna,'div','','wiersz')
     for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
     laboratorium(kolumna,{el,przycisk},['Wiesław Next'],t=>uruchom(t,d))

@@ -18,6 +18,10 @@ Każdy krok to kliknięcie albo wpisanie w Chrome, a nie samo otwarcie ekranu. S
 | F-10 | Centrum straszyło obcym programem, gdy poprzednie BiegaMy jeszcze się zamykało | Czeka do 12 sekund |
 | F-11 | Po przywróceniu niepewnej kopii nikt nie pytał o sprawy zdrowotne z czasu po kopii | Każda osoba odpowiada raz |
 | F-12 | Na Windows z polską literą w ścieżce pliki robocze i stare kopie zostawały na dysku | Znikają |
+| F-13 | Imię zalogowanej osoby było schowane pod „Konto i rola”, więc łatwo było wpisać bieg do cudzego dziennika | Imię stoi zawsze w nagłówku |
+| F-14 | „Pomiar biegu na Androidzie” prowadził do zakładki, której w domu nie ma | Przycisku nie ma, dopóki nie ma aplikacji |
+| F-15 | Bieg z telefonu podobny do wpisu z ręki czekał na decyzję, której nie dało się podjąć | Zakładka „Telefon” pozwala wybrać |
+| F-16 | „Miasto Dobra” pokazywało przykładowe ulice i zdania techniczne | W domu go nie ma |
 
 ## Do Astry II: układ i słowa
 
@@ -30,6 +34,6 @@ Każdy krok to kliknięcie albo wpisanie w Chrome, a nie samo otwarcie ekranu. S
 | D-05 | Karta po wczytaniu pliku | Podsumowanie, karta treningu, pytania, mapa i tabele w jednej kolumnie. Trudno wrócić do „Zapisano” |
 | D-06 | Rozmowa z trenerem | Po końcu współpracy dawna rozmowa jest tylko w „Pobierz moje dane” |
 
-## Gdzie można się pomylić co do konta
+## Jak szukałem ślepych przycisków
 
-Imię zalogowanej osoby było widać dopiero po rozwinięciu „Konto i rola”, więc w ciągu kwadransa przed samoczynnym zamknięciem druga osoba mogła wpisać bieg do cudzego dziennika. Teraz imię stoi zawsze w nagłówku, a u trenera z dopiskiem „trener” (F-13).
+Skrypt klikał po kolei widoczne przyciski: 125 wejść u zawodnika i 47 u trenera. Ani jednego błędu serwera. Czterdzieści kliknięć nie doszło do celu, bo przycisk był pod otwartym oknem albo już wciśnięty. Kolejka u zawodnika nie skończyła się w dziewięć minut, zostało 485 dróg trzeciego poziomu, więc to nie jest dowód na każdy przycisk.

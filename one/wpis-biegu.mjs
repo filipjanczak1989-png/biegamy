@@ -49,7 +49,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const alpha=!!globalThis.document?.querySelector?.('meta[name=one-alpha]')
   const wynik=detail=>{if(alpha)dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))}
   let zamknijSzkic
-  const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
+  const nagrody=el(el(pole,'label',globalThis.document?.documentElement?.hasAttribute('data-dom')?'Po zapisie sprawdź odznaki ':'Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
   nagrody.type='checkbox'
   let samopoczucie,notatka,pochodzenie,zeSkanu=false,kalk
   if(alpha){

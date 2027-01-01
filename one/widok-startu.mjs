@@ -156,7 +156,7 @@ function drzwi(p,{api,wykonaj,otworz,studio,doWorld},ka,dzis){
     l.push(['studio','Moje studio',w?(w.dzien===dzis?'Dziś':dzienPl(w.dzien))+(w.godzina?' '+w.godzina:'')+' · '+w.nazwa:'Zajęcia, stanowiska i karnet',studio])
   }
   if(jezioro)l.push(['jezioro',jezioro.nazwa,jezioro.oznaczenie,jezioro.otworz])
-  if(maja('data-heritage')&&!zamkniety('Miasto Dobra'))l.push(['miasto','Miasto Dobra','Kilometry, które budują ulice',()=>otworz('Miasto Dobra')])
+  if(maja('data-heritage')&&!maja('data-dom')&&!zamkniety('Miasto Dobra'))l.push(['miasto','Miasto Dobra','Kilometry, które budują ulice',()=>otworz('Miasto Dobra')])
   if(l.length<2)return
   const s=rzadDrzwi(p,l,wykonaj)
   // Miasto mówi, co dziś rośnie. Ekran na to nie czeka, a bez ulicy zostaje zwykły opis.

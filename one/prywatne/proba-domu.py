@@ -73,6 +73,7 @@ z('zegarek.fit',doFit(b([{s:900,v:3},{s:60,stop:true},{s:900,v:3.4}],30)));z('la
 // Plik „Z trasą” z aplikacji na telefon, kontrakt native-run/kontrakt/native-run-v1.md: 30 minut, pierwszy kilometr wolniejszy.
 const utc=Math.round(Number(t)/1000)*1000-102*36e5,pr=[];let d=0;for(let i=0;i<=1800;i++){if(i)d+=i<400?2.5:3.2;pr.push([i,Math.round(d*10)/10,Math.round((52+d/111195)*1e6)/1e6,17,80])}
 z('telefon.json',JSON.stringify({v:1,typ:'biegamy-trening',trening:{sesja:'5b1f0c52-7c2e-4a70-9a55-0a4c1d3f7e10',utc,strefa:'Europe/Warsaw',rodzaj:'Bieg',metry:Math.round(d),szacowaneM:0,czas:1800,aktywny:1800,ruch:1800,przerw:0,przerwyS:0,jakosc:'pełna',aplikacja:'0.4-lab'},slad:{v:1,probki:pr,przerwy:[],okrazenia:[]}}))
+z('telefon2.json',JSON.stringify({v:1,typ:'biegamy-trening',trening:{sesja:'5b1f0c52-7c2e-4a70-9a55-0a4c1d3f7e11',utc:utc-24*36e5,strefa:'Europe/Warsaw',rodzaj:'Bieg',metry:Math.round(d),szacowaneM:0,czas:1800,aktywny:1800,ruch:1800,przerw:0,przerwyS:0,jakosc:'pełna',aplikacja:'0.4-lab'},slad:{v:1,probki:pr,przerwy:[],okrazenia:[]}}))
 """
 def pliki(kat,ms):
   kat.mkdir();sp.run(['node','--no-warnings','--input-type=module','-e',GEN,'--',str(kat),str(ms)],cwd=ROOT,check=True);return kat
@@ -108,7 +109,13 @@ def dzienFilipa(b,s):
   t=s.teraz();reczny(o,'6,4','35',t-timedelta(days=4,hours=2),'Spokojny');zawiera(o,(lambda d:f'{d.day}.{d.month}.{d.year}')(t-timedelta(days=4))+' · 6,4 km');krok('Marek: bieg wpisany ręcznie, z przecinkiem')
   o.ekran('Dzisiaj');o.rozwin('Ustal cel tygodnia');wpisz(o,o.pole('Cel tygodnia (km)'),'25');o.klik('Zapisz cel');zawiera(o,'25 km');krok('Marek: cel tygodnia')
   o.klik('Zaplanuj trening') if p.get_by_role('button',name='Zaplanuj trening',exact=True).filter(visible=True).count() else o.ekran('Plan');f=o.rozwin('Zaplanuj własny trening')
-  wpisz(o,f.get_by_label('Dystans w km'),'8,5');o.klik('Dodaj do planu',f);zawiera(o,'8,5 km');o.ekran('Dzisiaj');zawiera(o,'8,5 km');krok('Marek: trening w planie na dziś');o.foto('f03-plan-na-dzis')
+  wpisz(o,f.get_by_label('Dystans w km'),'8,5');o.klik('Dodaj do planu',f);zawiera(o,'8,5 km');o.ekran('Dzisiaj');zawiera(o,'8,5 km');
+  # Nic na ekranach w domu nie prowadzi do rzeczy, których tu nie ma.
+  for droga in [['Dzisiaj'],['Społeczność'],['Ja'],['Ja','+Planowanie i aktywności','Szczegóły dnia'],['Ja','Cele']]:
+    for k in droga:o.rozwin(k[1:]) if k[0]=='+' else o.klik(k)
+    x=o.tekst()
+    for w in ['Miasto Dobra','World','na Androidzie','Intervals','Zamknięta Beta']:assert w not in x,(droga,w)
+  o.ekran('Dzisiaj');krok('Marek: trening w planie na dziś, a na ekranach nie ma ślepych przycisków');o.foto('f03-plan-na-dzis')
   f=zPliku(o,'zegarek.fit','5,759');krok('Marek: plik FIT, mapa i zapis');o.foto('f04-karta-po-zapisie')
   expect(f.locator('figure[data-wykres]').first).to_be_visible();f.locator('.bm-pasek label').filter(has_text='Szybkość').locator('select').select_option('50');o.klik('Odtwórz',f);p.wait_for_timeout(900);o.klik('Wstrzymaj',f)
   o.klik('Zapamiętaj trasę na tym urządzeniu',f);zawiera(o,'Trasa zapamiętana',f);krok('Marek: wykresy, międzyczasy, odtwarzanie i trasa zachowana na tym komputerze')
@@ -118,6 +125,11 @@ def dzienFilipa(b,s):
   for n,k in [('las.gpx','km'),('tor.tcx','3,9')]:zPliku(o,n,k)
   krok('Marek: pliki GPX i TCX')
   f=zPliku(o,'telefon.json','5,4');expect(f.locator('figure[data-wykres]').first).to_be_visible();o.klik('Co sądzisz o tym biegu?',f);zawiera(o,'Druga połowa była szybsza',f);o.foto('f05b-telefon')
+  # Ten sam bieg z telefonu przy wpisie z ręki: One pyta i prowadzi tam, gdzie da się odpowiedzieć.
+  reczny(o,'5,1','29',s.teraz()-timedelta(hours=126),'Spokojny');dodaj(o);o.p.on('filechooser',lambda _:None)
+  with p.expect_file_chooser() as okno:p.get_by_role('button',name='Wczytaj plik',exact=True).filter(visible=True).first.click()
+  okno.value.set_files(str(KAT/'telefon2.json'));f=o.rozwin('Wczytaj plik treningu');o.klik('Zapisz trening',f);f.get_by_text('Porównaj i wybierz').click();p.wait_for_selector('#zakladki button');o.spokoj();p.get_by_role('button',name=re.compile('^Ten sam trening, weź')).click();o.spokoj();expect(p.locator('#widok')).not_to_contain_text('Czekają na Twoją decyzję')
+  o.konto('Konto');o.klik('Otwórz One');p.wait_for_selector('main h1');o.spokoj();krok('Marek: bieg z telefonu i wpis z ręki to jeden trening, decyzja w jednym miejscu')
   o.ekran('Analiza');zawiera(o,'5 km');krok('Marek: trening z telefonu w jednym pliku, z trasą, wykresami i rekordem')
   o.ekran('Dziennik');k=wpis(o,'plik FIT');d=o.rozwin('Popraw dystans',k);wpisz(o,o.pole('Dystans biegu (km)',d),'5,8');o.klik('Zapisz dystans',d);zawiera(o,'Dystans poprawiony na 5,8 km',p.locator('body'));expect(wpis(o,'plik FIT')).to_contain_text('5,8 km');krok('Marek: poprawiony dystans')
   # Notatka to dane o zdrowiu: One mówi to przy polu i prowadzi do zgody.
