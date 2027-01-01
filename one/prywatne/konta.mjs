@@ -38,19 +38,25 @@ export function czytajKonta(plik){
   return {format:'biegamy-konta-prywatne',wersja:1,konta:[]}
 }
 export const zapiszKonta=(plik,d)=>zapiszPlik(plik,JSON.stringify(d,null,1))
-// Odzyskanie przy tym komputerze, gdy osoba zgubiła i hasło, i kod (prywatne/odzyskaj.mjs). Zostawia ślad, który właściciel konta zobaczy po zalogowaniu.
+// Odzyskanie przy tym komputerze, gdy osoba zgubiła i hasło, i kod (Centrum, „Diagnostyka techniczna”). Kod działa dopiero po dobie, a każde wejście dobrym hasłem
+// go kasuje. Druga osoba z domu nie przejmie więc konta po cichu: właściciel zobaczy ślad, zanim kod zacznie działać.
+export const CZEKANIE_KODU=86400000
+async function wydajKod(k,zegar){
+  const kod=nowyKodOdzyskania()
+  k.czeka={skrot:await skrot(normalizujKod(kod)),od:zegar()+CZEKANIE_KODU}
+  k.zdarzenia=[...k.zdarzenia??[],{czas:zegar(),co:'kod-wydany-przy-komputerze'}].slice(-ZDARZEN)
+  return {nazwa:k.nazwa,kod,od:k.czeka.od}
+}
 export async function noweOdzyskanie(plik,id,{zegar=Date.now}={}){
   const d=czytajKonta(plik),k=d.konta.find(x=>x.id===id)
   if(!k)throw Error('Nie ma takiego konta.')
-  const kod=nowyKodOdzyskania()
-  k.odzyskanie=await skrot(normalizujKod(kod))
-  k.zdarzenia=[...k.zdarzenia??[],{czas:zegar(),co:'kod-wydany-przy-komputerze'}].slice(-ZDARZEN)
+  const w=await wydajKod(k,zegar)
   zapiszKonta(plik,d)
-  return {nazwa:k.nazwa,kod}
+  return w
 }
 
 // plik: konta na dysku. miejsca: ile osób może mieć tu konto. dozwolone(origin): strona One, która może się logować.
-export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,dozwolone=()=>false,kluczPubliczny='ten-komputer'}={}){
+export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demonstracja=false,dozwolone=()=>false,kluczPubliczny='ten-komputer'}={}){
   const dane=czytajKonta(plik),zapisz=()=>zapiszKonta(plik,dane),para=generateKeyPairSync('ec',{namedCurve:'P-256'}),kid=randomUUID()
   const sesje=new Map(),odswiezenia=new Map(),wyzwania=new Map(),proby=new Map()
   let wydawca=null,gospodarz=null,kolejka=Promise.resolve()
@@ -91,6 +97,8 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,dozwol
     if(metoda==='GET'&&sciezka==='/health')return {name:'konta-prywatne'}
     // Ekran wyboru osoby: same imiona. Nic o tym, kto jest trenerem, kiedy był ostatnio ani czy ma drugi składnik.
     if(metoda==='GET'&&sciezka==='/konta')return {konta:dane.konta.map(k=>({id:k.id,nazwa:k.nazwa,login:poczta(k)})),miejsca:Math.max(0,miejsca-dane.konta.length),haslo:HASLO_MIN}
+    // Osoby zmyślone: ekran sam podaje hasło i kod, żeby demonstrację dało się obejrzeć bez telefonu. Plik prawdziwych kont nie ma tego pola.
+    if(metoda==='GET'&&sciezka==='/przyklady')return demonstracja&&dane.przyklady?{osoby:dane.przyklady.map(({login,nazwa,opis,haslo,sekret})=>({login,nazwa,opis,haslo,kod:sekret?totp(sekret,zegar()+(Math.floor(zegar()/30000)<=(znajdz(login)?.czynniki[0]?.ostatni??0)?30000:0)):''}))}:{osoby:null}
     if(metoda==='POST'&&sciezka==='/konta'){
       if(dane.konta.length>=miejsca)throw odmow(409,'brak-miejsc','Na tym komputerze są już wszystkie konta.')
       if(!nazwaOk(q.nazwa))throw odmow(400,'nazwa','Podaj imię, od 2 do 40 znaków.')
@@ -106,10 +114,13 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,dozwol
       const k=znajdz(q.konto),id='o:'+q.konto,czekaj=wolno(id)
       if(czekaj)throw odmow(429,'czekaj','Za dużo prób. Spróbuj za '+czekaj+' s.')
       if(!hasloOk(q.haslo))throw odmow(400,'haslo','Hasło musi mieć co najmniej '+HASLO_MIN+' znaków.')
-      if(!k||!await zgodny(normalizujKod(q.kod),k.odzyskanie)){pomylka(id);throw odmow(403,'kod','Ten kod odzyskania nie pasuje do tego konta.')}
+      const podany=normalizujKod(q.kod),swoj=!!k&&await zgodny(podany,k.odzyskanie),zCentrum=!!k?.czeka&&!swoj&&await zgodny(podany,k.czeka.skrot)
+      if(!swoj&&!zCentrum){pomylka(id);throw odmow(403,'kod','Ten kod odzyskania nie pasuje do tego konta.')}
+      if(zCentrum&&k.czeka.od>zegar())throw odmow(403,'za-wczesnie','Ten kod zacznie działać '+new Date(k.czeka.od).toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Doba przerwy chroni właściciela konta.')
       const kod=nowyKodOdzyskania(),przed=structuredClone(k)
       // Kod działa raz. Aplikacja z kodami też przestaje być potrzebna, bo mogła zginąć razem z telefonem. Role trenera wrócą po jej ponownym włączeniu.
       Object.assign(k,{haslo:await skrot(q.haslo),odzyskanie:await skrot(normalizujKod(kod)),czynniki:[]})
+      delete k.czeka
       zdarzenie(k,'odzyskano-kodem')
       try{zapisz()}catch(e){Object.assign(k,przed);throw e}
       zamknijSesje(k);proby.delete(k.id);proby.delete(id)
@@ -122,6 +133,8 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,dozwol
       const ok=await zgodny(String(q.password??''),k?.haslo??PUSTE)
       if(!k||!ok){pomylka(id);if(k&&proby.get(id).ile===5){zdarzenie(k,'piec-nieudanych-prob');zapisz()};throw odmow(400,'invalid_credentials','Nieprawidłowe hasło.')}
       proby.delete(id)
+      // Właściciel zna hasło, więc kod wydany w Centrum nie jest mu potrzebny.
+      if(k.czeka){delete k.czeka;zdarzenie(k,'kod-z-centrum-skasowany');zapisz()}
       return otworz(k)
     }
     if(metoda==='POST'&&sciezka==='/token'&&szukaj.get('grant_type')==='refresh_token'){
@@ -239,7 +252,8 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,dozwol
     }
   })
   return {
-    kluczPubliczny,ile:()=>dane.konta.length,otwarteSesje:()=>sesje.size,
+    kluczPubliczny,ile:()=>dane.konta.length,lista:()=>dane.konta.map(k=>({id:k.id,nazwa:k.nazwa})),
+    nowyKod:id=>{const w=kolejka.then(async()=>{const k=znajdz(id);if(!k)throw Error('Nie ma takiego konta.');const w=await wydajKod(k,zegar);zapisz();return w});kolejka=w.catch(()=>{});return w},otwarteSesje:()=>sesje.size,
     async start(port=0){
       PUSTE??=await skrot(randomBytes(12).toString('hex'))
       await new Promise((ok,nie)=>{serwer.once('error',nie);serwer.listen(port,'127.0.0.1',ok)})

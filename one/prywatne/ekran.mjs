@@ -56,7 +56,19 @@ export async function ekranOsob(n,widok,dostawca){
     wybrana=null;widokOsob='lista'
     await n.otworz()
   }
-  const s=n.el(widok,'section','','osoby-dom')
+  const s=n.el(widok,'section','','osoby-dom'),{osoby:przyklady}=await pytaj(d,'/przyklady')
+  if(przyklady){
+    n.el(s,'small','Demonstracja · dane zmyślone')
+    n.el(s,'h2','Kogo chcesz zobaczyć?')
+    n.el(s,'p','Klikaj śmiało. Te dane są osobno i nie mają nic wspólnego z Waszymi kontami.','cichy')
+    const l=n.el(s,'div','','osoby')
+    for(const o of przyklady){
+      const k=n.el(l,'article');n.el(k,'h3',o.nazwa);n.el(k,'p',o.opis)
+      n.przycisk(k,'Wejdź',async()=>{const o2=(await pytaj(d,'/przyklady')).osoby.find(x=>x.login===o.login);await wejdz(o2.login,o2.haslo,o2.kod)})
+      n.el(k,'p','Hasło: '+o.haslo,'cichy')
+    }
+    return
+  }
   if(widokOsob==='nowa'){
     n.el(s,'h2',stan.konta.length?'Nowe konto':'Załóż pierwsze konto')
     n.el(s,'p','Konto jest tylko na tym komputerze. Nie potrzebujesz e-maila ani internetu.','cichy')
@@ -88,7 +100,7 @@ export async function ekranOsob(n,widok,dostawca){
       doZapisania={kod:w.kod,dalej:()=>wejdz(osoba.login,h,'')}
     })
     enter(s,b)
-    n.el(s,'p','Nie masz kodu? W BiegaMy Centrum, w części „Diagnostyka techniczna”, jest „Nie pamiętam hasła i nie mam kodu”. Nowy kod wydasz tam przy tym komputerze, a właściciel konta zobaczy ślad po zalogowaniu.','cichy')
+    n.el(s,'p','Nie masz kodu? W BiegaMy Centrum, w części „Diagnostyka techniczna”, jest „Nie pamiętam hasła i nie mam kodu”. Kod wydany w ten sposób zaczyna działać po dobie, a właściciel konta zobaczy o nim ślad.','cichy')
     n.przycisk(s,'Wróć',async()=>{widokOsob='lista'},'drugi')
     return
   }
@@ -109,7 +121,7 @@ export async function ekranOsob(n,widok,dostawca){
   n.przycisk(s,'Nie pamiętam hasła',async()=>{widokOsob='odzyskaj'},'drugi')
   setTimeout(()=>haslo.focus())
 }
-const CO={'konto-zalozone':'założono konto','haslo-zmienione':'zmieniono hasło','odzyskano-kodem':'ustawiono nowe hasło kodem odzyskania','nowy-kod-odzyskania':'wydano nowy kod odzyskania','kod-wydany-przy-komputerze':'nowy kod odzyskania wydano w Centrum, bez znajomości hasła',
+const CO={'konto-zalozone':'założono konto','haslo-zmienione':'zmieniono hasło','odzyskano-kodem':'ustawiono nowe hasło kodem odzyskania','nowy-kod-odzyskania':'wydano nowy kod odzyskania','kod-wydany-przy-komputerze':'nowy kod odzyskania wydano w Centrum, bez znajomości hasła','kod-z-centrum-skasowany':'kod wydany w Centrum skasowany, bo ktoś wszedł dobrym hasłem',
   'piec-nieudanych-prob':'pięć nieudanych prób hasła','kody-wlaczone':'włączono kod z aplikacji','kody-wylaczone':'wyłączono kod z aplikacji'}
 const swiezy=async d=>{const w=await (await import('/logowanie.mjs')).swiezyDowod(d);if(!w)throw blad('Sesja się skończyła. Zaloguj się ponownie.',{kod:401});return w.dowod}
 export async function sekcjaHaslo(n,s,dostawca){

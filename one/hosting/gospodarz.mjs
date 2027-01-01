@@ -236,5 +236,5 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
     log('stop')
   }
   // koniec: spełnia się tylko wtedy, gdy serwer zamknął się sam.
-  return {g,zaproszenie:()=>wydajKody(g,1,miejsca)[0],kopia,zegarek:straznik,odswiez,koniec,stop,diagnostyka:bledy,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
+  return {g,zaproszenie:()=>wydajKody(g,1,miejsca)[0],kopia,zegarek:straznik,odswiez,koniec,stop,diagnostyka:bledy,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,http,zdrowie:straz.serwer.address().port}
 }
