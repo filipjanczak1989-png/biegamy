@@ -114,3 +114,7 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | AKT-ODZNAKI | próba, naprawiona | próba aktualizacji z Convergence III do RC2 nie znała pięciu nowych odznak i padała na `fafa86dd`. Kod był dobry |
 | WIN-ŚCIEŻKA | próba, naprawiona | test narzędzia odznak budował złą ścieżkę na Windows i padał na `fafa86dd` |
 | BETA23-WISI | próba, naprawiona | gdy próba 23 kroków padała, serwer zostawał i cały zestaw czekał bez końca (widziała to też Cloud II) |
+| PROBY-BEZ-WIESŁAWA | próby, naprawione | na `b3251af9` siedem prób czekało na dawny napis albo na Wiesława, którego podstawowe One już nie ma: `studio-os`, `silownia`, `wstrzymanie`, `https`, `pelny-ekran`, hosting i trzy trasy na Windows. Kod aplikacji był dobry |
+| WYGLAD-UKLAD | próba, naprawiona | kontrast na zdjęciach bywał mierzony w chwili, gdy ekran jeszcze dosuwał treść. Teraz pomiar czeka na spokojny układ, progi bez zmian |
+| NIEDZIELA | próba, naprawiona | próba kalendarza w alarmie szukała uwagi w tygodniu, w którym nie było już treningów |
+| NR-EMU | P2, otwarte | raz, na `59460c86`, pierwszy pomiar na emulatorze zapisał sam start i stanął. Kod bez zmian, następny przebieg 29 z 29. Przyczyna nieznana, log od teraz ją zapisze. Przed pierwszym prawdziwym biegiem: sprawdź, że czas na ekranie rusza |
