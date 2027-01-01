@@ -72,7 +72,7 @@ def analiza(a):
     wyslane = []
     a.on('request', lambda r: wyslane.append((r.url, r.post_data or '')) if r.method == 'POST' else None)
     pliki(a, 'teraz.fit')
-    expect(b.locator('[data-blok=mapa] svg')).to_be_visible()
+    expect(b.locator('[data-blok=mapa] canvas').first).to_be_visible()
     expect(b.locator('figure[data-wykres]')).to_have_count(3)
     expect(b.locator('.sig-kafel').first).to_contain_text('Czas ruchu')
     i = b.locator('[data-blok=interwaly]')
@@ -83,7 +83,8 @@ def analiza(a):
     for _ in range(40):
         a.keyboard.press('ArrowRight')
     expect(b.locator('.sig-dymek:not([hidden])')).to_have_count(3)
-    expect(b.locator('[data-blok=mapa] circle').nth(1)).to_have_attribute('visibility', 'visible')
+    # Mapa idzie za wykresem: jej zegar wskazuje tę samą chwilę.
+    assert b.locator('.bm-metry strong').first.inner_text() not in ('0:00', '—'), b.locator('.bm-metry').inner_text()
     foto(a, 'przebieg-telefon')
     # Zaznaczenie przeciągnięciem i to samo suwakiem z klawiatury.
     w = b.locator('figure[data-wykres="Tętno"] svg')

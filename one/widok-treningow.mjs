@@ -53,7 +53,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     try{
       if((await api('prawoImportu')).zapis){
         const {samodzielnyGpx}=await import('./widok-fit.mjs')
-        samodzielnyGpx(celPliku,{api,el,przycisk,poZapisie:()=>strona(0)})
+        samodzielnyGpx(celPliku,{api,el,przycisk,lista,poZapisie:()=>strona(0)})
       }
     }catch{celPliku.textContent='Nie potwierdzono uprawnienia do zapisu śladu.'}
   }
@@ -237,7 +237,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':w.zrodloImportu==='fit'?'plik FIT':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     if(w.tylkoMoj)el(blok,'p','Widzisz to tylko Ty. Ten trening jest sprzed zgody, którą ma teraz trener, więc on go nie dostał.','sub')
     if(w.sprzedZgody)el(blok,'p','Trener widzi ten trening. Jest sprzed Twojej obecnej zgody, ale zapisał się po niej.','sub')
-    if(w.doWyjasnienia)el(blok,'p','Ślad GPS i licznik zegarka się nie zgadzały. Bieg liczy się w dzienniku, ale sam nie ustanawia rekordu. Jeśli dystans jest dobry, popraw go tutaj albo wpisz rekord ręcznie.','sub')
+    if(w.doWyjasnienia){
+      const pytanie=el(blok,'div')
+      pytanie.dataset.watpliwy=''
+      el(pytanie,'p',(w.doWyjasnienia==='telefon'?'Przez dużą część biegu telefon nie miał dobrego sygnału GPS, więc dystans jest mniej pewny.':'Ślad GPS i licznik zegarka się nie zgadzały.')+' Bieg liczy się w dzienniku, ale sam nie ustanawia rekordu, dopóki '+(cel?'zawodnik nie potwierdzi dystansu.':'nie potwierdzisz dystansu.'),'sub')
+      // Potwierdza tylko osoba, która biegła. Liczby zostają te same, zmienia się tylko to, że dystans jest pewny.
+      if(!cel)przycisk(pytanie,'Dystans '+km(w.metry)+' się zgadza',async()=>zmien('koryguj',{operacja:'potwierdz',dostawca:w.dostawca,id:w.id,wersja:(await api('porownaj')).wersja},'Dystans potwierdzony. Ten bieg może ustanowić rekord.'))
+    }
     if(w.wPlikuCm)el(blok,'p','W pliku zegarka były dwa dystanse. Zapisany jest ten, który wybrano, drugi to '+km(w.wPlikuCm/100)+'.','sub')
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
@@ -280,6 +286,14 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
           return idz('Wiesław',null,{pytanie:'Podsumuj bieg z '+w.dzien+' ('+w.metry+' m, '+w.czas+' s).'})
         })
       }
+    }
+    // One nie przechowuje trasy. Kto chce ją zobaczyć, wskazuje plik, a otwiera go to samo miejsce co analizę pliku.
+    if(beta&&w.grupa==='bieg'){
+      const d=el(blok,'details')
+      d.dataset.trasaWpisu=''
+      el(d,'summary','Trasa, wykresy i powtórka biegu')
+      el(d,'p',w.dostawca==='telefon'?'Podsumowanie z telefonu nie zawiera trasy, zostaje ona w telefonie. Jeśli ten sam bieg nagrał zegarek, wskaż jego plik.':'Trasy nie przechowujemy, więc wskaż plik tego biegu z zegarka.','sub')
+      d.ontoggle=()=>{if(d.open&&d.children.length===2)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{wpis:w}))}
     }
     const dodatki=el(blok,'div','','dodatki-wpisu')
     share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[

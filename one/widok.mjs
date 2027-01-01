@@ -391,7 +391,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     let odswiezFit=()=>{}
     // Przycisk pokazuje się tylko temu, komu serwer zapis przyjmie. Do odpowiedzi serwera uznajemy, że nie przyjmie.
     const zapisPliku=!!historiaFit&&rozszerzony&&(await api('prawoImportu')).zapis
-    if(zapisPliku)samodzielnyGpx(historiaFit,{api,el,przycisk,poZapisie:()=>odswiezFit()})
+    if(zapisPliku)samodzielnyGpx(historiaFit,{api,el,przycisk,lista,poZapisie:()=>odswiezFit()})
     if(historiaFit){
       const strona=async(przed=null)=>{
         wynikiFit.replaceChildren()

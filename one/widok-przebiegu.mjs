@@ -12,8 +12,20 @@ const tempo=t=>t?zegar(t)+'/km':'—',km=m=>ile(m/1000,3)+' km',znak=(n,f)=>(n>0
 const PARAMETRY=[['tempo','Tempo','/km','v'],['tetno','Tętno','ud./min','tetno'],['wysokosc','Wysokość','m','wys'],['nachylenie','Nachylenie','%','nach'],['moc','Moc','W','moc'],['kadencja','Kadencja','kroków/min','kad'],['krok','Długość kroku','m','krok'],['temperatura','Temperatura','°C','temp'],['oscylacja','Oscylacja pionowa','mm','oscylacja'],['kontakt','Czas kontaktu z podłożem','ms','kontakt']]
 const DYSTANSE=[[100,'100 m'],[200,'200 m'],[400,'400 m'],[800,'800 m'],[1000,'1 km'],[1500,'1500 m'],[1609.344,'mila'],[3000,'3 km'],[5000,'5 km'],[10000,'10 km'],[15000,'15 km'],[20000,'20 km'],[21097.5,'półmaraton'],[30000,'30 km'],[42195,'maraton'],[50000,'50 km'],[100000,'100 km']]
 const PUNKTOW=360
+// Mapa i Replay (one/mapy, Astra Cloud I) wczytują się dopiero przy otwartym pliku. Gdy się nie uda, zostają wykresy i sam kształt trasy.
+let mapy=null
+const wczytajMapy=()=>mapy??=import('./mapy/widok.mjs').then(m=>{
+  if(!document.querySelector('link[href="/mapy/mapa.css"]'))document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/mapy/mapa.css'}))
+  return m.szczegoly
+}).catch(()=>{mapy=null;return null})
+// Ten sam bieg poznajemy po starcie i długości. Zegarek ze złą strefą myli się o równe godziny, więc wtedy mówimy to wprost.
+export function zgodnyZWpisem(p,w){
+  if(p.utc===null||!w)return null
+  const s=Math.abs(p.utc-w.utc)/1000,metry=!w.metry||!p.metry||Math.abs(p.metry-w.metry)<=Math.max(300,w.metry*.05)
+  return s<=600&&metry?'zgodny':s<=600?'dystans':'start'
+}
 
-export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
+export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:gotowy=null,wpis=null}={}){
   const zakres=cel?{cel}:{},dol=el(root,'section')
   dol.dataset.blok='przebieg-pliku'
   el(dol,'p','Wybierz plik FIT, GPX albo TCX z zegarka. Policzy go Twoja przeglądarka: trasa i tętno nie wychodzą z tego urządzenia i nic się nie zapisuje w dzienniku.')
@@ -21,13 +33,15 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
   stan.setAttribute('role','status')
   const pliki=[]
   let nr=0
-  wybor.onchange=async()=>{
+  let szczegoly=null
+  const wczytaj=async podane=>{
     const ktory=++nr,zle=[]
     let nowy=-1,byly=0
     stan.textContent='Czytam plik…'
     // Jedna klatka przerwy, żeby napis zdążył się pokazać przed liczeniem dużego pliku.
     await new Promise(r=>setTimeout(r,30))
-    for(const f of [...wybor.files].slice(0,30)){
+    szczegoly=cel?null:await wczytajMapy()
+    for(const f of (podane??[...wybor.files]).slice(0,30)){
       try{
         if(f.size>LIMIT)throw Object.assign(Error('Plik jest większy niż 25 MB.'),{kod:400})
         const b=new Uint8Array(await f.arrayBuffer()),skrot=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].join()
@@ -43,6 +57,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
     stan.textContent=[byly?'Ten sam plik jest już otwarty. Nie dodaję go drugi raz.':'',...zle].filter(Boolean).join(' ')
     if(nowy>=0)pokaz(nowy)
   }
+  wybor.onchange=()=>wczytaj()
   function pokaz(ktory){
     const {p}=pliki[ktory]
     miejsce.replaceChildren()
@@ -53,6 +68,8 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
     const dzien=p.utc===null?null:new Date(p.utc).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),m=miary(p)
     const h=el(miejsce,'h3',(dzien?dzienZRokiem(dzien)+' · ':'')+(p.dyscyplina==='nieznana'?'trening':p.dyscyplina)+(p.metry?' · '+km(p.metry):''))
     h.tabIndex=-1
+    const zgodnosc=zgodnyZWpisem(p,wpis)
+    if(zgodnosc&&zgodnosc!=='zgodny')el(miejsce,'p',zgodnosc==='start'?'Uwaga, ten plik ma inną godzinę startu niż trening w dzienniku. To może być inny bieg.':'Uwaga, dystans w pliku różni się od dystansu w dzienniku. W dzienniku zostaje '+km(wpis.metry)+'.','uwaga')
     const k=plytki(miejsce)
     kafel(k,{nazwa:'Czas ruchu',wartosc:zegar(m.ruch),opis:p.przerwy.length?'z postojami '+zegar(m.czas):'bez postojów'})
     if(m.tempo)kafel(k,{nazwa:p.dyscyplina==='rower'?'Prędkość':'Tempo',wartosc:p.dyscyplina==='rower'?ile(m.predkosc,1):zegar(m.tempo),jednostka:p.dyscyplina==='rower'?'km/h':'/km',opis:p.dyscyplina!=='rower'&&p.przerwy.length?'z postojami '+tempo(m.tempoCalkowite):''})
@@ -72,6 +89,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
       e.append(' '+nazwa)
       z.onchange=()=>{widoczne[z.checked?'add':'delete'](n);wykresy()}
     }
+    let trasa=null
     const obraz=el(miejsce,'div'),suwaki=el(miejsce,'div','','wiersz'),frag=el(miejsce,'div')
     obraz.dataset.blok='wykresy';frag.dataset.blok='fragment'
     frag.setAttribute('aria-live','polite')
@@ -99,7 +117,19 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
       const seria=pole=>kubly.map((l,i)=>{const v=l.map(q=>q[pole]).filter(v=>v!==undefined&&(!['v','kad','krok'].includes(pole)||v>0));return !v.length||przerwa(i)?null:v.reduce((a,b)=>a+b,0)/v.length})
       const etykieta=i=>zegar(t(i))+(p.metry?' · '+km(kubly[i].at(-1)?.d??0):'')
       obraz.replaceChildren()
-      if(p.slad)mapa(x,t)
+      trasa?.abort()
+      trasa=null
+      let pelna=false
+      if(szczegoly){
+        const host=el(obraz,'div')
+        trasa=new AbortController()
+        try{szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:trasa.signal,dostep:()=>host.isConnected});pelna=true}
+        catch{trasa.abort();trasa=null;host.remove()}
+      }
+      if(!pelna&&p.slad){
+        if(!cel)el(obraz,'p','Powtórka biegu teraz się nie wczytała. Wykresy i kształt trasy działają.','sub')
+        mapa(x,t)
+      }
       for(const [nr,[nazwa,opis,jednostka,pole]] of jest.filter(q=>widoczne.has(q[0])).entries()){
         let w=seria(pole)
         const rower=nazwa==='tempo'&&p.dyscyplina==='rower'
@@ -293,6 +323,11 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
       // Bez odpowiedzi serwera i w trakcie innej czynności formularz się zamyka, żeby następne otwarcie zaczęło od nowa.
       }).finally(()=>{if(!gotowe){b.remove();d.open=false}})
     }
+  }
+  // Plik, który osoba przed chwilą zapisała w dzienniku, otwieramy od razu. Nie wybiera go drugi raz.
+  if(gotowy){
+    dol.querySelector('p').hidden=wybor.parentNode.hidden=true
+    await wczytaj([gotowy])
   }
 }
 export function komentarzeFragmentow(blok,w,fragmenty,{el,przycisk,api},odswiez,cel){

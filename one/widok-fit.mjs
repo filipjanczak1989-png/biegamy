@@ -87,7 +87,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   komunikat.setAttribute('role','status')
   const podglad=el(d,'div')
   let wersja=0
-  function przygotuj({lapy,hash,mapa,format}){
+  function przygotuj({lapy,hash,mapa,format,slad}){
     const gpx=format==='gpx'
     const etapy=kroki(b.odcinki)
     const {mapa:propozycje,warianty}=gpx?{mapa:lapy.map(()=>0),warianty:lapy.map(()=>[0])}:analizujLapy(lapy,etapy)
@@ -153,7 +153,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
       }catch(e){blad.textContent=e.message;return}
       let wynik
       try{
-        wynik=await api('importFit',{plan:b.wersja,nr:r.nr,hash,lapy,mapa,...(gpx?{format}:{}),...(r.plik?{id:r.plik.id}:{})})
+        wynik=await api('importFit',{plan:b.wersja,nr:r.nr,hash,lapy,mapa,...(gpx?{format}:slad?{slad:true}:{}),...(r.plik?{id:r.plik.id}:{})})
       }catch(e){
         if(e.message==='409'){
           blad.textContent='Konflikt wersji lub importu. Otwórz bieg ponownie. Jeden plik można przypisać tylko do jednej wersji.'
@@ -204,7 +204,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
       const hash=Array.from(new Uint8Array(suma),x=>x.toString(16).padStart(2,'0')).join('')
       for(const z of zdaniaJakosci(slad.jakosc))el(podglad,'p',z,'uwaga')
       if(lapy.some((w,i)=>w!==zPliku[i]))prosbaOZgode(podglad,el,'tetno')
-      przygotuj({lapy,hash,format:gpx?'gpx':'fit'})
+      przygotuj({lapy,hash,format:gpx?'gpx':'fit',slad:!!slad.jakosc?.slad})
     }catch(e){
       if(nr===wersja)komunikat.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku.'
     }
@@ -220,7 +220,7 @@ export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz,wez=null){
   if(wez&&kolizje.length===1&&kolizje[0].dostawca!=='fit')przycisk(miejsce,'To ten sam trening, ale weź pomiar z pliku',wez)
   przycisk(miejsce,'To osobny trening, zapisz go',zapisz)
 }
-export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
+export function samodzielnyGpx(root,{api,el,przycisk,lista=null,poZapisie=()=>{}}){
   const d=el(root,'details','','samodzielny-gpx')
   el(d,'summary','Dodaj bieg z pliku do dziennika')
   el(d,'p','FIT, TCX albo GPX do 4 MiB. Najpierw zobaczysz podgląd. Bieg zapisze się dopiero po Twoim potwierdzeniu, bez przypisania do planu. Trasa, tętno i moc zostają w tej przeglądarce. Dystans z TCX i GPX liczymy ze śladu, z FIT bierzemy pomiar zegarka.')
@@ -260,6 +260,12 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
         const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(zamiast?{zamiast}:{}),...(drugi?{wPlikuCm:drugi}:{}),...(slad.jakosc?.slad?{slad:true}:{})})
         panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':r.zamiast?'Wpis w dzienniku ma teraz pomiar z pliku · '+km(w.metry)+'. Poprzednie liczby są w jego historii.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
+        if(lista&&document.documentElement.hasAttribute('data-beta')){
+          const d=el(panel,'details')
+          d.dataset.trasaWpisu=''
+          el(d,'summary','Zobacz trasę, wykresy i powtórkę tego biegu')
+          d.ontoggle=()=>{if(d.open&&d.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{plik:f}))}
+        }
         await poZapisie()
       }catch(e){
         if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true),()=>zapisz(false,null,true))

@@ -279,7 +279,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
     const lista=partie.all(...args)
     wymagaj(lista.length===ref.wersja&&ref.id===idWpisu(args),409)
     const {pierwszy,dane:zapis}=lista.at(-1)
-    const [hash,lapy,mapa,format='fit']=JSON.parse(zapis)
+    const [hash,lapy,mapa,format='fit',uwagi]=JSON.parse(zapis)
     wymagaj(format==='fit'&&mapa.some(n=>n>0),409)
     const przypisania=przypisz(lapy,bloki,mapa)
     wymagaj(historia.length===pierwszy-1+lapy.length&&przypisania.every((w,i)=>{
@@ -302,7 +302,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       bieg:b.id,typPlanu:b.typ,typTreningu:({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[b.typ]??b.typ,
       trener:args[2],utc,koniec,czas,metry,stoperMs,ruch:null,strefa,
       dzien:new Date(utc).toLocaleDateString('sv-SE',{timeZone:strefa}),
-      proba:czyProbka(hash),zrodlo:'sprzet',pochodzenie:'plik FIT bez weryfikacji urządzenia'}
+      proba:czyProbka(hash),zrodlo:'sprzet',pochodzenie:'plik FIT bez weryfikacji urządzenia',...(uwagi?.slad?{doWyjasnienia:true}:{})}
   }
   // Jeden plik to zawsze te same okrążenia. Jedyny wyjątek jest tam, gdzie tętno wymaga zgody: wtedy jeden z zapisów może nie mieć go wcale.
   function teSame(a,b,zaZgoda){
@@ -313,8 +313,10 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
     wymagaj(p.kontekst(s).rola==='zawodnik',403)
     const gpx=q&&Object.hasOwn(q,'format')
     if(gpx)wymagaj(q.format==='gpx')
+    // slad: ślad GPS przeczy licznikowi (F16-PLAN). Mówi o tym ekran, który widział trasę. Starsze wydanie czyta taki zapis i tego pola nie zna.
+    if(q&&Object.hasOwn(q,'slad'))wymagaj(q.slad===true&&!gpx)
     const format=gpx?'gpx':'fit'
-    wymagaj(q&&['hash,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan,wycofaj'].includes(Object.keys(q).filter(k=>k!=='format').sort().join()))
+    wymagaj(q&&['hash,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan','hash,id,lapy,mapa,nr,plan,wycofaj'].includes(Object.keys(q).filter(k=>k!=='format'&&k!=='slad').sort().join()))
     wymagaj(typeof q.hash==='string'&&/^[a-f0-9]{64}$/.test(q.hash)&&Number.isSafeInteger(q.nr)&&q.nr>=0)
     let ukryto=false,powtorzenie
     db.exec('BEGIN IMMEDIATE')
@@ -330,8 +332,10 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       if(wycofaj)wymagaj(q.wycofaj===true&&q.mapa.every(n=>n===0))
       else wymagaj(wiersze.some(w=>w.etap>0))
       const start=q.lapy[0][0]
-      const zapis=JSON.stringify([q.hash,q.lapy,q.mapa,...(gpx?[format]:[])])
       const poprzednie=partie.all(...args)
+      // Sprzeczność należy do pliku. Ponowienie z karty, która jej nie podała, i nowe przypisanie odcinków jej nie zdejmują.
+      const watpliwy=!gpx&&(q.slad===true||poprzednie.some(x=>{const d=JSON.parse(x.dane);return d[0]===q.hash&&d[4]?.slad===true}))
+      const zapis=JSON.stringify([q.hash,q.lapy,q.mapa,...(gpx?[format]:watpliwy?['fit',{slad:true}]:[])])
       const ostatni=poprzednie.at(-1)
       const nr=historia.length
       if(ostatni)wymagaj((JSON.parse(ostatni.dane)[3]??'fit')===format,409)

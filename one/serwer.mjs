@@ -27,6 +27,7 @@ podstawowe.set('/wartosci-treningu.mjs','wartosci-treningu.mjs')
 podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
 podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
+for(const f of ['analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs'])podstawowe.set('/mapy/'+f,'mapy/'+f)
 // Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
 // ulic pozostają za kontrolą zywaUlica i uprawnień bieżącej sesji.
 for(const f of ['identity.mjs','album.mjs','bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','medal.mjs','diorama.mjs','atlas.mjs','pracownia.mjs','gablota.mjs','one.css'])podstawowe.set('/miasto/'+f,'miasto/'+f)

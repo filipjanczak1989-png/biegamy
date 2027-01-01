@@ -208,6 +208,14 @@ const lista=[
   ["analiza.mjs","&&!w.doWyjasnienia).map",").map","fit-calosc.test.mjs"],
   ["bramka-fit.mjs","      if(q.operacja==='dystans')delete nowy.doWyjasnienia\n","","fit-calosc.test.mjs"],
   ["bramka-fit.mjs","slad===undefined||zrodlo==='fit'&&slad===true","slad===undefined||slad===true","fit-calosc.test.mjs"],
+  ["pomiar-biegu.mjs","...(uwagi?.slad?{doWyjasnienia:true}:{})","","fit-calosc.test.mjs"],
+  ["pomiar-biegu.mjs","(q.slad===true||poprzednie.some(","(q.slad===true||[].some(","fit-calosc.test.mjs"],
+  ["pomiar-biegu.mjs","wymagaj(q.slad===true&&!gpx)","wymagaj(true)","fit-calosc.test.mjs"],
+  ["bramka-fit.mjs","if(w.doWyjasnienia&&stary?.wyjasniono&&stary.metry===w.metry){","if(false){","fit-calosc.test.mjs"],
+  ["bramka-fit.mjs","wymagaj(w?.aktywny&&w.doWyjasnienia,409)","wymagaj(w?.aktywny,409)","fit-calosc.test.mjs"],
+  ["bramka-fit.mjs","{...w,...(watpliwy?{doWyjasnienia:true}:{})},m.wpisy","w,m.wpisy","convergence-bieg-z-telefonu.test.mjs"],
+  ["convergence/bieg-z-telefonu.mjs","['słaba','brak'].includes(t.jakosc)","false","convergence-bieg-z-telefonu.test.mjs"],
+  ["convergence/bieg-z-telefonu.mjs","{osobny:true,watpliwy:watpliwy(t),","{osobny:true,","convergence-bieg-z-telefonu.test.mjs"],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:

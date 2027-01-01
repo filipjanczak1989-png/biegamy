@@ -27,7 +27,7 @@ const lista=[
   ["bieg-z-telefonu.mjs", "    if(t.utc+t.czas*1000>zegar()+ZAPAS_ZEGARA)return {stan:'zla-data'}\n", "",BT],
   ["bieg-z-telefonu.mjs", "    if(jest?.stan==='wycofany')return {stan:'wycofany'}\n", "",BT],
   ["bieg-z-telefonu.mjs", "    if(jest&&jest.odcisk!==odcisk(t))return {stan:'inna-tresc'}\n", "",BT],
-  ["bieg-z-telefonu.mjs", "{zanotuj:()=>notuj(k,t,'zapisany')})}\n      catch", "{})}\n      catch",BT],
+  ["bieg-z-telefonu.mjs", "{watpliwy:watpliwy(t),zanotuj:()=>notuj(k,t,'zapisany')})}\n      catch", "{})}\n      catch",BT],
   ["bieg-z-telefonu.mjs", "        notuj(k,t,'czeka',e.kolizje)\n", "",BT],
   ["bieg-z-telefonu.mjs", "    wymagaj(q.konto===znakKonta(k),409,'Ten bieg należy do innego konta.')\n", "",BT],
   ["bieg-z-telefonu.mjs", "    wymagaj(p.jestZawodnikiem(k.konto,k.org),403,'To konto nie jest już zawodnikiem w tej organizacji.')\n", "",BT],
