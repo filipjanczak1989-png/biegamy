@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  def serve(r):
   if r.request.url.startswith('http://localhost/'):return r.fulfill(content_type='text/html',body=Path('Panel.html').read_text())
   if mode=='offline':return r.abort()
-  r.fulfill(json=reg if r.request.url.endswith('WYDAN.json') else z,headers={'Access-Control-Allow-Origin':'*'})
+  r.fulfill(json=reg if r.request.url.split('?')[0].endswith('WYDAN.json') else z,headers={'Access-Control-Allow-Origin':'*'})
  p.route('**/*',serve)
  p.goto('http://localhost/')
  p.wait_for_function("document.querySelector('#sync').textContent.includes('Pobrano')")
@@ -28,7 +28,10 @@ with sync_playwright() as pw:
  update()
  assert p.locator('#list .tag').inner_text()=='INCOMPLETE'
  assert p.locator('#q').input_value()=='Janusz'
- z['revision']+=1
+ z['revision']-=1
+ update()
+ assert 'starszą kopię' in p.inner_text('#sync')
+ z['revision']+=2
  z['one']='0'*40
  update()
  assert 'Pokazuję zapis' in p.inner_text('#sync')
