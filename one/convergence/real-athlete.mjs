@@ -344,10 +344,12 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
       assert.equal(await js("document.querySelector('.cykl-grafiku').open"),true)
       assert.match(await js("document.querySelector('.cykl-grafiku select').selectedOptions[0].textContent"),/Lekcja testowa/)
     }else await js("document.querySelector('.cykl-grafiku').open=true")
+    // Terminy liczone od najwcześniejszej daty w formularzu: wpisana na sztywno data po tygodniu była już przeszła.
+    const dzis=Date.parse(await js("document.querySelector('.cykl-grafiku input[type=date]').min")),terminy=[7,14,21].map(d=>new Date(dzis+d*864e5).toISOString().slice(0,10))
     await js(`(()=>{
       const r=document.querySelector('.cykl-grafiku')
       if(!r.querySelector('select').selectedOptions[0].textContent.includes('Lekcja testowa'))return
-      r.querySelector('input[type=date]').value='2027-01-08'
+      r.querySelector('input[type=date]').value='${terminy[0]}'
       r.querySelector('input[type=number]').value=3
     })()`)
     await klik('Pokaż terminy')
@@ -355,7 +357,7 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
     await js("document.querySelectorAll('.termin-cyklu input')[1].click()")
     await klik('Zapisz wybrane terminy')
     const cykl=(await s.ok('studio',{},wl)).zajecia.filter(w=>w.nazwa==='Lekcja testowa'&&w.data)
-    assert.deepEqual(cykl.map(w=>w.data).sort(),['2027-01-08','2027-01-22'])
+    assert.deepEqual(cykl.map(w=>w.data).sort(),[terminy[0],terminy[2]])
     await foto('grafik')
     await klik('Zarezerwuj')
     await klik('Potwierdź wejście')
