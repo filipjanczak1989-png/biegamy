@@ -10,7 +10,7 @@
       "Laboratorium One",
       "PASS",
       "Własne konta syntetyczne",
-      "Można prowadzić odbiór planu, dziennika, analizy i wiadomości bez Wiesława. RC XL potwierdza odporność w swoim zakresie.",
+      "Tylko odłączone laboratorium na niezależnym sprzęcie z kontami syntetycznymi. RC XL potwierdza odporność w swoim zakresie.",
       "Wicedyrektor",
       "rc"
     ],
@@ -18,9 +18,9 @@
       "Filip i Kasia",
       "HOLD",
       "Próba osobista",
-      "Czekamy na ocenę A Janusza, stanowisko Windows i wspólną sesję. Przed danymi rzeczywistymi trzeba ustalić prywatny dostęp, retencję i zasady alarmów.",
+      "Odbiór osobisty na fikcyjnych danych czeka na Janusza i stanowisko Windows. Użycie prywatnych danych jest zablokowane przez wynik infrastruktury.",
       "Astra Lokalna",
-      "A"
+      "infraix"
     ],
     [
       "Bieg z telefonem",
@@ -32,11 +32,11 @@
     ],
     [
       "Dane i kopie",
-      "HOLD",
+      "BLOCK",
       "Serwer prywatny",
-      "RC XL zachował rejestr kontrolny poza cofanymi bazami. Przy jednoczesnym cofnięciu całej maszyny nie ma potwierdzenia aktualności ograniczeń. Potrzebne niezależne źródło i próba odtworzenia.",
+      "Cofnięcie całego stanu przywróciło uprawnienia. Potrzebny niezależny dowód aktualności, ciągłość historii i prywatne logowanie. RC XL badał cofnięcie samych baz.",
       "Astra V",
-      "list"
+      "infraix"
     ],
     [
       "Migracja historii",
@@ -56,11 +56,11 @@
     ],
     [
       "Szersze testy",
-      "HOLD",
+      "BLOCK",
       "Kolejni zawodnicy",
       "Najpierw wspólny werdykt A, odbiór osobisty, sprawdzenie urządzeń, prywatnego dostępu i odzyskiwania. Bez wdrożenia na Maszynie3.",
       "Dyrekcja",
-      "scope"
+      "infraix"
     ],
     [
       "Mapy i Replay",
@@ -131,9 +131,9 @@
     [
       "Astra Cloud V",
       "Infrastruktura",
-      "CZEKAMY",
-      "Porównać odtworzenie baz z utratą wiarygodnego stanu całej maszyny. Podać faktyczny zakres odzyskania.",
-      "list"
+      "BLOCK",
+      "GO dla odłączonego laboratorium na niezależnym sprzęcie. STOP dla prywatnych danych i klubu. Mechanizmy One 57/57, kolejka 3/3.",
+      "infraix"
     ],
     [
       "Astra Lokalna",
@@ -181,7 +181,7 @@
       "scope"
     ]
   ],
-  "revision": 3,
+  "revision": 4,
   "reports": {
     "cloud3_obok": [
       "Kod próby · bez werdyktu",
@@ -192,6 +192,11 @@
       "Mapy II · poza nominacją",
       "4f58b290a26442de7219cd6bd6bd94e1bbd46e5a",
       "one/mapy/README.md"
+    ],
+    "infraix": [
+      "Astra V · Mission Control IX",
+      "58c6d92921a7f8a79ba9ef36a036031e7a3ffeee",
+      "laboratorium/infrastructure/home-ix/DECYZJA.md"
     ]
   }
 }
