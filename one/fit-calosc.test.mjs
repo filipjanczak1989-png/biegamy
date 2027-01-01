@@ -57,3 +57,16 @@ test('F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sa
   await dodaj(dzis-86400000,10000,{})
   assert.ok((await ok('analiza',{},s)).rekordy.find(q=>q.dystans==='10 km')?.wyniki[0])
 })
+
+test('F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji liczą sprzeczny bieg jak każdy inny. Poprawka zmienia sumę i wkład, a zdobyta odznaka zostaje',async t=>{
+  const ulica={org:'bm',id:'ulica-f16',nazwa:'Ulica Próby',wersja:1,okno:{start:'2026-12-01',koniec:'2027-01-31',limitM:30000,celM:100000,wystartowala:true,zamknieta:false}}
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',ulica}}),{ok}=x.s,s=await x.wejdz('ania'),wersja=async()=>(await ok('porownaj',{},s)).wersja,utc=Date.parse('2026-12-23T08:00:00Z')
+  await x.s.her(s,{typ:'profil',nazwa:'Biegaczka',widok:'publiczny',klucz:'prof'});await ok('udzialUlica',{op:'dolacz',id:ulica.id,zgoda:true},s)
+  const stan=async()=>{const a=await ok('analiza',{},s),h=await x.s.her(s,{typ:'sport'})
+    return {tydzien:a.tygodnie.at(-1).metry,rekord:!!a.rekordy.find(r=>r.dystans==='10 km')?.wyniki[0],odznaka:h.historia.some(o=>o.id==='dwucyfrowy'&&o.stan==='ważna'),akcja:(await x.s.her(s,{typ:'akcje'})).wklad.metry}}
+  assert.deepEqual(await stan(),{tydzien:0,rekord:false,odznaka:false,akcja:0})
+  const r=await ok('zapiszGpx',{lapy:[[(utc-Date.UTC(1989,11,31))/1000,3600000,null,1200000,null,null,null,null,null]],wersja:await wersja(),zrodlo:'fit',potwierdzam:true,slad:true},s)
+  assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:true,akcja:12000})
+  await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:9000},s)
+  assert.deepEqual(await stan(),{tydzien:9000,rekord:false,odznaka:true,akcja:9000})
+})

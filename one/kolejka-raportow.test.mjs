@@ -23,7 +23,8 @@ test('zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi 
   const k=kolejkaRaportow({ustepuje:60,miejsc:2}),koniec=k.zwykle()
   let wszedl=false
   const r=k.wejdz().then(f=>{wszedl=true;return f})
-  for(let i=0;i<5;i++)await obrot()
+  // setImmediate, a nie zegar: pięć setTimeout(0) na Windows trwa dłużej niż 60 ms ustępowania.
+  for(let i=0;i<5;i++)await new Promise(ok=>setImmediate(ok))
   assert.equal(wszedl,false,'raport ustępuje')
   koniec();koniec()
   ;(await r)()

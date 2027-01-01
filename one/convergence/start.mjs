@@ -54,7 +54,7 @@ if(!process.exitCode){
     treningiProbne(icu)
     zegarek={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:8191/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
   }
-  const bramka=bilety(),uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,biegZTelefonu:biegZTelefonu(),...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
+  const bramka=bilety(),uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,biegZTelefonu:biegZTelefonu({laczenie:false}),...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   // Start lokalny jest laboratorium: dostawca testowy z sekretem w pamięci procesu i kod operatora.

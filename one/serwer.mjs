@@ -284,6 +284,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(czeslaw&&!moduly.zamkniete.includes('Wiesław')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-czeslaw'+(process.env.BM_WIESLAW_WARSZTAT==='1'?' data-warsztat':''))
         if(tozsamosc&&!moduly.zamkniete.includes('Studio OS')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-studio-os')
         if(wyglad.jest&&(f==='index.html'||f.endsWith('/stanowisko.html')))wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-postac="'+wyglad.wydanie+'"'+(wyglad.opis.full?' data-postac-pelna':''))
+        if(biegi&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-bieg-telefon')
         if(atlas&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-atlas')
         if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta')
           .replace(' • Panel testowy</title>','</title>').replace('<span>Dane testowe</span>','<span>'+tozsamosc.beta+'</span>')
