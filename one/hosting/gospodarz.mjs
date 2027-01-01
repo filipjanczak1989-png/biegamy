@@ -17,6 +17,7 @@ import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {blad,wymagaj} from '../genesis/zdarzenia.mjs'
 import {sesje,wydajKody} from '../genesis/uwierzytelnienie.mjs'
 import {dostawcaBiegaMy,pobieranieKluczy,pytanieWydawcy,zrodloKluczy} from '../genesis/dostawca-biegamy.mjs'
+import {biegZTelefonu} from '../convergence/bieg-z-telefonu.mjs'
 import {tozsamosc} from '../convergence/tozsamosc.mjs'
 import {przydzialProfili} from '../convergence/profile.mjs'
 import {wygaszanie} from '../convergence/wygaszanie.mjs'
@@ -155,6 +156,8 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium&&!prywatny,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
   const uslugi=klub(pliki.klub,{swiadek:g.swiadek,poTerminieOchrony,przedZgoda,niepewnyPomiar,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
+    // W domu bieg z telefonu wchodzi plikiem. Łączenie kodem wymagałoby otwarcia komputera na sieć, więc go tu nie ma.
+    ...(prywatny?{biegZTelefonu:biegZTelefonu({zegar,laczenie:false})}:{}),
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})})
   const wpisy=uslugi.wrociloWpisow
   if(wpisy?.blad)log('swiadek-wpisow',{powod:'Świadek treningów i wiadomości nie działa. One pracuje, ale starsza kopia nie odda wpisów z ostatnich godzin.'})

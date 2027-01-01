@@ -70,6 +70,9 @@ import {writeFileSync} from 'node:fs'
 import {swiatPrzebiegu,doFit,doGpx,doTcx} from './one/swiat-przebieg.mjs'
 const [k,t]=process.argv.slice(-2),z=(n,b)=>writeFileSync(k+'/'+n,b),b=(o,h)=>swiatPrzebiegu(o,{utc:Math.round(Number(t)/1000)*1000-h*36e5})
 z('zegarek.fit',doFit(b([{s:900,v:3},{s:60,stop:true},{s:900,v:3.4}],30)));z('las.gpx',doGpx(b([{s:1500,v:2.8}],54)));z('tor.tcx',doTcx(b([{s:1200,v:3.3}],78)))
+// Plik „Z trasą” z aplikacji na telefon, kontrakt native-run/kontrakt/native-run-v1.md: 30 minut, pierwszy kilometr wolniejszy.
+const utc=Math.round(Number(t)/1000)*1000-102*36e5,pr=[];let d=0;for(let i=0;i<=1800;i++){if(i)d+=i<400?2.5:3.2;pr.push([i,Math.round(d*10)/10,Math.round((52+d/111195)*1e6)/1e6,17,80])}
+z('telefon.json',JSON.stringify({v:1,typ:'biegamy-trening',trening:{sesja:'5b1f0c52-7c2e-4a70-9a55-0a4c1d3f7e10',utc,strefa:'Europe/Warsaw',rodzaj:'Bieg',metry:Math.round(d),szacowaneM:0,czas:1800,aktywny:1800,ruch:1800,przerw:0,przerwyS:0,jakosc:'pełna',aplikacja:'0.4-lab'},slad:{v:1,probki:pr,przerwy:[],okrazenia:[]}}))
 """
 def pliki(kat,ms):
   kat.mkdir();sp.run(['node','--no-warnings','--input-type=module','-e',GEN,'--',str(kat),str(ms)],cwd=ROOT,check=True);return kat
@@ -114,6 +117,8 @@ def dzienFilipa(b,s):
   krok('Marek: „Co sądzisz o tym biegu?” liczy bez Wiesława i pokazuje fragment na wykresie');o.foto('f05-co-sadzisz')
   for n,k in [('las.gpx','km'),('tor.tcx','3,9')]:zPliku(o,n,k)
   krok('Marek: pliki GPX i TCX')
+  f=zPliku(o,'telefon.json','5,4');expect(f.locator('figure[data-wykres]').first).to_be_visible();o.klik('Co sądzisz o tym biegu?',f);zawiera(o,'Druga połowa była szybsza',f);o.foto('f05b-telefon')
+  o.ekran('Analiza');zawiera(o,'5 km');krok('Marek: trening z telefonu w jednym pliku, z trasą, wykresami i rekordem')
   o.ekran('Dziennik');k=wpis(o,'plik FIT');d=o.rozwin('Popraw dystans',k);wpisz(o,o.pole('Dystans biegu (km)',d),'5,8');o.klik('Zapisz dystans',d);zawiera(o,'Dystans poprawiony na 5,8 km',p.locator('body'));expect(wpis(o,'plik FIT')).to_contain_text('5,8 km');krok('Marek: poprawiony dystans')
   # Notatka to dane o zdrowiu: One mówi to przy polu i prowadzi do zgody.
   f=o.rozwin('Jak poszło?',wpis(o,'plik FIT'));f.get_by_text('Moim koncie').click();p.wait_for_selector('#zakladki button');o.spokoj();o.konto('Dane o zdrowiu');o.klik('Zgadzam się: Odczucia');o.konto('Konto');o.klik('Otwórz One');p.wait_for_selector('main h1');o.spokoj();o.ekran('Dziennik')
