@@ -79,7 +79,7 @@ def klientka(b):
         stan(w, 'Zapisano limit.')
 
         # Dwie symulowane bieżnie i ekran na ścianie.
-        sciana = P.urzadzenie(b, s, w, 'Ekran', 'Ekran główny')
+        sciana = P.urzadzenie(b, s, w, 'Ekran informacyjny', 'Ekran główny')
         tablet = P.urzadzenie(b, s, w, 'Tablet', 'Tablet przy bieżni', 'Bieżnia 1', 1024, 768)
         maszyny.append(symulator(s, kod_maszyny(w, 'Bieżnia S1', 'Bieżnia 1'), 'bieznia'))
 

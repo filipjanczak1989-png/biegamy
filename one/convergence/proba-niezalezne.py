@@ -81,6 +81,10 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         foto(k, 'pomoc-alarm')
         for e in ['Plan i wykonanie', 'Kalendarz']:
             idz(k, e)
+            if e == 'Kalendarz' and 'wstrzyman' not in tekst(k):
+                # W niedzielę w tym tygodniu nie ma już czego wstrzymywać. Uwaga stoi przy najbliższych treningach.
+                k.get_by_role('button', name='Następny tydzień').first.click()
+                gotowe(k, 1200)
             sprawdz(e + ' odsyła do pomocy', 'pomoc i bezpieczeństwo' in tekst(k), tekst(k)[:400])
             bez_imienia(k, 'telefon · ' + e + ' w alarmie')
         idz(k, 'Pomoc i bezpieczeństwo')
