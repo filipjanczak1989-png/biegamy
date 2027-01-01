@@ -1,0 +1,69 @@
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+PRZED 390 4a26efa24c374c6832dfd71c248f0777e93240ae
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+PRZED 1040 4a26efa24c374c6832dfd71c248f0777e93240ae
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+jeden 390 - button "Plik do zapisania w dzienniku"
+Traceback (most recent call last):
+  File "/tmp/map12/.github/doctor/pl147/odbior.py", line 64, in <module>
+    check(here.parents[2],True)
+  File "/tmp/map12/.github/doctor/pl147/odbior.py", line 52, in check
+    expect(d.get_by_text('błędny.fit',exact=False).first).to_be_visible()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: None
+Error: element(s) not found 
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for locator("details").filter(has=locator("> summary").filter(has_text="Dodaj bieg z pliku")).first.get_by_text("błędny.fit").first
+
+Aria snapshot:
+- banner:
+  - img "BiegaMy"
+  - strong: ONE
+  - checkbox "Jasny motyw"
+  - text: Zamknięta Beta
+  - navigation "Konto i rola":
+    - text: Kontekst
+    - combobox "Kontekst":
+      - option "BiegaMy Studio / Zawodnik" [selected]
+    - button "Zmień konto"
+    - button "Arena"
+    - button "Układ dnia"
+- status
+- main:
+  - group:
+    - text: Dodaj bieg z pliku do dziennika
+    - paragraph: FIT, TCX albo GPX do 4 MiB. Najpierw zobaczysz podgląd. Bieg zapisze się dopiero po Twoim potwierdzeniu, bez przypisania do planu. Trasa, tętno i moc zostają w tej przeglądarce. Dystans z TCX i GPX liczymy ze śladu, z FIT bierzemy pomiar zegarka.
+    - text: Plik do zapisania w dzienniku
+    - button "Plik do zapisania w dzienniku"
+    - text: Plik FIT musi mieć od 14 bajtów do 4 MiB.
+  - button "Wróć do tygodnia"
+  - button "Odśwież widok"
+  - button "Zapytaj Wiesława"
+  - heading "Dziennik treningów" [level=1]
+  - paragraph: Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.
+  - group: Analiza treningu z pliku FIT, GPX lub TCX
+  - text: Ten tydzień · od 28.12
+  - paragraph: W tym tygodniu nie zapisano jeszcze treningu.
+  - paragraph: Do kilometrów biegowych liczą się tylko biegi. Formę i obciążenie znajdziesz w „Forma i analiza”.
+  - group: Dodaj bieg ręcznie
+  - group: Dodaj trening inny niż bieg
+  - paragraph: Nie masz jeszcze zapisanych treningów.
+- navigation "Najważniejsze ekrany":
+  - button "Tydzień"
+  - button "Plan"
+  - button "Dziennik"
+  - button "Forma"
+  - button "Żywienie"
+- status

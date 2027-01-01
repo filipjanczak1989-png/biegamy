@@ -1,0 +1,17 @@
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+PRZED 390 4a26efa24c374c6832dfd71c248f0777e93240ae
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+PRZED 1040 4a26efa24c374c6832dfd71c248f0777e93240ae
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+fokus jeden [False, False, True]
+jeden 390 - button "Plik do zapisania w dzienniku"
+fokus wiele [True, False, True]
+wiele 390 - button "Plik z treningiem"
+PO 390 4f58b290a26442de7219cd6bd6bd94e1bbd46e5a
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+fokus jeden [False, False, True]
+jeden 1040 - button "Plik do zapisania w dzienniku"
+fokus wiele [True, False, True]
+wiele 1040 - button "Plik z treningiem"
+PO 1040 4f58b290a26442de7219cd6bd6bd94e1bbd46e5a
+OK 156.0.8078.79

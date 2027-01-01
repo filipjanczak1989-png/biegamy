@@ -1,0 +1,14 @@
+Brak lub inna wersja składnika world/node_modules/three/build/three.module.js
+Brak lub inna wersja składnika world/node_modules/three/build/three.core.js
+Brak zgodnego Three.js 0.180.0 lub licencji MIT.
+W świeżej kopii uruchom node one/instaluj.mjs.
+Traceback (most recent call last):
+  File "/tmp/map12/one/convergence/proba-polski.py", line 44, in <module>
+    url=next(l for l in proc.stdout if l.startswith('http://127.0.0.1:')).split()[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+Task was destroyed but it is pending!
+task: <Task cancelling name='Task-3' coro=<Connection.run.<locals>.init() running at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:344> wait_for=<Future finished result=None>>
+Future exception was never retrieved
+future: <Future finished exception=TargetClosedError('Target page, context or browser has been closed')>
+playwright._impl._errors.TargetClosedError: Target page, context or browser has been closed

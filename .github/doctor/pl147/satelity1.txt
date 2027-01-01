@@ -1,0 +1,6 @@
+Zasoby ekranu: /tmp/tmp1oks5xbi/telefon/False/app
+telefon False ServiceUnavailable
+Zasoby ekranu: /tmp/tmp1oks5xbi/telefon/True/app
+telefon True Nie udało się odczytać stanu treningu
+centrum False Centrum offline
+centrum True Centrum niedostępne

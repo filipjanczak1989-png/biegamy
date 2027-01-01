@@ -1,0 +1,3 @@
+one {'pliki kodu': 664, 'angielski': 366, 'pliki': 18, 'surowy błąd': 17}
+native-run {'pliki kodu': 93, 'angielski': 47}
+one/delivery {'pliki kodu': 39, 'angielski': 27}

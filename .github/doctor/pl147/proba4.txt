@@ -1,0 +1,20 @@
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+PRZED 390 4a26efa24c374c6832dfd71c248f0777e93240ae
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+PRZED 1040 4a26efa24c374c6832dfd71c248f0777e93240ae
+['Dodaj bieg z pliku do dziennika', 'Analiza treningu z pliku FIT, GPX lub TCX', 'Dodaj bieg ręcznie', '', '', 'Dodaj trening inny niż bieg']
+jeden 390 - button "Plik do zapisania w dzienniku"
+Traceback (most recent call last):
+  File "/tmp/map12/.github/doctor/pl147/odbior.py", line 70, in <module>
+    check(here.parents[2],True)
+  File "/tmp/map12/.github/doctor/pl147/odbior.py", line 42, in check
+    with p.expect_file_chooser() as picker:p.keyboard.press('Enter')
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 85, in __exit__
+    self._event.value
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 59, in value
+    raise exception
+playwright._impl._errors.TimeoutError: Timeout 10000ms exceeded while waiting for event "filechooser"
+=========================== logs ===========================
+waiting for event "filechooser"
+============================================================

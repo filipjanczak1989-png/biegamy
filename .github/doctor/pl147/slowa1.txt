@@ -1,0 +1,20 @@
+Kasia · ekranów razem 83
+Filip · Zawodnik · ekranów razem 133
+Filip · Trener · ekranów razem 200
+Filip · Właściciel · ekranów razem 323
+WADA weryfikacja słowa · Kasia · start · Zaplanuj trening → iczna
+Szosa
+MTB
+Trenażer
+Marsz
+Nordic walking
+Basen
+Wody otwarte
+Triathlon
+Trening 
+EKRANY 323 · wady 1 · błędy 0
+Traceback (most recent call last):
+  File "/tmp/map12/.github/doctor/pl147/slowa.py", line 13, in <module>
+    exec(compile(body.replace(anchor,anchor+'\n'+extra),str(src),'exec'),{'__file__':str(src),'__name__':'__main__'})
+  File "/tmp/map12/one/convergence/proba-polski.py", line 89, in <module>
+AssertionError

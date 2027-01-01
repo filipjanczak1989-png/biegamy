@@ -1,0 +1,48 @@
+(node:64894) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rozbieżność widać tylko wtedy, gdy okrążenia nie składają się na zapis zegarka (11.365436ms)
+✔ dziennik pamięta różnicę, a zgodny plik i inne formaty jej nie przyjmują (918.418274ms)
+✔ F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sam nie ustanawia rekordu. Zdejmuje to poprawka człowieka albo świadomy wpis rekordu (715.54958ms)
+✔ F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji liczą sprzeczny bieg jak każdy inny. Poprawka zmienia sumę i wkład, a zdobyta odznaka zostaje (712.36501ms)
+✔ 5:30 min/km (20.317461ms)
+✔ 4:05 min/km (0.603348ms)
+✔ 10,5 km (2.660751ms)
+✔ 21,0975 km (0.4366ms)
+✔ 0,0001 km (0.270042ms)
+✔ 6 × 1000 m (0.235691ms)
+✔ 145 bpm (0.174941ms)
+✔ 1:42:35 (0.984265ms)
+✔ +12% (0.26201ms)
+✔ 2 km/h (0.346465ms)
+✔ 12 W (0.178025ms)
+✔ -4°C (2.51293ms)
+✔ 172 kroków/min (0.151515ms)
+✔ 0:00:00 (0.126388ms)
+✔ wt. 2026-12-22 (12.574966ms)
+✔ Z3 HRV (0.250112ms)
+✔ **Plan** https://example.com/abc ID: 123abc (0.121401ms)
+✔ 0,05 km (0.773821ms)
+✔ Odmowa bez lokalnego silnika i bez potwierdzenia języka (0.911907ms)
+✔ Wyłącznie nawigacja i odczyt, bez decyzji (0.475428ms)
+✔ godzina jest zawsze w zapisie dwudziestoczterogodzinnym, także o północy i w południe (14.18938ms)
+✔ daty po polsku: krótko, słownie, z dniem tygodnia i z rokiem tylko wtedy, gdy jest inny (1.02092ms)
+✔ zdanie z datą dla komputera czyta się po polsku, a sama dana zostaje daną (0.492032ms)
+✔ człowiek wpisuje dzień, godzinę i miesiąc tak, jak mu wygodnie, a dane dostają jeden zapis (1.400154ms)
+✔ uwagi do pola mówią po polsku, co poprawić (0.619272ms)
+✔ przeczytane przykłady: 361 tekstów z ekranu brzmi dokładnie tak, jak zapisano (95.938238ms)
+✔ galeria i stanowisko odsłuchu pokazują te same przykłady (6.659122ms)
+✔ głos nie dostaje cyfr przy jednostkach ani słowa „przecinek” przy zwykłych dystansach (62.155836ms)
+✔ wartość wypowiedziana jest równa zapisanej: dystans z kilometrów i metrów składa się z powrotem w tę samą liczbę (2.307895ms)
+✔ godzina na zegarze i czas biegu to dwie różne rzeczy (4.385807ms)
+✔ forma żeńska i męska idzie za wyborem osoby (0.715866ms)
+✔ liczebniki porządkowe (0.224924ms)
+✔ każdy głos w One korzysta z tej warstwy (0.797287ms)
+✔ wynik z setnymi, zakres dni i zakres tętna też brzmią naturalnie (3.411287ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2597.060327

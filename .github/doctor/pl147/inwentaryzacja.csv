@@ -1,0 +1,476 @@
+﻿Produkt;Kod;Wiersz;Reguła;Fragment
+one;one/alpha/mobile/glos-telefon.mjs;11;angielski;…let offline='niepotwierdzone'
+one;one/alpha/mobile/glos-telefon.mjs;15;angielski;…if(wynik==='available')offline='pakiet zgłoszony, wymaga próby bez sieci'
+one;one/alpha/mobile/glos-telefon.mjs;16;angielski;…'downloading','unavailable'].includes(wynik))offline='brak gotowego pakietu'
+one;one/alpha/mobile/glos-telefon.mjs;19;angielski;…return {offline,mikrofon:false,chmura:false,lektor:!!glosPL(
+one;one/alpha/mobile/glos-telefon.mjs;46;angielski;…opis.textContent='Polski bez internetu · '+s.offline+'. '+(s.lektor?'Sprawdź krótki odczyt na gło
+one;one/alpha/mobile/glos-telefon.mjs;55;angielski;"…zerwij=()=>{if(trwa){koniec('przerwano');syn.cancel()}}"
+one;one/alpha/mobile/mobile.mjs;26;angielski;…const online=()=>navigator.onLine!==false
+one;one/alpha/mobile/mobile.mjs;45;angielski;…ikacji '+wypisz(zainstalowana())+' · sieć '+(online()?'dostępna według systemu':'niedostępna')+'
+one;one/alpha/mobile/mobile.mjs;89;angielski;…if(!online())throw Error('Brak internetu. Wróć do kontr
+one;one/alpha/mobile/mobile.mjs;93;pliki;…'main[aria-busy=true],main[inert],main input[type=file]:valid:required')?'praca aplikacji':
+one;one/alpha/mobile/mobile.mjs;93;angielski;…rue],main[inert],main input[type=file]:valid:required')?'praca aplikacji':
+one;one/alpha/mobile/mobile.mjs;142;pliki;…if([...document.querySelectorAll('main input[type=file]')].some(f=>f.files?.length)){
+one;one/alpha/mobile/mobile.mjs;153;angielski;…if(!reczna&&(!online()||powrotWydania.czeka()))return
+one;one/alpha/mobile/mobile.mjs;262;angielski;"…addEventListener('offline',()=>{opis();stan.textContent='Oczekiwanie n"
+one;one/alpha/mobile/mobile.mjs;266;angielski;…if(document.hidden||!online()||sprawdzam||wgrywam)return
+one;one/alpha/mobile/mobile.mjs;280;angielski;…addEventListener('offline',anuluj)
+one;one/alpha/mobile/mobile.mjs;282;angielski;…addEventListener('online',()=>{
+one;one/alpha/mobile/mobile.mjs;286;angielski;…if(online()&&!document.hidden)akcja()
+one;one/alpha/mobile/mobile.mjs;292;angielski;…addEventListener('online',()=>{
+one;one/alpha/mobile/mobile.mjs;421;angielski;…if(!online()){komunikat.textContent='Bez sieci. Nie odś
+one;one/alpha/mobile/mobile.mjs;470;angielski;…addEventListener('offline',()=>{if(sesja&&plan.aktualna()){blok.open=t
+one;one/alpha/mobile/szkic.mjs;379;angielski;"…ll;nieudane=performance.now();info(navigator.onLine===false?'Brak sieci, więc nie mogę zachować"
+one;one/android/build.mjs;30;angielski;…='1')throw Error('Brak sprawdzonego wrappera offline.')
+one;one/android/build.mjs;38;angielski;…aemon',...(process.env.ONE_OFFLINE==='1'?['--offline']:[]),zadanie],{cwd:root,env,stdio:'inherit'
+one;one/android/logcat.mjs;23;angielski;…if(proby.size>=32)proby.delete(proby.keys().next().value)
+one;one/android/odbior-11.mjs;23;angielski;…wrapper/gradle-wrapper.jar')),'Brak wrappera offline')
+one;one/android/odbior-11.mjs;30;angielski;…'--offline','--no-daemon','--rerun-tasks',':app:assembl
+one;one/android/pakiet.mjs;16;angielski;…if((f.startsWith('next-lokalny/')||f.endsWith('.png'))&&
+one;one/android/pakiet.mjs;24;angielski;…dodaj('alive.js','next-lokalny/czeslaw-next/alive/alive.js')
+one;one/android/pakiet.mjs;33;angielski;…const baza='next-lokalny/css/czeslaw-demo.css'
+one;one/android/pakiet.mjs;34;angielski;…const scena=fragment('next-lokalny/czeslaw-next/alive/index.html','<sec
+one;one/android/pakiet.mjs;37;angielski;…fragment('next-lokalny/czeslaw-next/alive/alive.css','/* Ru
+one;one/android/pakiet.mjs;46;angielski;…for(const n of ['czeslaw-next/body/sesja.mjs','czeslaw-next/body/bibliotek
+one;one/android/pakiet.mjs;47;angielski;…'czeslaw-next/body/oddech641.js','js/cwiczenia-nazwy.mjs',
+one;one/android/pakiet.mjs;48;angielski;…'czeslaw-next/vision/js/czeslaw-kamera.mjs','czeslaw-next/
+one;one/android/pakiet.mjs;49;angielski;…dodaj('silnik/'+n,'next-lokalny/'+n)
+one;one/asysta.mjs;45;angielski;…mowa.cancel()
+one;one/centrum.html;26;angielski;"…<label>Ekran<select required id=""ekran""></select></label>"
+one;one/centrum.html;27;angielski;"…el>Co zrobiłeś i czego oczekiwałeś?<textarea required maxlength=""900"" rows=""4"" id=""kroki""></textar"
+one;one/centrum.html;28;angielski;"…<label>Co się wydarzyło?<textarea required maxlength=""900"" rows=""4"" id=""wynik""></textar"
+one;one/centrum.mjs;33;angielski;…obraz.loading='lazy'
+one;one/centrum.mjs;49;angielski;…link.download='uwaga-biegamy.txt'
+one;one/convergence/aplikacja.mjs;26;angielski;…unction aplikacja(srodowisko,dokumenty=null,{offline=true}={}){
+one;one/convergence/aplikacja.mjs;37;angielski;…planBezInternetu:offline&&(!dokumenty||dokumenty.strona('/prywatnosc'
+one;one/convergence/aplikacja.mjs;44;angielski;"…html lang=""pl"">','<html lang=""pl"" data-alpha-offline>').replace('<title>',trybPlanu+'<title>')"
+one;one/convergence/aplikacja.mjs;47;angielski;…tryb=offline?'tak':powiadomienia?'na-zadanie':'nie'
+one;one/convergence/aplikacja.mjs;48;angielski;…pracownik=(offline?`const ALPHA=${alpha},WYDANIE='${suma(JSON.s
+one;one/convergence/bez-internetu-strona.mjs;65;angielski;…erwa?'One ma teraz krótką przerwę':navigator.onLine?'Nie mogę połączyć się z One':'Nie masz tera
+one;one/convergence/bez-internetu-strona.mjs;69;angielski;…addEventListener('online',()=>void sprawdz())
+one;one/convergence/bez-internetu.mjs;98;angielski;….documentElement?.hasAttribute?.('data-alpha-offline')||d?.querySelector?.('meta[name=one-alpha]'
+one;one/convergence/bez-internetu.mjs;366;angielski;….documentElement?.hasAttribute?.('data-alpha-offline')&&alfa()==='tak'){
+one;one/convergence/centrum.mjs;76;surowy błąd;…komunikat.textContent=e.message
+one;one/convergence/centrum.mjs;267;angielski;…a.download=nazwa
+one;one/convergence/centrum.mjs;983;pliki;"…plik.type='file';plik.accept='.json,application/json';plik.s"
+one;one/convergence/centrum.mjs;1150;surowy błąd;"…tCount)await rysuj().catch(()=>{});komunikat.textContent=e.message}).finally(()=>widok.setAttribute('aria-busy'"
+one;one/convergence/imie.mjs;25;angielski;….filter(f=>!/(^|\/)(node_modules|next-lokalny|\.cache|__pycache__)\//.test(f)).sor
+one;one/convergence/kanaly.mjs;36;angielski;…eze(['world','arena','miasto-ulica','czeslaw-next','czeslaw-prowadzenie','czeslaw-rozmowa','st
+one;one/convergence/kandydat.mjs;28;angielski;…{nazwa:'Visual Mirror Next M1',galaz:'codex/visual-mirror-next',sha:'ec
+one;one/convergence/kandydat.mjs;61;angielski;…teligencja i osobowość',galaz:'codex/czeslaw-next-intelligence',sha:'2d00ed02f2fc73c3e7212a9c3
+one;one/convergence/kandydat.mjs;127;angielski;…*.test.js',...zOne,'one/world/test.mjs','one/next/test.mjs'].filter(f=>!obok.includes(f))
+one;one/convergence/manifest.mjs;18;angielski;…const d=plik(/^(world|next-lokalny)\//.test(n)?n:'../'+n),dane=n.endsWi
+one;one/convergence/proby.mjs;22;angielski;…ik/f1'],https:['one/hosting/proba-https.py'],offline:['one/hosting/proba-offline.py'],fit:['one/c
+one;one/convergence/real-athlete.mjs;72;pliki;…st p=document.querySelector('.fit-lapy input[type=file]'),d=new DataTransfer()
+one;one/convergence/real-athlete.mjs;149;angielski;…if(['Kalendarz','Wiesław Next','World'].includes(nazwa)){
+one;one/convergence/real-athlete.mjs;163;angielski;…je wizyty','Wiadomości','Kalendarz','Wiesław Next','World'])await ekran('ania','zawodnik',n)
+one;one/convergence/real-athlete.mjs;177;angielski;"…eURIComponent(document.querySelector('main a[download]').href.split(',')[1])).treningi.length>=70"""
+one;one/convergence/tozsamosc.mjs;37;angielski;…sobowe=null,beta=null,trybFit,dokumenty=null,offline=true,osobyProbne=null}={}){
+one;one/convergence/tozsamosc.mjs;41;angielski;…rsja,ekranTelefonu=aplikacja(beta,dokumenty,{offline})
+one;one/convergence/warianty.mjs;2;angielski;…'],['polski-trener'],['miganie'],['https'],['offline'],['fit'],['tydzien'],['pelny-ekran'],['zdje
+one;one/convergence/wydawca-probny.mjs;87;angielski;…!z||!prawdziwy(z))return blad(403,'bad_jwt','invalid JWT: unable to parse or verify signature')
+one;one/convergence/wydawca-probny.mjs;89;angielski;…exp*1000<=zegar())return blad(403,'bad_jwt','invalid JWT: token is expired')
+one;one/convergence/wydawca-probny.mjs;152;angielski;…l2')return blad(422,'insufficient_aal','AAL2 required to unenroll verified factor')
+one;one/convergence/wydawca-probny.mjs;162;angielski;…return blad(403,'otp_expired','Email link is invalid or has expired')
+one;one/convergence/wydawca-probny.mjs;168;angielski;…word))return blad(400,'invalid_credentials','Invalid login credentials')
+one;one/convergence/wydawca-probny.mjs;174;angielski;…s)return blad(400,'refresh_token_not_found','Invalid Refresh Token: Refresh Token Not Found')
+one;one/convergence/wydawca-probny.mjs;178;angielski;…eturn blad(400,'refresh_token_already_used','Invalid Refresh Token: Already Used')
+one;one/convergence/wydawca-probny.mjs;185;angielski;…if(!s)return blad(401,'bad_jwt','invalid JWT')
+one;one/convergence/wydawca-probny.mjs;188;angielski;…l2')return blad(403,'insufficient_aal','AAL2 required to enroll a new factor')
+one;one/convergence/wydawca-probny.mjs;201;angielski;…))return blad(422,'mfa_verification_failed','Invalid TOTP code entered')
+one;one/czeslaw-most.mjs;97;angielski;…fined||powierzchnia==='one'||powierzchnia==='next'
+one;one/czeslaw/granice.mjs;68;angielski;…[/\b(trenowac|biegac|pobiec|biegac)\b.*\b(online|razem|przez internet)\b/,A,'Biegu na żywo pr
+one;one/czeslaw/jezyk.mjs;143;angielski;…\bczy wszystko (?:dziala|gra)\b/,'urzadzenia online'],[/\bco (?:sie )?(?:zepsul\w*|jest zepsute)
+one;one/czeslaw/kontrakty.mjs;40;angielski;…'next':Object.freeze({nazwa:'Wiesław Next',prywatn
+one;one/czeslaw/lokalne.mjs;325;angielski;…[/urzadz|online|sprzet|nie dziala|polaczeni/,k=>{
+one;one/czeslaw/lokalne.mjs;328;angielski;…const off=u.urzadzenia.filter(x=>x.online===false)
+one;one/czeslaw/narzedzia.mjs;124;angielski;…{urzadzenia:lista(r.sprzet,['typ','miejsce','online'],60)})},
+one;one/czeslaw/rozmowa.mjs;22;angielski;…if(m.size>=LIMIT_STANOW)m.delete(m.keys().next().value)
+one;one/czeslaw/rozmowca.mjs;17;angielski;…ze({type:'object',additionalProperties:false,required:['co','id','zdanie'],
+one;one/czeslaw/zagrozenia.mjs;92;angielski;…edzie\b(?! (?:na|w|we|do|przez|od|bo|dostepn|online|az)\b)|\b(?:juz|wtedy|niedlugo|wkrotce)(?: \
+one;one/dane.mjs;42;angielski;…a[i%miejsca.length].id,id:'u'+i,wersja:'0.1',online:false,generacja:0})),
+one;one/design3/motyw.mjs;146;angielski;…if(stan==='Brak dyktowania offline PL')status.textContent='Możesz pisać. Przegl
+one;one/design3/obszary.css;134;angielski;"…& main.pf .pf-grid>.pf-next{padding:10px 16px;min-height:50px;border-rad"
+one;one/design3/obszary.css;309;angielski;…:root body main.pf .pf-grid>.pf-next{
+one;one/design3/obszary.css;313;angielski;"….pf-next>span:first-child{font-size:.8rem;letter-spac"
+one;one/design3/obszary.css;314;angielski;….pf-next>b{font-variant-numeric:tabular-nums}
+one;one/design3/obszary.css;392;angielski;"…& .pf-grid .pf-next{padding:12px 18px;gap:10px;align-items:cente"
+one;one/design3/obszary.css;395;angielski;"…& .pf-grid .pf-last small,& .pf-grid .pf-next>span:first-child{font-size:12px;letter-spaci"
+one;one/design3/obszary.css;397;angielski;…& .pf-grid .pf-next b{font-size:16px}
+one;one/design3/obszary.css;398;angielski;…& .pf-grid .pf-next>span:last-child{margin-left:auto}
+one;one/design3/obszary.css;448;angielski;"…& .pf-grid .pf-next{flex-wrap:wrap;padding:12px 14px}"
+one;one/design3/obszary.css;449;angielski;…& .pf-grid .pf-next b{flex:1 1 120px}
+one;one/design3/obszary.css;618;angielski;"…& .pf-screen .pf-grid .pf-next{border-color:transparent;background:var(--pa"
+one;one/design3/obszary.css;619;angielski;…& .pf-screen .pf-grid .pf-next:hover{border-color:var(--ds-pop)}
+one;one/design3/obszary.css;620;angielski;"…& .pf-screen .pf-grid .pf-next>span:last-child{font-size:20px;color:var(--d"
+one;one/design3/obszary.css;636;angielski;…&>.pf-next{grid-area:3/1/4/2}
+one;one/design3/one.css;102;angielski;"…-jasny:checked) :is(main[data-ekran=""Wiesław Next""]>p[role=status],.prowadzenie>small){backgro"
+one;one/design3/pierwsze.css;137;angielski;"….pf .pf-next{width:100%;text-align:left;padding:14px 20px"
+one;one/design3/pierwsze.css;138;angielski;….pf .pf-next:hover,.pf .pf-evening{border-color:var(--tek
+one;one/design3/pierwsze.css;280;angielski;"….pf .pf-grid>.pf-next{grid-column:1;align-self:stretch;white-space"
+one;one/design3/share.mjs;143;angielski;…a.download='BiegaMy-One-'+canvas.width+'x'+canvas.heigh
+one;one/diagnostyka.mjs;30;angielski;…[/^Invalid time value/,'nieprawidłowa data'],
+one;one/dziennik.mjs;17;angielski;…rmaty.size>=32)formaty.delete(formaty.keys().next().value)
+one;one/eksport.mjs;43;angielski;…Object.assign(a,{href:adres,download:nazwa})
+one;one/fundament/atrapy.mjs;5;angielski;…lokalny',zewnetrzny:'chmura',reguly:'reguly',offline:'analityka'})[tryb]
+one;one/fundament/atrapy.mjs;11;angielski;…if(awaria==='siec')throw Error('offline')
+one;one/glos-lokalny/atrapy.js;36;angielski;…cancel(){this.speaking=false}
+one;one/glos-lokalny/vosk.mjs;71;angielski;…try{Promise.resolve(this.#sesja?.cancel()).catch(()=>{})}catch{}
+one;one/glos.mjs;154;angielski;…syn.cancel()
+one;one/glos.mjs;218;angielski;…f(pamiec.size>=6)pamiec.delete(pamiec.keys().next().value)
+one;one/heritage/historia.mjs;14;angielski;…if(mapa.size>=128)mapa.delete(mapa.keys().next().value)
+one;one/heritage/index.html;18;angielski;"…<label>Kod jednorazowy<input required name=""kod"" autocomplete=""one-time-code"" type"
+one;one/heritage/mutacje.mjs;39;angielski;…registerHooks({load(url,ctx,next){
+one;one/heritage/mutacje.mjs;40;angielski;…const wynik=next(url,ctx)
+one;one/heritage/odbior.mjs;18;angielski;…const x=await linie.next()
+one;one/heritage/panel-ulicy.html;8;angielski;"…<label>Organizacja<input name=""org"" required pattern=""[a-z0-9_]{1,48}""></label>"
+one;one/heritage/panel-ulicy.html;9;angielski;"…<label>Ulica • identyfikator<input name=""id"" required pattern=""[a-z0-9_]{1,48}""></label>"
+one;one/heritage/panel-ulicy.html;10;angielski;"…<label>Nazwa<input name=""nazwa"" required maxlength=""96""></label>"
+one;one/heritage/panel-ulicy.html;11;angielski;"…<input name=""wersja"" type=""number"" value=""1"" required min=""1""></label>"
+one;one/heritage/panel-ulicy.html;12;angielski;"…abel>Początek<input type=""date"" name=""start"" required></label>"
+one;one/heritage/panel-ulicy.html;13;angielski;"…label>Koniec<input type=""date"" name=""koniec"" required></label>"
+one;one/heritage/panel-ulicy.html;14;angielski;"…el>Cel w metrach<input type=""number"" min=""1"" required name=""cel""></label>"
+one;one/heritage/panel-ulicy.html;15;angielski;"…zienny w metrach<input type=""number"" min=""1"" required name=""limit""></label>"
+one;one/heritage/panel-ulicy.html;16;angielski;"…l>Bieg w metrach<input type=""number"" min=""1"" required name=""bieg""></label>"
+one;one/heritage/panel-ulicy.html;36;angielski;"…a.download=d.id+'.json';a.click();setTimeout(()=>URL.re"
+one;one/heritage/wspolny.mjs;74;angielski;…for(const a of pola)a.required=true
+one;one/heritage/wspolny.mjs;139;pliki;…plik.type='file'
+one;one/heritage/wspolny.mjs;151;surowy błąd;…info.textContent=e.message==='409'?'Wpis zmienił się. Odśwież widok.':
+one;one/hosting/gospodarz.mjs;53;angielski;…null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],wieslaw=false,poTerminieOc
+one;one/hosting/gospodarz.mjs;147;angielski;…,dane,{demo:false,beta,trybFit:fit,dokumenty,offline,numer:przydzialProfili(heritage),wygaszanie:
+one;one/hosting/lustro.mjs;105;angielski;…await r.body?.cancel()
+one;one/hosting/przejscie/strona.mjs;6;angielski;…usz bot demo czeslaw-demo intervals-callback offline wzornik')
+one;one/hosting/strona-https.mjs;52;angielski;…nie!=='przerwa')usluga=await wstan({...porty,offline:polecenie!=='bez-zapasu'})
+one;one/hosting/vps/obsluga.mjs;133;angielski;…arek:zegarek||stara.zegarek===true,...(stara.offline===false?{offline:false}:{}),...(stara.wylacz
+one;one/jadlo.mjs;25;angielski;…energia.required=true
+one;one/jadlo.mjs;43;angielski;…pole.required=true
+one;one/jadlo.mjs;75;angielski;…x.required=true
+one;one/jadlo.mjs;139;angielski;…instrukcja.required=false
+one;one/jadlo.mjs;184;angielski;…filtr.required=false
+one;one/jadlo.mjs;261;angielski;…dzien.required=true
+one;one/jadlo.mjs;296;angielski;…doDnia.required=true
+one;one/kopiuj-zaleznosci.mjs;7;angielski;…const pliki=Object.keys(wersje).filter(p=>/^(next-lokalny|world\/node_modules)\//.test(p))
+one;one/laboratorium.mjs;4;angielski;…'Wiesław Next':'Pokaz przyszłego asystenta na przykładowyc
+one;one/laboratorium.mjs;14;angielski;…cnika())moduly=moduly.filter(n=>n!=='Wiesław Next')
+one;one/mapy/mapa.mjs;379;angielski;…asny,motywJasny:barwy().motyw,podklad:s.tlo?'online':'prywatna',warstwy:{...s.warstwy},pelnyEkra
+one;one/mapy/przestrzen.mjs;29;angielski;…const next=p.probki[i+1],limit=p.dyscyplina==='rower'?4
+one;one/mapy/przestrzen.mjs;30;angielski;…if(gps(a)&&gps(x)&&gps(next)&&dt<=10&&next.t-x.t<=10&&
+one;one/mapy/przestrzen.mjs;31;angielski;…odleglosc(a,x)>dt*limit&&odleglosc(next,x)>(next.t-x.t)*limit&&odleglosc(a,next)<=(n
+one;one/miasto/bulwar.mjs;197;angielski;"…a.name=klucz;a.required=true;a.value=stare?.[klucz]??wartosc;a.disab"
+one;one/miasto/bulwar.mjs;278;surowy błąd;…kom.textContent=e.message==='409'?'Sprawdź wersję, termin i dostępność
+one;one/miasto/gablota.mjs;34;angielski;…img.loading='eager'
+one;one/miasto/gablota.mjs;48;angielski;"…img.alt=b.name;img.loading='eager'"
+one;one/miasto/gablota.mjs;201;angielski;"…a.download='moja-gablota.json';a.click()"
+one;one/miasto/identity.mjs;7;angielski;"…rc,alt='')=>{const a=el(p,'img');a.alt=alt;a.loading='lazy';a.src=src;return a}"
+one;one/miasto/identity.mjs;52;surowy błąd;…const blad=e=>{info.textContent=e.message==='403'?'Profil prywatny jest dostępny tylko
+one;one/miasto/identity.mjs;82;pliki;"…const f=pole(s,'Próbny JPEG do 1 MB');f.type='file';f.accept='image/jpeg'"
+one;one/miasto/identity.mjs;392;angielski;"…Element('a');a.href=URL.createObjectURL(b);a.download='BiegaMy-'+n+'.png';a.click();setTimeout(()="
+one;one/miasto/inwentaryzacja.mjs;13;angielski;…if(!f||/\.test\.|mutacje|^next-lokalny|^odbior-|\/qa\/|test.mjs|^proba|\.mi
+one;one/miasto/medal.mjs;94;angielski;…Object.assign(img,{width:n,height:n,loading:'lazy',src:obraz(b),alt:'',className:'bm-ste
+one;one/miasto/pracownia.mjs;79;angielski;…link.download='BiegaMy-One.png'
+one;one/migracja/stara-probna.mjs;38;angielski;…users',{id:user,email:TAJNE+n+'@biegamy-test.invalid',encrypted_password:TAJNE,created_at:iso(ter
+one;one/mirror/app.mjs;24;angielski;…link.download=nazwa
+one;one/mirror/app.mjs;76;angielski;"…nchange=()=>{glos='';window.speechSynthesis?.cancel()}"
+one;one/mirror/app.mjs;99;angielski;"…speechSynthesis.cancel();speechSynthesis.speak(u)"
+one;one/mirror/app.mjs;102;angielski;"…window.speechSynthesis?.cancel();glos=''"
+one;one/mirror/app.mjs;112;angielski;…window.speechSynthesis?.cancel()
+one;one/mirror/app.mjs;158;angielski;"…window.speechSynthesis?.cancel();glos=''"
+one;one/mirror/app.mjs;173;angielski;…window.speechSynthesis?.cancel()
+one;one/mirror/app.mjs;214;angielski;"…a.min=sek?1:0;a.max=sek?3600:200;a.required=true;a.setAttribute('aria-label',sek?'Sekund"
+one;one/mirror/app.mjs;220;angielski;"…'number','kg');c.min=0;c.max=600;c.step=.5;c.required=true;c.value=s.cel.kg;c.setAttribute('aria-l"
+one;one/mirror/app.mjs;229;angielski;"…o.min=0;o.max=a.max;o.step=1;o.required=true"
+one;one/mirror/app.mjs;286;angielski;"…yl').selectedIndex=0;window.speechSynthesis?.cancel();wyslij({co:'zakoncz'})}"
+one;one/mirror/app.mjs;379;angielski;"…glos').checked=false;window.speechSynthesis?.cancel()"
+one;one/mirror/app.mjs;396;angielski;"…wyczysc();zamknij();window.speechSynthesis?.cancel();$('panel').close();$('kamera').disabled=tr"
+one;one/mirror/app.mjs;487;angielski;"…lokada=kam;zamknij();window.speechSynthesis?.cancel()}})"
+one;one/mirror/app.mjs;497;angielski;"…wyczysc();zamknij();window.speechSynthesis?.cancel()"
+one;one/mirror/serwer.mjs;30;angielski;…an:'gotowe',program:demo?'symulator':'Mirror Next'}}
+one;one/moduly.mjs;8;angielski;…const NEXT={wlasciciel:'zespół Wiesława',galaz:'codex/c
+one;one/moduly.mjs;16;angielski;…{id:'czeslaw-next',nazwa:'Wiesław Next',pomocnik:true,stan:'la
+one;one/moduly.mjs;18;angielski;…'Ćwiczenia mobilności',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w
+one;one/moduly.mjs;19;angielski;…adresy:['/prowadzenie.mjs','/silnik/czeslaw-next/body/']},
+one;one/moduly.mjs;20;angielski;…iczenia',pomocnik:true,stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w
+one;one/moduly.mjs;21;angielski;…d/postac.css','/silnik/js/','/silnik/czeslaw-next/vision/','/postac/']},
+one;one/moduly.mjs;25;angielski;…Klaudiusz I (złożenie)',galaz:'codex/czeslaw-next-intelligence',commit:'2d00ed02f2fc73c3e7212a
+one;one/mowa.mjs;37;angielski;…NetworkError:'Usługa pakietu nie odpowiada. Sprawdź stan
+one;one/mowa.mjs;257;angielski;"…if(aktywny){aktywny=null;syn.cancel()}"
+one;one/mowa.mjs;538;angielski;…window.addEventListener('offline',()=>{if(sesja)stop('Rozłączono. Rozpocznij
+one;one/mutacje-akcji.mjs;13;angielski;…registerHooks({load(url,c,next){
+one;one/mutacje-akcji.mjs;14;angielski;…const w=next(url,c)
+one;one/mutacje-ix.mjs;212;angielski;…registerHooks({load(url,ctx,next){
+one;one/mutacje-ix.mjs;213;angielski;…const m=next(url,ctx)
+one;one/next/test.mjs;3;angielski;…import {sesja} from '../next-lokalny/czeslaw-next/body/sesja.mjs'
+one;one/next/test.mjs;4;angielski;…test('Next w One prowadzi obie serie z pauzą i przerwą'
+one;one/ochrona/straz.mjs;41;angielski;…e.size>ile)zamkniete.delete(zamkniete.keys().next().value)}
+one;one/ochrona/straz.mjs;142;angielski;…(pamiec.size>ile)pamiec.delete(pamiec.keys().next().value)
+one;one/odbior-restart.mjs;21;angielski;…const x=await linie.next()
+one;one/odbior-srodowisko.mjs;24;angielski;…const brak=[['next-lokalny','Wiesław Next'],['world/node_module
+one;one/odbior-srodowisko.mjs;25;angielski;…h,opis:brak.length?'brak: '+brak.join(', '):'next-lokalny i world gotowe'}
+one;one/odbior.mjs;4;angielski;…a',ORG:'Organizacje',BIZ:'Studio i trenerzy',NEXT:'Wiesław',WORLD:'World',DATA:'Dane',DEV:'Urz
+one;one/odczucia.mjs;44;angielski;…wybor.required=true
+one;one/odczucia.mjs;71;surowy błąd;…stan.textContent=e.message==='409'?'Wpis zmienił się. Otwórz historię p
+one;one/odsluch-wymowy.html;14;angielski;"…for(const [n,f] of [['Przed',()=>{s.cancel();mow(x.ekran)}],['Po',()=>{s.cancel();mow(x"
+one;one/odsluch-wymowy.html;18;angielski;"…$('#kolejno').onclick=async()=>{trwa=true;s.cancel();for(const [i,x] of DANE.entries()){if(!trw"
+one;one/odsluch-wymowy.html;19;angielski;"…$('#stop').onclick=()=>{trwa=false;s.cancel()}"
+one;one/odsluch-wymowy.html;20;angielski;"…o}))},null,1)],{type:'application/json'}));a.download='odsluch-wymowy.json';a.click()}"
+one;one/okres.mjs;81;angielski;…data.required=true
+one;one/okres.mjs;105;angielski;…link.download='plan-'+r.od+'-'+r.doDnia+'.json'
+one;one/okres.mjs;116;angielski;…koniec.required=sezon
+one;one/oryginal.mjs;52;angielski;"…await js(""!document.body.classList.contains('loading')""))break"
+one;one/panel.mjs;23;angielski;…owroty.size>40)powroty.delete(powroty.keys().next().value)
+one;one/panel.mjs;150;angielski;…'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są
+one;one/panel.mjs;164;angielski;…/world/index.html':tydzien?'/tydzien.html':'/next.html'
+one;one/panel.mjs;434;angielski;…)).laboratorium(root,{el,przycisk},['Wiesław Next','World'],t=>pokazModul(t,a,stan,undefined,d
+one;one/panel.mjs;605;pliki;…('textarea,select,input:not([type=password],[type=file],[type=search])')){
+one;one/panel.mjs;608;angielski;…losest('dialog.pf-add,.odczucia')&&navigator.onLine&&stan.textContent!=='Niezapisane zmiany')sta
+one;one/panel.mjs;616;pliki;…ot.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
+one;one/panel.mjs;646;angielski;…t aktualizuj=()=>{siec.textContent=navigator.onLine?'Wybierz „Odzyskaj formularz”, aby sprawdzić
+one;one/panel.mjs;647;angielski;…for(const typ of ['online','offline'])addEventListener(typ,aktualizuj,
+one;one/panel.mjs;890;surowy błąd;…stan.textContent=e.message==='500'?'Serwer zgłosił błąd.':'Serwer nie o
+one;one/panel.mjs;896;surowy błąd;…stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu.
+one;one/panel.mjs;975;angielski;…kod.required=true
+one;one/panel.mjs;1058;angielski;…pole.required=true
+one;one/panel.mjs;1342;angielski;…pole.required=true
+one;one/panel.mjs;1352;angielski;…gn(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...opcje})
+one;one/panel.mjs;1431;angielski;…data.required=true
+one;one/panel.mjs;1437;angielski;…ile.required=true
+one;one/panel.mjs;1556;angielski;…===u.miejsce).nazwa+' · v'+u.wersja+' · '+(u.online?'Połączono w symulacji':'Odłączone'))
+one;one/panel.mjs;1557;angielski;…if(k.rola!=='pracownik')przycisk(d,u.online?'Odłącz':'Symuluj parowanie',()=>zmien(u.onl
+one;one/panel.mjs;1647;angielski;…metry.required=true
+one;one/panel.mjs;1665;angielski;…pole.required=min===1
+one;one/panel.mjs;2128;angielski;"…globalThis.addEventListener?.('offline',()=>{slucha=false;void kontrola()})"
+one;one/pierwsze.mjs;143;angielski;…const offline='Brak połączenia. Nie zamykaj karty. Zapis w
+one;one/pierwsze.mjs;157;angielski;…iejsca.size>60)miejsca.delete(miejsca.keys().next().value)
+one;one/pierwsze.mjs;234;angielski;…onst ostrzez=()=>{siec.textContent=navigator.onLine?'':'Brak sieci. Zostaw formularz otwarty. Za
+one;one/pierwsze.mjs;236;angielski;…for(const stan of ['offline','online'])addEventListener(stan,ostrzez,{si
+one;one/pierwsze.mjs;250;angielski;…komunikat.textContent=!navigator.onLine&&status.textContent===offline?'':status.text
+one;one/pierwsze.mjs;433;angielski;…else if(modal.dispatchEvent(new Event('cancel',{cancelable:true})))modal.close()
+one;one/pierwsze.mjs;461;angielski;…if(!navigator.onLine)zapis.textContent=offline
+one;one/pierwsze.mjs;462;angielski;…else if(zapis.textContent===offline)zapis.textContent='Połączenie wróciło. Spraw
+one;one/pierwsze.mjs;464;angielski;…for(const typ of ['online','offline'])addEventListener(typ,siec,{signa
+one;one/pierwsze.mjs;529;angielski;"…ent.querySelector('dialog[open]')&&navigator.onLine!==false&&!odswiezono){odswiezono=true;return"
+one;one/pierwsze.mjs;610;angielski;"…zienNaStart=true;return idz(PLAN,jutro)},'pf-next')"
+one;one/platforma.mjs;1023;angielski;…d.online=false
+one;one/platforma.mjs;1098;angielski;…d.online=true
+one;one/podcast.css;20;angielski;…/* Barwy SVG Next • popiersie Wiesława */
+one;one/podcast.mjs;127;angielski;…a.download=nazwa
+one;one/polskie-pola.mjs;10;pliki;"….pl-plik>input[type=file]{opacity:0!important;position:absolute!impor"
+one;one/polskie-pola.mjs;140;angielski;…p.addEventListener('cancel',odswiez)
+one;one/polskie-pola.mjs;191;angielski;"…d;widoczne.readOnly=zrodlo.readOnly;widoczne.required=zrodlo.required;if(guzik)guzik.disabled=zrod"
+one;one/polskie-pola.mjs;192;angielski;"…uwaga(rodzaj,widoczne.value,{wymagane:zrodlo.required,min:zrodlo.min,max:zrodlo.max});widoczne.set"
+one;one/polskie-pola.mjs;227;angielski;"…zrodlo.addEventListener('invalid',e=>{e.preventDefault();sprawdz();if(!docume"
+one;one/polskie-pola.mjs;253;angielski;…true,attributeFilter:['disabled','readonly','required']})
+one;one/polskie-pola.mjs;261;pliki;…const SZUKAJ='input[type=file],input[type=date],input[type=time],input[typ
+one;one/polskie-pola.mjs;304;angielski;…document.addEventListener('invalid',e=>{
+one;one/polskie-pola.mjs;323;angielski;…nnected&&!p.validity.valid&&p.matches(':user-invalid'))p.focus()
+one;one/postac.css;1;angielski;…taci.mjs. Doklejany po arkuszach przypiętego Next i działa tylko w cieniu komponentu. */
+one;one/prowadzenie.mjs;1;angielski;…import {sesja,nazwa} from '/silnik/czeslaw-next/body/sesja.mjs'
+one;one/prowadzenie.mjs;2;angielski;…import {ruchy} from '/silnik/czeslaw-next/body/biblioteka.mjs'
+one;one/przygotuj.mjs;9;angielski;…const prefiks='next-lokalny/'
+one;one/przygotuj.mjs;21;angielski;…plik=new URL('next-lokalny/'+nazwa,root)
+one;one/publiczne.mjs;75;angielski;"…(o.alt)}"" ${pierwsze?'fetchpriority=""high""':'loading=""lazy""'} decoding=""async"">${o.podpis?`<figca"
+one;one/regresja.mjs;33;angielski;…','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs')
+one;one/skan/panel.mjs;119;pliki;"…plik.type='file';plik.multiple=true;plik.accept='image/png,i"
+one;one/skladniki.mjs;11;angielski;…czytaj(f.startsWith('world/')||f.startsWith('next-lokalny/')?f:'../'+f)
+one;one/skladniki.mjs;18;angielski;…const next=f=>pobierz('next-lokalny/'+f)
+one;one/skladniki.mjs;30;angielski;…['postac.css',()=>next('css/czeslaw-demo.css')],
+one;one/skladniki.mjs;31;angielski;…['alive.css',()=>next('czeslaw-next/alive/alive.css')],
+one;one/skladniki.mjs;32;angielski;…['alive.js',()=>next('czeslaw-next/alive/alive.js')],
+one;one/skladniki.mjs;55;angielski;…const scena=next('czeslaw-next/alive/index.html').match(/<sec
+one;one/skladniki.mjs;62;angielski;…['/gesty.css',()=>next('czeslaw-next/alive/alive.css').replaceAll('
+one;one/skladniki.mjs;73;angielski;"…arset=""utf-8""><title>'+IMIE+'</title><body>'+next('czeslaw-next/alive/index.html').match(/<sec"
+one;one/skladniki.mjs;74;angielski;…['/postac/rysunek.css',()=>next('css/czeslaw-demo.css').replaceAll(':root','
+one;one/skladniki.mjs;76;angielski;…['/next.html',()=>jednaStrona(next('czeslaw-next.htm
+one;one/skladniki.mjs;79;angielski;…if((f.startsWith('next-lokalny/')&&f.includes('/body/'))||f.startsW
+one;one/skladniki.mjs;80;angielski;…dodatki.set('/silnik/'+f.slice('next-lokalny/'.length),()=>pobierz(f))
+one;one/skladniki.mjs;99;angielski;"…const skrypty=u==='/next.html'?'':""script-src ""+host+""; style-src ""+h"
+one;one/skladniki.mjs;100;angielski;…es.setHeader('Content-Security-Policy',u==='/next.html'?
+one;one/studio/ekran/firma.mjs;26;pliki;"…z rozpoznawalnych osób'),i=n.el(l,'input');i.type='file';i.accept='image/png,image/jpeg,image/webp';"
+one;one/studio/ekran/kasa.mjs;7;angielski;…ta (próba)'],['przelew','Przelew (próba)'],['online','Online (próba)']]
+one;one/studio/ekran/recepcja.mjs;185;angielski;…m=false)=>n.chip(p,(sam?'':u.nazwa+' · ')+(u.online?u.stan==='gotowe'?'działa':u.stan:u.sparowan
+one;one/studio/ekran/recepcja.mjs;211;angielski;…if(u.online&&u.polecenia.includes('powitaj')){const r=n.
+one;one/studio/ekran/recepcja.mjs;212;angielski;…if(u.online&&u.polecenia.includes('gest')){const r=n.roz
+one;one/studio/ekran/recepcja.mjs;213;angielski;…if(u.online)n.guzik(e,'Stop',async()=>{await n.os('polec
+one;one/studio/ekran/stanowisko.mjs;28;angielski;"…if(p.typ==='stop'){speechSynthesis?.cancel();glos=false;stan.textContent='Zatrzymano z"
+one;one/studio/ekran/stanowisko.mjs;41;angielski;"…t));u.voice=v;u.lang='pl-PL';speechSynthesis.cancel();speechSynthesis.speak(u)"
+one;one/studio/ekran/stanowisko.mjs;162;angielski;"…los;powiedziane='';if(!glos)speechSynthesis?.cancel();rysuj(true);if(glos&&!speechSynthesis?.get"
+one;one/studio/ekran/wlasciciel.mjs;233;pliki;"…plik.type='file';plik.accept='image/png'"
+one;one/studio/ekran/wspolny.mjs;90;angielski;…i.required=!x.puste
+one;one/studio/ekran/wspolny.mjs;121;angielski;"…a.href=u;a.download=nazwa"
+one;one/studio/kasa.mjs;8;angielski;…ta:'Karta (próba)',przelew:'Przelew (próba)',online:'Online (próba)'})
+one;one/studio/urzadzenia.mjs;62;angielski;…owisko:u.stanowisko,sparowane:u.zeton!==null,online:!!o,stan:o?.stan??null,polecenia:ROLE[u.rola
+one;one/studio/zero/ekran.mjs;153;angielski;"…link.download='zgodnosc-fitness.json';link.click();setTime"
+one;one/studio/zero/radio.mjs;76;angielski;…if(e.name==='NetworkError')throw Error('Połączenie niedostępne. Urządz
+one;one/styl.css;233;pliki;"…input[type=file]{min-width:0;max-width:100%;font-size:1rem}"
+one;one/styl.css;234;pliki;"…input[type=file]::file-selector-button{border:0;border-radiu"
+one;one/styl.css;424;angielski;"…main[data-ekran=""Wiesław Next""]>p[role=status],.prowadzenie>small{padding:"
+one;one/styl.css;425;angielski;"…main[data-ekran=""Wiesław Next""] iframe{border-radius:14px;outline:1px soli"
+one;one/supabase-test/probny.mjs;32;angielski;…ikey!==publiczny)return wyslij(401,{message:'Invalid API key'})
+one;one/szkic-pol.mjs;8;pliki;…='textarea,select,input:not([type=password],[type=file],[type=search],[type=checkbox],[type=hidden]
+one;one/uklad.mjs;35;angielski;…oje].find(([,w])=>w.jedna)?.[0]??moje.keys().next().value)
+one;one/uklad.mjs;38;angielski;…ec.size>TRENEROW)pamiec.delete(pamiec.keys().next().value)
+one;one/widok-analizy.mjs;111;angielski;…wynik.required=true
+one;one/widok-analizy.mjs;168;angielski;…abel','Dzień pomiaru'),'input'),{type:'date',required:true,max:x.dzis,min:dodaj(x.dzis,-34),value:
+one;one/widok-bol.mjs;29;angielski;…miejsca.required=true
+one;one/widok-bol.mjs;31;angielski;…const od=pole('Od kiedy',{type:'date',required:true,min:w?'2000-01-01':x.odDnia,max:x.dzis,
+one;one/widok-bol.mjs;33;angielski;"…arentElement.hidden=st.value==='trwa';koniec.required=st.value!=='trwa';koniec.min=od.value}"
+one;one/widok-fit.mjs;83;pliki;…pole.type='file'
+one;one/widok-fit.mjs;153;surowy błąd;"…}catch(e){blad.textContent=e.message;return}"
+one;one/widok-fit.mjs;209;surowy błąd;…if(nr===wersja)komunikat.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku.'
+one;one/widok-fit.mjs;228;pliki;…plik.type='file'
+one;one/widok-fit.mjs;246;surowy błąd;…}catch(e){if(nr===proba)panel.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku. Sprawdź dostę
+one;one/widok-fit.mjs;266;surowy błąd;…wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub
+one;one/widok-jadlospisu.mjs;67;angielski;…posiłku'),'input'),{type:'text',maxLength:80,required:true})
+one;one/widok-jadlospisu.mjs;120;angielski;…input'),{type:'number',min:1,max:5000,step:1,required:true,value:p.ingredients?p.gramy:100})
+one;one/widok-kalendarza.mjs;128;angielski;…gn(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...a})
+one;one/widok-okresu.mjs;147;angielski;…)','number',{min:-366,max:366,step:1,value:1,required:true}),razy=p('Ile razy','number',{min:1,max
+one;one/widok-okresu.mjs;148;angielski;…%','number',{min:30,max:200,step:1,value:90,required:true}),sekundy=p('Sekundy na km (minus przys
+one;one/widok-okresu.mjs;199;angielski;…const od=p('Od dnia','date',{required:true,value:o.dzis}),doDnia=p('Do dnia','date
+one;one/widok-planu.mjs;79;angielski;…minuty.required=true
+one;one/widok-planu.mjs;85;angielski;…dystans.required=!sklad.odcinki
+one;one/widok-planu.mjs;117;angielski;…(el(d,'label','Dzień'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value
+one;one/widok-planu.mjs;141;angielski;…const minuty=pole('Faktyczny czas (minuty)',{required:true,min:1,max:2880,value:j.minuty??''}),dys
+one;one/widok-planu.mjs;158;angielski;…,'label','Nowy dzień'),'input'),{type:'date',required:true,min:dodaj(j.data,-31),max:dodaj(j.data,
+one;one/widok-planu.mjs;182;angielski;…'label','Dzień kopii'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value
+one;one/widok-planu.mjs;487;angielski;…'Dzień z tego okresu'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value
+one;one/widok-planu.mjs;492;angielski;…l(dodatkowe,'label',n),'input'),{type:'date',required:true,min:data.min,max:data.max,value:v})
+one;one/widok-pomiaru.mjs;151;angielski;…pole.required=true
+one;one/widok-przebiegu.mjs;316;angielski;…maksymalne','number',{min:120,max:240,step:1,required:true}),sp=f('Tętno spoczynkowe','number',{mi
+one;one/widok-przebiegu.mjs;345;angielski;…Object.assign(t,{maxLength:300,rows:2,required:true})
+one;one/widok-rekordow.mjs;55;angielski;…s=p('Wynik (np. 58,42 albo 3:05,10)','text',{required:true,maxLength:12}),dzien=p('Dzień (opcjonal
+one;one/widok-rozmow.mjs;242;angielski;…ign(el(el(d,'label',n),'input'),{type:'time',required:true,value:v})
+one;one/widok-samodzielny.mjs;57;angielski;…ype:'number',min:30,max:200,step:1,value:100,required:true})
+one;one/widok-samodzielny.mjs;106;angielski;…assign(el(el(r,'label',n),'input'),{type:typ,required:true,...opcje})
+one;one/widok-samodzielny.mjs;113;angielski;…if(bol)bol.required=true
+one;one/widok-samodzielny.mjs;132;angielski;…link.download='BiegaMy-'+data.value+'.json'
+one;one/widok-sezonu.mjs;42;angielski;…eń teraz','number',{min:1,max:500,step:'any',required:true}),szczyt=p('Kilometry w najcięższym tyg
+one;one/widok-sezonu.mjs;55;angielski;…wa bloku','text',{maxLength:60,value:b.nazwa,required:true}),tyg=x.tygodnie.filter(t=>t.od>=b.od&&
+one;one/widok-sezonu.mjs;60;angielski;…{min:0,max:500,step:'any',value:t.metry/1000,required:true})
+one;one/widok-silowni.mjs;23;angielski;…e(d,el)('Nazwa zestawu','text',{maxLength:60,required:true,value:x?.nazwa??''}),lista1=el(d,'ol'),
+one;one/widok-silowni.mjs;26;angielski;…w.nazwa=p('Ćwiczenie','text',{maxLength:50,required:true,value:c?.nazwa??''})
+one;one/widok-silowni.mjs;28;angielski;…erie=p('Serie','number',{min:1,max:20,step:1,required:true,value:c?.serie??3})
+one;one/widok-silowni.mjs;55;angielski;…iersz'),el),dzien=p('Dzień treningu','date',{required:true,max:dzis,value:dzis}),minuty=p('Czas ca
+one;one/widok-startow.mjs;50;angielski;…const nazwa=pole('Nazwa zawodów','text',{required:true,maxLength:120,value:w?.nazwa??''}),dzie
+one;one/widok-startow.mjs;187;angielski;…const nazwa=pole('Nazwa zawodów','text',{required:true,maxLength:120,value:w?.nazwa??''}),dzie
+one;one/widok-teczki.mjs;19;angielski;…const nazwa=p('Marka i model','text',{required:true,maxLength:60,value:x?.nazwa??''}),od=p(
+one;one/widok-teczki.mjs;20;angielski;…x:100000,step:.1,value:(x?.poczatek??0)/1000,required:true}),limit=p('Przypomnij przy (km, opcjona
+one;one/widok-teczki.mjs;21;angielski;…ax:100000,step:.1,value:(x?.korekta??0)/1000,required:true})
+one;one/widok-trenera.mjs;10;angielski;…gn(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...o})
+one;one/widok-trenera.mjs;297;angielski;…pole('Cel w minutach (opcjonalny)','number',{required:false,min:1,max:1440,step:1})
+one;one/widok-trenera.mjs;481;angielski;…ry biegu na tydzień (opcjonalnie)','number',{required:false,min:.1,max:500,step:'any',value:x?.met
+one;one/widok-trenera.mjs;509;angielski;…'),{maxLength:1500,rows:4,value:x?.tekst??'',required:true})
+one;one/widok-treningow.mjs;87;angielski;…const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzie
+one;one/widok-treningow.mjs;88;angielski;…inuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(
+one;one/widok-wyscigu.mjs;65;angielski;…number',{min:0,max:20,step:1,value:x.rozrzut,required:true}),limit=poleCzasu(r,'Limit czasu organi
+one;one/widok-zywienia.mjs;108;angielski;…(el(r,'label','Dzień'),'input'),{type:'date',required:true,max:x.dzis,min:dodaj(x.dzis,-366),value
+one;one/widok-zywienia.mjs;164;angielski;…kcal.required=!s
+one;one/widok-zywienia.mjs;165;angielski;…for(const p of Object.values(pola))p.required=s
+one;one/widok-zywienia.mjs;245;angielski;…e('Nazwa produktu',{type:'text',maxLength:60,required:true})
+one;one/widok-zywienia.mjs;246;angielski;…k,pole(t,{type:'number',min:0,max,step:'any',required:true})])
+one;one/widok-zywienia.mjs;261;angielski;…rzepisu'),'input'),{type:'text',maxLength:60,required:true})
+one;one/widok.mjs;228;angielski;…const {ruchy}=await import('/silnik/czeslaw-next/body/biblioteka.mjs')
+one;one/widok.mjs;229;angielski;…const {nazwa}=await import('/silnik/czeslaw-next/body/sesja.mjs')
+one;one/widok.mjs;528;angielski;…ilosc.required=true
+one;one/widok.mjs;546;angielski;…data.required=true
+one;one/widok.mjs;624;angielski;…dni.required=true
+one;one/widok.mjs;742;angielski;…data.required=true
+one;one/widok.mjs;748;angielski;…km.required=true
+one;one/widok.mjs;1074;angielski;…obraz.loading='lazy'
+one;one/widok.mjs;1150;surowy błąd;…licznik.textContent=['401','403','409'].includes(e.message)?
+one;one/widok.mjs;1189;surowy błąd;…szczegol.textContent=['409','404'].includes(e.message)?
+one;one/widok.mjs;1353;angielski;…laboratorium(kolumna,{el,przycisk},['Wiesław Next'],t=>uruchom(t,d))
+one;one/world/start.mjs;136;angielski;…syn.cancel()
+one;one/world/styl.css;130;angielski;…/* Barwy SVG Next • popiersie Wiesława */
+one;one/world/swiat.mjs;38;angielski;…const k=w.etapy.next()
+one;one/world/test.mjs;202;angielski;…const [id,f]=kolejka.entries().next().value
+one;one/world/test.mjs;210;angielski;…const zalegla=kolejka.values().next().value
+one;one/world/test.mjs;359;angielski;"…const next=t=>{assert.equal(q.size,1);const f=q.get(id)"
+one;one/world/test.mjs;360;angielski;"…start();next(10);next(510)"
+one;one/world/test.mjs;363;angielski;…const stara=next(1160)
+one;one/world/test.mjs;368;angielski;"…start();stara(1600);next(4000)"
+one;one/wpis-biegu.mjs;20;angielski;…x.required=true
+one;one/wpis-biegu.mjs;344;surowy błąd;…}catch(e){suma.textContent=e.message}
+one;one/wpis-biegu.mjs;405;surowy błąd;"…}catch(e){wynik.textContent=e.message;if(!co)throw e}"
+one;one/wpis-biegu.mjs;419;surowy błąd;…}catch(e){suma.textContent=e.message}
+one;one/wzorce-usterek.mjs;5;angielski;…a-z-]*\.mjs$/.test(f)&&!/(^|\/)(node_modules|next-lokalny|\.cache)\//.test(f)).sort()
+one;one/zaleznosci.mjs;4;angielski;…7 ORG:1-7,14-15 APP:7,16 BIZ:12 QA:1-5 DEV:2 NEXT:4 JOIN:5'],
+one;one/zaleznosci.mjs;6;angielski;…est zerem.','APP:1,4-6,17 BIZ:1-8 DATA:11-14 NEXT:19-22 JOIN:1,2,6'],
+one;one/zaleznosci.mjs;8;angielski;…ozszerzać dostępu.','BIZ:9-11,13-18 ORG:8-13 NEXT:14-18,24-25'],
+one;one/zaleznosci.mjs;9;angielski;…ę widoku, brak zgody i zwolnienie zasobów.','NEXT:1-3,5-13,23,26 QA:7'],
+one;one/zywe/para.html;30;angielski;"…rect=""off"" spellcheck=""false"" maxlength=""14"" required>"
+one;one/zywe/zbuduj-flagship.mjs;133;angielski;…y[p],...(dlug?{}:{metoda:z(['karta','karta','online','gotowka','przelew'])}),...(los()<.12?{kod:
+one;one/zywe/zbuduj-flagship.mjs;196;angielski;…lucz:nr(),dotyczy:w.nr,kwota:w.kwota,metoda:'online'})}for(const k of kl)if(k.sprzedany&&!k.sprz
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;114;angielski;…val next=s.copy(seq=s.seq+1,last=ms,active=active,boo
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;117;angielski;…Op.FIX->next.copy(fixNs=f!!.ns,points=s.points+1,gap=fals
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;118;angielski;…Op.GAP->next.copy(gap=true,gaps=s.gaps+1)
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;119;angielski;…Op.RECOVER->next.copy(gap=true,gaps=s.gaps+1,fixNs=if(reboot)
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;120;angielski;…Op.PAUSE->next.copy(phase=Phase.PAUSE)
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;121;angielski;"…Op.RESUME->{require(s.phase==Phase.PAUSE);next.copy(phase=Phase.RUN,gap=false,fixNs=-1)}"
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;122;angielski;…Op.LAP,Op.TICK->next
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;123;angielski;…Op.FINISH->next.copy(phase=Phase.PENDING)
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;135;angielski;…var previous:Event?=null
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;140;angielski;…consume(lineV1(owner,id,e,previous))
+native-run;native-run/android/app/nr04-lab/core/Journal.kt;141;angielski;…previous=e
+native-run;native-run/android/app/nr04-lab/core/Port.kt;7;angielski;"…fun capabilities()=setOf(""gps"",""offline"",""lap"",""recovery"",""pending"")"
+native-run;native-run/android/app/nr04-lab/src/main/AndroidManifest.xml;9;angielski;"…name=""android.hardware.location.gps"" android:required=""true""/>"
+native-run;native-run/android/app/nr04-lab/src/main/kotlin/RunService.kt;99;angielski;…val previous=port.getSessionState()
+native-run;native-run/android/app/nr04-lab/src/main/kotlin/RunService.kt;101;angielski;"…if(previous!=null&&action==""recoverSession"")projection!!"
+native-run;native-run/android/app/nr04-lab/src/main/kotlin/RunService.kt;103;angielski;"…previous!=null&&action==""recoverSession""->port.recove"
+native-run;native-run/android/app/nr04-lab/src/main/kotlin/RunService.kt;104;angielski;"…previous==null&&action==""startSession""->port.startSes"
+native-run;native-run/android/app/nr04-lab/tests/JournalTest.kt;20;angielski;…q.executeQuery().use{r->buildList{while(r.next())add(List(r.metaData.columnCount){r.getStri
+native-run;native-run/android/app/nr04-lab/tests/JournalTest.kt;102;angielski;…var previous:Double?=null
+native-run;native-run/android/app/nr04-lab/tests/JournalTest.kt;105;angielski;…listOf(Op.GAP,Op.RECOVER,Op.PAUSE,Op.RESUME))previous=null
+native-run;native-run/android/app/nr04-lab/tests/JournalTest.kt;107;angielski;…previous?.let{distance+=abs(it-lat)*PI/180*6371000}
+native-run;native-run/android/app/nr04-lab/tests/JournalTest.kt;108;angielski;…previous=lat
+native-run;native-run/android/app/nr04-lab/tests/JournalTest.kt;176;angielski;"…for(invalid in listOf(req+(""v"" to 2),req+(""typ"" to ""eval"
+native-run;native-run/android/app/nr04-lab/tests/JournalTest.kt;177;angielski;"…o ""X""),req+(""sesja"" to ""x"")))check(most.call(invalid)[""ok""]==false)"
+native-run;native-run/android/app/src/main/AndroidManifest.xml;9;angielski;"…name=""android.hardware.location.gps"" android:required=""true""/>"
+native-run;native-run/android/emulator/aktualizacja.mjs;30;angielski;…const pliki=()=>sh('ls','/sdcard/Download').split('\n').map(x=>x.trim()).filter(Boolea
+native-run;native-run/android/emulator/aktualizacja.mjs;64;angielski;"…>x.endsWith('.biegamy'));adb('pull','/sdcard/Download/'+nazwa,join(k,'k.biegamy'))"
+native-run;native-run/android/emulator/aktualizacja.mjs;77;angielski;…ith('.json')),o=JSON.parse(sh('cat','/sdcard/Download/'+json))
+native-run;native-run/dane/port.mjs;12;angielski;…konto:'demo'},{org:'bm'},{wersja:2},{strefa:'Invalid/Local'},{utc:null},{ruch:w.czas+1}]){
+native-run;native-run/dane/race.mjs;24;angielski;…try{console.log(x.send(run(10)).powtorzenie?'retry':'first')}finally{x.close()}
+native-run;native-run/dane/race.mjs;32;angielski;…assert.equal((await lines.next()).value,'ready')
+native-run;native-run/dane/race.mjs;36;angielski;…const r=(await lines.next()).value
+native-run;native-run/dane/race.mjs;40;angielski;…assert.deepEqual(results.sort(),['first','retry'])
+native-run;native-run/ekran/run.js;75;angielski;…const [stage,left,km,time,pace,next,hint]=sample()
+native-run;native-run/ekran/run.js;88;angielski;"…<div class=""sub"">Dalej · ${next}</div></section>"
+native-run;native-run/ekran/run.js;94;angielski;…b('discard','Odrzuć trening','link full'):b('next',index===samples[mode].length-1?'Lab · zakoń
+native-run;native-run/ekran/run.js;149;angielski;…${issue==='space'?b('retry','Ponów zapis','full cta'):b('reset','Gotowe
+native-run;native-run/ekran/run.js;153;angielski;…const previous=window.scrollY
+native-run;native-run/ekran/run.js;164;angielski;…window.scrollTo(0,target?previous:0)
+native-run;native-run/ekran/run.js;211;angielski;"…nu')+b('remote','Wybierz wersję serwera'):b('retry','Symuluj przywrócenie')));break"
+native-run;native-run/ekran/run.js;212;angielski;"…ozostanie w archiwum laboratoryjnym.</p>`+b('retry','Potwierdzam'));break"
+native-run;native-run/ekran/run.js;213;angielski;…case 'retry':if(state&&lost())simulate({gps:false,estima
+native-run;native-run/ekran/run.js;221;angielski;…case 'next':if(lost()){modal('Brak GPS','Przywróć sygna
+native-run;native-run/ekran/run.js;233;angielski;"…tans',card()+'Bez mapy, tętna i notatek.'+b('download','Pobierz kartę SVG'));break"
+native-run;native-run/ekran/run.js;234;angielski;"…case 'download':{const link=document.createElement('a');lin"
+native-run;native-run/stanowisko/pomiar.mjs;9;angielski;…const flagi=['fizyczny','offline','ekranZgaszony','powiadomienie','ciaglosc',
+native-run;native-run/wzorzec/porownanie.mjs;14;angielski;…t stary=await zHistorii(HISTORYCZNY,'czeslaw-next/run/bieg.mjs','bieg.mjs'),szkic=await zHisto
+one/delivery;one/delivery/app.js;44;angielski;…!pokaz||s.produkt.pakiet||s.produkt.glowa==='offline'
+one/delivery;one/delivery/app.js;62;angielski;…iu pracy uruchom Centrum ponownie. ':head==='offline'?'Brak połączenia. Używany jest lokalny reje
+one/delivery;one/delivery/app.js;140;angielski;…$('online').textContent=(nowe?'Nominacja lokalna ':'🟡
+one/delivery;one/delivery/app.js;177;angielski;…':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
+one/delivery;one/delivery/app.js;257;angielski;…'wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio.
+one/delivery;one/delivery/app.js;265;angielski;…'rozmowa','recepcja','stanowiska','podcast','next','lustro','wspolne','rc3','wybor','rc2','atl
+one/delivery;one/delivery/app.js;323;angielski;"…ytanie){czytanie=null;window.speechSynthesis.cancel();$('test-info').textContent='Zatrzymano'}"
+one/delivery;one/delivery/centrum.mjs;184;angielski;…new Set(['/jezioro','/silownia','/rozmowa','/next','/lustro','/recepcja','/podcast','/stanowis
+one/delivery;one/delivery/centrum.mjs;287;angielski;…try{glowa=await sprawdzKanal()}catch{glowa='offline'}
+one/delivery;one/delivery/centrum.mjs;290;angielski;…()||qa.aktywny()||plan.stan().trwa||glowa==='offline')return res.writeHead(409).end()
+one/delivery;one/delivery/centrum.mjs;291;angielski;…glowa=await sprawdzKanal().catch(()=>'offline')
+one/delivery;one/delivery/centrum.mjs;292;angielski;…if(glowa==='offline')return res.writeHead(503).end()
+one/delivery;one/delivery/centrum.mjs;374;angielski;…glowa=await sprawdzKanal().catch(()=>'offline')
+one/delivery;one/delivery/glos-odbior.mjs;33;angielski;…speechSynthesis.cancel=()=>a.stop++
+one/delivery;one/delivery/gotowosc.mjs;32;angielski;…const skladniki=['one/next-lokalny/czeslaw-next.html','one/world/node_m
+one/delivery;one/delivery/index.html;55;angielski;…<section><div><h2>Visual Mirror Next · M1</h2><p>Osobna próba ruchu syntetycznego
+one/delivery;one/delivery/index.html;60;angielski;"…<p id=""dowod""></p><p id=""online""></p>"
+one/delivery;one/delivery/index.html;105;angielski;"…<button id=""next"">Trener Next ↗</button>"
+one/delivery;one/delivery/index.html;116;angielski;…<p>W Next wybierz Smart Mirror na dużym ekranie. Do za
+one/delivery;one/delivery/panel-janusza.mjs;50;angielski;…if(utrata&&r.saved===0)return 'P1 · po 310 s offline usunięto szkic bez zapisu. Nie zamykaj formu
+one/delivery;one/delivery/rc2.mjs;180;angielski;…const zawodnik=cel==='next'||cel==='lustro'
+one/delivery;one/delivery/rc2.mjs;193;angielski;…const nazwa=zawodnik?imie+' Next':{recepcja:'Oprowadź gościa',podcast:'Podcas
+one/delivery;one/delivery/rc2.mjs;197;angielski;"…const wynik=zawodnik?'iframe[title=""'+imie+' Next""][src]':cel==='stanowiska'?'h2[id^=studio-]:"
+one/delivery;one/delivery/rc2.mjs;205;angielski;…os.find(t=>t.type==='iframe'&&t.url===adres+'next.html')
+one/delivery;one/delivery/rc2.mjs;252;angielski;…'?['kasia']:['jezioro','silownia','rozmowa','next','lustro','recepcja','podcast','stanowiska']
+one/delivery;one/delivery/rc2.mjs;343;angielski;"…ue,subtree:true})};if(document.readyState===""loading"")addEventListener(""DOMContentLoaded"",start,{"
+one/delivery;one/delivery/styl.css;63;angielski;"…rflow-wrap:anywhere;line-height:1.55}#dowod,#online{overflow-wrap:anywhere}#rozmowa{border:2px s"
