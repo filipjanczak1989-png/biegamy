@@ -66,9 +66,9 @@
       "Mapy i Replay",
       "PÓŹNIEJ",
       "Następne wydanie",
-      "Plik z podsumowaniem biegu nie zawiera pełnej trasy. Potrzebne połączenie z lokalnym dziennikiem GPS i potwierdzenie prywatności śladu.",
+      "Astra I połączyła w kopii One analizę, wykresy i Replay plików FIT, GPX i TCX. Raport B podaje 27/27. Otwarte są podłączenie APK i pomiar na M12. Poza nominacją 1.4.7.",
       "Astra I + Architekt",
-      "maps"
+      "mapy2"
     ]
   ],
   "team": [
@@ -97,8 +97,8 @@
       "Klaudiusz Cloud III",
       "Opcjonalny pomocnik",
       "CZEKAMY",
-      "Ocenić izolację adaptera i zakres J17-01 w osobnej kopii. Oddzielić symulator od modelu.",
-      "B"
+      "Cloud III przygotował osobny proces Wiesława i próbę z niezmienionym One 1.4.7. W kodzie przypięto pełny SHA. Czekamy na raport o izolacji i J17-01.",
+      "cloud3_obok"
     ],
     [
       "Astra Cloud I",
@@ -181,8 +181,19 @@
       "scope"
     ]
   ],
-  "revision": 2,
-  "reports": {},
+  "revision": 3,
+  "reports": {
+    "cloud3_obok": [
+      "Kod próby · bez werdyktu",
+      "b540266503f90d1401e829004c503b137630f3b5",
+      "wieslaw-lab/obok/probne-one.mjs"
+    ],
+    "mapy2": [
+      "Mapy II · poza nominacją",
+      "4f58b290a26442de7219cd6bd6bd94e1bbd46e5a",
+      "one/mapy/README.md"
+    ]
+  },
   "refs": {
     "scope": [
       "Podział odbioru",
@@ -247,6 +258,14 @@
     "clock": [
       "Dwie godziny 02:10",
       "https://github.com/filipjanczak1989-png/biegamy/blob/2a66da10b6e5713725bbe17701c03ba49bf15a05/laboratorium/wicedyrektor/rc40/wyniki/clock.log"
+    ],
+    "cloud3_obok": [
+      "Kod próby · bez werdyktu",
+      "https://github.com/filipjanczak1989-png/biegamy/blob/b540266503f90d1401e829004c503b137630f3b5/wieslaw-lab/obok/probne-one.mjs"
+    ],
+    "mapy2": [
+      "Mapy II · poza nominacją",
+      "https://github.com/filipjanczak1989-png/biegamy/blob/4f58b290a26442de7219cd6bd6bd94e1bbd46e5a/one/mapy/README.md"
     ]
   },
   "rounds": [

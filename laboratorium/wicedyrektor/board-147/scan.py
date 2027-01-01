@@ -21,11 +21,12 @@ for b,h in heads.items():
  print('ŹRÓDŁO',b,h,flush=True)
  fetch(h)
  paths=run('ls-tree','-r','--name-only',h).splitlines()
- paths=[p for p in paths if re.search(r'\.(md|json|txt|csv)$',p,re.I) and not re.search(r'prywat|private|bank|secret|node_modules|vendor|\.jsonl',p,re.I) and not p.startswith('"')]
+ paths=[p for p in paths if re.search(r'\.(md|json|txt|csv|mjs|cjs|py)$',p,re.I) and not re.search(r'prywat|private|bank|secret|node_modules|vendor|\.jsonl',p,re.I) and not p.startswith('"')]
  for i in range(0,len(paths),150):
   q=sp.run(['git','-C','../../..','grep','-IilF',d['one'],h,'--',*paths[i:i+150]],capture_output=True,timeout=90)
   if q.returncode not in (0,1):raise RuntimeError(q.stderr[:200])
   for f in q.stdout.decode(errors='replace').splitlines():
-   print('  SHA',f.split(':',1)[-1])
+   path=f.split(':',1)[-1]
+   print('  KOD, bez werdyktu' if path.lower().endswith(('.mjs','.cjs','.py')) else '  SHA',path)
 print('Usunięte gałęzie',len(set(old)-set(current)))
 if '--record' in sys.argv: cache.write_text(json.dumps(current,sort_keys=True,indent=1)+'\n')
