@@ -34,12 +34,19 @@ const PRZYCZYNY=[
 const przyczyna=(t,inaczej='BiegaMy nie uruchomiło się. Spróbuj jeszcze raz. Jeśli to się powtarza, pobierz diagnostykę.')=>{const p=PRZYCZYNY.find(([w])=>w.test(t));return p?{powod:p[1],tekst:p[2]}:{powod:'inny',tekst:inaczej}}
 
 // Jeden proces One i jego stan. Dwa kliknięcia naraz to jeden start.
-function serwerOne({dom,drzewo,porty,wersja,srodowisko={},argumenty=[],log,zmiana}){
+function serwerOne({dom,drzewo,porty,wersja,srodowisko={},argumenty=[],cierpliwosc=12,log,zmiana}){
   let dziecko=null,stan='stoi',powod=null,adres=null,trwa=null,nr=0,ruch=0
   const czeka=new Map(),ustaw=(s,p=null)=>{stan=s;powod=p;zmiana()}
   function uruchom(){
     if(stan==='dziala')return Promise.resolve(adres)
-    return trwa??=new Promise((ok,nie)=>{
+    // Poprzedni serwer może jeszcze kończyć zapis, na przykład po zamknięciu Centrum z Menedżera zadań. Czekamy na niego, zanim powiemy, że miejsce zajmuje ktoś obcy.
+    return trwa??=(async()=>{
+      for(let proba=0;;proba++)try{return await raz()}
+      catch(e){if(e.powod!=='port'||proba>=cierpliwosc)throw e;ustaw('rusza');await new Promise(r=>setTimeout(r,1000))}
+    })().finally(()=>{trwa=null})
+  }
+  function raz(){
+    return new Promise((ok,nie)=>{
       ustaw('rusza')
       const d=dziecko=fork(join(drzewo(),'one','prywatne','start.mjs'),[dom,wersja(),...porty().map(String),...argumenty],{stdio:['ignore','pipe','pipe','ipc'],windowsHide:true,execArgv:['--no-warnings','--max-old-space-size=256'],env:{...process.env,...srodowisko,TZ:'Europe/Warsaw'}})
       let gotowe=false,ogon='',bufor=''
@@ -61,7 +68,7 @@ function serwerOne({dom,drzewo,porty,wersja,srodowisko={},argumenty=[],log,zmian
         // Koniec, o który nikt nie prosił.
         log('BiegaMy zatrzymało się samo, kod '+(kod??sygnal));const p=przyczyna(ogon,'BiegaMy zatrzymało się niespodziewanie. Zapisane dane są całe. Uruchom je ponownie.');ustaw('padlo',{powod:p.powod,tekst:p.tekst})
       })
-    }).finally(()=>{trwa=null})
+    })
   }
   async function zatrzymaj(){
     if(trwa)await trwa.catch(()=>{})
@@ -86,7 +93,7 @@ export function nosniki(dom,{system=platform(),dodatkowe=process.env.BIEGAMY_NOS
   return wynik
 }
 
-export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzegladarke,pamiec=freemem,dysk=wolne,zegar=Date.now,porty=PORTY,sam=true}){
+export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzegladarke,pamiec=freemem,dysk=wolne,zegar=Date.now,porty=PORTY,cierpliwosc=12,sam=true}){
   mkdirSync(baza,{recursive:true})
   const plikStanu=join(baza,'centrum.json'),miejscaWydan=[join(program,'wersje'),join(baza,'wersje')],prywatnie=join(baza,'prywatnie'),laboratorium=join(baza,'laboratorium'),naTymDysku=join(baza,'kopie')
   const dziennik=[],log=t=>{if(t){dziennik.push(new Date(zegar()).toISOString()+' '+String(t).slice(0,600));if(dziennik.length>400)dziennik.splice(0,100)}}
@@ -99,7 +106,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
   const wolnoSamemu=w=>!['wycofana','odrzucona'].includes(w.stan)
   const czynne=()=>{const l=lista();return l.find(w=>w.numer===stan.aktywna&&wolnoSamemu(w))??l.find(wolnoSamemu)??null}
   const zmiana=()=>{}
-  const wspolne={drzewo:()=>czynne().katalog,wersja:()=>czynne().numer,log,zmiana}
+  const wspolne={cierpliwosc,drzewo:()=>czynne().katalog,wersja:()=>czynne().numer,log,zmiana}
   const one=serwerOne({...wspolne,dom:prywatnie,porty:()=>stan.zapasowyNumer?porty.zapasowe:porty.prywatne})
   const lab=serwerOne({...wspolne,dom:laboratorium,porty:()=>porty.laboratorium,argumenty:['--demonstracja']})
   const maKonta=()=>{try{return czytajKonta(join(prywatnie,'dane','konta.json')).konta.length>0}catch{return existsSync(join(prywatnie,'dane','konta.json'))}}

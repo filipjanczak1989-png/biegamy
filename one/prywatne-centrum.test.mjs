@@ -44,7 +44,7 @@ const wolnePorty=async n=>{const l=[];for(let i=0;i<n;i++)l.push(await new Promi
 async function pulpit(t,{zachowanie='dobrze',...o}={}){
   const program=miejsce(t),baza=join(miejsce(t),'Dane Żółwia i spacja'),okna=[],p=await wolnePorty(7)
   wydanie(join(program,'wersje'),'1.0.0',zachowanie)
-  const opcje={program,baza,otworz:a=>okna.push(a),sam:false,pamiec:()=>4e9,porty:{centrum:[p[0]],prywatne:[p[1],p[2]],zapasowe:[p[3],p[4]],laboratorium:[p[5],p[6]]},...o},c=await centrum(opcje)
+  const opcje={program,baza,otworz:a=>okna.push(a),sam:false,cierpliwosc:1,pamiec:()=>4e9,porty:{centrum:[p[0]],prywatne:[p[1],p[2]],zapasowe:[p[3],p[4]],laboratorium:[p[5],p[6]]},...o},c=await centrum(opcje)
   t.po(()=>c.zamknij())
   const pytaj=async(co,q={},n={})=>{const r=await fetch(c.adres+'polecenie',{method:'POST',headers:{origin:c.adres.slice(0,-1),'x-centrum':c.zeton,...n},body:JSON.stringify({co,...q})}),j=await r.json().catch(()=>({}));return {s:r.status,...j}}
   const aktualizuj=async plik=>{const r=await fetch(c.adres+'aktualizacja',{method:'POST',headers:{origin:c.adres.slice(0,-1),'x-centrum':c.zeton},body:readFileSync(plik)});return {s:r.status,...await r.json()}}
@@ -82,6 +82,10 @@ test('nagłe zatrzymanie serwera widać w Centrum, a ponowny start działa. Po z
   x.c.one.zabij();await new Promise(r=>setTimeout(r,300))
   const s=(await x.pytaj('stan')).wynik.prywatne;assert.equal(s.stan,'padlo');assert.match(s.powod.tekst,/Zapisane dane są całe/)
   assert.equal((await x.pytaj('uruchom')).s,200);assert.equal(await x.wersja(),'1.0.0')
+})
+test('poprzedni serwer jeszcze kończy pracę: start czeka na zwolnione miejsce, zamiast straszyć obcym programem',async t=>{
+  const x=await pulpit(t,{cierpliwosc:6}),stary=http.createServer().listen(x.porty.prywatne[0],'127.0.0.1');await new Promise(r=>stary.once('listening',r));setTimeout(()=>stary.close(),1500)
+  const r=await x.pytaj('uruchom');assert.equal(r.s,200,r.blad);assert.equal(await x.wersja(),'1.0.0')
 })
 test('Centrum słucha tylko własnego okna',async t=>{
   const x=await pulpit(t),surowo=(opcje,tresc='{"co":"stan"}')=>new Promise((ok,nie)=>{const u=new URL(x.c.adres),r=http.request({host:'127.0.0.1',port:u.port,path:'/polecenie',method:'POST',...opcje},o=>{o.resume();ok(o.statusCode)});r.on('error',nie);r.end(tresc)}),o=x.c.adres.slice(0,-1)
