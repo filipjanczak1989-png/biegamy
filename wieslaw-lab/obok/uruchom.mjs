@@ -27,6 +27,8 @@ export function strony({osoby,bezSprzetu=false,extra=null,index='/technika.html'
   // Widok zna z góry dwie próbne nazwy. Tu konta pochodzą z One, więc lista jest podana wprost.
   for(const k of ['/rozmowa3.mjs','/pamiec.mjs']){const v=pliki.get(k);if(v)pliki.set(k,Buffer.from(v.toString().replaceAll("['filip','kasia']",JSON.stringify(osoby))))}
   const r=pliki.get('/rozmowa3.mjs').toString();pliki.set('/rozmowa3.mjs',Buffer.from(r+"\naddEventListener('wieslaw:wylaczony',()=>{s.uniewaznij('uzytkownik');l.przerwij()})\n"))
+  // Widok Astry II: ta sama jedna linia, którą dopisze u siebie (KONTRAKT.md, punkt 6). Jej plik na dysku zostaje nietknięty.
+  const v=pliki.get('/view.mjs');if(v&&/function resetAudio\(/.test(v))pliki.set('/view.mjs',Buffer.from(v.toString()+"\naddEventListener('wieslaw:wylaczony',()=>{resetAudio();controller.zakoncz('uzytkownik')})\n"))
   pliki.set('/pasek.mjs',plik('./pasek.mjs'));pliki.set('/pasek.css',plik('./pasek.css'));return {pliki,index}
 }
 export async function uruchom({one,osoby=['ania'],sesje=null,katalog=null,tryb='pisze',bezSprzetu=false,atrapaCzytnika=false,model=null,widok2=null,zegar=Date.now}){

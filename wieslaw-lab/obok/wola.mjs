@@ -29,7 +29,8 @@ export function wola(tekst,{cicho=false}={}){
   if(inny)return null
   const ostatni=czlony.at(-1);if(!k.includes('?')&&czlony.some(x=>KONIEC.test(x))||czlony.length>1&&NA_KONCU.test(ostatni)&&!/^(?:no |to |dobra )*(?:czesc|hej|siema|siemka|elo)$/.test(czlony[0]))return 'koniec'
   if(czlony.some(x=>CISZA.test(x))||cicho&&DALEJ.test(k))return 'cisza'
-  const bez=k.replace(/\b(?:bo|poniewaz|gdyz)\b.*$/,'')
+  // „Da się wyłączyć podgląd”: to „się” nie jest Wiesławem. Cisza o jednym temacie („koniec gadania o diecie”) to nie koniec rozmowy.
+  const bez=k.replace(/\b(?:bo|poniewaz|gdyz)\b.*$/,'').replace(/\b(da|daje|mozna|udalo|udaje|boje|chce mi|wie|jak) sie\b/g,'$1').replace(/\b(?:koniec|dosc) (?:gadania|rozmowy|pogaduszek|mowienia) (?:o|na temat|ze?)\b.*$/,'')
   if(PRZESZLE.test(bez))return null
   // „nie” tuż przed czasownikiem wyłączenia odwraca sens; rzecz, którą się kończy albo wyłącza, nie jest Wiesławem.
   if(R_WYLACZ.test(bez)&&!/\bnie (?:sie |cie )?(?:wyl|usuw|usun|kas)\w*/.test(bez)&&!CUDZE.test(bez.replace(/z (?:mojego |tego )?telefonu/,'')))return 'wylacz'
