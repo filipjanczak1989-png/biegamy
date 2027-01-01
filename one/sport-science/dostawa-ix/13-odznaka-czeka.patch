@@ -1,0 +1,59 @@
+From f995139d1224a6e44f6987cc321feb8bff79509c Mon Sep 17 00:00:00 2001
+Date: Fri, 1 Jan 2027 09:22:42 +0000
+Subject: [PATCH] =?UTF-8?q?=C5=81atka=2013,=20czeka=20na=20decyzj=C4=99=20?=
+ =?UTF-8?q?Dyrektora:=20odznaka=20z=20pomiaru=20do=20wyja=C5=9Bnienia=20cz?=
+ =?UTF-8?q?eka=20na=20wyja=C5=9Bnienie?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ one/fit-calosc.test.mjs   | 4 ++--
+ one/heritage/historia.mjs | 4 +++-
+ one/heritage/one.mjs      | 2 +-
+ 3 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/one/fit-calosc.test.mjs b/one/fit-calosc.test.mjs
+index 47559a13..20f2a1ef 100644
+--- a/one/fit-calosc.test.mjs
++++ b/one/fit-calosc.test.mjs
+@@ -67,9 +67,9 @@ test('F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji licz
+     return {tydzien:a.tygodnie.at(-1).metry,rekord:!!a.rekordy.find(r=>r.dystans==='10 km')?.wyniki[0],odznaka:h.historia.some(o=>o.id==='dwucyfrowy'&&o.stan==='ważna'),akcja:(await x.s.her(s,{typ:'akcje'})).wklad.metry}}
+   assert.deepEqual(await stan(),{tydzien:0,rekord:false,odznaka:false,akcja:0})
+   const r=await ok('zapiszGpx',{lapy:[[(utc-Date.UTC(1989,11,31))/1000,3600000,null,1200000,null,null,null,null,null]],wersja:await wersja(),zrodlo:'fit',potwierdzam:true,slad:true},s)
+-  assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:true,akcja:12000})
++  assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:false,akcja:12000})
+   await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:9000},s)
+-  assert.deepEqual(await stan(),{tydzien:9000,rekord:false,odznaka:true,akcja:9000})
++  assert.deepEqual(await stan(),{tydzien:9000,rekord:false,odznaka:false,akcja:9000})
+ })
+ 
+ test('F16-PLAN: sprzeczny plik FIT przypisany do treningu z planu też nie ustanawia rekordu, a potwierdza go jedna świadoma decyzja osoby',async t=>{
+diff --git a/one/heritage/historia.mjs b/one/heritage/historia.mjs
+index 5d822dde..dc795535 100644
+--- a/one/heritage/historia.mjs
++++ b/one/heritage/historia.mjs
+@@ -66,7 +66,9 @@ export function historia(db,{org,konto}){
+   async function ocenMigawke(m,teraz,fakty,rowery=[]){
+     wymagaj(m.org===org&&m.konto===konto&&m.zakres==='sport')
+     const p=odczyt()
+-    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,rowery,sprawdz:m.sprawdzAktualnosc,
++    // Pomiar do wyjaśnienia nie daje odznaki, bo odznaka zostaje na zawsze. Po wyjaśnieniu ten sam bieg liczy się od razu, z datą treningu tam, gdzie reguła ją zna.
++    const czeka=new Set([...new Map(m.zmiany.map(z=>[z.id,z])).values()].filter(z=>z.doWyjasnienia).map(z=>z.id))
++    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.filter(z=>!czeka.has(z.id)).map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,rowery,sprawdz:m.sprawdzAktualnosc,
+       bezPowtorzen:true})
+   }
+   // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.
+diff --git a/one/heritage/one.mjs b/one/heritage/one.mjs
+index 1aaff377..3bcb9850 100644
+--- a/one/heritage/one.mjs
++++ b/one/heritage/one.mjs
+@@ -127,7 +127,7 @@ export function dziennikOne(db,p,zegar=Date.now,rodzaje=null){
+           Number.isSafeInteger(w.czas)&&w.czas>0)
+         mapa.delete(para)
+         for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
+-          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca,etykiety,para),utc:z.utc??w.utc,zrodlo:w.zrodlo,...(start(w)==='dzien'?{bezGodziny:true}:{})}))
++          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca,etykiety,para),utc:z.utc??w.utc,zrodlo:w.zrodlo,...(start(w)==='dzien'?{bezGodziny:true}:{}),...(z.doWyjasnienia?{doWyjasnienia:true}:{})}))
+       }
+       // Brak pozycji nie jest decyzją o wycofaniu. Kontrola w tym samym SAVEPOINT.
+       const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)

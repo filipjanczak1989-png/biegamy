@@ -1,0 +1,39 @@
+From 4a7f62b578d962711d14060cf5a2cda66c7a5e9a Mon Sep 17 00:00:00 2001
+Date: Fri, 1 Jan 2027 09:40:17 +0000
+Subject: [PATCH] =?UTF-8?q?=C5=81atka=2015:=20po=20zamianie=20na=20pe?=
+ =?UTF-8?q?=C5=82niejszy=20pomiar=20One=20zna=20jego=20prawdziw=C4=85=20po?=
+ =?UTF-8?q?r=C4=99=20i=20nie=20liczy=20tego=20samego=20biegu=20drugi=20raz?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ one/bramka-fit.mjs | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/one/bramka-fit.mjs b/one/bramka-fit.mjs
+index 198c503b..b7741208 100644
+--- a/one/bramka-fit.mjs
++++ b/one/bramka-fit.mjs
+@@ -13,7 +13,9 @@ function wymagaj(ok,kod=400){
+   if(!ok)throw Object.assign(Error('Sprawdź źródło, zgodę i wersję importu.'),{kod})
+ }
+ // Drugi zapis tego samego treningu albo tylko podobny: w obu wypadkach rozstrzyga zawodnik. Zasada jest wspólna z przejściem i licznikiem akcji.
+-const pokrycie=(w,v)=>porownaj(w,v)!=='inny'
++// Po zamianie pomiaru wpis zachowuje swój podpisany start, a nowy pomiar mógł zacząć się wcześniej. O porze treningu mówi pomiar, który obowiązuje.
++const pora=w=>w.pomiarZ?.utc===undefined?w:{...w,utc:w.pomiarZ.utc}
++const pokrycie=(w,v)=>porownaj(pora(w),pora(v))!=='inny'
+ const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
+ // Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
+ const uznaneZaOsobne=w=>w.decyzja?.wybor==='osobny'?w.decyzja.kolizje??[w.decyzja]:[]
+@@ -91,8 +93,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
+     let z=odczyt(k.org,k.konto).findLast(x=>x.dostawca===inne[0].dostawca&&x.id===inne[0].wpis)
+     wymagaj(z?.aktywny&&nowy.metry>0,409)
+     // Dłuższy pomiar nie może zajść na inny bieg tej osoby.
+-    wymagaj(!m.wpisy.some(x=>!tenSam(z,x)&&!tenSam(nowy,x)&&start(x)!=='dzien'&&nakladanie({...z,czas:nowy.czas},x)&&!osobne(z,x)&&!osobne(x,z)),409)
+-    const pomiarZ={dostawca:nowy.dostawca,id:nowy.id,zrodlo:klasa(nowy)},bylo=z
++    wymagaj(!m.wpisy.some(x=>!tenSam(z,x)&&!tenSam(nowy,x)&&start(x)!=='dzien'&&nakladanie({...z,czas:nowy.czas,...(start(nowy)==='dzien'?{}:{utc:nowy.utc})},pora(x))&&!osobne(z,x)&&!osobne(x,z)),409)
++    const pomiarZ={dostawca:nowy.dostawca,id:nowy.id,zrodlo:klasa(nowy),...(start(nowy)==='urzadzenie'&&nowy.utc!==z.utc&&start(z)!=='dzien'?{utc:nowy.utc}:{})},bylo=z
+     // Wątpliwość należy do pomiaru, a nie do wpisu: nowy pomiar przynosi własną albo zdejmuje dawną.
+     const watpliwy={doWyjasnienia:nowy.doWyjasnienia,wyjasniono:undefined}
+     if(nowy.metry!==z.metry)zapisz(k,z={...z,...poKorekcie(z,'dystans',nowy.metry),nazwa:z.nazwa??'',pomiarZ,...watpliwy})

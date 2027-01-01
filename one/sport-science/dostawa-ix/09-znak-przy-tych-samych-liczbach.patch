@@ -1,0 +1,36 @@
+From b33c9a0724dbac0d1e4124de90b9a4f203e080b8 Mon Sep 17 00:00:00 2001
+Date: Fri, 1 Jan 2027 09:21:33 +0000
+Subject: [PATCH] =?UTF-8?q?=C5=81atka=2009:=20znak=20sprzecznego=20=C5=9Bl?=
+ =?UTF-8?q?adu=20nie=20ginie=20przy=20tych=20samych=20liczbach=20ani=20prz?=
+ =?UTF-8?q?y=20ponownym=20imporcie?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ one/bramka-fit.mjs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/one/bramka-fit.mjs b/one/bramka-fit.mjs
+index de701bd2..198c503b 100644
+--- a/one/bramka-fit.mjs
++++ b/one/bramka-fit.mjs
+@@ -97,6 +97,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
+     const watpliwy={doWyjasnienia:nowy.doWyjasnienia,wyjasniono:undefined}
+     if(nowy.metry!==z.metry)zapisz(k,z={...z,...poKorekcie(z,'dystans',nowy.metry),nazwa:z.nazwa??'',pomiarZ,...watpliwy})
+     if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z={...z,...poKorekcie(z,'opis',undefined,{nazwa:z.nazwa??'',czas:nowy.czas,ruch:nowy.ruch}),pomiarZ,...watpliwy})
++    // Te same liczby nie zmieniają dystansu, ale nowy pomiar mógł przynieść wątpliwość albo ją zdjąć.
++    if(z===bylo&&!!nowy.doWyjasnienia!==!!z.doWyjasnienia)zapisz(k,z={...z,typ:'pomiar',wersja:z.wersja+1,nazwa:z.nazwa??'',pomiarZ,...watpliwy})
+     return z!==bylo
+   }
+   // Podpowiedź przy pytaniu o ten sam trening. null: nie ma czego podpowiadać, bo wpisu nie da się zamienić.
+@@ -279,6 +281,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
+       const istnieje=m.historia.find(x=>tenSam(x,w))
+       if(istnieje){
+         wymagaj(istnieje.wersje.at(-1).aktywny,409)
++        // Plik zapisany, zanim One sprawdzało ślad, dostaje znak przy ponownym dodaniu. Dystans podany później przez osobę zostaje jej decyzją.
++        const z=odczyt(k.org,k.konto).findLast(x=>tenSam(x,w))
++        if(slad&&!z.doWyjasnienia&&!istnieje.wersje.some(x=>['dystans','potwierdzenie','pomiar'].includes(x.typ)))zapisz(k,{...z,typ:'pomiar',wersja:z.wersja+1,nazwa:z.nazwa??'',doWyjasnienia:true,poprawkaZrodla:z.wersja+1})
+         return {id,powtorzenie:true}
+       }
+       wymagaj(q.wersja===m.wersja,409)

@@ -1,0 +1,559 @@
+{
+ "razem": {
+  "rada": "ekran",
+  "bladSredniProc": 4.2,
+  "zawodnikow": 500,
+  "zapisowZrodlowych": 1062,
+  "wysilkow": 650,
+  "wpisow": 637,
+  "zawodnikowZeZlaLiczba": 15,
+  "pytan": 448,
+  "pytanZbednych": 23,
+  "bezPytania": 9,
+  "kolejnosci": 256
+ },
+ "sceny": {
+  "identyczny dystans": {
+   "zawodnikow": 25,
+   "zapisow": 57,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 32,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     11699,
+     11699
+    ],
+    "prawda": 11699,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "różnica kilku metrów": {
+   "zawodnikow": 25,
+   "zapisow": 57,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 32,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     6253,
+     6253
+    ],
+    "prawda": 6253,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "różnica kilku procent": {
+   "zawodnikow": 25,
+   "zapisow": 57,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 32,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0.4,
+   "bladSredniProc": 1.6,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     16807,
+     16807
+    ],
+    "prawda": 16807,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "różnica 8 procent": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 1.7,
+   "bladSredniProc": 2.4,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     11361,
+     11361
+    ],
+    "prawda": 11361,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "zegar przesunięty o godzinę": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0.1,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     5914,
+     5914
+    ],
+    "prawda": 5914,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "podróż, zegarek na polskiej godzinie": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0.2,
+   "bladSredniProc": 0.2,
+   "zamian": 7,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     8878,
+     8878
+    ],
+    "prawda": 8838,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "podróż, poprawne strefy": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0.1,
+   "bladSredniProc": 0.2,
+   "zamian": 7,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     18682,
+     18682
+    ],
+    "prawda": 18652,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "zmiana czasu na letni": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0.1,
+   "bladSredniProc": 0.1,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     13945,
+     13945
+    ],
+    "prawda": 13945,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "zmiana czasu na zimowy": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     7759,
+     7759
+    ],
+    "prawda": 7759,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "dwa treningi w ciągu dnia": {
+   "zawodnikow": 25,
+   "zapisow": 78,
+   "wysilkow": 50,
+   "wpisow": 50,
+   "zle": 0,
+   "pytan": 28,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     2
+    ],
+    "metry": [
+     22846,
+     22846
+    ],
+    "prawda": 22846,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "dwa równe treningi dwie godziny po sobie": {
+   "zawodnikow": 25,
+   "zapisow": 78,
+   "wysilkow": 50,
+   "wpisow": 50,
+   "zle": 0,
+   "pytan": 51,
+   "pytanZbednych": 23,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     2
+    ],
+    "metry": [
+     10000,
+     10020
+    ],
+    "prawda": 10000,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "rozgrzewka, zawody, schłodzenie": {
+   "zawodnikow": 25,
+   "zapisow": 96,
+   "wysilkow": 75,
+   "wpisow": 75,
+   "zle": 0,
+   "pytan": 21,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     3
+    ],
+    "metry": [
+     13500,
+     13500
+    ],
+    "prawda": 13500,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "rozgrzewka, zawody, schłodzenie, telefon jednym ciągiem": {
+   "zawodnikow": 25,
+   "zapisow": 74,
+   "wysilkow": 75,
+   "wpisow": 53,
+   "zle": 6,
+   "pytan": 21,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": -7.5,
+   "bladSredniProc": 8.5,
+   "zamian": 6,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     1,
+     2,
+     3
+    ],
+    "metry": [
+     13500,
+     25700
+    ],
+    "prawda": 13500,
+    "bezPytania": 4,
+    "przyklad": "zegarek2>telefon012>zegarek0>zegarek1"
+   }
+  },
+  "zgubiony fragment GPS": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": -10.3,
+   "bladSredniProc": 9.4,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     14008,
+     14008
+    ],
+    "prawda": 14008,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "postój": {
+   "zawodnikow": 25,
+   "zapisow": 57,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 32,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0,
+   "bladSredniProc": 0.1,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 24,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     6341,
+     6341
+    ],
+    "prawda": 6341,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "autopauza": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 0.1,
+   "bladSredniProc": 0.1,
+   "zamian": 7,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     17635,
+     17635
+    ],
+    "prawda": 17635,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "bieżnia mechaniczna": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": -5.9,
+   "bladSredniProc": 5.8,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     11895,
+     11895
+    ],
+    "prawda": 12929,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "stadion": {
+   "zawodnikow": 25,
+   "zapisow": 44,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 19,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": 3.3,
+   "bladSredniProc": 3.3,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 6,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     10430,
+     10430
+    ],
+    "prawda": 10000,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "telefon padł w połowie": {
+   "zawodnikow": 25,
+   "zapisow": 34,
+   "wysilkow": 25,
+   "wpisow": 25,
+   "zle": 0,
+   "pytan": 9,
+   "pytanZbednych": 0,
+   "bezPytania": 0,
+   "odchylenieKmProc": -15.9,
+   "bladSredniProc": 16,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 2,
+    "wpisow": [
+     1
+    ],
+    "metry": [
+     11146,
+     11146
+    ],
+    "prawda": 11146,
+    "bezPytania": 0,
+    "przyklad": null
+   }
+  },
+  "wpis z ręki następnego dnia rano": {
+   "zawodnikow": 25,
+   "zapisow": 34,
+   "wysilkow": 25,
+   "wpisow": 34,
+   "zle": 9,
+   "pytan": 0,
+   "pytanZbednych": 0,
+   "bezPytania": 9,
+   "odchylenieKmProc": 38.5,
+   "bladSredniProc": 36,
+   "zamian": 0,
+   "bledy": [],
+   "kolejnosci": {
+    "ile": 2,
+    "wpisow": [
+     2
+    ],
+    "metry": [
+     11400,
+     11400
+    ],
+    "prawda": 5700,
+    "bezPytania": 2,
+    "przyklad": "zegarek>reczny"
+   }
+  }
+ }
+}
