@@ -341,6 +341,11 @@
   "one:zlecBieg": "-?-",
   "one:zmienWiele": "TT-",
   "one:zwolnij": "--?",
-  "one:zywienie": "T--"
+  "one:zywienie": "T--",
+  "genesis:dom": "---",
+  "genesis:domCofnij": "---",
+  "genesis:domOdpowiedz": "---",
+  "genesis:domPopros": "---",
+  "genesis:domZakoncz": "---"
  }
 }

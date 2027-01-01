@@ -22,6 +22,7 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
 const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa kod regulamin',przyjmij:'zeton regulamin',wyloguj:'zeton',odnow:'zeton dostawca dowod',ja:'zeton',
   odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q',
   zdrowie:'zeton',udzielZdrowie:'zeton kategoria wersja klucz',cofnijZdrowie:'zeton kategoria klucz',
+  dom:'zeton',domPopros:'zeton kogo',domCofnij:'zeton',domOdpowiedz:'zeton od tak',domZakoncz:'zeton druga',
   mojeDane:'zeton',kopiaDanych:'zeton konto dostawca dowod',usunKonto:'zeton konto dostawca dowod potwierdzenie klucz'}
 export const POTWIERDZENIE='USUŃ KONTO'
 const zwykly=(q,wzor)=>q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(wzor,q.typ)&&
@@ -34,11 +35,11 @@ const LISTY=new Set(['pulpit','plan'])
 const SESJI_ONE_NA_KONTO=10
 const odcisk=zeton=>createHash('sha256').update(String(zeton)).digest('hex')
 
-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null,trybFit,dokumenty=null,offline=true,osobyProbne=null}={}){
+export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null,trybFit,dokumenty=null,offline=true,osobyProbne=null,dom=null}={}){
   // Konta żywego laboratorium (zywe/), którymi wchodzi się jednym kliknięciem. Podaje je wyłącznie serwer na zmyślonych danych.
   wymagaj(!osobyProbne||uwierzytelnienie?.laboratorium===true,503,'Konta próbne działają tylko w laboratorium')
   // Wersja regulaminu, którą trzeba przyjąć, zanim cokolwiek się otworzy. Bez dokumentów (laboratorium) nikt o nią nie pyta.
-  const regulamin=dokumenty?.regulamin.wersja,ekranTelefonu=aplikacja(beta,dokumenty,{offline})
+  const regulamin=dokumenty?.regulamin?.wersja,ekranTelefonu=aplikacja(beta,dokumenty,{offline})
   const przyjety=konto=>regulamin===undefined||g.przyjety(konto,'regulamin')===regulamin
   const zdrowie=zgodyZdrowotne(g,dokumenty?.zdrowie)
   const uchwyty=new Map()
@@ -392,20 +393,25 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
   function polecenie(p,id,q){
     const u=p.genesis.sprawdz(id)
+    // O domu rozmawia się jako osoba, przez wejście, a nie jako rola.
+    wymagaj(!/^dom/.test(q?.typ),403)
     return wykonajPolecenie(u,q,w=>{p.genesis.odnow(id);odswiez();return w})
   }
   // Wejście bez sesji One. Sesja tożsamości mówi, kto to jest. Rolę i organizację wybiera się osobno.
   function wejscie(p,q){
     wymagaj(uwierzytelnienie,404)
+    // Polecenia domowników istnieją tylko w trybie prywatnym. Gdzie indziej odmawiamy, zanim ktokolwiek zajrzy w treść.
+    wymagaj(dom||!/^dom/.test(q?.typ),403)
     wymagaj(zwykly(q,polaWejscia),400)
     const a=uwierzytelnienie
-    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,zaproszenia:a.zaproszenia,planBezInternetu:ekranTelefonu.planBezInternetu,...(regulamin?{regulamin}:{}),dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,...(osobyProbne?{osobyProbne:osobyProbne()}:{}),rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
+    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,zaproszenia:a.zaproszenia,planBezInternetu:ekranTelefonu.planBezInternetu,...(dom?{dom:true}:{}),...(regulamin?{regulamin}:{}),dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,...(osobyProbne?{osobyProbne:osobyProbne()}:{}),rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
     const wynik=s=>({zeton:s.sesja,konto:s.konto,wygasa:s.wygasa,laboratoryjna:s.laboratoryjna})
     if(q.typ==='zaloguj')return wynik(a.zaloguj({dostawca:q.dostawca,dowod:q.dowod}))
     if(q.typ==='zarejestruj'){
       wymagaj(q.regulamin===regulamin,428,'Najpierw regulamin')
       const s=a.zarejestruj({dostawca:q.dostawca,dowod:q.dowod,id:q.id,nazwa:q.nazwa,kod:q.kod})
       if(regulamin)g.przyjmijDokument(s.konto,{dokument:'regulamin',wersja:regulamin})
+      dom?.przyjmijKonto(s.konto)
       odswiez()
       return wynik(s)
     }
@@ -457,6 +463,14 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         g.cofnijZdrowie(konto,{kategoria:q.kategoria},q.klucz)
         odswiez()
         return {gotowe:osobowe.gotoweZdrowie(konto,q.kategoria)}
+      // Osoby z tego samego komputera (prywatne/dom.mjs).
+      case 'dom':case 'domPopros':case 'domCofnij':case 'domOdpowiedz':case 'domZakoncz':{
+        if(q.typ==='domPopros'){wymagaj(typeof q.kogo==='string',400);dom.popros(konto,q.kogo)}
+        if(q.typ==='domCofnij')dom.cofnijProsbe(konto)
+        if(q.typ==='domOdpowiedz'){wymagaj(typeof q.od==='string'&&typeof q.tak==='boolean',400);dom.odpowiedz(konto,q.od,q.tak)}
+        if(q.typ==='domZakoncz'){wymagaj(typeof q.druga==='string',400);dom.zakoncz(konto,q.druga)}
+        return po(dom.stan(konto))
+      }
       case 'mojeDane':
         wymagaj(osobowe,404)
         return {numer:konto,przeszkody:g.przeszkodyUsuniecia(konto,{konto}).map(x=>({organizacja:x.nazwa,powod:x.powod}))}
@@ -473,6 +487,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})
         g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},q.klucz)
         a.wylogujKonto(konto)
+        dom?.usunSlady(konto)
         odswiez()
         return {usuniete:true,gotowe:osobowe.gotowe(konto)}
       }
@@ -509,12 +524,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczRelacje:f=>{poRelacji=f},podlaczNazwe:f=>{poNazwie=f},wstrzymajCzyszczenie(){czekaNaSerwer=true},podlaczOdejscie(f){odejscie=f;czekaNaSerwer=false;if(surowa)dokoncz()},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {dom:!!dom,nazwaKonta:k=>g.kontekst(k).nazwa,dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczRelacje:f=>{poRelacji=f},podlaczNazwe:f=>{poNazwie=f},wstrzymajCzyszczenie(){czekaNaSerwer=true},podlaczOdejscie(f){odejscie=f;czekaNaSerwer=false;if(surowa)dokoncz()},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.
     wydawcy:()=>(uwierzytelnienie?.dostawcy()??[]).map(d=>d.publiczne?.wydawca).filter(Boolean).map(a=>new URL(a).origin),
     stronaKonta:()=>(uwierzytelnienie?.dostawcy()??[]).some(d=>d.publiczne),
-    odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,wejscieKontem:osobyProbne||uwierzytelnienie?.dostawcy().some(d=>d.publiczne?.parowanie)?'osoby':uwierzytelnienie?.laboratorium===false&&'konto',
+    odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,wejscieKontem:osobyProbne||uwierzytelnienie?.dostawcy().some(d=>d.publiczne?.parowanie||d.publiczne?.komputer)?'osoby':uwierzytelnienie?.laboratorium===false&&'konto',
     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.8",
-  "sequence": 25,
+  "version": "1.4.10",
+  "sequence": 27,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,9 @@
     "migration": "none"
   },
   "changes": [
-    "Trening z pliku wczytujesz raz. Od razu widzisz podsumowanie, trasę, wykresy i odtwarzanie, a po zapisie całą kartę treningu.",
-    "Za Twoją zgodą trasa zostaje na tym urządzeniu, więc wrócisz do niej bez szukania pliku. Na serwer nie trafia.",
-    "Przyciski, pola i pytania są po polsku także w przeglądarce ustawionej na inny język.",
-    "Numer 112 jest zawsze w menu.",
-    "Gdy pomiar jest niepewny, rekord czeka, aż potwierdzisz dystans. Dystans poprawisz w karcie treningu."
+    "BiegaMy działa na jednym komputerze dla dwóch osób. Każda ma własne hasło, dziennik, plan i zgody. Internet nie jest potrzebny.",
+    "„Co sądzisz o tym biegu?”: krótkie omówienie z liczb tego treningu, bez Wiesława i bez modelu. Fragment pokażesz na wykresie i mapie.",
+    "W Centrum jednym przyciskiem uruchomisz BiegaMy, zrobisz kopię na drugim nośniku, zaktualizujesz program i wrócisz do poprzedniej wersji.",
+    "Data wpisywana w pole nie gubi pierwszej cyfry, a kod do aplikacji w telefonie znowu się wyświetla."
   ]
 }

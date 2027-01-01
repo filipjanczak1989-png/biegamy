@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {ODCZYTY} from './czeslaw/narzedzia.mjs'
+import {bezCzekania} from './convergence/bez-czekania.mjs'
 
 // Trzydzieści dni klubu: trzech trenerów i stu zawodników, dane syntetyczne, wszystko przez HTTP. Zegar jest przesuwany, więc to symulacja
 // miesiąca, a nie miesiąc działania serwera. Na Linuksie trwa pół minuty, na wolnym dysku Windows kilka minut, stąd długi limit. Obok serwera próba prowadzi własny zeszyt i na końcu porównuje go z każdym ekranem.
@@ -21,6 +22,8 @@ const TYDZIEN=[
 const BUDOWA={kroki:[{rodzaj:'Rozgrzewka',metry:2000},{powtorz:5,kroki:[{rodzaj:'Interwał',metry:1000,cel:{miara:'tempo',od:235,do:245}}],przerwa:{rodzaj:'Trucht',sekundy:120}},{rodzaj:'Schłodzenie',metry:2000}]}
 
 test('miesiąc klubu: trzech trenerów, stu zawodników, a dziennik, plan, kalendarz, raport i panel mówią to samo co zeszyt próby',{timeout:900000},async t=>{
+  // Ta sama skala i te same porównania na obu systemach. Na Windows próba nie czeka na dysk po każdym z 36 tysięcy wymuszeń zapisu.
+  if(process.platform==='win32'||process.env.BM_BEZ_CZEKANIA)bezCzekania()
   const x=await swiat(t,{teraz:utc(OD+'T05:00:00Z'),srodowisko:{beta:'Zamknięta Beta'}}),{ok,post}=x.s,g=x.g
   g.utworzKonto(SYSTEM,{id:'marek',nazwa:'Konto marek'})
   g.nadajRole('ewa',{org:'bm',konto:'marek',rola:'trener'})

@@ -1,0 +1,22 @@
+BiegaMy, demonstracja, wersja {{WERSJA}} ({{DATA}})
+Windows 10 albo 11 (64 bity). Działa bez internetu. Dane są zmyślone.
+
+URUCHOMIENIE
+1. Kliknij plik ZIP prawym przyciskiem i wybierz „Wyodrębnij wszystkie”.
+2. Otwórz rozpakowany folder i kliknij dwa razy BiegaMy.
+   Windows może zapytać, czy na pewno otworzyć plik pobrany z internetu. Paczka nie jest jeszcze podpisana, więc to normalne.
+3. Kliknij „Uruchom demonstrację”. Za pierwszym razem przygotowanie danych trwa do minuty.
+4. Wybierz osobę:
+   Ola, zawodniczka: pięć tygodni treningów i dzisiejszy trening do wpisania.
+   Tomasz, trener: wejdź w „Moje konto” i przy roli „Trener” kliknij „Przełącz”, a potem „Otwórz One”.
+   Hasło obojga: przyklad-biegamy. Ekran wpisuje je sam.
+
+CO SPRAWDZIĆ
+- „Dodaj aktywność”, „Wczytaj plik”: trzy pliki leżą w folderze „przyklady” (FIT, GPX, TCX).
+- Mapa, wykresy i odtwarzanie przed zapisem i po nim.
+- Plan u Oli, a potem ten sam plan u Tomasza.
+- Przycisk 112 i „Pomoc i bezpieczeństwo”.
+
+KONIEC
+W Centrum kliknij „Zatrzymaj bezpiecznie”, a potem w „Diagnostyce technicznej” „Zamknij wszystko”.
+Demonstracja ma własne miejsce na dane i nie rusza starszych instalacji.

@@ -113,3 +113,5 @@ dialog::backdrop{background:#07070ab8}
 :root:has(#ds-jasny:checked) :is(.sig-dzisiaj blockquote,.sig-dni li,.sig-start,.sig-sprawy button,.sig-dzisiaj .sig-cytat){background:var(--papier2)}
 :root:has(#ds-jasny:checked) .sig-dni li :is(b,span){color:var(--ds-ink)}
 :root .ds-motyw input{min-height:0!important}
+/* W domu na Windows nie ma programu, który bezpiecznie przerabia zdjęcia, więc nie pokazujemy pól, które i tak by odmówiły. */
+:root[data-dom] label:has(>input[type=file][accept^="image"]),:root[data-dom] details:has(>label>input[accept*="image/webp"]){display:none}

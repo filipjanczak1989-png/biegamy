@@ -56,6 +56,17 @@ test('serwer zgubił alarm: urządzenie oddaje go przed planem. Sprawy zamknięt
   assert.equal(await stoi(),false)
   for(const zly of [{dla:'ania',poziom:'zmyslony',nr:NR()},{dla:'ania',poziom:'112',nr:'x'},{dla:'ania',poziom:'112',nr:NR(),nadmiar:1},'112'])assert.equal((await post('czeslawStart',{miejsce:'ogolne',ostroznosc:zly},await x.wejdz('ania'))).s,400)
 })
+// Osobna droga: okno rozmowy otwarte, zanim ekran „Dziś” zdążył oddać alarm. Podłożona usterka nr 436 (30.12.2026) przechodziła, bo sprawdzaliśmy tylko tamtą.
+test('pierwsze otwarcie okna rozmowy też oddaje alarm z urządzenia, zanim pokaże odprawę',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s
+  urzadzenie(t)
+  await ok('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Interwały',metry:6200,wersja:0},await x.wejdz('piotr','trener'))
+  const a=await x.wejdz('ania'),stoi=async()=>Boolean((await ok('tydzienPlanu',{},await x.wejdz('ania'))).wstrzymane)
+  assert.equal(await stoi(),false)
+  const w=await ok('czeslawStart',{miejsce:'ogolne',ostroznosc:{dla:'ania',poziom:'112',nr:NR()}},a)
+  assert.equal(w.wyjasnienie?.blokada,true,JSON.stringify(w.wyjasnienie))
+  assert.equal(await stoi(),true)
+})
 test('serwer nie odpowiada: wpis zostaje na urządzeniu, a wynik mówi, że sprawa czeka',async t=>{
   urzadzenie(t)
   const nr=NR()

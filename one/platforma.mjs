@@ -3,6 +3,7 @@ import {postep,dzienTreningu} from './postep.mjs'
 import {tygodnie} from './cele.mjs'
 import {podsumujImporty,opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
 import {randomBytes} from 'node:crypto'
+import {sprzedZgody} from './dzien-polski.mjs'
 
 const identyfikator=()=>randomBytes(24).toString('hex')
 const wymagaj=(ok,kod=403)=>{
@@ -42,7 +43,7 @@ function numeryProfili(dodatkowe=[]){
   }
   return mapa
 }
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera,siatka=null,pokrycie=()=>null,poOdejsciu=()=>{}){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera,siatka=null,pokrycie=()=>null,poOdejsciu=()=>{},zasady={}){
   const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   // Przy prawdziwych kontach plan jest jeden: kalendarz trenera. Tydzień liczymy z niego przy każdym odczycie, a stara siatka nie przyjmuje zmian.
@@ -1152,9 +1153,10 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     wymagaj(s.rola==='zawodnik'||rozmowa(id,cel)===s.konto)
     return znajdz(poOsobie.get(o.id),s.rola==='zawodnik'?s.konto:cel).okresy?.plan??0
   }
-  function odbiorcaOceny(id,konto){
+  // w: zapisywany trening. Gdy treningi sprzed zgody zostają prywatne, taki wpis nie ma odbiorcy, choćby zapisał się już po zgodzie.
+  function odbiorcaOceny(id,konto,w=null){
     const trener=rozmowa(id,konto)
-    if(!trener)return null
+    if(!trener||w&&zasady.przedZgoda==='prywatne'&&sprzedZgody(w,chwilaZgody(id,konto)))return null
     const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
     return JSON.stringify([trener,a.okresZgody??0])
   }
@@ -1369,5 +1371,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,dziennikOdchodzacego,okresPlanu,zakresyRaportu,poczatekZakresu,chwilaZgody,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {zasady,organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,dziennikOdchodzacego,okresPlanu,zakresyRaportu,poczatekZakresu,chwilaZgody,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

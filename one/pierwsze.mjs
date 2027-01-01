@@ -203,7 +203,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
- const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra',LUDZIE,
+ const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki',...(document.documentElement.hasAttribute('data-dom')?[]:['Miasto Dobra']),LUDZIE,
   'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
   ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
  const wejdz=async(n,d)=>{
@@ -225,7 +225,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  const stan=()=>root.dataset.ekran||DOM
  const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:(ludzie.includes(stan())||stan()==='Profil')?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
  // Pomiar GPS jest w osobnej aplikacji. Przycisk prowadzi do wyjaśnienia i do wczytania biegu, i jest tylko tam, gdzie serwer to przyjmuje.
- const zTelefonu=document.documentElement.hasAttribute('data-bieg-telefon')&&!!document.querySelector('header a[href="/genesis#konto"]')
+ // W domu aplikacji na telefon jeszcze nie ma. Plik z niej wchodzi przez „Wczytaj plik”.
+ const zTelefonu=document.documentElement.hasAttribute('data-bieg-telefon')&&!document.documentElement.hasAttribute('data-dom')&&!!document.querySelector('header a[href="/genesis#konto"]')
  function dodaj(data,przywroc=false){
    if(data>dzien)data=dzien
    const okno=el(root,'dialog','','pf-add')
@@ -604,6 +605,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      const trener=start.querySelector('.sig-dostep')
      const pomoc=rozwin(start,'Mam trenera')
      if(trener)pomoc.append(trener)
+     else if(document.documentElement.hasAttribute('data-dom')){
+      el(pomoc,'p','Możesz poprosić drugą osobę z tego komputera, żeby układała Twoje treningi. Zobaczy tylko to, na co pozwolisz.')
+      el(pomoc,'a','Otwórz zakładkę Dom','centrum-link').href='/genesis#dom'
+     }
      else el(pomoc,'p','Nie masz jeszcze połączenia z trenerem. Poproś klub o przypisanie do grupy. Do tego czasu możesz prowadzić własny dziennik.')
    }
 
@@ -740,7 +745,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
    if(zTelefonu&&n!=='Pomoc i bezpieczeństwo')btn(akcja==='Otwórz trening'?przyciski:szybkie,'Pomiar biegu na Androidzie',()=>location.assign('/genesis#telefon'))
-   btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
+   // W domu nie ma wspólnych akcji ani ich licznika.
+   if(trasy.includes('Miasto Dobra'))btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }
  const kto=await wlasciciel(k).catch(()=>null)

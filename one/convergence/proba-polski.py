@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
             p.wait_for_timeout(250)
             # Pytanie „tak czy nie” czeka na człowieka. Próba zagląda do niego i odpowiada „nie”.
             okno=p.locator('dialog.one-pytanie[open]')
-            if okno.count():obejrzyj(p,kto+' · '+(m or 'start')+' · '+n+' · pytanie');okno.get_by_role('button').last.click()
+            if okno.count():obejrzyj(p,kto+' · '+(m or 'start')+' · '+n+' · pytanie');okno.get_by_role('button').last.evaluate('b=>b.click()')
             spokoj(p);obejrzyj(p,kto+' · '+(m or 'start')+' · '+n)
           except Exception as e:bledy.append(kto+' · '+n+': '+str(e).splitlines()[0][:150])
       p.goto(url+'/genesis#konto');p.wait_for_selector('main h2');p.wait_for_timeout(600)

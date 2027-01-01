@@ -431,7 +431,7 @@ Object.defineProperty(process,'platform',{value:'${system}'})
 const {gospodarz,BETA_DOZWOLONA}=await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname,'hosting/gospodarz.mjs')).href)})
 await gospodarz({tryb:'${tryb}',katalog:${JSON.stringify(bazy)},kopie:${JSON.stringify(kopie)},kluczKopii:'0'.repeat(64),lustro:'/brak/stan.json',logowanie:{wydawca:'https://abcdefghijklmnopqrst.supabase.co/auth/v1',klucz:'sb_publishable_x'}}).catch(e=>console.log(BETA_DOZWOLONA,e.kod,e.message))`],{encoding:'utf8'}).stdout
   assert.match(probuj('beta'),/^true 503 Beta czeka na zatwierdzony regulamin, politykę prywatności i zgody na dane o zdrowiu\. Miejsc do uzupełnienia: \d+\n$/)
-  assert.equal(probuj('test','win32'),'true 503 Poza próbą One działa tylko na Linuksie\n')
+  assert.equal(probuj('test','win32'),'true 503 Poza próbą i trybem prywatnym One działa tylko na Linuksie\n')
   assert.equal(BETA_DOZWOLONA,false)
 })
 

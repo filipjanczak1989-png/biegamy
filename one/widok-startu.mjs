@@ -40,6 +40,15 @@ export function pasTygodnia(p,t,wybierz){
   }
   return pas
 }
+// „Zaplanuj trening” prowadzi do formularza, a nie na stronę, na której trzeba go dopiero znaleźć.
+async function zaplanuj(otworz){
+  await otworz('Plan i wykonanie')
+  const d=[...document.querySelectorAll('main details.reczny')].find(x=>x.firstElementChild?.textContent==='Zaplanuj własny trening')
+  if(!d)return
+  d.open=true
+  d.scrollIntoView({block:'center'})
+  d.querySelector('select,input')?.focus({preventScroll:true})
+}
 function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
   const j=t.jednostki.filter(x=>x.data===t.dzis),poza=t.pozaPlanem.filter(x=>x.dzien===t.dzis),jutro=plan.filter(x=>x.data===dodaj(t.dzis,1)&&x.stan!=='odpoczynek')
   const zrobione=j.filter(x=>x.stan==='wykonany'),treningi=j.filter(x=>x.stan!=='odpoczynek')
@@ -65,7 +74,7 @@ function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
   }
   const r=el(p,'div','','wiersz akcje-dnia')
   if(zrobione.length||poza.length)przycisk(r,'Zapisz, jak poszło',()=>otworz('Dziennik treningów'),'glowny')
-  else przycisk(r,treningi.length?'Zobacz trening':t.sam?'Zobacz plan':'Zaplanuj trening',()=>otworz('Plan i wykonanie'),'glowny')
+  else przycisk(r,treningi.length?'Zobacz trening':t.sam?'Zobacz plan':'Zaplanuj trening',()=>treningi.length||t.sam?otworz('Plan i wykonanie'):zaplanuj(otworz),'glowny')
   // Formularz otwiera się wypełniony tym, co jest w planie. Gdy tego dnia jest bieg i coś jeszcze, pierwszy jest bieg.
   const co=treningi.find(x=>x.metry)??treningi[0]
   if(co&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>wpisz?wpisz(co):otworz('Dziennik treningów'))
@@ -147,7 +156,7 @@ function drzwi(p,{api,wykonaj,otworz,studio,doWorld},ka,dzis){
     l.push(['studio','Moje studio',w?(w.dzien===dzis?'Dziś':dzienPl(w.dzien))+(w.godzina?' '+w.godzina:'')+' · '+w.nazwa:'Zajęcia, stanowiska i karnet',studio])
   }
   if(jezioro)l.push(['jezioro',jezioro.nazwa,jezioro.oznaczenie,jezioro.otworz])
-  if(maja('data-heritage')&&!zamkniety('Miasto Dobra'))l.push(['miasto','Miasto Dobra','Kilometry, które budują ulice',()=>otworz('Miasto Dobra')])
+  if(maja('data-heritage')&&!maja('data-dom')&&!zamkniety('Miasto Dobra'))l.push(['miasto','Miasto Dobra','Kilometry, które budują ulice',()=>otworz('Miasto Dobra')])
   if(l.length<2)return
   const s=rzadDrzwi(p,l,wykonaj)
   // Miasto mówi, co dziś rośnie. Ekran na to nie czeka, a bez ulicy zostaje zwykły opis.
@@ -371,7 +380,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   const wybor=wyborStartu()?.cel?wyborStartu().nazwa:null
   if(tr&&t&&pr)krokiPokaz(p,'Pierwsze kroki'+(wybor?' · '+wybor:''),[
     {nazwa:'Zapisz pierwszy trening',opis:'Bieg, rower albo siła. Od niego zaczyna się dziennik i forma.',gotowe:tr.ile>0,akcja:'Otwórz dziennik',fn:()=>otworz('Dziennik treningów')},
-    {nazwa:'Miej plan na tydzień',opis:'Dopisz własny trening albo użyj generatora. Plan trenera pojawi się tu sam.',gotowe:t.jednostki.length>0,akcja:'Zaplanuj',fn:()=>otworz('Plan i wykonanie')},
+    {nazwa:'Miej plan na tydzień',opis:'Dopisz własny trening albo użyj generatora. Plan trenera pojawi się tu sam.',gotowe:t.jednostki.length>0,akcja:'Zaplanuj',fn:()=>zaplanuj(otworz)},
     {nazwa:'Ustal cel tygodnia',opis:'Kilometry, które chcesz przebiec. Możesz go zmienić w każdej chwili.',gotowe:a.cel!==null&&a.cel!==undefined,akcja:'Ustal cel',fn:ustalCel},
     {nazwa:'Powiedz, jak biegasz',opis:'Dni treningowe, główny dystans i Twój cel własnymi słowami.',gotowe:pr.wypelniono>0,akcja:'Wypełnij profil',fn:()=>otworz('Profil sportowy')}
   ],wykonaj)
