@@ -1,0 +1,14 @@
+✔ rozbieżność widać tylko wtedy, gdy okrążenia nie składają się na zapis zegarka (6.665049ms)
+✔ dziennik pamięta różnicę, a zgodny plik i inne formaty jej nie przyjmują (1479.477897ms)
+✔ F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sam nie ustanawia rekordu. Zdejmuje to poprawka człowieka albo świadomy wpis rekordu (1105.686005ms)
+✔ F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji liczą sprzeczny bieg jak każdy inny. Poprawka zmienia sumę i wkład, a zdobyta odznaka zostaje (958.741216ms)
+✔ zwykły bieg i zwykły błąd GPS nie dostają uwagi, a ślad stojący w miejscu albo dwa razy za długi tak (35.165579ms)
+✔ kadencja, z którą nie da się biec, dostaje uwagę i nie wchodzi do średniej ani do długości kroku. Sprint i pojedynczy skok zostają (16.757395ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4156.31621

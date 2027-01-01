@@ -1,0 +1,19 @@
+ready
+home ciemny []
+AX 17 ['Zadzwoń pod numer alarmowy 112']
+home jasny []
+add ciemny []
+AX 12 []
+add jasny []
+help ciemny []
+AX 6 ['Zadzwoń pod numer alarmowy 112', 'Zadzwoń · 112, zagrożenie życia i zdrowia']
+help jasny []
+plan ciemny []
+AX 18 ['Zadzwoń pod numer alarmowy 112']
+plan jasny []
+history ciemny []
+AX 29 ['Zadzwoń pod numer alarmowy 112']
+history jasny []
+<button type="button" aria-label="Otwórz kalendarz" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24
+0
+OK

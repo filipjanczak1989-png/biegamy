@@ -1,0 +1,17 @@
+(node:14794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[
+  'Już patrzę. Dziś w planie: bieg spokojny, 6 km.',
+  'Liczby nie kłamią. Jutro w planie: interwały, 8 km.'
+] 0
+✔ One → Pomocnik → portret (1115.716451ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1385.371071
+Już patrzę. Dziś w planie: bieg spokojny, 6 km. speak
+still

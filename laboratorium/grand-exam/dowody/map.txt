@@ -1,0 +1,31 @@
+✔ FIT (46.211472ms)
+✔ GPX (63.29979ms)
+✔ TCX (28.672312ms)
+✔ Intervals (7.038598ms)
+﹣ native-run-v1 · wzorzec zewnętrzny (0.137395ms) # SKIP
+✔ warstwy, stopnie i źródła (27.216726ms)
+✔ most · utrata i powrót pozycji (6.591372ms)
+✔ las · utrata i powrót pozycji (3.639448ms)
+✔ tunel · utrata i powrót pozycji (3.731915ms)
+✔ wyłączenie · utrata i powrót pozycji (3.091872ms)
+✔ postój, pauza, brak zapisu (8.192575ms)
+✔ zabudowa, skok, zastój, kadencja i rozbieżny licznik (3.088818ms)
+✔ północ i różne offsety (13.358296ms)
+✔ bez pozycji i czujników (2.540502ms)
+✔ zawracanie, stadion, serpentyny, miasto (119.993666ms)
+✔ odwrócenie, inny początek, dodatkowa pętla, alejka i częściowe pokrycie (44.584299ms)
+✔ prywatność wielokrotnych powrotów i brak pól bocznych (43.439685ms)
+✔ zegar zachowuje pauzy i skale (0.223773ms)
+✔ historia i dostęp (5.728264ms)
+✔ zgoda jednego właściciela, niedozwolone mieszanie historii (0.148381ms)
+✔ Intervals: etapy z jawnych oznaczeń, czas bez strefy nie jest UTC (2.317993ms)
+✔ odwrotny kierunek poza pętlą i końcówka (39.049215ms)
+✔ słaba jakość telefonu wyłącza porównanie i tempo chwilowe (6.397652ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 684.821818

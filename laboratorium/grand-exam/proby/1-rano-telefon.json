@@ -1,0 +1,19 @@
+{
+ "v": 1,
+ "typ": "biegamy-podsumowanie",
+ "trening": {
+  "sesja": "00000000-0000-4000-8000-000000003031",
+  "utc": 1798704015000,
+  "strefa": "Europe/Warsaw",
+  "rodzaj": "Bieg",
+  "metry": 11940,
+  "szacowaneM": 0,
+  "czas": 3385,
+  "aktywny": 3385,
+  "ruch": 3385,
+  "przerw": 0,
+  "przerwyS": 0,
+  "jakosc": "pełna",
+  "aplikacja": "zestaw-probny"
+ }
+}

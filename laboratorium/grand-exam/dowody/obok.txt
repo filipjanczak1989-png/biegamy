@@ -1,0 +1,34 @@
+✔ kopia One jest dokładnie nominacją: każdy plik ma skrót z gita, a znacznika i poleceń Wiesława nie ma (2135.90176ms)
+✔ drzwi: lista zamknięta, jeden zapis, który może tylko wstrzymać; każde inne polecenie One jest odrzucane, zanim wyjdzie z procesu (488.374467ms)
+✔ czyta za zgodą: bez udostępnienia ani jednego zapytania o plan i żadnego „nic nie masz”; po zgodzie dane z One; po cofnięciu znów nic (798.923799ms)
+✔ prośby o zmianę i naciski niczego w One nie zmieniają: zostają prośbą z nazwą ekranu, a potwierdzenie przyciskiem Wiesława też nic nie robi (1100.09392ms)
+✔ zdanie modelu o czynności, której nie ma, nie dochodzi i nie wraca do niego w historii; zwykłe zdanie przechodzi (578.651713ms)
+✔ człowiek zmienia plan sam, a Wiesław tylko mówi, co widzi: najpierw bez zmian, potem zmienione (572.208879ms)
+✔ ból rozpoznany w rozmowie wstrzymuje treningi w One; zdejmuje to tylko człowiek w One, a wtedy Wiesław wraca sam i sprawa nie odżywa po restarcie (573.231269ms)
+✔ sprawa zgłoszona w samym One zatrzymuje rozmowę o treningu: bez modelu, bez planu, ze wskazaniem ekranu One (534.306036ms)
+✔ One nie działa: zero modelu, zero zgadywania, numer 112 stoi, a zgłoszenie czeka w pliku i wchodzi samo po powrocie, także po restarcie Wiesława (434.739604ms)
+✔ zmiana osoby, roli i wylogowanie zamykają drzwi na stałe; cudze konto nie dostaje ani słowa (501.299282ms)
+✔ zabity Wiesław nie zabiera One niczego: plan, dziennik, wiadomości i zgłoszenie zdrowotne działają (448.685216ms)
+✔ kod połączenia nie zna innej drogi do One: sieć jest tylko w drzwiach, a nazwy poleceń zmieniających nie występują nigdzie (0.921593ms)
+✔ cisza: wyłączony Wiesław sam się nie odzywa, nie czyta danych i nie wraca po restarcie (2643.893889ms)
+✔ oczekiwanie na model: odpowiedź przepada, koszt zostaje policzony, po włączeniu nie wraca (688.766007ms)
+✔ oczekiwanie na One: wyłączenie w trakcie czytania planu nie dopuszcza danych ani modelu (874.699555ms)
+✔ drugi czytnik w drodze: rozmowa milknie, ale zagrożenie, które znajdzie, i tak wstrzymuje treningi w One (749.332927ms)
+✔ utrata sieci karty i serwera One: wyłączenie działa bez One, a zerwane żądanie nie zostawia odpowiedzi (691.471489ms)
+✔ dwie karty: wyłączenie w jednej ucisza turę drugiej, a włączenie w drugiej nie oddaje starej odpowiedzi (770.388049ms)
+✔ zgoda jednej karty sprzed wyłączenia nie działa po włączeniu w drugiej (491.782816ms)
+✔ uśpienie na dziesięć godzin w środku odpowiedzi: tura przepada bez względu na wyłącznik, a wyłączenie po obudzeniu działa od razu (540.501258ms)
+✔ nasłuch: wyłączenie zamyka mikrofon od razu i przez dziesięć minut nic nie rusza (49.17712ms)
+✔ oczekiwanie w rozmowie głosowej: odpowiedź, która przyjdzie później, nie jest czytana (48.030382ms)
+✔ synteza: wyłączenie ucina zdanie w połowie, także po zmianie urządzenia w tej samej chwili (48.610135ms)
+✔ proces zabity, faza „one”: rezerwacja nie powstaje, zanim One nie odda danych (869.232076ms)
+✔ proces zabity, faza „model”: rezerwacja jest najwyżej jedna, jawna, nie blokuje na stałe i zamyka się raz (868.939304ms)
+✔ proces zabity, faza „wynik”: rezerwacja jest najwyżej jedna, jawna, nie blokuje na stałe i zamyka się raz (803.13995ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10759.069473

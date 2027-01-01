@@ -1,0 +1,40 @@
+✔ cel tygodnia: właściciel profilu, wersja ekranu, powtórka, granice i brak historii u trenera (1670.66643ms)
+✔ kto odszedł, ma po powrocie swój cel, choć w międzyczasie serwer przy starcie zapisał wszystkich od nowa (778.799336ms)
+✔ cel tygodnia: zmiana od poniedziałku w Polsce nie ocenia na nowo wcześniejszych tygodni, także w Heritage (1022.117087ms)
+✔ zapis celu: uszkodzona historia zatrzymuje start, a cele czyta tylko sesja zawodnika (1082.069291ms)
+✔ cel w profilu próbnym obowiązuje wstecz do pierwszej zmiany, a lista tygodni ma swoje cele i granicę (0.676268ms)
+✔ dwa treningi jednego dnia, plik i wpis ręczny: po zmianie trenera zawodnik widzi przy obu ten sam rodzaj co przedtem (856.399031ms)
+✔ plany od poprzedniego trenera: zawodnik ma wszystkie, nowy trener żadnego, wykonanie nie miesza numerów (888.459067ms)
+✔ łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę (1629.943337ms)
+✔ import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje (993.005776ms)
+✔ odsiew i chwila startu takie jak w produkcji (4.232753ms)
+✔ korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują (1023.864847ms)
+✔ nakładanie się treningów czeka na decyzję zawodnika (857.314703ms)
+✔ dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową (990.912118ms)
+✔ uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania (818.082897ms)
+✔ limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza (801.891187ms)
+✔ limit dzienny osoby nie zabiera dnia innym (799.647472ms)
+✔ powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie (598.251888ms)
+✔ sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa (453.273227ms)
+✔ rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają (741.190945ms)
+✔ konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie (580.877425ms)
+✔ odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze (518.932986ms)
+✔ rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów (624.489349ms)
+✔ sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom (1775.491744ms)
+✔ zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa (757.486619ms)
+✔ bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane (632.142049ms)
+✔ zegarek nie odblokowuje bramki FIT ani źródeł spoza listy (524.909926ms)
+✔ ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS (0.908834ms)
+✔ mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd (1183.734904ms)
+✔ duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera (2424.251117ms)
+ℹ import 1.7 s, najdłuższe czekanie innej osoby 127 ms, Heritage 464 ms
+✔ odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart (1675.183354ms)
+✔ VI-M11 i VI-M12: źródło zmienia start o dwie minuty albo strefę. Dziennik zachowuje pierwszą godzinę, a osoba dostaje o tym uwagę (1000.545958ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21844.661898
