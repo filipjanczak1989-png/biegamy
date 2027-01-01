@@ -86,7 +86,7 @@ export function nosniki(dom,{system=platform(),dodatkowe=process.env.BIEGAMY_NOS
   return wynik
 }
 
-export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzegladarke,pamiec=freemem,zegar=Date.now,porty=PORTY,sam=true}){
+export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzegladarke,pamiec=freemem,dysk=wolne,zegar=Date.now,porty=PORTY,sam=true}){
   mkdirSync(baza,{recursive:true})
   const plikStanu=join(baza,'centrum.json'),miejscaWydan=[join(program,'wersje'),join(baza,'wersje')],prywatnie=join(baza,'prywatnie'),laboratorium=join(baza,'laboratorium'),naTymDysku=join(baza,'kopie')
   const dziennik=[],log=t=>{if(t){dziennik.push(new Date(zegar()).toISOString()+' '+String(t).slice(0,600));if(dziennik.length>400)dziennik.splice(0,100)}}
@@ -112,7 +112,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
   }
   async function sprawdzKomputer(mimo){
     if(stan.ostatnioCzas&&zegar()<stan.ostatnioCzas-GODZINA)throw blad('zegar',PRZYCZYNY[1][2])
-    const miejsce=wolne(baza)
+    const miejsce=dysk(baza)
     if(miejsce<MALO_DYSKU)throw blad('miejsce','Na dysku jest tylko '+mb(miejsce)+' MB wolnego miejsca. BiegaMy potrzebuje co najmniej '+mb(MALO_DYSKU)+' MB, żeby bezpiecznie zapisywać dane.')
     const ram=pamiec()
     if(ram<MALO_PAMIECI&&!mimo)throw blad('pamiec','Komputer ma teraz tylko '+mb(ram)+' MB wolnej pamięci. BiegaMy może działać wolno. Zamknij karty przeglądarki i programy, których nie używasz, albo uruchom mimo to.',{mimo:true})
@@ -172,7 +172,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
     }
   }
   async function aktualizuj(zip){
-    if(wolne(baza)<3*statSync(zip).size+MALO_DYSKU)throw blad('miejsce','Za mało miejsca na aktualizację. Zwolnij około '+mb(3*statSync(zip).size+MALO_DYSKU)+' MB.')
+    if(dysk(baza)<3*statSync(zip).size+MALO_DYSKU)throw blad('miejsce','Za mało miejsca na aktualizację. Zwolnij około '+mb(3*statSync(zip).size+MALO_DYSKU)+' MB.')
     const nowa=przyjmijPaczke(zip,miejscaWydan[1],{czynna:czynne().numer})
     try{await probaNaKopii(nowa)}catch(e){throw blad('aktualizacja','Nowa wersja nie przeszła sprawdzenia na kopii danych, więc jej nie włączam. Dalej działa wersja '+czynne().numer+'.'+(e.powod==='miejsce'?' '+e.message:''))}
     if(maKonta())zapisz({kopiaPrzedAktualizacja:(await kopia()).czas})
@@ -191,7 +191,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
   }
   function diagnostyka(){
     const c=czynne()
-    return {czas:new Date(zegar()).toISOString(),paczka:rodzaj,wersja:c?.numer??null,sha:c?.sha??null,zainstalowane:lista().map(w=>w.numer+' '+w.stan),system:platform()+' '+release(),program:process.version,pamiecMB:{wolna:mb(pamiec()),cala:mb(totalmem())},dyskWolnyMB:mb(wolne(baza)),
+    return {czas:new Date(zegar()).toISOString(),paczka:rodzaj,wersja:c?.numer??null,sha:c?.sha??null,zainstalowane:lista().map(w=>w.numer+' '+w.stan),system:platform()+' '+release(),program:process.version,pamiecMB:{wolna:mb(pamiec()),cala:mb(totalmem())},dyskWolnyMB:mb(dysk(baza)),
       prywatne:{stan:one.stan().stan,konta:(()=>{try{return czytajKonta(join(prywatnie,'dane','konta.json')).konta.length}catch{return 'nieczytelne'}})()},laboratorium:lab.stan().stan,ostatniaKopia:stan.ostatniaKopia?{czas:new Date(stan.ostatniaKopia.czas).toISOString(),naNosniku:!!stan.ostatniaKopia.nosnik}:null,
       // Dziennik One nie zawiera danych osób (hosting-diagnostyka.test.mjs). Ścieżki z nazwą użytkownika Windows wycinamy.
       dziennik:dziennik.slice(-120).map(l=>l.replaceAll(homedir(),'~').replaceAll(baza,'<dane>').replaceAll(program,'<program>'))}
@@ -201,7 +201,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
     return {rodzaj,wersja:c?.numer??null,stanWydania:c?.stan??null,data:c?.data??null,prywatne:{stan:s.stan,powod:s.powod,konta:maKonta()},laboratorium:{stan:lab.stan().stan,powod:lab.stan().powod,gotowe:existsSync(join(laboratorium,'dane','konta.json'))},
       kopia:k&&{...k,nosnik:k.nosnik?nosniki(baza).find(n=>n.sciezka===k.nosnik)?.nazwa??'odłączony nośnik':null,stara:zegar()-k.czas>7*DOBA},nosnik:stan.nosnik??null,kopiaNaNosniku:stan.kopiaNaNosniku??null,przywrocono:stan.przywrocono??null,
       wersje:l.map(w=>({numer:w.numer,stan:w.stan,data:w.data??null,czynna:w.numer===c?.numer,poprzednia:w.numer===stan.poprzednia,wolno:wolnoSamemu(w)})),poprzednia:stan.poprzednia&&l.some(w=>w.numer===stan.poprzednia)?stan.poprzednia:null,
-      praca:praca&&{opis:praca.opis,od:praca.od},zapasowyNumer:!!stan.zapasowyNumer,pamiecMB:mb(pamiec()),dyskMB:mb(wolne(baza))}
+      praca:praca&&{opis:praca.opis,od:praca.od},zapasowyNumer:!!stan.zapasowyNumer,pamiecMB:mb(pamiec()),dyskMB:mb(dysk(baza))}
   }
   const POLECENIA={
     stan:pokaz,

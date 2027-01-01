@@ -12,8 +12,11 @@ KATALOGI={'alpha','convergence','czeslaw','design3','fonty','fundament','genesis
 POZA='''assets/fonty/ assets/miasto/ assets/ulica/ css/styl-biegamy.css icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png kalendarz.html logo_transparent.png zawodnik.html LICENSES/ js/bieg.mjs js/cegielki-logika.mjs js/generator-planu.js js/jedzenie-paliwo.mjs js/mfa.mjs js/miasto.mjs js/odznaki-akcji.mjs js/odznaki-katalog.js js/przepisy-szukaj.mjs js/riegel.js js/tekst.mjs js/zrodlo-zegarka.mjs'''.split()
 WEZ_SUPABASE=re.compile(r'^supabase/(functions/_shared/[\w-]+\.mjs|migrations/(20261007_is_run_type_jedna_lista_w_bazie|20261102_akcja_typy)\.sql)$')
 PRECZ=re.compile(r'(\.test\.mjs|\.test\.ts|\.py|\.patch|\.ps1|\.cmd|\.sh|\.vbs|\.apk|\.kt)$|(^|/)(proba|mutacje|pomiar|audyt|scenariusz|odbior|beta|rc\d)[^/]*$|/(mutacje|koordynacja|widoki)/')
+# Moduły, które serwer wczytuje mimo nazwy podobnej do próby.
+ZAWSZE={'one/odbior.mjs','one/pomiar-biegu.mjs','one/studio/scenariusze.mjs','one/next-lokalny/czeslaw-next/body/biblioteka.mjs','one/next-lokalny/czeslaw-next/body/oddech641.js','one/next-lokalny/czeslaw-next/body/sesja.mjs'}
 def w_paczce(n):
-  if PRECZ.search(n) and n not in ('one/heritage/beta.mjs','one/beta-wspolne.mjs'):return False
+  if n in ZAWSZE:return True
+  if PRECZ.search(n):return False
   if n.startswith('one/'):
     r=n[4:]
     if '/' not in r:return r.endswith(('.mjs','.html','.css','.json','.webp','.png','.js','.svg','.txt'))
