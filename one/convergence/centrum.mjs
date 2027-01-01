@@ -1090,7 +1090,7 @@ const sekcje={
 function dostepne(){
   if(naKomputerze()){
     // Dom zamiast organizacji: nie ma kogo zapraszać ani czym zarządzać, a telefon i zegarek łączą się inną drogą.
-    const l=['Konto','Dom',...(kontekst?.rola==='zawodnik'?['Zgody']:[]),...(ja.zdrowie?['Dane o zdrowiu']:[]),'Hasło',...(ja.wzmocnione||rolaZKodem()?['Kod z aplikacji']:[]),'Moje dane']
+    const l=['Konto','Dom',...(kontekst?.rola==='zawodnik'?['Zgody','Telefon']:[]),...(ja.zdrowie?['Dane o zdrowiu']:[]),'Hasło',...(ja.wzmocnione||rolaZKodem()?['Kod z aplikacji']:[]),'Moje dane']
     return kontekst?[...l,'Historia','Powiadomienia']:l
   }
   const lista=['Konto','Zaproszenia','Nowa organizacja',...(ja.zdrowie?['Dane o zdrowiu']:[]),'Moje dane',...(kontoweLogowanie()&&!kontoweLogowanie().publiczne.parowanie&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
