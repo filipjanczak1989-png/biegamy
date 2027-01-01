@@ -1,11 +1,19 @@
 {
   "date": "2027-01-01",
   "one": "4a26efa24c374c6832dfd71c248f0777e93240ae",
-  "registry": "4c26fbf6400c8951b1f0af9cd1920b92803732d4",
+  "registry": "1de6d34977232f3219e39512e1736380bbd2e139",
   "native": "9ff22dfc83342cc5f27809fb4989ec464fb867cd",
   "apk": "0b6c8133876c58589b39b0d8510aa8aed22bdc38575adb29865d349d2ffd7c75",
   "rc": "2a66da10b6e5713725bbe17701c03ba49bf15a05",
   "areas": [
+    [
+      "Centrum na Windows",
+      "BLOCK",
+      "Duży przycisk starego Centrum",
+      "Duży pomarańczowy przycisk uruchamia odrzucone 1.0.2. Do diagnostyki wybierz „Kandydat do oceny · 1.4.7” po sprawdzeniu aktualizacji i ponownym otwarciu. Osobna poprawka czeka na Windows.",
+      "Architekt + Astra Lokalna",
+      "final147"
+    ],
     [
       "Laboratorium One",
       "PASS",
@@ -50,9 +58,9 @@
       "Bieg z telefonem",
       "HOLD",
       "Native Run • Android",
-      "Astra III potwierdziła zgodność pliku. Próby autora na emulatorze nie zamykają NR-EMU. Brak odbioru GPS w kieszeni, pauzy i pierwszego biegu na urządzeniu.",
+      "Architekt odtworzył zatrzymanie pierwszego pomiaru na kodzie nominacji. Zamknięcie ekranu przez Androida lub odmowa dostępu do kluczy mogły przerwać zapis. Zgodność pliku nie wystarcza do wyjścia w teren.",
       "Główny Architekt + Astra III",
-      "xii"
+      "final147"
     ],
     [
       "Dane i kopie",
@@ -108,8 +116,8 @@
       "Klaudiusz • Główny Architekt",
       "One, Centrum i Native Run",
       "NOMINACJA",
-      "Zebrać wyniki na sekwencji 24. Dopisać je do rejestru odbioru. Osobno potwierdzić podstawę APK i podpis.",
-      "author"
+      "Architekt odradza przyjęcie 1.4.7. Rejestr nadal wskazuje sekwencję 24. Problemy z rekordem z FIT i dostępnością 112 pozostają w nominacji.",
+      "final147"
     ],
     [
       "Wicedyrektor",
@@ -219,7 +227,7 @@
       "nr12pack"
     ]
   ],
-  "revision": 6,
+  "revision": 7,
   "reports": {
     "cloud3_obok": [
       "Kod próby · bez werdyktu",
@@ -280,44 +288,49 @@
       "Astra I · pakiet audytowy XII",
       "d427a4ca81f4b55de21240898daf5a50b9380f04",
       ".github/doctor/nr12/README.md"
+    ],
+    "final147": [
+      "Architekt · raport odbioru 1.4.7",
+      "1de6d34977232f3219e39512e1736380bbd2e139",
+      "one/koordynacja/RAPORT-ODBIORU-1.4.7.md"
     ]
   },
   "refs": {
     "scope": [
       "Podział odbioru",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/ODBIOR-1.4.7.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/ODBIOR-1.4.7.md"
     ],
     "author": [
       "Raport Architekta",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/ODBIOR.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/ODBIOR.md"
     ],
     "A": [
       "Karta A · One",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/WERDYKT-ONE-1.4.7.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/WERDYKT-ONE-1.4.7.md"
     ],
     "B": [
       "Karta B · Wiesław",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/WERDYKT-WIESLAW-1.4.7.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/WERDYKT-WIESLAW-1.4.7.md"
     ],
     "list": [
       "Otwarte sprawy",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/SPIS-1.4.7.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/SPIS-1.4.7.md"
     ],
     "maps": [
       "Plan map i Replay",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/PLAN-MAPY.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/PLAN-MAPY.md"
     ],
     "assembly": [
       "Rejestr integracji",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/FINAL-ASSEMBLY.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/FINAL-ASSEMBLY.md"
     ],
     "install": [
       "Instrukcja uruchomienia",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/WYDANIE-1.4.7.md"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/WYDANIE-1.4.7.md"
     ],
     "registry": [
       "Rejestr wydań",
-      "https://github.com/filipjanczak1989-png/biegamy/blob/4c26fbf6400c8951b1f0af9cd1920b92803732d4/one/koordynacja/REJESTR-WYDAN.json"
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/REJESTR-WYDAN.json"
     ],
     "native": [
       "Zgodność Native Run",
@@ -394,6 +407,10 @@
     "nr12pack": [
       "Astra I · pakiet audytowy XII",
       "https://github.com/filipjanczak1989-png/biegamy/blob/d427a4ca81f4b55de21240898daf5a50b9380f04/.github/doctor/nr12/README.md"
+    ],
+    "final147": [
+      "Architekt · raport odbioru 1.4.7",
+      "https://github.com/filipjanczak1989-png/biegamy/blob/1de6d34977232f3219e39512e1736380bbd2e139/one/koordynacja/RAPORT-ODBIORU-1.4.7.md"
     ]
   },
   "rounds": [
