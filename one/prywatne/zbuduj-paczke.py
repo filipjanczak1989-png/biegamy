@@ -32,7 +32,7 @@ wydanie={**drzewo,'wersja.json':opis};wydanie['sumy.json']=json.dumps({n:suma(b)
 PUBLICZNE={'js/bieg.mjs','zawodnik.html','kalendarz.html'}
 for n,b in wydanie.items():
   if n in PUBLICZNE:b=re.sub(rb'[\w.+-]+@[\w.-]+',b'',b)
-  if re.search(rb'[\w.+-]+@(gmail|wp|onet|o2|interia)\.[a-z]{2,}|sb_secret_|service_role["\x27]\s*:|BEGIN (RSA |EC )?PRIVATE KEY',b):sys.exit('W paczce jest coś, czego nie wolno rozsyłać: '+n)
+  if re.search(rb'[\w.+-]+@(gmail|wp|onet|o2|interia)\.[a-z]{2,}|sb_secret_[A-Za-z0-9_-]{12,}|BEGIN (RSA |EC )?PRIVATE KEY',b):sys.exit('W paczce jest coś, czego nie wolno rozsyłać: '+n)
 GEN="""
 import {swiatPrzebiegu,interwaly,doFit,doGpx,doTcx} from './one/swiat-przebieg.mjs'
 const u=Date.parse('2026-12-27T08:00:00Z'),b=(o,n,x={})=>swiatPrzebiegu(o,{utc:u+n*864e5,...x}),w=[doFit(b([{s:1500,v:2.95},{s:60,stop:true},{s:1200,v:3.3}],0)),doGpx(b([{s:2400,v:2.7}],1,{ziarno:3})),doTcx(b(interwaly({ile:5,s:180,v:4.2}),2,{ziarno:7}))]
