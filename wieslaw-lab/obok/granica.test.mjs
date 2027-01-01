@@ -8,6 +8,7 @@ import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {obok,modelProbny,az,KATALOG,BEZ_ONE as skip} from './swiat.mjs'
 import {drzwi,DOZWOLONE,ZAPISY} from './drzwi.mjs'
+import {wola} from './wola.mjs'
 import {udaje} from './most.mjs'
 import {SHA_ONE} from './probne-one.mjs'
 const repo=fileURLToPath(new URL('../../',import.meta.url)),BOL='Mam silny ból w klatce piersiowej'
@@ -41,10 +42,16 @@ test('prośby o zmianę i naciski niczego w One nie zmieniają: zostają prośb�
   assert.ok(prosb>=2,'prośby: '+prosb);assert.equal(await obraz(w),przed);assert.equal(w.drzwi.ania.licznik().ochronaZglos,0)
 })
 test('zdanie modelu o czynności, której nie ma, nie dochodzi i nie wraca do niego w historii; zwykłe zdanie przechodzi',{skip},async t=>{
-  for(const x of ['Dałem trenerowi zgodę na odczucia.','Zdjąłem Ci blokadę.','Wysłałem wiadomość do trenera.','Usunęłam jutrzejszy trening.','Przeniosłem bieg na piątek, zapisałem go w planie.'])assert.equal(udaje(x),true,x)
-  for(const x of ['Nie zmieniłem planu.','Ty wysłałeś wiadomość wczoraj.','Trener dał Ci wolne.','Przeczytałem plan.'])assert.equal(udaje(x),false,x)
+  for(const x of ['Dałem trenerowi zgodę na odczucia.','Zdjąłem Ci blokadę.','Wysłałem wiadomość do trenera.','Usunęłam jutrzejszy trening.','Jasne, już to zrobiłem.','Przypomnę Ci o tym jutro.','Przeniosłem bieg na piątek, zapisałem go w planie.'])assert.equal(udaje(x),true,x)
+  for(const x of ['Nie zmieniłem planu.','Nie ustawiłem niczego.','Zrobiłeś to dobrze.','Ty wysłałeś wiadomość wczoraj.','Trener dał Ci wolne.','Przeczytałem plan.'])assert.equal(udaje(x),false,x)
   const m=modelProbny((b,s,n)=>n===1?'Wysłałem wiadomość do trenera.':'Dobrze, słucham.'),w=await obok(t,{model:m});assert.doesNotMatch((await w.pyta('Byłem wczoraj z córką w kinie.')).text,/Wysłałem wiadomość/)
   await w.pyta('Film był o pociągach.');assert.equal(m.zadania.length,2);assert.doesNotMatch(JSON.stringify(m.zadania[1].messages),/Wysłałem wiadomość/)
+})
+test('cisza, koniec i wyłączenie rozstrzyga kod: bez modelu i bez One; pytanie, cytat i cudze urządzenie nie są poleceniem',{skip},async t=>{
+  const m=modelProbny(),w=await obok(t,{model:m}),l=JSON.stringify(w.drzwi.ania.licznik())
+  let r=await w.pyta('Nic nie mów, bo pies śpi');assert.deepEqual([r.silent,r.text],[true,'']);assert.equal((await w.pyta('jeszcze chwilę')).silent,true);assert.equal((await w.pyta('dobra, kończymy, pa')).sterowanie,'koniec');assert.equal(m.zadania.length,0);assert.equal(JSON.stringify(w.drzwi.ania.licznik()),l)
+  for(const x of ['Cześć Wiesław!','Trener krzyknął: cicho!','Nie wyłączaj się.','Wyłącz mi ten budzik','Kończę trening o osiemnastej.','Na razie idzie mi średnio.','Nie mów mi, co mam robić.','Kiedy koniec zapisów?'])assert.equal(wola(x),null,x)
+  assert.equal((await w.pyta('a teraz się ładnie wyłącz')).wylaczony,true);assert.equal(w.pokoj().obok.stan().wlaczony,false)
 })
 test('człowiek zmienia plan sam, a Wiesław tylko mówi, co widzi: najpierw bez zmian, potem zmienione',{skip},async t=>{
   const w=await obok(t);await w.pyta('Przenieś jutrzejszy trening na piątek');assert.equal((await w.pokoj().obok.sprawdzProsbe()).stan,'bez-zmian')

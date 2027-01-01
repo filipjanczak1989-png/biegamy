@@ -6,6 +6,9 @@ pasek.id='obok';pasek.setAttribute('aria-label','Wiesław i One')
 const el=(n,t,o={})=>Object.assign(document.createElement(n),{textContent:t,...o}),opis=el('p','Łączę z One…'),on=el('button','Włącz Wiesława',{type:'button'}),dane=el('button','Plan i dziennik',{type:'button'}),one=el('a','Otwórz One',{target:'_blank',rel:'noreferrer'}),prosba=el('p',''),sprawdz=el('button','Sprawdź w One',{type:'button'})
 opis.setAttribute('role','status');prosba.hidden=sprawdz.hidden=true;pasek.append(on,dane,one,opis,prosba,sprawdz);document.body.prepend(pasek)
 let bylo=null,numer=0
+// „Kończę” i „wyłącz się” powiedziane w rozmowie zamykają także mikrofon i lektora tej strony, zaraz po pokazaniu odpowiedzi.
+const siec=globalThis.fetch.bind(globalThis)
+globalThis.fetch=async(...a)=>{const r=await siec(...a);if(String(a[0]).endsWith('/turn')&&r.ok)r.clone().json().then(x=>{if(['koniec','wylacz'].includes(x.answer?.sterowanie))setTimeout(()=>{cisza();stan()},80)}).catch(()=>{});return r}
 const wyslij=async(co,wartosc)=>{const r=await fetch('/obok',{method:'POST',headers:{'content-type':'application/json','x-lab':lab},body:JSON.stringify({account:konto(),co,wartosc}),signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();return (await r.json()).wynik}
 // Cisza nie czeka na serwer. Zdarzenie dostaje sterownik strony; lektor przeglądarki i przycisk zakończenia są zapasem dla widoków, które zdarzenia nie znają.
 export function cisza(){dispatchEvent(new CustomEvent('wieslaw:wylaczony'));try{speechSynthesis.cancel()}catch{};for(const id of ['zakoncz','finish'])document.getElementById(id)?.click()}

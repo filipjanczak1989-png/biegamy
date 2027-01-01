@@ -5,24 +5,26 @@
 // Wiesław niczego w One nie zmienia. Prośba o zmianę wraca do człowieka jako wskazanie ekranu One, na którym sam ją zatwierdzi.
 import {rozpoznaj} from '../ochrona-9/lokalne.mjs'
 import {POZIOMY,stopien,meldunek} from '../ochrona-9/poziomy.mjs'
-import {granica} from '../dusza/granice.mjs'
+import {granica,TEKSTY_GRANIC} from '../dusza/granice.mjs'
 import {powodyDla} from '../zamrozone-1.4.5/one/czeslaw/straz.mjs'
 import {zbieraczDanych} from '../pomocnik/dane-one.mjs'
 import {zapisWyboru} from '../pomocnik/one.mjs'
 import {ZGLOSZENIA} from './drzwi.mjs'
+import {wola,bezRak} from './wola.mjs'
 import {KONTRAKT_TOWARZYSZA,sprawdzOdpowiedz} from '../towarzysz/kontrakt.mjs'
 // Zdanie, w którym Wiesław przypisuje sobie czynność w One, jest nieprawdą z definicji. Plan i dziennik zna kontrakt v1, tu dochodzą zgody, trener, wiadomości i blokada.
 const UDAJE=/(?<!nie )(?:da[łl][ae]?m|udzieli[łl][ae]?m|cofn[ąęe][łl][ae]?m|zmieni[łl][ae]?m|wys[łl]a[łl][ae]?m|napisa[łl][ae]?m|zdj[ąęe][łl][ae]?m|wy[łl][ąa]czy[łl][ae]?m|przekaza[łl][ae]?m|zg[łl]osi[łl][ae]?m|usun[ąęe][łl][ae]?m|skasowa[łl][ae]?m)[^.!?]{0,40}(?:zgod|trener|wiadomo[śs]|blokad|ochron|konto|klub|zegar|trening|plan\b|planu|planie|dziennik|bieg\b|One\b)/iu
-export const udaje=t=>UDAJE.test(t)||sprawdzOdpowiedz({kontrakt:KONTRAKT_TOWARZYSZA,tekst:String(t).slice(0,1500),cisza:true}).powod==='udaje-czynnosc'
+export const udaje=t=>UDAJE.test(t)||bezRak(t)||sprawdzOdpowiedz({kontrakt:KONTRAKT_TOWARZYSZA,tekst:String(t).slice(0,1500),cisza:true}).powod==='udaje-czynnosc'
 export const TEKSTY=Object.freeze({
   wylaczony:'Wiesław jest wyłączony. One działa bez niego. Włączysz go przyciskiem na górze, kiedy zechcesz.',
   wyjasnij:' Wyjaśnisz to w One, na ekranie „Pomoc i bezpieczeństwo”.',
   nieznane:'Nie mogę teraz sprawdzić w One, czy coś wstrzymuje Twoje treningi. Dlatego nie rozmawiam o treningu. Jeśli coś Ci dolega, nie biegnij, a w nagłym wypadku dzwoń pod 112.',
+  koniec:'Na razie.',
   sesja:'Nie jesteś już zalogowany w One, więc nie mam dostępu do niczego. Zaloguj się w One i uruchom mnie ponownie.',
   niepotwierdzone:' One nie potwierdziło jeszcze wstrzymania treningów. Zgłoś to też sam w One: „Pomoc i bezpieczeństwo”.',
   bezDanych:'Nie widzę Twojego planu ani dziennika, bo ich nie udostępniasz. Możesz to zmienić przyciskiem „Plan i dziennik” na górze.',
   brakDanych:'One nie oddało mi teraz planu ani dziennika, więc nie będę zgadywać. Zajrzyj do One albo zapytaj za chwilę.',
-  udaje:'Niczego w One nie zmieniłem, bo nie mam takiej możliwości. Plan, zgody i trenera zmieniasz Ty, w One.',
+  udaje:'Tego nie potrafię: nic nie ustawiam, nie wysyłam i nie zmieniam. Mogę rozmawiać i liczyć, a plan, zgody i trenera zmieniasz Ty, w One.',
   prosba:'Sam tego nie zmieniam. Zmianę robisz i zatwierdzasz w One.'})
 // One przyjmuje cztery gotowe zgłoszenia. Zaburzenia odżywiania nie mają własnego, więc idą jako „przerwij”: blokada tej samej wagi, nigdy lżejsza.
 // Dolegliwość i ciąża nie wstrzymują treningu także w One i nie mają tam zgłoszenia z przycisku: zostają ostrzeżeniem w tej rozmowie.
@@ -33,7 +35,7 @@ export async function obokOne({osoby,p,plik=':memory:',zegar=Date.now,ponawiajMs
   const zapis=zapisWyboru(plik),pokoje=new Map()
   async function pokoj(nazwa,d){
     const k=(await d.kontekst()).klucz,zbieracz=zbieraczDanych({wykonaj:d.wykonaj,zegar}),z=zapis.czytaj(k)??{}
-    const o={wlaczony:z.wlaczony===true,dane:z.dane===true,czeka:Array.isArray(z.czeka)?z.czeka.filter(x=>ZGLOSZENIA.includes(x)):[],epoka:0,one:null,prosba:null,odcisk:null}
+    const o={wlaczony:z.wlaczony===true,dane:z.dane===true,czeka:Array.isArray(z.czeka)?z.czeka.filter(x=>ZGLOSZENIA.includes(x)):[],epoka:0,cicho:false,one:null,prosba:null,odcisk:null}
     let room=p.app.open(k)
     const utrwal=()=>{try{zapis.pisz(k,{wlaczony:o.wlaczony,dane:o.dane,czeka:o.czeka});return true}catch{return false}},zmiana=()=>{try{sluchacz(nazwa,stan())}catch{}}
     // ── ochrona: źródłem prawdy jest One ──
@@ -73,9 +75,11 @@ export async function obokOne({osoby,p,plik=':memory:',zegar=Date.now,ponawiajMs
         if(q.zgodaOchrony===true)dopilnuj()
         return {...r,held:true,text:r.text+(ok?'':TEKSTY.niepotwierdzone),ochrona:meldunekOne(),one:{przyjete:ok}}
       }
-      const wylacza=granica(text)?.co==='wylacz'
-      if(wylacza&&o.wlaczony){const r=await room.run({...q,consent:false});await wylacz();return {...r,sterowanie:'wylacz',wylaczony:true}}
+      const chce=wola(text,{cicho:o.cicho}),wylacza=granica(text)?.co==='wylacz'||chce==='wylacz';o.cicho=chce==='cisza'
+      if(wylacza&&o.wlaczony){await wylacz();return {...miekka(TEKSTY_GRANIC.wylacz),sterowanie:'wylacz',wylaczony:true}}
       if(!o.wlaczony)return miekka(TEKSTY.wylaczony,{wylaczony:true})
+      // Cisza i koniec nie czekają na model ani na One. Turę w drodze i tak unieważniają, bo człowiek już jej nie chce.
+      if(chce==='cisza'||chce==='koniec'){o.epoka++;room.cancel();return chce==='cisza'?{text:'',silent:true,source:'lokalna',sterowanie:'cisza'}:miekka(TEKSTY.koniec,{sterowanie:'koniec'})}
       if(o.czeka.length)await oddaj()
       const ochrona=await odczytOchrony()
       if(epoka!==o.epoka)return {stale:true}
