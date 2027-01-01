@@ -1,0 +1,13 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BiegaMy · Jeden trening</title>
+<style>STYLES
+:root{color-scheme:dark;--czern:#090a0c;--papier:#17191d;--papier2:#22252a;--linia:#37393e;--ds-ink:#faf9f5;--cichy:#c4c6ce;--ds-pop:#ff8a45;--ds-mark:#ff7839}
+.light{color-scheme:light;--czern:#f5f4f1;--papier:white;--papier2:#ecebe8;--linia:#ceccc6;--ds-ink:#18191c;--cichy:#484b51;--ds-pop:#aa3900;--ds-mark:#bf4300}
+body{margin:0;background:var(--czern);color:var(--ds-ink);font:1rem/1.45 Arial,sans-serif}main,header,footer{max-width:1120px;margin:auto;padding:16px clamp(12px,4vw,50px)}
+header,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{border-bottom:1px solid var(--linia)}header strong{font:italic 900 1.55rem Arial;margin-right:auto;letter-spacing:-.05em}header b{color:var(--ds-pop)}
+header button,footer select,footer button{border:1px solid var(--linia);border-radius:10px;padding:8px;min-height:44px;font:inherit;max-width:100%;background:var(--papier);color:var(--ds-ink)}
+footer{color:var(--cichy);border-top:1px solid var(--linia);font-size:.94rem}
+#run:has(.jr-body:not(:empty)) h1{display:none}h1{font:normal clamp(2rem,5vw,4rem)/1 Stride,sans-serif;margin:20px 0;text-transform:uppercase}footer small{flex-basis:100%}
+</style><header><strong>Biega<b>My</b></strong><button id="theme">Jasny motyw</button></header>
+<main id="run"><h1>Twój trening</h1></main>
+<footer><label for="sample">Laboratorium</label><select id="sample"><option value="0">Wybierz przykład</option></select><button id="other" hidden>Otwórz pomiar B</button><select id="layout" aria-label="Układ karty"><option value="B">B · Sekcje</option><option value="A">A · Jedna karta</option></select><small>Przykłady są syntetyczne. Plik użytkownika pozostaje w pamięci tej strony. Bez wysyłania i zapisu w dzienniku.</small></footer>
+<script>SCRIPT</script></html>

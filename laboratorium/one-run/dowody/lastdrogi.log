@@ -1,0 +1,14 @@
+OK   · ekran mówi, że bieg mierzy osobna aplikacja, i nie ma łączenia kodem
+OK   · bieg z telefonu jest w dzienniku
+OK   · drugi pomiar tego samego biegu: One pyta i niczego nie dopisuje
+OK   · po wyborze zostaje jeden wpis, z pomiarem zegarka
+OK   · ekran mówi, że bieg mierzy osobna aplikacja, i nie ma łączenia kodem
+OK   · wieczorny bieg wchodzi osobno, bez pytania
+OK   · Dziennik treningów: otwiera się i mieści
+OK   · Plan i wykonanie: otwiera się i mieści
+OK   · Forma i analiza: otwiera się i mieści
+OK   · trener widzi oba biegi według zgód zawodniczki
+OK   · trener czyta wiadomość zawodniczki
+OK   · bez internetu: strona mówi, co się dzieje, i ma numer 112
+OK   · bez błędów strony
+PROBA droga: Dzisiaj, aplikacja na telefon, zegarek, dziennik, analiza, trener, brak sieci
