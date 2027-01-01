@@ -1,0 +1,26 @@
+loop 1
+safety 0
+clock 0
+niezalezne-one 0
+kop01-kopia 0
+swiadek-planow 0
+los-medalu 0
+odznaki-okresowe 0
+heritage-akcje 0
+migracja-licznik 0
+beta-jeden-plan 0
+heritage-most 0
+ulica 0
+sprzet 0
+zasady-pomiaru 0
+korekta-importu 0
+alarm-trwaly 0
+zmiany-zrodla 0
+heritage-universe 0
+undo 1
+edit 1
+date 1
+remove 1
+coverage 0
+ui 0
+{'product': '4a26efa24c374c6832dfd71c248f0777e93240ae', 'result': 'BLOCK', 'checks': {'loop': 'FAIL', 'safety': 'PASS', 'clock': 'PASS', 'niezalezne-one': 'PASS', 'kop01-kopia': 'PASS', 'swiadek-planow': 'PASS', 'los-medalu': 'PASS', 'odznaki-okresowe': 'PASS', 'heritage-akcje': 'PASS', 'migracja-licznik': 'PASS', 'beta-jeden-plan': 'PASS', 'heritage-most': 'PASS', 'ulica': 'PASS', 'sprzet': 'PASS', 'zasady-pomiaru': 'PASS', 'korekta-importu': 'PASS', 'alarm-trwaly': 'PASS', 'zmiany-zrodla': 'PASS', 'heritage-universe': 'PASS', 'ui': 'PASS', 'paths': 'PASS', 'journal': 'PASS', 'coverage': 'PASS', 'undo': 'PASS', 'withdraw': 'BLOCK', 'edit': 'PASS', 'date': 'INCOMPLETE', 'remove': 'INCOMPLETE', 'history-after-copy': 'FAIL'}}

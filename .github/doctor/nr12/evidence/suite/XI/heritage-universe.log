@@ -1,0 +1,17 @@
+✔ 800 m i duch • trening (3.067465ms)
+✔ 800 m i duch • rower (0.983944ms)
+✔ tylko znane i rozstrzygnięte pojedynki z własnym udziałem (0.808834ms)
+✔ wydarzenie HTTP • limit, duplikat, korekta, World, zgoda, izolacja, wycofanie i archiwum (101.937952ms)
+✔ operator • kontrola rewizji, odrzucenie danych prywatnych, zamknięcie i wycofanie (2.164301ms)
+✔ strona wydarzenia nie zdradza wkładu osoby, która usunęła konto (7.382095ms)
+✔ w tym wydaniu strony wydarzeń nie istnieją, a World dostaje tylko opis dnia i długości odcinków (606.02478ms)
+✔ World na wspólnym koncie: rekordy zostają po restarcie, drużyna widzi czasy bez nazw, a inna organizacja i usunięte konto nic (680.917467ms)
+✔ Arena: trener otwiera salę, zawodnik wchodzi za zgodą, a tablica zna tylko numery torów (519.119124ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2326.333342

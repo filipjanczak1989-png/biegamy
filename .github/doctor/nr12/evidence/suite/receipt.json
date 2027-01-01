@@ -1,0 +1,31 @@
+{
+  "product": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "tool": "b08bf059a4685aef4e3498f85996a6c3107d516f",
+  "nomination": {
+    "registry": "4c26fbf6400c8951b1f0af9cd1920b92803732d4",
+    "nomination": {
+      "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+      "wersja": "1.4.7",
+      "sekwencja": 24,
+      "stan": "kandydat",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.4.7",
+      "odbior": null,
+      "uwagi": "Nominacja podstawowego One z wyłączonym Wiesławem, do niezależnego odbioru. Wiesław nienominowany (J17-01). Dowody autora: regresja 2608 z 2610, zero błędów, 2 pominięte. Próby w Chrome 83 z 83. Linux 53077079512: 33 z 36, powtórka dwóch zadań 53090221324: 2 z 2, zostaje jedna niewykryta usterka testowa w Wiesławie. Windows 53077082390: 9 z 10, jedna powtórka całości 53084225296: 10 z 10. Aktualizacja 1.4.5, 1.4.6, 1.4.7, powrót i ponownie 1.4.7 na dwóch profilach. Alarm przez oba wydania 12 z 12. Instrukcja przeszła z czystej kopii. Niesprawdzone: fizyczne telefony, GPS w kieszeni, dźwięk, prawdziwy zegarek i serwer. Karty: WERDYKT-ONE-1.4.7.md i WERDYKT-WIESLAW-1.4.7.md. Odbiór: ODBIOR-1.4.7.md. Wyniki: ODBIOR.md."
+    }
+  },
+  "status": "BLOCK",
+  "groups": {
+    "XI": {
+      "exit": 1,
+      "verified": true,
+      "result": "BLOCK"
+    },
+    "X": {
+      "exit": 2,
+      "verified": false,
+      "result": "INCOMPLETE"
+    }
+  },
+  "finished": false
+}

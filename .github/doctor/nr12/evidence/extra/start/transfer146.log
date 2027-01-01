@@ -1,0 +1,49 @@
+product 4a26efa24c374c6832dfd71c248f0777e93240ae v24.12.0
+db5785954e252a2d7feb81374f271eba37c54613 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+db5785954e252a2d7feb81374f271eba37c54613 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+db5785954e252a2d7feb81374f271eba37c54613 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+db5785954e252a2d7feb81374f271eba37c54613 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+db5785954e252a2d7feb81374f271eba37c54613 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-db5785954e252a2d7feb81374f271eba37c54613 (2086.748547ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2090.446704

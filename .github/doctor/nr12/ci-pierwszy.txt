@@ -1,0 +1,7 @@
+tests/blizna-206-miasto-dobra.test.js:168 — (5) noindex; żadna strona ani skrypt aplikacji nie linkuje do miasto.html; sw.js i dla-fabianka.html nietknięte — link do miasto.html tylko od Filipa, nie z aplikacji
+tests/blizna-213-bieg-wirtualny.test.js:217 — (7) wejście tylko z karty przykładu na miasto.html; kreator ma pola biegu ukryte do wyboru formy; sw.js, dla-fabianka.html i akcja.mjs nietknięte; grafiki z listy w Cache API — link do strony biegu tylko z karty przykładu, ze scenariusza pokazu i z kodu QR w podglądzie kreatora (12.11; adres z location, nie ze stałej)
+tests/blizna-214-miasto-dla-firm.test.js:118 — (6) wejście tylko z miasto.html („Dla firm ›”); nic innego w aplikacji nie linkuje; sw.js, dla-fabianka.html i akcja.mjs nietknięte — Expected values to be strictly deep-equal:
+tests/blizna-41-kasacja-biegusia.test.js:37 — kod: żadna strona ani skrypt nie prowadzi do gry (link, baner, iframe, postMessage) — wejścia do gry wróciły:
+tests/blizna-42-kasacja-janusz-run.test.js:34 — kod: żaden śledzony plik poza przekierowaniem nie odwołuje się do gry (js/janusz, assets/janusz, jr_, janusz.html) — wejścia do gry wróciły:
+tests/blizna-420-konce-linii-lf.test.js:65 — (5) w repo żaden plik tekstowy nie ma CRLF ani mieszanych końców (git ls-files --eol) — Expected values to be strictly deep-equal:
+

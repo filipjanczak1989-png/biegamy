@@ -1,0 +1,41 @@
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+alarms 0
+urgency 0
+help 1
+equipment 0
+trust 1
+order 1
+transfer 0
+zero 0
+watches 0
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+One 1.4.7 AFTER · BLOCK 4a26efa24c374c6832dfd71c248f0777e93240ae Counter({'NOT TESTED': 636, 'PASS': 21, 'BLOCK': 16, 'INCOMPLETE': 2})
+J17-01 PASS 
+IX-URG PASS 
+IX-normal PASS 
+IX-lock BLOCK 
+IX-trigger BLOCK 
+IX-uiLock BLOCK 
+IX-short BLOCK 
+IX-KOP-consent PASS 
+IX-KOP-relation PASS 
+IX-KOP-raise PASS 
+IX-KOP-clear PASS 
+IX-112-zoom INCOMPLETE AssertionError 
+IX-112-confirm INCOMPLETE AssertionError 
+IX-Stadion PASS 
+IX-Ulica PASS 
+IX-zero PASS 
+IX-transfer PASS 
+IX-duplikat PASS 
+IX-osobny BLOCK 
+IX-MIG-undo BLOCK 
+IX-MIG-edit BLOCK 
+IX-MIG-date BLOCK 
+IX-MIG-remove BLOCK 
+IX-street PASS 
+IX-order BLOCK 

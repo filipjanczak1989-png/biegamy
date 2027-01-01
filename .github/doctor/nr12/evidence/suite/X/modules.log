@@ -1,0 +1,23 @@
+file:///tmp/one12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/one12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --podcast          kod 1 · nieoczekiwane brak · inne brak
+OK: droga klientki, arena, kasa, zapytania, serwis, wsparcie, wszystkie role i wdrożenie nowego klubu
+PROBA silownia           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: cały trening przed lustrem, gość, wersja nieruchoma i sam tekst, plan od trenera, grafik Wiesława, kreator i warianty
+PROBA lustro             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), redirector.gvt1.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+(node:66815) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK · podgląd, błąd formatu, moderacja, prywatność, usunięcie
+Hosty {'127.0.0.1:34041'}
+PROBA beta-foto          kod 0 · nieoczekiwane brak · inne brak
+Próby z błędem albo nieoczekiwanym ruchem

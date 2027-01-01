@@ -1,0 +1,17 @@
+{
+  "overlay": false,
+  "id": "plan-loss",
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "chromium": "156.0.8078.79",
+  "tabs": [],
+  "status": "PASS",
+  "write": 200,
+  "before": [
+    "Próba NR5 plan"
+  ],
+  "notice": "ONE\nZamknięta Beta\nZapis niepotwierdzony\n\nNie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.\n\nNie zamykaj ani nie odświeżaj tej karty.\n\nPola są tylko w tej otwartej karcie. Jeśli ją zam",
+  "after": [
+    "Próba NR5 plan"
+  ],
+  "retry": "ONE\nZamknięta Beta\nKontekst\nOrganizacja syntetyczna / Trener\nZmień konto\nArena\nZapisano trening.\nWróć do planowania\nOdśwież widok\nPLAN TRENINGOWY\nKonto ania\nZaplanuj bieg\nZaplanuj pojedynczy dzień\nZaplanuj cały tydzień\nKopiuj kilka biegów\nBiblioteka "
+}

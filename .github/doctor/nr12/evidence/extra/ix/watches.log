@@ -1,0 +1,43 @@
+0 duplikat import [ 10000 ] 10000 2
+0 duplikat decision [ 10000 ] 10000 0
+0 duplikat resyncRestart [ 10000 ] 10000 0
+▶ Trzy źródła, ścieżki decyzji i ponowne pobranie
+  ✔ 0 duplikat (1330.648168ms)
+0 duplikat import [ 10000 ] 10000 2
+0 duplikat decision [ 10000 ] 10000 0
+0 duplikat resyncRestart [ 10000 ] 10000 0
+  ✔ 0 duplikat (835.675379ms)
+0 osobny import [ 10000 ] 10000 2
+0 osobny decision [ 10020, 10010, 10000 ] 10010 0
+0 osobny resyncRestart [ 10020, 10010, 10000 ] 10010 0
+0 osobny withdrawn [ 10000 ] 10000 0
+  ✔ 0 osobny (932.484035ms)
+5 duplikat import [ 10000 ] 10000 2
+5 duplikat decision [ 10000 ] 10000 0
+5 duplikat resyncRestart [ 10000 ] 10000 0
+  ✔ 5 duplikat (824.009678ms)
+60 duplikat import [ 10000 ] 10000 2
+60 duplikat decision [ 10000 ] 10000 0
+60 duplikat resyncRestart [ 10000 ] 10000 0
+  ✔ 60 duplikat (744.432425ms)
+120 duplikat import [ 10000 ] 10000 2
+120 duplikat decision [ 10000 ] 10000 0
+120 duplikat resyncRestart [ 10000 ] 10000 0
+  ✔ 120 duplikat (889.635737ms)
+300 duplikat import [ 10000 ] 10000 2
+300 duplikat decision [ 10000 ] 10000 0
+300 duplikat resyncRestart [ 10000 ] 10000 0
+  ✔ 300 duplikat (701.979161ms)
+600 duplikat import [ 10000 ] 10000 2
+600 duplikat decision [ 10000 ] 10000 0
+600 duplikat resyncRestart [ 10000 ] 10000 0
+  ✔ 600 duplikat (620.658797ms)
+✔ Trzy źródła, ścieżki decyzji i ponowne pobranie (6882.009648ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6885.428877

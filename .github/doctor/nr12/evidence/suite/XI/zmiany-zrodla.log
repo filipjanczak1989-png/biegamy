@@ -1,0 +1,18 @@
+✔ poprawka startu o godzinę nie zatrzymuje się na równym biegu obok, a nowy bieg z takim samym przesunięciem dalej pyta (737.37546ms)
+✔ przesunięty start: różnica na ekranie, dziennik bez zmian do wyboru; po przyjęciu ocena, odpowiedź trenera i historia idą za treningiem (622.525342ms)
+✔ „Zostaw” zamyka tę jedną zmianę: dziennik bez zmian i bez ponownego pytania, a następna zmiana pyta znowu (545.314686ms)
+✔ usunięcie u źródła: wpis znika dopiero po wyborze, da się go przywrócić i nie wraca sam (668.993951ms)
+✔ ręczna poprawka zostaje przy przesuniętym treningu, a liczby z zegarka osoba może przyjąć osobno (577.386068ms)
+✔ nowa chwila zajęta przez inny trening: odmowa z wyjaśnieniem, nic się nie zmienia; przerwany zapis nie zostawia połowy (486.162376ms)
+✔ osobne treningi z jednej pory zostają osobne po przesunięciu, a bieg, który u źródła stał się rowerem, wraca jako propozycja (612.007373ms)
+✔ rower z dziennika: zmiana, usunięcie i zamiana w bieg u źródła też czekają na wybór (662.106284ms)
+✔ przesunięcie przez dzień nadania zgody nie odsłania trenerowi dawnej oceny (518.321321ms)
+✔ ekran: co jest w dzienniku, co u źródła i dwa przyciski; różnica stref jest widoczna (5.528247ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5610.353653

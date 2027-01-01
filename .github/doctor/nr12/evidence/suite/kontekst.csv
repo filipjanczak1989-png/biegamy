@@ -1,0 +1,17 @@
+﻿ID;Pierwsze BiegaMy lub potrzeba;Wejście One;Czynność i ograniczenie XI;Źródło
+HIST-01;wyniki-biegu.html · lista klasyfikacji;Historia startu;Przekład zapisuje dystans, czas, numer i weryfikację. Nie dowodzi odtworzenia miejsca, remisu, zgody rankingowej ani znacznika zamrożenia. Zachować prywatne archiwum.;one/migracja/mapa-zrodla.mjs:82–85 i przeklad.mjs:475–479
+K01;zawodnik.html:2063 · załącz screen;Dziennik → analiza pliku;Analiza FIT/GPX/TCX i zdjęcie w wiadomości nie potwierdzają archiwum załącznika treningu;H07, one/widok-rozmow.mjs:36
+K02;kalendarz.html:6571 · notatka w dniu;Dziennik → odczucie i odpowiedzi;Przy wycofaniu oddzielić notatkę od samego wpisu. Brak dowodu przeniesienia starych komentarzy;one/widok-treningow.mjs:342–345
+K03;zawodnik.html:1661 · skrót usuwania;Konto;Do kontroli wejście z profilu i powrót przed potwierdzeniem. Nie dowodzi kasowania;ACCOUNT, A07
+K04;zawodnik.html:7820 · cofnięcie prośby o trenera;Konto → relacja;Odmowa staremu trenerowi nie dowodzi anulowania samej prośby;loop, H02
+K05;Dziennik → ręczny bieg;Dziennik → Analiza i porównanie → CSV;Rozwinięcie po logowaniu i eksport 5427 m. Przycisk pytania widoczny, rozmowy nie oceniano;journal
+K06;Dwie części aktywności;Dziennik → Połącz wpisy / Rozłącz;Kod czynności, brak nowego dowodu zapisu i restartu;one/widok-treningow.mjs:221–227
+K07;Usunięcie treningu;Dziennik → Wycofaj → Przywróć;Ograniczenie dla biegu i odcinków. Nie uogólniać tej drogi na wszystkie typy;one/widok-treningow.mjs:289–291,350
+K08;Zdjęcia i rozmowy;Wiadomości → Usuń zdjęcie / Wycofaj wiadomość;Ograniczone do własnych. Brak próby XI usuwania na drugim urządzeniu;one/widok-rozmow.mjs:36,125
+K09;Powiadomienie o komentarzu;Powiadomienia → Otwórz wpis;Warunkowe wejście. Brak potwierdzonego powrotu do powiadomienia;one/widok-rozmow.mjs:344
+K10;Moderacja;Zgłoszenie → Pokaż zgłoszone zdjęcie;Do potwierdzenia każda rola i izolacja po restarcie;one/widok-rozmow.mjs:364
+K11;Rekord własny;Analiza → Usuń wpisany rekord;Kod dostępny, bez potwierdzenia zmiany prognoz;one/widok-analizy.mjs:118
+K12;Ból;Ból i dyskomfort → Usuń na stałe;Nie utożsamiać z wyjaśnieniem alarmu 112;one/widok-bol.mjs:70
+K13;Konsultacje;Kalendarz → Odwołaj konsultację;Warunek daty i rodzaju konsultacji. Bez potwierdzenia zmiany rezerwacji;one/widok-planu.mjs:46
+K14;Studio → rozliczenie;Pulpit → Wykorzystanie pakietu;Wynik w komunikacie, brak zmiany nagłówka poprawny. 2/100 zawodników w próbie;journal, one/panel.mjs:1571
+K15;Zdrowie bez asystenta;Pomoc i bezpieczeństwo → Wróć do pytania / Jeszcze nie;Kod cofnięcia. Wyjaśnienie potwierdzone na drugiej sesji laboratoryjnej;ui, one/widok-pomocy.mjs:83–85

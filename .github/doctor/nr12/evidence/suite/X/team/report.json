@@ -1,0 +1,51 @@
+{
+  "product": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "source": "44d447bdda93343768cb38cae52966bdd995e560",
+  "archive": "98b07a3dc4c82c95b33e08610e6c1dffd15adf2eb86199e35c7a660f9873d219",
+  "failed": {
+    "lista": [],
+    "kontrola": [],
+    "szukanie": [],
+    "sesje": [],
+    "warsztat": [],
+    "progi": []
+  },
+  "gaps": {},
+  "partial": [
+    true,
+    62.5,
+    63,
+    "Dziś nikt nie ma treningu w planie · wczoraj wykonane 1 z 1, w tym częściowo 1 · wymaga uwagi 2 osoby."
+  ],
+  "filters": [
+    [
+      true,
+      true
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "coach": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      8034,
+      8134,
+      8134
+    ]
+  ],
+  "revoked": true,
+  "checks": {
+    "XIX-01": "PASS",
+    "XIX-02": "PASS",
+    "RC15-02": "INCOMPLETE",
+    "RC15-03": "PASS",
+    "RC15-04": "INCOMPLETE",
+    "RC15-05": "INCOMPLETE"
+  }
+}

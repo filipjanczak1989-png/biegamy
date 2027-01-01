@@ -1,0 +1,38 @@
+FIT 5
+manual 0
+manual 1
+{"round":0,"runs":15,"metres":115020,"badges":45,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0}}
+{"round":1,"index":2,"before":15,"refilled":0,"fitHTTP":{"200":3,"403":1,"404":1},"fitRepeat":3,"confirmed":5,"runs":15,"metres":115020,"badges":45,"oldDenied":2,"newAllowed":1,"plans":3,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":0,"coach":0}}
+{"round":2,"index":1,"before":15,"refilled":5,"fitHTTP":{"200":3,"403":1,"404":1},"fitRepeat":3,"confirmed":5,"runs":15,"metres":115020,"badges":45,"oldDenied":2,"newAllowed":1,"plans":3,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":5,"coach":0}}
+{"round":3,"index":0,"before":15,"refilled":10,"fitHTTP":{"200":3,"403":1,"404":1},"fitRepeat":3,"confirmed":5,"runs":15,"metres":115020,"badges":45,"oldDenied":2,"newAllowed":1,"plans":3,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":10,"coach":0}}
+{"round":4,"index":1,"before":15,"refilled":5,"fitHTTP":{"200":3,"403":1,"404":1},"fitRepeat":3,"confirmed":5,"runs":15,"metres":115020,"badges":45,"oldDenied":2,"newAllowed":1,"plans":3,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":15,"coach":0}}
+{"round":5,"index":0,"before":15,"refilled":10,"fitHTTP":{"200":3,"403":1,"404":1},"fitRepeat":3,"confirmed":5,"runs":15,"metres":115020,"badges":45,"oldDenied":2,"newAllowed":1,"plans":3,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":20,"coach":0}}
+✖ RC39 (9282.593719ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9286.932587
+
+✖ failing tests:
+
+test at ../tmp8knq4r3u/laboratorium/wicedyrektor/rc39/loop.mjs:12:1
+✖ RC39 (9282.593719ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  20 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/tmp8knq4r3u/laboratorium/wicedyrektor/rc39/loop.mjs:109:46)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 20,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

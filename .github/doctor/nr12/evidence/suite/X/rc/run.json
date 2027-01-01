@@ -1,0 +1,21 @@
+{
+  "product": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "sources": {
+    "laboratorium/wicedyrektor/rc29": "f6169230b68dfa88fa9d472a88c4fba5b3496c9f",
+    "laboratorium/wicedyrektor/rc30": "605c432c93b92e38ba84c6e3c0dc4fb19e0fac14",
+    "laboratorium/wicedyrektor/rc31": "9e8b7b2f426bd408d0a4ca9754418d1dc321730d",
+    "laboratorium/wicedyrektor/rc32": "3cd245785fff3109b7e9dc14023c9315ff82ff18",
+    "laboratorium/wicedyrektor/rc33": "5d565556a88a00ad818f42531913b265a226fed3",
+    "laboratorium/wicedyrektor/rc34": "d69a467a99d8efbf7ca5117725813ccddc0b5fd7"
+  },
+  "exit": {
+    "devices": 0,
+    "offline": 0,
+    "roles": 0,
+    "checks": 0,
+    "cases": 0,
+    "edge": 0,
+    "powrot": 0,
+    "zegarek": 0
+  }
+}

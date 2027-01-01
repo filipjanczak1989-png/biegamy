@@ -1,0 +1,13 @@
+✔ po cofnięciu bazy plan jest bieżący: skrócenie, odwołanie, dzień wolny, inny rodzaj, trening na jutro i własny trening zawodnika (1369.848714ms)
+✔ po cofnięciu bazy na zegarek wychodzi bieżący plan, a odwołany nie wychodzi wcale (630.556044ms)
+✔ planu nie da się potwierdzić: stoi tylko ta osoba, na wszystkich drogach, do nowego zapisu trenera. Druga trenuje dalej (730.10884ms)
+✔ świadek planów zaginął: dotychczasowe plany czekają na potwierdzenie, a nowa osoba trenuje normalnie (485.860115ms)
+✔ zgłoszenie bólu po kopii: świadek zna tylko godzinę, więc osoba potwierdza raz. Usunięte konto i cofnięta zgoda znikają także u świadka (676.715549ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4079.866182

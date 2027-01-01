@@ -1,0 +1,30 @@
+✔ Wiesław jest opcjonalny: bez „wieslaw: true” nie ma jego poleceń, stron ani znacznika, a reszta One działa w każdej roli (818.842282ms)
+✔ alarm powstały przy włączonym Wiesławie trwa po jego wyłączeniu i restarcie, wstrzymuje plan, a osoba wyjaśnia go sama w „Pomoc i bezpieczeństwo” (610.566674ms)
+✔ sprawa zapamiętana na urządzeniu wraca na serwer bez Wiesława i może tylko podnieść ostrożność (365.104625ms)
+✔ zgłoszenie z przycisku bez Wiesława: wstrzymuje plan i wysyłkę od razu, przeżywa restart, inny telefon i starszą kopię bazy, a zamyka je tylko osoba (517.965946ms)
+▶ RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu
+  ✔ wraca (322.460625ms)
+  ✔ potwierdz (379.216127ms)
+✔ RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu (702.57546ms)
+▶ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One
+  ✔ silnik nie wstaje (398.590864ms)
+  ✔ każda czynność rzuca wyjątek (394.140069ms)
+  ✔ sprzątanie rzuca wyjątek od drugiego razu (382.422401ms)
+  ✔ odpowiedź nie nadchodzi nigdy (906.473248ms)
+  ✔ zepsute tabele rozmów i pamięci (405.946464ms)
+✔ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One (2488.557442ms)
+▶ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic
+  ✔ bez modelu (507.029954ms)
+  ✔ budżet zero (461.395653ms)
+✔ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic (969.128483ms)
+✔ numery pomocy są też na stronie bez internetu, a ekran pomocy ma je na stałe, zanim o cokolwiek zapyta serwer (0.260178ms)
+✔ retencja po Wiesławie działa także bez niego: te same terminy, treść znika z bazy, a świeże wpisy zostają (0.890806ms)
+✔ proces One bez Wiesława nie ładuje żadnego jego pliku z logiką, a bez tych plików na dysku działa tak samo (1759.641549ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8430.343576

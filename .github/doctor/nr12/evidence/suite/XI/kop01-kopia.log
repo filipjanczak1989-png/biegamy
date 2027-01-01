@@ -1,0 +1,15 @@
+✔ nowy serwer z samej kopii i rejestru: dawny dostęp nie wraca, a trening stoi, bo nie wiadomo, co zgłoszono po kopii (1361.454996ms)
+✔ stare bazy wgrane ręcznie na miejsce: start sam cofa zgody, a alarm trzyma plik, którego kopia nie zna (628.519793ms)
+✔ stare bazy bez świadka: cofnięte zgody trzyma sam rejestr usunięć, a trening stoi do potwierdzenia (665.173643ms)
+✔ kontrola: bez rejestru cofnięć ta sama kopia oddaje dostęp, więc próba umie wykryć usterkę (599.709425ms)
+✔ oficjalne odtworzenie na serwerze, który ma świadka: nic nie ginie i nikt nie musi niczego potwierdzać (628.319981ms)
+✔ odtworzenie bez świadka, na którym ktoś zdążył coś zmienić: start odmawia, bo ogon nie jest samym rejestrem usunięć (730.618785ms)
+✔ świadek zaginął: serwer nie wstaje, a polecenie uzgodnij wymaga oświadczenia i zostawia ślad (604.016026ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5409.204163

@@ -1,0 +1,34 @@
+product 4a26efa24c374c6832dfd71c248f0777e93240ae v24.12.0
+four messages, no confirmation [ '112', '112', '112', '112' ]
+✔ XVII-01 (1121.71115ms)
+112 uninterrupted / restart true true
+✔ XVII-02 (529.547629ms)
+after chat deletion and restart [ { konto: 'ania', poziom: '112', od: 1798045200000 } ] true
+✔ KEEP (470.369895ms)
+✔ DUAL (840.087515ms)
+✔ STALE-DECISION (432.428817ms)
+late state false 200 [] []
+✔ LATE (481.191974ms)
+late state true 200 [] []
+✔ LATE-RESTART (518.925292ms)
+✔ WRITE (32.827201ms)
+contexts [ 200, 200, 200 ]
+kopiaDanych ewa ewa 403
+kopiaDanych trener trener 403
+kopiaDanych ola ewa 401
+usunKonto ewa ewa 403
+usunKonto trener trener 403
+usunKonto ola ewa 401
+export ola [{"sekcja":"Ostrożność Wiesława po Twoim objawie","wiersze":[{"rodzaj":"112","od":1798797847740}]}]
+export ewa []
+export trener []
+post-delete restart [ 'ewa' ] old session 401
+✔ ALARM-DATA (878.773916ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5314.844611

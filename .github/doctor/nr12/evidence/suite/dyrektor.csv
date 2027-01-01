@@ -1,0 +1,21 @@
+﻿Grupa;Co pozostaje;Odpowiedzialny;Kryterium zamknięcia;Dowód
+1 · codziennie;Dwukrotna 02:10 może dać 24 km zamiast 12;Cloud II i K1;Konflikt przed drugim zapisem i trwały wybór jednego lub dwóch wysiłków;clock
+1 · codziennie;Wznowienie pracy po cofnięciu całej maszyny;Astra V i K1;Oddzielny świadek lub blokada pracy, gdy nie można ustalić ostatniego stanu;SPIS-1.4.7 · Cofnięcie całej maszyny
+1 · codziennie;Włączenie rozmowy o nagłych objawach pozostaje ryzykiem;Cloud III i K1;Zostawić domyślnie wyłączoną do niezależnego zamknięcia J17-01;SPIS-1.4.7 · J17-01
+2 · przejście;Starsza kopia nie zawiera późniejszych biegów;K1 i Astra V;Podać granicę odzyskania oraz uzgodnić późniejsze wpisy bez podwójnego zapisu;history-after-copy
+2 · przejście;Ukryte 5021 m nadal w starej akcji;Dyrektor i K1;Decyzja o wpływie ukrycia i wyjaśnienie różnicy przed przeniesieniem;withdraw
+2 · przejście;Trzy źródła dają w starej akcji 8514 m nadwyżki do wyrównania;K1 i Dyrektor;Raport każdej różnicy i świadoma akceptacja przed migracją;undo
+2 · przejście;Przesunięty lub usunięty bieg z dawnej paczki;K1 i Astra III;Pokazać i rozstrzygnąć różnicę w ścieżce migracji, sprawdzić okresy i osoby;date, remove
+2 · przejście;Niepełny dowód historycznych klasyfikacji;K1 i organizator;Porównać miejsce, remisy, weryfikację i zamrożenie bez ujawniania nazwisk;HIST-01
+2 · przejście;Prywatne notatki, odpowiedzi i historia zmian planu;K1 i opiekun prywatności;Właściciel odzyskuje należną historię bez rozszerzenia zgód;H01–04
+2 · przejście;Dawne zdjęcia treningów, odcinki i trasy;K1 i Astra III;Bezpieczny dostęp do plików i prywatnego śladu. Porównanie odcinków;H07, H21–23
+2 · przejście;Dawne samopoczucie, urazy i żywienie;K1 i Dyrektor;Wybór osoby, osobne zgody i weryfikacja kompletności;H05–06, H08–12
+3 · utrudnia;Kody produktów spożywczych;K1 i żywienie;Ten sam EAN znajduje produkt i prawidłowe kcal;N02 · ostatni FAIL X, XI niepowtórzone
+3 · utrudnia;Powiadomienia i raporty e-mail;K1 i Astra III;Opt-in i kontrolowany odbiór po ponownym uruchomieniu;S13–17, H16, H28
+3 · utrudnia;Sprawa 112 wygasa po 30 dobach;Dyrektor, lekarz i prawnik;Potwierdzić podstawę retencji oraz zgodność urządzeń i eksportu;safety, WIE-20
+3 · utrudnia;Trening wysłany do zegarka przed alarmem;Dyrektor i Astra III;Ostrzeżenie o kopii na urządzeniu, sprawdzony wariant offline;XXXIV-01 · pozostały zakres
+3 · utrudnia;Dwa fizyczne telefony, głos i praca w tle;Astra Lokalna i Astra III;Rzeczywista próba bez utraty trasy i obcego dostępu;ALFA-04, GLOS-02
+4 · później;Dawne radio i zapisane ulubione;Dyrektor;Zachować dostęp w starym serwisie, ustalić przyszłość;S19, H19, H30
+4 · później;Dawne wyniki gry i okładki imprez;Organizator i Dyrektor;Archiwum bez odtwarzania gry, prawa do okładek;H20, H27
+5 · eksperyment;Native Run jako część tej samej instalacji;Astra III i K1;Zintegrowany zapis, wznowienie na telefonie, ukrycie początku i końca;MIEJSCA-INTEGRACJI.md
+5 · eksperyment;World, Arena i publiczna strona akcji;Astra III, K1 i Studio;Oddzielny odbiór urządzeń i zgód. Wirtualne km poza akcją;heritage-universe, manifest

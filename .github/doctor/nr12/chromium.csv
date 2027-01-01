@@ -1,0 +1,84 @@
+﻿Chromium;Pierwszy;Dowód;Kontrpróby;SHA
+domyslna;FAIL;extra/chromium.log;PASS extra/contrast.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+--biegi --fit;FAIL;extra/chromium.log;PASS extra/contrast2.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+--telefon;FAIL;extra/chromium.log;PASS extra/contrast2.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+--wizyta --kolejka;FAIL;extra/chromium.log;PASS extra/contrast2.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+--cykl;FAIL;extra/chromium.log;PASS extra/contrast2.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+--podcast;FAIL;extra/chromium.log;PASS extra/contrast2.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+--pokaz;FAIL;extra/chromium.log;PASS extra/contrast2.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+--world;FAIL;extra/chromium.log;PASS extra/contrast2.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+world-wyprawa;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+world-plan;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+arena;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyglad-jasny;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyglad-ciemny;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+heritage;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+control-center;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+konta;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+zegarek;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+studio;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+studio-os;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+silownia;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+lustro;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+flagship;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+ekrany;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+ekrany-las-b2;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+ekrany-las-f1;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+ekrany-gorka-b2;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+trening;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+narzedzia;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+przebieg;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+sezon;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+signature;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+publiczna;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+aplikacja;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+aktualizacje;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+szkic;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+lacze;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+powrot;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+rc3;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+plan-awaria;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+skaner;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+odczyt;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+odczyt-telefon;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+odczyt-trener;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+nawigacja;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+nawigacja-ekrany;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+odswiezenie;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+sesja;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+wstrzymanie;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+ochrona;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+niezalezne;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+droga;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+niezalezne-ekrany;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+niezalezne-las-b2;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+niezalezne-gorka-b2;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+niezalezne-las-f1;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+telefony;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+polski;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+polski-trener;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+miganie;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+https;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+offline;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+fit;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+tydzien;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+pelny-ekran;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+zdjecia;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+historia;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+przejscie;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+beta-relacje;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+beta-foto;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+atleta-kalendarz;FAIL;extra/chromium.log;PASS extra/contrast3.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+atleta-gpx;FAIL;extra/chromium.log;PASS extra/contrast3.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+atleta-wiadomosci;FAIL;extra/chromium.log;PASS extra/contrast3.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+atleta-generator;FAIL;extra/chromium.log;PASS extra/contrast3.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+atleta;FAIL;extra/chromium.log;PASS extra/contrast3.log;4a26efa24c374c6832dfd71c248f0777e93240ae
+zdrowie;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+dziennik;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+postac;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+postac-paczka;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+trasa;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+trasa-tydzien;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae
+jedna-historia;PASS;extra/chromium.log;;4a26efa24c374c6832dfd71c248f0777e93240ae

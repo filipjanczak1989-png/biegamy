@@ -1,0 +1,12 @@
+✔ wspólny limit, odrębne źródła, World i symulacja poza sumą, korekta daty i usunięcie (7.439613ms)
+✔ archiwum trwa przez restart, bez odtwarzania wyników lub otwierania zamkniętego wydarzenia (7.427034ms)
+✔ brak zgody, duplikat konta, obca organizacja i zmiana regulaminu przerywają cały odczyt (1.130512ms)
+✔ V · moje pozycje wyjaśniają wspólny limit, bez World i aktywności innej osoby (0.926249ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.434024

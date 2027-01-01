@@ -1,0 +1,902 @@
+﻿Ślad stary;Typ;Etykieta;Kod One;Możliwe wystąpienie;Działanie;Pierwsze;Produkt
+ankieta.html#L731;label;Imię i nazwisko *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L738;label;Email *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L743;label;Telefon *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L751;label;Płeć *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L761;label;Rok urodzenia *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L769;button;Dalej →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L783;label;Wzrost;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L790;label;Waga;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L800;label;Czy masz aktualnie jakieś kontuzje?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L805;label;Czy chorujesz na coś co wpływa na bieganie?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L811;button;← Wstecz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L825;label;Od kiedy biegasz? *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L827;label;Mniej niż rok;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L828;label;1-3 lata;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L829;label;3-5 lat;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L830;label;5 lat i więcej;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L836;label;Ile km tygodniowo robisz OBECNIE? *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L838;label;0-20 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L839;label;20-40 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L840;label;40-60 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L841;label;60-80 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L849;label;Czy biegasz regularnie?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L851;label;Tak, regularnie 3-7x w tygodniu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L852;label;Miałem ostatnio przerwę (kilka tygodni);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L854;label;Biegam nieregularnie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L860;label;Najdłuższy dystans (km);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L864;label;W jakim czasie?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L870;label;Życiówki (jeśli masz);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L899;label;Preferowany teren;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L901;label;🛣️ Drogi / asfalt;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L902;label;🌲 Lasy / parki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L903;label;🏔️ Góry / podbiegi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L904;label;🔀 Mieszany — wszystko;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L923;label;Ile godzin śpisz?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L925;label;Mniej niż 6h — wyzwanie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L926;label;6-7 godzin;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L927;label;7-8 godzin — optimum;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L928;label;Powyżej 8 godzin;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L934;label;Idziesz spać o;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L938;label;Wstajesz o;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L945;label;Ile godzin pracujesz dziennie?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L949;label;Typ pracy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L961;label;Czy stosujesz suplementację?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L966;label;Czy jesteś na diecie? Jaki kierunek?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L971;label;Preferowane godziny treningu (wielokrotny wybór);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L973;label;🌅 Rano przed pracą;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L974;label;☀️ W przerwie obiadowej;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L975;label;🌙 Wieczorem po pracy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L976;label;📅 Długie biegi w weekendy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L995;label;Główny cel na ten rok * (można wiele);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L997;label;🏆 Życiówka — szybciej!;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L998;label;🏁 Przygotowanie do konkretnego startu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L999;label;⚖️ Schudnąć / forma;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1000;label;💚 Zdrowie / kondycja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1001;label;🔋 Wytrzymałość — dłuższe dystanse;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1002;label;🏔️ Ultra — góry / długie biegi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1003;label;✨ Coś innego;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1009;label;Konkretny start docelowy (jeśli masz);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1018;label;Twoje cele startowe na ten rok;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1024;label;3 mocne strony jako biegacz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1028;label;3 słabe strony / co chcesz poprawić;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1034;label;Co Cię najbardziej blokuje?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1036;label;⏰ Brak czasu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1037;label;😴 Brak motywacji;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1038;label;🩹 Kontuzje / zdrowie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1039;label;❓ Nie wiem jak trenować;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1040;label;😔 Brak partnera do treningu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1060;label;Ile dni w tygodniu chcesz trenować? *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1065;label;Czy możesz 1 dzień na siłownię?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1076;label;Czy używasz paska tętna?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1078;label;Tak — pasek piersiowy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1079;label;Tak — przez zegarek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1080;label;Nie używam;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1085;label;Czy masz Garmina / Polara / inny zegarek sportowy?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1091;label;Czy masz Stravę?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1093;label;Tak — profil publiczny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1094;label;Tak — profil prywatny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1095;label;Nie korzystam;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1100;label;Preferowana komunikacja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1102;label;💬 Czat w aplikacji BiegaMy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1103;label;📱 WhatsApp;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1104;label;📞 Telefon;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1105;label;✉️ Email;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1110;label;Częstotliwość kontaktu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1112;label;Codziennie — pełne wsparcie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1113;label;2-3 razy w tygodniu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1114;label;Raz w tygodniu — podsumowanie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1115;label;Tylko gdy mam pytanie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1120;label;Czy chcesz być widoczny dla innych w BiegaMy?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1122;label;👥 Tak — chcę poznać innych biegaczy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1123;label;🔒 Nie — profil prywatny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1124;label;🤔 Zdecyduję później;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1129;label;Tematy o których NIE chcesz pisać (opcjonalne);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1149;label;Czy chcesz nam coś jeszcze powiedzieć?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1155;label;Zgoda na przetwarzanie danych osobowych *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1165;label;Zgoda na zapisywanie danych zdrowotnych *;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+ankieta.html#L1189;button;Wyślij ankietę ✓;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L172;button;Rozumiem;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L190;button;Zapisz się na bieg ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L191;button;Dopisz dziecko ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L206;button;Spróbuj ponownie;ten sam napis;one/convergence/bez-internetu.html#L17 · one/panel.mjs#L878 · one/panel.mjs#L891;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L214;button;Zapisz też siebie ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L229;summary;Jak działa ranking ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L244;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L251;summary;Zasady, regulamin i prywatność ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L277;button;Regulamin biegu ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L298;label;Imię na numer i dyplom (jedno słowo);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L305;button;Zapisz mnie i daj numer ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L312;label;Imię dziecka (jedno słowo, bez nazwiska);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L320;button;Dopisz dziecko i daj numer ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L335;button;Pobierz regulamin (.txt);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L336;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L515;button;Udostępnij numer;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+bieg.html#L519;label;Pokaż mnie w rankingu (czas i miejsce, mam 18 lat);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+compare.html#L208;button;Wybierz innego →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L34;button;Spróbuj jeszcze raz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L42;button;Trening;ten sam napis;one/widok-kalendarza.mjs#L110;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L43;button;Oddech;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L100;button;Zła odpowiedź;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L104;button;Wyślij;ten sam napis;one/widok-rozmow.mjs#L108 · one/widok.mjs#L1228;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L117;button;Wróć do rozmowy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L124;button;Zaczynamy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L124;button;Inny trening;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L139;button;Wstecz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L139;button;Pauza;ten sam napis;one/pokaz.mjs#L150 · one/prowadzenie.mjs#L24 · one/studio/zero/trasa.mjs#L11 · one/studio/zero/trasa.mjs#L11;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L139;button;Dalej;ten sam napis;one/convergence/centrum.mjs#L658 · one/mirror/app.mjs#L399 · one/world/index.html#L108;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L139;button;Zakończ;ten sam napis;one/prowadzenie.mjs#L25 · one/world/index.html#L13;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L144;button;Jeszcze raz;ten sam napis;one/widok-startu.mjs#L262;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L160;button;Inny oddech;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L171;button;Stop;ten sam napis;one/odsluch-wymowy.html#L6 · one/odsluch-wymowy.html#L6 · one/podcast.mjs#L81 · one/pokaz.mjs#L152;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L186;button;Zapytaj;ten sam napis;one/widok-czeslawa.mjs#L342;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+czeslaw-demo.html#L194;button;Analiza treningu;ten sam napis;one/wpis-biegu.mjs#L218;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L192;button;Ćwiczenia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L193;button;Wyzwania;ten sam napis;one/czeslaw/poczatek.mjs#L88 · one/panel.mjs#L384;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L194;button;Odznaki;ten sam napis;one/czeslaw/poczatek.mjs#L87 · one/widok-rozmow.mjs#L331 · one/widok.mjs#L60 · one/widok.mjs#L1049;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L298;button;Tydzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L299;button;Miesiąc;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L351;button;Wygeneruj mój plan;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L521;button;Zobacz wszystkie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L557;button;Dołącz do społeczności;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L573;button;DZIŚ;ten sam napis;one/widok-okresu.mjs#L39;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L574;button;PLAN;ten sam napis;one/widok-analizy.mjs#L54 · one/widok-analizy.mjs#L55 · one/widok-trenera.mjs#L185;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L575;button;JEDZENIE;ten sam napis;one/czeslaw/poczatek.mjs#L90 · one/telefon.mjs#L103 · one/widok.mjs#L1346 · one/widok.mjs#L1346;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L577;button;FORMA;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L579;button;PROFIL;ten sam napis;one/czeslaw/poczatek.mjs#L96 · one/heritage/wspolny.mjs#L498 · one/heritage/wspolny.mjs#L644 · one/heritage/wspolny.mjs#L813;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+demo.html#L589;button;Jeszcze się rozglądam;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+dla-fabianka.html#L145;summary;O akcji;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L266;button;Graj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L270;button;Magazyn Szefa;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L271;button;Rankingi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L273;button;Dziennik;ten sam napis;one/widok-trenera.mjs#L182;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L276;button;Odbierz bonus za trening;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L280;button;Kasia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L281;button;Filip;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L282;button;Rowerzysta;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L283;button;Koparka;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L284;button;Mikołaj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L288;label;Mały budowniczy: wolniej, bez upadków, bez rankingu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L289;label;Podgląd postaci: tylko to urządzenie, bez rankingu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L304;button;Gramy dalej;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L343;button;Wróć;ten sam napis;one/design3/motyw.mjs#L255 · one/panel.mjs#L2295 · one/studio/ekran/widok.mjs#L68 · one/widok.mjs#L55;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L347;button;Dalej;ten sam napis;one/convergence/centrum.mjs#L658 · one/mirror/app.mjs#L399 · one/world/index.html#L108;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L382;button;Przejdź na Dziś Wróć do guzika;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L412;button;Graj dalej;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L413;button;Menu główne;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L414;button;Udostępnij wynik;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra-cegielki.html#L415;button;Wyzwij znajomego;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L519;button;▶ GRAJ;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L524;button;🛍 SKLEP;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L569;button;START;ten sam napis;one/panel.mjs#L2241 · one/studio/scenariusze.mjs#L9 · one/studio/zero/trasa.mjs#L11 · one/widok-planu.mjs#L45;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L606;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L607;button;Kup;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L676;button;▶ JESZCZE RAZ;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L677;button;DOM;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L692;button;Graj w pionie i tak;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L1095;button;Odbierz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L8604;button;DARMOWE;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L8606;button;KUP;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L8613;button;✓ ZAŁOŻONE;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+gra.html#L8617;button;ZAŁÓŻ;ten sam napis;one/convergence/centrum.mjs#L732;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L671;button;Zaczynamy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L672;button;Zobacz demo — bez konta;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L673;button;O nas;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L697;button;Kontynuuj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L698;button;Wyloguj;ten sam napis;one/convergence/centrum.mjs#L585 · one/convergence/centrum.mjs#L710 · one/heritage/index.html#L9;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L703;button;Logowanie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L704;button;Rejestracja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L713;label;E-mail;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L717;label;Hasło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L721;button;Zaloguj się;ten sam napis;one/convergence/centrum.mjs#L516 · one/panel.mjs#L575 · one/panel.mjs#L656 · one/panel.mjs#L907;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L722;button;Wyślij link jeszcze raz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L724;button;Poleć BiegaMy znajomym;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L730;label;Imię i nazwisko;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L738;label;Hasło (min. 8 znaków);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L756;button;Utwórz konto;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L765;label;Nowe hasło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L768;button;Pokaż;ten sam napis;one/widok-obecnosci.mjs#L35 · one/widok-startu.mjs#L196;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L772;label;Powtórz nowe hasło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L778;button;Zapisz nowe hasło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+index.html#L1317;button;Zainstaluj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja-wklad-karta.mjs#L103;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja-wklad-karta.mjs#L103;button;Pobierz PNG;ten sam napis;one/design3/share.mjs#L116;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja-wklad-karta.mjs#L103;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja-wklad-karta.mjs#L191;button;Post 1080×1350;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja-wklad-karta.mjs#L191;button;Relacja 1080×1920;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja-wklad-karta.mjs#L192;button;Pobierz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja.mjs#L331;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja.mjs#L397;button;Dodaj pierwszy kilometr ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja.mjs#L402;button;Pokaż mój wkład;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja.mjs#L661;summary;Więcej o akcji;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja.mjs#L679;button;Zobacz film;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/akcja.mjs#L769;button;Wycofaj;ten sam napis;one/panel.mjs#L1687;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/bieg.mjs#L613;button;Udostępnij dyplom;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/bieg.mjs#L613;button;Dyplom A4;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/bieg.mjs#L635;label;Swój dystans w km (np. 1,5);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/bieg.mjs#L636;button;Zapisz dystans i odbierz dyplom ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/bieg.mjs#L644;button;Wskaż trening;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/bieg.mjs#L644;button;Sprawdź jeszcze raz;ten sam napis;one/widok-pomocy.mjs#L58 · one/widok-pomocy.mjs#L93;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L419;button;Trener;ten sam napis;one/czeslaw/wprost.mjs#L30 · one/czeslaw/wprost.mjs#L32 · one/panel.mjs#L1825 · one/widok-planu.mjs#L181;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L426;button;Mój profil;ten sam napis;one/widok.mjs#L87;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L426;button;Dźwięki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L428;button;Wyloguj się;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L498;button;Tak, pokazuj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L498;button;Nie teraz;ten sam napis;one/widok-obecnosci.mjs#L42;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L677;button;Już nie boli;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L677;button;Nadal boli;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L699;button;Coś boli;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L707;button;Wiadomość do trenera;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L707;button;Coś boli — zgłoś dolegliwość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L767;button;Dodaj trening;ten sam napis;one/widok-trenera.mjs#L362;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L772;button;Ułóż plan;ten sam napis;one/widok-samodzielny.mjs#L119;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L852;button;Zwiń;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L950;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L1214;button;Wszystko;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L1215;button;Zobacz Społeczność;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L1221;button;Zaloguj wynik;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L1327;button;Pokaż mapę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L1551;button;Zapisz raport;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L1551;button;Pomiń;ten sam napis;one/jadlo.mjs#L159;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/dzis-nowy.mjs#L1649;button;Spróbuj ponownie;ten sam napis;one/convergence/bez-internetu.html#L17 · one/panel.mjs#L878 · one/panel.mjs#L891;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L169;button;Poznaj historię u organizacji ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L188;button;Załóż bieg w minutę ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L205;button;Zobacz, jak wyglądałaby ulica ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L238;label;Link do oficjalnej zbiórki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L239;label;Termin (weekend biegu);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L245;button;Załóż bieg ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L302;button;Zmień ulicę ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/miasto.mjs#L305;button;Biegam dla tej ulicy ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/moje-wyniki.mjs#L24;button;Tak;ten sam napis;one/odsluch-wymowy.html#L15;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/moje-wyniki.mjs#L24;button;Nie;ten sam napis;one/odsluch-wymowy.html#L15;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/moje-wyniki.mjs#L30;button;Nie teraz;ten sam napis;one/widok-obecnosci.mjs#L42;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L106;button;Zobacz profil;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L113;button;Zapisz plan;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L114;button;Tak, zapisz jako cele;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L123;button;Napisz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L127;button;To ja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L132;button;Ułóż plan;ten sam napis;one/widok-samodzielny.mjs#L119;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L133;button;Napisz do trenera;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L147;button;Otwórz w Startach;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L209;button;Wyniki ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L230;button;Karta imprezy ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L283;button;Dodaj do znajomych;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L319;button;Otwórz wyniki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L361;button;Wyślij;ten sam napis;one/widok-rozmow.mjs#L108 · one/widok.mjs#L1228;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L384;button;Otwórz ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L511;button;Otwórz Profil ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L609;button;▶ Odtwórz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/okienko.js#L614;button;Otwórz w Jedzeniu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wiedza-panel.mjs#L43;button;Zatwierdź;ten sam napis;one/widok-czeslawa.mjs#L375;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wiedza-panel.mjs#L43;button;Popraw;ten sam napis;one/mirror/index.html#L11 · one/widok-zywienia.mjs#L126;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wiedza-panel.mjs#L43;button;Odrzuć;ten sam napis;one/convergence/centrum.mjs#L722 · one/panel.mjs#L1263 · one/widok-czeslawa.mjs#L376 · one/widok-czeslawa.mjs#L431;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wiedza-panel.mjs#L46;button;Przywróć do kolejki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wiedza-panel.mjs#L55;label;Ważna do;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wiedza-panel.mjs#L57;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wiedza-panel.mjs#L57;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L86;label;Bieg;ten sam napis;one/signature.mjs#L56 · one/studio/scenariusze.mjs#L9 · one/world/index.html#L27 · one/world/index.html#L115;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L87;label;Data;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L88;label;Dystans;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L88;button;Inny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L90;label;Czas;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L91;label;Miejscowość (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L94;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+js/wynik-zgloszony.mjs#L94;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1035;button;Szablony;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1036;button;Kopiuj tydzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1037;button;Tydzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1068;button;Dziś;ten sam napis;one/widok-okresu.mjs#L39;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1074;button;Miesiąc;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1081;button;Miesięczny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1082;button;Tygodniowy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1083;button;Tabela;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1126;label;Nazwa startu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1131;label;Data startu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1135;label;Zawodnik;ten sam napis;one/panel.mjs#L1825 · one/panel.mjs#L2227 · one/panel.mjs#L2293 · one/pierwsze.mjs#L467;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1142;button;Usuń cel;ten sam napis;one/panel.mjs#L1062;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1144;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1145;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1228;label;Typ treningu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1230;button;Spokojny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1231;button;Interwały;ten sam napis;one/world/index.html#L27;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1232;button;Tempo;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1233;button;Wybieganie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1234;button;Regeneracja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1236;button;Odpoczynek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1249;label;Dystans (km);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1253;label;Czas (min);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1259;label;Tempo docelowe (min/km);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1263;label;Tętno docelowe (bpm);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1269;label;Opis / instrukcje dla zawodnika;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1273;label;Rozkład treningu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1274;button;Rozpisz na kroki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1280;button;Fartlek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1281;button;Podbiegi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1282;button;Progresja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1294;label;Ćwiczenia w aplikacji (deep-link dla zawodnika);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1312;label;Twój komentarz do treningu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1316;label;Status;ten sam napis;one/mirror/index.html#L10 · one/odsluch-wymowy.html#L6 · one/world/index.html#L53;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1325;label;Zdjęcia / screeny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1338;label;Tempo /km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1343;label;Link Strava / Garmin;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1347;label;Zdjęcia (można kilka);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1354;label;Przenieś na inny dzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1357;button;Przenieś;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1383;label;Pierwszy dzień tygodnia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1390;button;Wyślij plan;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1405;button;Treningi;ten sam napis;one/widok-startu.mjs#L268;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1406;button;Tygodnie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1415;label;Typ;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1437;label;Tętno (bpm);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1442;label;Opis / instrukcje;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1445;button;Zapisz szablon;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1460;button;Zapisz tydzień jako szablon;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1476;label;Pierwszy dzień tygodnia (poniedziałek);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1480;button;Zastosuj plan;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1497;label;Data (domyślnie ta sama);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1502;button;Kopiuj;ten sam napis;one/widok-okresu.mjs#L136 · one/widok-siatki.mjs#L23;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1779;button;Ćwiczenia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1783;button;Oddech;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1792;button;Poproś o zmianę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1793;button;Nie zrobię;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L1811;button;Zatwierdź;ten sam napis;one/widok-czeslawa.mjs#L375;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L5046;button;Użyj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L5047;button;Usuń;ten sam napis;one/alpha/mobile/szkic.mjs#L269 · one/widok-czeslawa.mjs#L507 · one/widok-okresu.mjs#L195 · one/widok-trenera.mjs#L136;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6219;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6224;button;Story;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6412;label;Nazwa;ten sam napis;one/convergence/centrum.mjs#L566 · one/miasto/bulwar.mjs#L206 · one/mirror/app.mjs#L399;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6417;label;Godzina;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6421;label;Waga (g);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6427;label;kcal;ten sam napis;one/jadlo.mjs#L275;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6431;label;Białko (g);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6437;label;Węgle (g);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6441;label;Tłuszcz (g);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6540;button;Tętno;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6542;button;Kadencja;ten sam napis;one/widok-przebiegu.mjs#L181;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6543;button;Wysokość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6544;button;Temperatura;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6740;button;Wzmacniający;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6741;button;Start;ten sam napis;one/panel.mjs#L2241 · one/studio/scenariusze.mjs#L9 · one/studio/zero/trasa.mjs#L11 · one/widok-planu.mjs#L45;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6742;button;Zastępczy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6751;label;Biegłem treningowo, nie na maksa;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6768;label;Czas;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6775;label;Tempo (min/km);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6779;label;Tętno śr. (bpm);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6788;label;Komentarz;ten sam napis;one/widok-rozmow.mjs#L344;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6793;label;Samopoczucie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+kalendarz.html#L6801;button;Zapisz log;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L243;button;Kontynuuj →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L244;button;Wyloguj;ten sam napis;one/convergence/centrum.mjs#L585 · one/convergence/centrum.mjs#L710 · one/heritage/index.html#L9;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L249;button;Logowanie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L250;button;Rejestracja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L259;label;E-mail;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L263;label;Hasło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L267;button;Zaloguj się →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L268;button;Wyślij link jeszcze raz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L274;label;Imię i nazwisko;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L282;label;Hasło (min. 8 znaków);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+login.html#L301;button;Utwórz konto →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L162;button;Zapisz się, udział jest bezpłatny ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L163;button;Wesprzyj zbiórkę u organizacji ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L193;button;wszyscy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L193;button;5 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L193;button;10 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L193;button;Twój dystans;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L194;button;według czasu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L194;button;alfabetycznie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L196;button;Pokaż więcej;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L202;button;w trakcie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L202;button;po biegu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L216;button;Zacznij pokaz od nowa;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L251;button;Pobierz przykład eksportu (CSV);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L262;label;Imię na dyplom;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L263;label;Pokaż moje imię i numer na liście uczestników;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L264;label;Organizacja prowadząca zbiórkę może się ze mną skontaktować;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L266;button;Zapisz mnie i daj numer ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L273;button;Z zegarka;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L273;button;Wpisuję sam;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L276;label;Czas (mm:ss albo h:mm:ss);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L280;button;Zapisz wynik i odbierz dyplom ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L288;button;Rozumiem;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L366;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L366;button;Pobierz PNG;ten sam napis;one/design3/share.mjs#L116;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L368;button;Dodaj wynik ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L372;button;Pobierz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-bieg.html#L372;button;Drukuj A4;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L123;button;Załóż drużynę: klasę albo firmę ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L124;button;Wesprzyj zbiórkę u organizacji ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L155;button;kilometry razem;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L155;button;kilometry na osobę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L169;button;Zacznij pokaz od nowa;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L214;label;Klasazakłada nauczyciel, uczniowie bez kont;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L215;label;Firmapracownicy z własnymi kontami;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L217;label;Nazwa drużyny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L218;label;Liczba osób w drużynie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L221;button;Załóż drużynę i daj link ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L228;label;Kilometry;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L230;button;Dopisz ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L238;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L238;button;Pobierz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L238;button;Drukuj A4;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L246;button;Rozumiem;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-druzyny.html#L326;button;Plakat drużyny (A4);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-firmy.html#L117;label;Nazwa Twojej firmy (tylko do podglądu na tej stronie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-firmy.html#L139;label;Który odcinek (podgląd);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-firmy.html#L181;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-firmy.html#L181;button;Pobierz PNG;ten sam napis;one/design3/share.mjs#L116;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-firmy.html#L187;button;Drukuj ofertę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto-firmy.html#L187;button;Drukuj deklarację (WZÓR);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto.html#L275;button;Załóż bieg w minutę ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+miasto.html#L276;button;Tak będzie w aplikacji ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L326;button;Skonfiguruj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L331;button;Dzisiaj;ten sam napis;one/widok.mjs#L55;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L332;button;Tydzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L333;button;Ulubione;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L353;button;Dziś;ten sam napis;one/widok-okresu.mjs#L39;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L365;button;Szukaj;ten sam napis;one/heritage/wspolny.mjs#L637 · one/panel.mjs#L1205;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L373;button;Dziennik posiłków;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L381;button;Dzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L382;button;Wykresy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L383;button;Historia 30 dni;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L481;button;7 dni;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L482;button;30 dni;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L589;button;Eksport CSV (30 dni);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L628;button;Skanuj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L629;button;Zdjęcie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L651;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L680;label;Ile zjadłeś;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L688;button;50g;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L689;button;100g;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L690;button;150g;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L691;button;200g;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L692;button;250g;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L693;button;330g;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L706;button;Makro;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L707;button;Witaminy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L708;button;Skład;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L779;button;Dodaj posiłek;ten sam napis;one/jadlo.mjs#L27;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L798;button;Pomiń;ten sam napis;one/jadlo.mjs#L159;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L903;label;Płeć;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L910;label;Wiek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L916;label;Waga (kg);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L920;label;Wzrost (cm);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L925;label;Aktywność (poza treningami);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L934;label;Cel;ten sam napis;one/mirror/app.mjs#L399;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L991;button;Wstecz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L992;button;Dalej;ten sam napis;one/convergence/centrum.mjs#L658 · one/mirror/app.mjs#L399 · one/world/index.html#L108;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1013;button;Usuń;ten sam napis;one/alpha/mobile/szkic.mjs#L269 · one/widok-czeslawa.mjs#L507 · one/widok-okresu.mjs#L195 · one/widok-trenera.mjs#L136;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1014;button;Edytuj;ten sam napis;one/podcast.mjs#L163;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1015;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1026;label;Tytuł (do 120 znaków);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1027;label;Krótki opis (do 400 znaków);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1029;label;Składniki (do 60, każdy do 400 znaków);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1034;label;Kroki (do 40, każdy do 1000 znaków);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1039;label;Czas (minuty, 0 do 1440);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1040;label;Porcje (1 do 50);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1042;label;Pory;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1044;label;Zdjęcie (zmniejszymy je do 1 MB, jpeg);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1047;button;Usuń zdjęcie;ten sam napis;one/heritage/wspolny.mjs#L129 · one/widok-rozmow.mjs#L36;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1052;button;Usuń przepis;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1054;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1098;label;Aktywność;ten sam napis;one/miasto/bulwar.mjs#L210;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1188;label;Nazwa;ten sam napis;one/convergence/centrum.mjs#L566 · one/miasto/bulwar.mjs#L206 · one/mirror/app.mjs#L399;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1194;label;kcal (na całość);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1198;label;Waga (g, opcj.);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1205;label;Białko (g);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1209;label;Węgle (g);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1215;label;Tłuszcz (g);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1221;button;Dodaj;ten sam napis;one/studio/zero/ekran.mjs#L17 · one/world/index.html#L53;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1235;button;Zjedz to samo jeszcze raz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1264;label;Godzina;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1275;label;kcal;ten sam napis;one/jadlo.mjs#L275;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1326;button;Aparat;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1327;button;Galeria;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L1383;button;Dodaj wszystko;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L2557;button;Dodaj do dziennika;ten sam napis;one/widok-treningow.mjs#L185;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L2827;button;Pokaż więcej;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+nutrition.html#L2856;button;Grupy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1474;label;Imię i nazwisko;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1478;label;Telefon lub e-mail;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1487;label;Pobić życiówkę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1488;label;Ukończyć pierwszy start na nowym dystansie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1489;label;Biegać regularnie i bez kontuzji;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1490;label;Zadbać o zdrowie i kondycję;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1491;label;Inne;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1496;label;Coś co chcesz żebyśmy wiedzieli?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+o-nas.html#L1502;button;Wyślij →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+offline.html#L27;button;Spróbuj ponownie;ten sam napis;one/convergence/bez-internetu.html#L17 · one/panel.mjs#L878 · one/panel.mjs#L891;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L340;button;Zmień tło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L358;button;— obserwujących;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L383;button;Edytuj profil;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L384;button;Znajomi · —;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L401;button;Wyzwania;ten sam napis;one/czeslaw/poczatek.mjs#L88 · one/panel.mjs#L384;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L402;button;Czat;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L403;button;Starty;ten sam napis;one/panel.mjs#L384 · one/panel.mjs#L2202 · one/panel.mjs#L2202 · one/widok-planu.mjs#L45;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L408;button;WSZYSTKIE;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L452;button;Treningi;ten sam napis;one/widok-startu.mjs#L268;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L453;button;Wpisy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L478;button;Znajomi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L479;button;Znajdź;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L511;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L512;button;Usuń wynik;ten sam napis;one/widok-rekordow.mjs#L69;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L513;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L528;button;Powiadomienia pushSprawdzam… —;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L548;label;Data urodzenia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L552;button;Usuń datę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L562;button;Mężczyzna;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L563;button;Kobieta;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L632;button;↻ Pobierz zaległe treningi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L638;button;Połącz przez intervals.icu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L669;button;Tło profiluAutomat;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L677;button;Pokaż;ten sam napis;one/widok-obecnosci.mjs#L35 · one/widok-startu.mjs#L196;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L684;button;Zmień hasło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L703;button;Pokaż kafel akcji;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L714;button;Wyloguj się;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L717;button;Usuń konto…;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L731;button;AutomatScena z daty, zmienia się z porą roku;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L733;button;Zima;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L734;button;Wiosna;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L735;button;Lato;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L736;button;Jesień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L758;button;Odłącz;ten sam napis;one/convergence/centrum.mjs#L978 · one/panel.mjs#L1557;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L774;label;Wpisz USUŃ KONTO;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L778;label;Hasło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L783;button;Usuń trwale;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L1434;button;Wycofaj;ten sam napis;one/panel.mjs#L1687;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L1913;button;Akceptuj zaproszenie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L1914;button;Odrzuć;ten sam napis;one/convergence/centrum.mjs#L722 · one/panel.mjs#L1263 · one/widok-czeslawa.mjs#L376 · one/widok-czeslawa.mjs#L431;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2185;button;Zaloguj trening;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2480;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2517;button;Tempo;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2518;button;Tętno;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2519;button;Oddech;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2520;button;Kadencja;ten sam napis;one/widok-przebiegu.mjs#L181;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2521;button;Wysokość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L2522;button;Temperatura;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L4115;label;Nazwa zawodów;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L4136;label;Data;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L4142;button;Zapisz cel;ten sam napis;one/jadlo.mjs#L89 · one/panel.mjs#L1061 · one/widok-teczki.mjs#L100;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+profil.html#L4163;button;Wyślij propozycję trenerowi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L303;label;Województwo;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L328;label;Miesiąc;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L338;label;Dystans;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L340;button;Wszystkie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L341;button;5 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L342;button;10 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L343;button;Półmaraton;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L344;button;Maraton;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L345;button;Ultra;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L346;button;Inne;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L353;label;Kalendarz biegów w Polsce;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L355;button;30 dni;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L356;button;3 mies.;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L357;button;rok;ten sam napis;one/miasto/gablota.mjs#L190;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L363;label;Zakres dat (precyzyjny);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L374;button;Wyczyść;ten sam napis;one/heritage/wspolny.mjs#L639 · one/signature.mjs#L253 · one/studio/zero/ekran.mjs#L17;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L375;button;Pokaż wyniki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L419;summary;Wyniki zawodników Otwórz wyniki ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L468;button;👥 Kto bierze udział?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L480;button;✓ Zatwierdź;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L481;button;✕ Odrzuć;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L483;button;✎ Edytuj propozycję;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L484;button;Usuń zawody z kalendarza;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L487;button;Edytuj zawody;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L488;button;📷 Zmień zdjęcie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L489;button;✨ Wygeneruj okładkę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L511;label;Nazwa zawodów;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L515;label;Data;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L530;label;Podaj dystans (km);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L534;label;Miasto;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L560;label;Link do regulaminu (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L564;label;Strona organizatora (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L568;label;Opis / uwagi (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L579;button;Wyślij do trenera →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L580;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+races.html#L678;button;Ukryj;ten sam napis;one/widok-startu.mjs#L196;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L66;button;Katalog;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L67;button;Przeboje;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L68;button;Playlisty;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L81;button;Wgraj kawałek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L87;button;Wgraj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L401;button;‹ Wróć;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L410;button;Usuń kawałek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L534;button;Nowa playlista;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+radio.html#L757;button;‹ Wróć do playlist;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+raporty.html#L220;button;Pomocne;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+raporty.html#L223;button;Mało pomocne;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+raporty.html#L230;button;Wyślij odpowiedź;ten sam napis;one/widok-pomiaru.mjs#L154 · one/widok-treningow.mjs#L201;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+raporty.html#L530;button;Odśwież;ten sam napis;one/panel.mjs#L906;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+raporty.html#L531;button;← Wróć;ten sam napis;one/design3/motyw.mjs#L257;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L2513;button;Akceptuję;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L2619;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L2785;button;Zgłoś;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L2917;button;Sprawdź teraz;ten sam napis;one/alpha/mobile/mobile.mjs#L14 · one/panel.mjs#L882;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L2918;button;Pobierz zaległe treningi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L2924;button;Połącz ponownie z intervals;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3061;summary;Jak podłączyć zegarek?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3089;button;Połącz z zegarkiem;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3090;button;Pomiń, zrobię później;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3097;button;Połącz;ten sam napis;one/convergence/centrum.mjs#L866 · one/zywe/para.html#L31;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3110;button;Połącz ponownie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3114;button;Autoryzuj ponownie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3151;button;Rozłącz;ten sam napis;one/widok-treningow.mjs#L221;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3154;button;Autoryzuj przez intervals.icu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L3966;summary;Pełne uzasadnienie ▾;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L4563;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L4658;button;To bieg;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L4659;button;To rower 🚴;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L4957;button;Dodaj drugi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L8590;button;Zobacz kartę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L8643;button;Użyj tego kadru;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L8916;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L8917;button;Zmień tło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L8920;button;Udostępnij ↗;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+sb.js#L8924;button;Usuń własne tło;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+start-akcji.html#L143;button;Resetuj próbę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+start-akcji.html#L146;label;Link zbiórki (https://www.siepomaga.pl/…);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+start-akcji.html#L148;button;Zapisz link zbiórki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L377;summary;Firmy wspierające akcję;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L379;label;Nazwa firmy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L380;label;Link (https);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L381;label;Logo: PNG, JPG, WebP, SVG, PDF albo zdjęcie z telefonu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L382;label;Budynek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L384;label;Firma zgodziła się na logo (bez zgody budynek stoi z samą nazwą);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L386;label;Plakat na tablicy przy fabryce: PNG, JPG, WebP albo zdjęcie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L387;label;Tekst po dotknięciu tablicy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L390;label;Typ wsparcia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L392;summary;Kwota publicznie (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L393;label;Kwota w zł;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L394;label;Firma zgodziła się na podanie kwoty publicznie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L396;label;Sprawdziłem tę nazwę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L397;label;Firma zgodziła się na wymienienie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L398;label;Wpłata powyżej progu potwierdzona;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L400;label;Pokaż kwotę przy firmie (tylko za zgodą firmy);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L401;button;Dodaj firmę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L402;button;Anuluj edycję;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L410;summary;Bieg wirtualny: uczestnicy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L436;button;↻ Odśwież;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L465;button;✕ Odrzuć;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L466;button;✓ Akceptuj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L471;button;Szablon;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L488;button;Przeg.;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L489;button;Plan;ten sam napis;one/widok-analizy.mjs#L54 · one/widok-analizy.mjs#L55 · one/widok-trenera.mjs#L185;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L490;button;Logi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L491;button;Wiad.;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L492;button;Strefy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L493;button;PB/Cele;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L494;button;Statystyki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L495;button;Forma;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L496;button;Dieta;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L497;button;Notatki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L498;button;Raporty;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L499;button;Plany;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L523;label;Data;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L524;label;Typ;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L526;button;Spokojny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L527;button;Interwaly;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L528;button;Tempo;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L529;button;Wybieganie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L530;button;Regeneracja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L531;button;Odpoczynek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L535;label;Dystans (km);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L536;label;Czas (min);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L540;label;Tetno;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L542;label;Opis;ten sam napis;one/mirror/app.mjs#L399 · one/publiczne.mjs#L46;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L543;button;Zapisz trening;ten sam napis;one/widok-trenera.mjs#L362 · one/widok-treningow.mjs#L136;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L544;button;Zapisz i wyslij →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L554;button;Wyślij →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L721;button;Dzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L722;button;Tydzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L723;button;Miesiąc;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L744;label;Dystans;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L747;label;Wynik;ten sam napis;one/widok-przebiegu.mjs#L196 · one/widok-rekordow.mjs#L69;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L749;button;Oblicz strefy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L775;button;Edytuj PB;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L778;label;Maraton;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L781;label;Półmaraton;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L784;label;10 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L787;label;5 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L792;button;Zapisz PB →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L803;button;Zapisz cel →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L1941;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L1942;button;Edytuj plan →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2007;button;Odrzuć;ten sam napis;one/convergence/centrum.mjs#L722 · one/panel.mjs#L1263 · one/widok-czeslawa.mjs#L376 · one/widok-czeslawa.mjs#L431;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2008;button;Zatwierdź i wstaw do kalendarza;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2016;button;Wyślij cały plan na zegarek;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2211;label;Tytuł;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2232;label;HR strefa (1-5);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2238;label;Opis / instrukcja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2252;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L2398;label;Data początkowa;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L3600;button;GIF;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L3606;button;✕ usuń GIF;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L4181;label;Nazwa;ten sam napis;one/convergence/centrum.mjs#L566 · one/miasto/bulwar.mjs#L206 · one/mirror/app.mjs#L399;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L4187;label;Typ treningu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L4193;label;Kategoria;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L4205;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L5278;button;Wyczyść historię;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L5315;button;Cofnij wiadomość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6495;button;✓ Przyjmij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6614;label;Zawodnicy — zaznacz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6625;label;Zacznij od dnia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6643;button;↓ Wklej do zaznaczonych dni;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6648;button;Wyślij plan →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6687;button;Generuj nowy raport;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6701;button;Edytuj;ten sam napis;one/podcast.mjs#L163;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6704;button;PDF;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6706;button;Cofnij wysłanie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6709;button;Wyślij;ten sam napis;one/widok-rozmow.mjs#L108 · one/widok.mjs#L1228;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6846;button;Aktywność;ten sam napis;one/miasto/bulwar.mjs#L210;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6847;button;Ranking;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6848;button;Znajdź;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6905;label;Typ planu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6928;label;Cele startowe zawodnika;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6935;label;Start planu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6939;label;Dystans cel;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6954;label;Data zawodów;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6958;label;Cel czasowy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6980;label;Coś co Klaudiusz powinien wiedzieć? (opcjonalne);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L6999;button;Wygeneruj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L7547;button;▸ Więcej opcji (kategoria, data eventu);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L7561;button;Zatwierdź;ten sam napis;one/widok-czeslawa.mjs#L375;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L7710;button;✓ Załatwione;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L7711;button;cofnij;ten sam napis;one/convergence/centrum.mjs#L839 · one/panel.mjs#L1732 · one/widok-planu.mjs#L245;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L8121;button;Wygeneruj brief;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L8134;button;↻ Spróbuj ponownie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L8649;button;Obejrzyj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L8663;button;✓ Zatwierdź i wyślij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L8966;button;Usuń z Ulicy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L9137;button;Tętno;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L9138;button;Oddech;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L9139;button;Kadencja;ten sam napis;one/widok-przebiegu.mjs#L181;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L9140;button;Wysokość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+trener.html#L9141;button;Temperatura;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wieza.html#L313;button;▶ START;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wieza.html#L340;button;▶ GRAJ JESZCZE;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki-biegu.html#L78;label;Znajdź siebie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki-biegu.html#L81;button;Odśwież;ten sam napis;one/panel.mjs#L906;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L86;button;Udostępnij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L237;button;Następne ›;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L271;button;Moje wyniki w maszynie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L271;button;Wpisz wynik zgłoszony;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L272;button;wpisz wynik zgłoszony;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L291;button;To ja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L292;button;Porównaj ze mną;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyniki.html#L292;button;Porównaj z…;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyzwania.html#L122;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wyzwania.html#L125;button;✓ Przyjmij;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L72;button;Główny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L73;button;Drugorzędny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L75;button;Na całą szerokość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L80;button;Dzisiaj;ten sam napis;one/widok.mjs#L55;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L81;button;Tydzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L82;button;Ulubione;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L87;button;Szukaj;ten sam napis;one/heritage/wspolny.mjs#L637 · one/panel.mjs#L1205;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L118;button;Aparat;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L118;button;Galeria;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L120;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L134;label;Pokazuj posiłki trenerowi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+wzornik.html#L135;label;Przypomnienia o posiłkach;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L963;button;Nowy moment!;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1015;button;Aktywność;ten sam napis;one/miasto/bulwar.mjs#L210;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1016;button;Wyzwania;ten sam napis;one/czeslaw/poczatek.mjs#L88 · one/panel.mjs#L384;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1018;button;Obserwujesz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1115;button;Zapytaj;ten sam napis;one/widok-czeslawa.mjs#L342;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1119;button;Zamknij;ten sam napis;one/design3/share.mjs#L91 · one/mirror/index.html#L31 · one/panel.mjs#L2242 · one/widok-czeslawa.mjs#L566;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1147;button;Ciało;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1149;button;Odznaki;ten sam napis;one/czeslaw/poczatek.mjs#L87 · one/widok-rozmow.mjs#L331 · one/widok.mjs#L60 · one/widok.mjs#L1049;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1151;button;Czat;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1186;button;Ułóż plan;ten sam napis;one/widok-samodzielny.mjs#L119;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1197;button;Otwórz Ciało;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1202;button;Zaloguj wynik;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1211;button;Nie zrobiłem;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1259;button;Zapisz raport;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1260;button;Pomiń;ten sam napis;one/jadlo.mjs#L159;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1354;button;Połącz;ten sam napis;one/convergence/centrum.mjs#L866 · one/zywe/para.html#L31;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1427;button;GIF;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1570;button;Edytuj;ten sam napis;one/podcast.mjs#L163;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1603;button;Zapisz Życiówki;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1616;button;Zmień;ten sam napis;one/widok-kalendarza.mjs#L116 · one/widok-teczki.mjs#L41;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1648;button;Wyloguj się;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1693;button;Anuluj;ten sam napis;one/podcast.mjs#L156 · one/widok.mjs#L774 · one/widok.mjs#L789;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1694;button;Zapisz;ten sam napis;one/odczucia.mjs#L63 · one/odsluch-wymowy.html#L6 · one/widok-czeslawa.mjs#L506;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1707;label;Nazwa biegu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1723;label;Miejscowość (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1728;label;Data startu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1784;label;Na jaki bieg się szykujesz?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1799;button;zmień;ten sam napis;one/widok-kalendarza.mjs#L116 · one/widok-teczki.mjs#L41;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1807;button;za 8 tyg.;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1808;button;za 12 tyg.;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1809;button;za 16 tyg.;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1816;label;Na jaki dystans?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1818;button;5 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1819;button;10 km;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1820;button;Półmaraton;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1821;button;Maraton;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1831;label;Cel czasowy (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1837;label;Ile dni w tygodniu chcesz biegać?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1858;button;Mam lepszy wynik;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1865;label;Na jakim dystansie?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1872;label;Twój czas na tym dystansie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1874;label;Kiedy go zrobiłeś?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1876;button;do miesiąca;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1877;button;do 3 mies.;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1878;button;do pół roku;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1879;button;do roku;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1880;button;ponad rok;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1883;button;Nie mam wyniku;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1884;button;Zostaw wynik z moich biegów;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1889;button;Jednak mam wynik;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1895;label;Ile km tygodniowo biegasz?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1897;button;0, dopiero zaczynam;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1898;button;do 10;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1911;label;Ile minut biegniesz bez zatrzymania?;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1914;button;do 5;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1972;label;Rodzaj;ten sam napis;one/miasto/bulwar.mjs#L206 · one/publiczne.mjs#L46;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1974;button;Spokojny;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1975;button;Spacer;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1976;button;Interwały;ten sam napis;one/world/index.html#L27;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1977;button;Tempo;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1978;button;Wybieganie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1979;button;Regeneracja;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1980;button;Wzmacniający;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1981;button;Start;ten sam napis;one/panel.mjs#L2241 · one/studio/scenariusze.mjs#L9 · one/studio/zero/trasa.mjs#L11 · one/widok-planu.mjs#L45;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1982;button;Rower;ten sam napis;one/world/index.html#L27;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1983;button;Pływanie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1984;button;Siłownia;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1985;button;Zastępczy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L1994;label;Biegłem treningowo, nie na maksa;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2005;label;Interwały — szczegóły;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2022;label;Dystans (km);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2023;label;Czas;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2025;label;tempo;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2029;label;Samopoczucie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2040;label;Komentarz dla trenera;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2042;button;Więcejtętno, przewyższenie, kalorie, link, zdjęcie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2045;label;Tętno (bpm);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2046;label;Przewyższenie (m) ▲;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2059;label;Link Strava / Garmin (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2063;label;Załącz screen (opcjonalnie);do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2074;button;Usuń wpis;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2077;button;Zapisz log;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2300;button;Napisz do trenera;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L2355;button;Nadal boli;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L4282;button;Wyczyść historię;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L4372;button;Cofnij wiadomość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L4818;button;Wpisz miasto, by zobaczyć pogodę;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L5551;button;Ułóż plan od nowa;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L6779;button;Zmień odpowiedzi;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L6861;summary;Zobacz cały plan;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L6868;button;Zapisz do kalendarza;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L7820;button;Wycofaj;ten sam napis;one/panel.mjs#L1687;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L10002;button;Włącz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L10003;button;Może później;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L10183;button;Programy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L11566;button;Przestań;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L11656;button;Akceptuj;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L12253;button;Dodaj znajomych;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L13479;button;PRZYJMIJ;ten sam napis;one/convergence/centrum.mjs#L721 · one/widok-czeslawa.mjs#L429 · one/widok-czeslawa.mjs#L429;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L13480;button;Odrzuć;ten sam napis;one/convergence/centrum.mjs#L722 · one/panel.mjs#L1263 · one/widok-czeslawa.mjs#L376 · one/widok-czeslawa.mjs#L431;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L13745;button;WYŚLIJ WYZWANIE;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L13991;button;Dalej →;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14017;label;Twoje imię;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14126;button;📍 Wybierz miejscowość;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14131;button;Dalej;ten sam napis;one/convergence/centrum.mjs#L658 · one/mirror/app.mjs#L399 · one/world/index.html#L108;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14166;button;Gotowe! 🏃;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14254;button;Oddech;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14255;button;Wzmacnianie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14324;button;Rozumiem;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14334;button;40 s · 20 s · 2 rundy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14368;button;Zakończ bez zapisu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14458;button;Tydzień;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14459;button;Miesiąc;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14460;button;Rok;ten sam napis;one/miasto/gablota.mjs#L190;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14470;button;Forma teraz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14519;button;Trend 90 dni;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14565;button;Obciążenie;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14577;button;Twoje rekordy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14579;button;Do startu;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14582;button;Przewidywane czasy;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14590;button;Więcej;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14592;button;Porównaj ze znajomym;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae
+zawodnik.html#L14597;button;Wybierz;do ręcznego porównania;;NOT TESTED;51cdcf41e515ffefafd384bf5efecb4c2ace77b0;4a26efa24c374c6832dfd71c248f0777e93240ae

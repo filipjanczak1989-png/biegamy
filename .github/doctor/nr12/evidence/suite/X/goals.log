@@ -1,0 +1,32 @@
+67ac501016b0b6adc14a75a888d15707eaa6a471 → 4a26efa24c374c6832dfd71c248f0777e93240ae
+before ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+before ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+update ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+update ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restart ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restart ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restore ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restore ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+✔ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (2007.020454ms)
+rename 26500 [ 30001, 0, 41002, 34997 ]
+restart Baza II [ 30001, 0, 41002, 34997 ] export [30001,0,41002,34997] control [ 34997, 41002, 0, 30001 ]
+✔ Zmiana nazwy bloku nie może zgubić celów (648.703069ms)
+migration 0 targets intact, old private omitted, One note x1, consent pending x1, trainer access true
+migration 1 targets intact, old private omitted, One note x1, consent pending x1, trainer access true
+migration 2 targets intact, old private omitted, One note x1, consent pending x1, trainer access false
+✔ Dogrywka BiegaMy.run nie nadpisuje celów, notatek i cofniętych zgód One (3934.759445ms)
+moved 2026-12-25 [
+  [ 'zawodnik', '2026-12-24', '2026-12-25' ],
+  [ 'trener', undefined, '2026-12-24' ]
+]
+panel id,nazwa,zakresy,sygnaly,ostatni,kontakt,start,planDo,grupy,ulubiony,realizacja,tydzien signals [ 'brak wpisów w dzienniku' ]
+✔ RC XIV: zmiana zawodniczki jest w historii, kontrola oznaczenia w zespole (736.156142ms)
+✔ Kontrola dodatnia: jawna wymiana sezonu, stara wersja i brak prawa do edycji (518.50818ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7897.365576

@@ -1,0 +1,12 @@
+✔ oryginalne 144 identyfikatory w 16 kategoriach i bramki wykluczeń (5.534118ms)
+✔ ponowna ocena po korekcie i usunięciu, konflikt, restart i izolacja (172.647473ms)
+✔ utrata relacji nie usuwa osiągnięcia, okno i historia mają osobne zasady (0.247809ms)
+✔ cofnięcie zgody i zawieszenie dostępu nie zmieniają historii próby (23.599085ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.884246

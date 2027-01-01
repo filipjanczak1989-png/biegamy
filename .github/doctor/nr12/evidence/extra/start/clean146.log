@@ -1,0 +1,13 @@
+{"version":"db5785954e252a2d7feb81374f271eba37c54613","i":0,"r":{"coach":200,"alarm":null,"credit":4257,"history":[["fd5c8936c07b23f3aaa0f675947414a0b0cdd10828c4c6fa",4257]]}}
+{"version":"4a26efa24c374c6832dfd71c248f0777e93240ae","i":1,"r":{"coach":403,"alarm":"112-1798045200000","credit":8515,"history":[["997621b1d4e45ea4bd2e1005e39f4647b2ccd8ff57241c12",4258],["fd5c8936c07b23f3aaa0f675947414a0b0cdd10828c4c6fa",4257]]}}
+{"version":"db5785954e252a2d7feb81374f271eba37c54613","i":2,"r":{"coach":403,"alarm":"112-1798045200000","credit":8515,"history":[["997621b1d4e45ea4bd2e1005e39f4647b2ccd8ff57241c12",4258],["fd5c8936c07b23f3aaa0f675947414a0b0cdd10828c4c6fa",4257]]}}
+{"version":"4a26efa24c374c6832dfd71c248f0777e93240ae","i":3,"r":{"coach":403,"alarm":"112-1798045200000","credit":8515,"history":[["997621b1d4e45ea4bd2e1005e39f4647b2ccd8ff57241c12",4258],["fd5c8936c07b23f3aaa0f675947414a0b0cdd10828c4c6fa",4257]]}}
+✔ 146-147-146-147 same files (2220.937086ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2228.402748

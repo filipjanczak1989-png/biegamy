@@ -1,0 +1,30 @@
+{"id":"01","loc":"trener.html:7644","match":true,"field":"coach_athlete_notes","reason":"prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych"}
+{"id":"02","loc":"js/plan-prosby.mjs:67","match":true,"field":"plan_prosby","reason":"otwarte prośby zamyka trener w starej aplikacji"}
+{"id":"03","loc":"js/plan-zmiany.mjs:274","match":true,"field":"plan_zmiany","reason":"wcześniejsze wersje planu. Przechodzi wersja obowiązująca"}
+{"id":"04","loc":"trener.html:3593","match":true,"field":"training_logs.coach_comment","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"05","loc":"zawodnik.html:9525","match":true,"field":"training_logs.feel","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"06","loc":"zawodnik.html:9520","match":true,"field":"training_logs.heart_rate","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"07","loc":"zawodnik.html:11029","match":true,"field":"training_logs.attachment_url","reason":"prywatny plik osoby: zostaje u źródła do osobnej decyzji"}
+{"id":"08","loc":"sb.js:2729","match":true,"field":"injuries","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"09","loc":"ankieta.html:1280","match":true,"field":"athlete_intake_forms","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"10","loc":"sb.js:6086","match":true,"field":"wellness","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"11","loc":"kalendarz.html:1647","match":true,"field":"nutrition_meals","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"12","loc":"nutrition.html:1602","match":true,"field":"nutrition_profiles","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"13","loc":"raporty.html:620","match":true,"field":"ai_reports","reason":"raporty modelu oparte także na zdrowiu: osoba może pobrać swoje przed zamknięciem starej bazy"}
+{"id":"14","loc":"trener.html:8970","match":true,"field":"akcja_firmy","reason":"firmy wspierające. Pokazuje je strona akcji"}
+{"id":"15","loc":"zawodnik.html:9522","match":true,"field":"training_logs.calories","reason":"dane o zdrowiu: czekają na osobną zgodę osoby"}
+{"id":"16","loc":"zawodnik.html:9790","match":true,"field":"athletes.morning_push_hour","reason":"ustawienie starej aplikacji"}
+{"id":"17","loc":"nutrition.html:2639","match":true,"field":"przepisy_ulubione","reason":"przepisy działają dalej w starej aplikacji"}
+{"id":"18","loc":"nutrition.html:2697","match":true,"field":"recipes","reason":"przepisy działają dalej w starej aplikacji"}
+{"id":"19","loc":"radio.html:533","match":true,"field":"radio_playlists","reason":"radio działa dalej w starej aplikacji"}
+{"id":"20","loc":"gra.html:1502","match":true,"field":"game_scores","reason":"gra działa dalej w starej aplikacji"}
+{"id":"21","loc":"sb.js:4231","match":true,"field":"trasy","reason":"ślad GPS zdradza miejsce zamieszkania. One tras nie zapisuje"}
+{"id":"22","loc":"zawodnik.html:8754","match":true,"field":"training_logs.splits","reason":"One pobierze to ponownie z zegarka"}
+{"id":"23","loc":"trener.html:3565","match":true,"field":"training_logs.cadence","reason":"One pobierze to ponownie z zegarka"}
+{"id":"24","loc":"trener.html:3416","match":true,"field":"training_logs.read_by_coach","reason":"pole techniczne"}
+{"id":"25","loc":"trener.html:3590","match":true,"field":"training_logs.coach_gif","reason":"grafika starej aplikacji"}
+{"id":"26","loc":"profil.html:3750","match":true,"field":"races.url_regulamin","reason":"pole techniczne"}
+{"id":"27","loc":"js/kalendarz-lista.mjs:105","match":true,"field":"races.cover_url","reason":"grafika starej aplikacji"}
+{"id":"28","loc":"zawodnik.html:9872","match":true,"field":"athletes.email_reports_enabled","reason":"ustawienie starej aplikacji"}
+{"id":"29","loc":"js/ulica.mjs:805","match":true,"field":"akcja_cegielki","reason":"podziękowania z imienia dla osób, które wpłaciły. Pokazuje je strona akcji"}
+{"id":"30","loc":"radio.html:196","match":true,"field":"radio_likes","reason":"radio działa dalej w starej aplikacji"}

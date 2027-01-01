@@ -1,0 +1,126 @@
+2026-07-06 {"stage":"begin","plans":1,"runs":1,"metres":5000,"msg":1,"pain":0,"assistant":1}
+2026-07-07 {"stage":"begin","plans":2,"runs":2,"metres":10002,"msg":2,"pain":0,"assistant":2}
+2026-07-08 {"stage":"begin","plans":3,"runs":3,"metres":15006,"msg":3,"pain":0,"assistant":3}
+2026-07-09 {"stage":"begin","plans":4,"runs":4,"metres":20012,"msg":4,"pain":0,"assistant":4}
+2026-07-10 {"stage":"begin","plans":5,"runs":5,"metres":25020,"msg":5,"pain":0,"assistant":5}
+2026-07-11 {"stage":"begin","plans":5,"runs":5,"metres":25020,"msg":5,"pain":0,"assistant":5}
+2026-07-12 {"stage":"begin","plans":5,"runs":5,"metres":25020,"msg":5,"pain":0,"assistant":5}
+2026-07-13 {"stage":"begin","plans":5,"runs":5,"metres":25020,"msg":5,"pain":0,"assistant":5}
+2026-07-14 {"stage":"begin","plans":5,"runs":5,"metres":25020,"msg":5,"pain":0,"assistant":5}
+2026-07-15 {"stage":"begin","plans":5,"runs":5,"metres":25020,"msg":5,"pain":0,"assistant":5}
+✔ begin (11040.891718ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11045.224066
+2026-07-16 {"stage":"edit","plans":1,"runs":1,"metres":5010,"msg":0,"pain":0,"assistant":1}
+2026-07-17 {"stage":"edit","plans":2,"runs":2,"metres":10022,"msg":0,"pain":0,"assistant":2}
+2026-07-18 {"stage":"edit","plans":3,"runs":3,"metres":15036,"msg":0,"pain":0,"assistant":3}
+2026-07-19 {"stage":"edit","plans":4,"runs":4,"metres":20052,"msg":0,"pain":0,"assistant":4}
+2026-07-20 {"stage":"edit","plans":5,"runs":5,"metres":25070,"msg":0,"pain":0,"assistant":5}
+SIGKILL OK
+2026-07-21 {"stage":"finish","plans":0,"runs":0,"metres":0,"msg":0,"pain":0,"assistant":0}
+2026-07-22 {"stage":"finish","plans":0,"runs":0,"metres":0,"msg":0,"pain":0,"assistant":0}
+2026-07-23 {"stage":"finish","plans":0,"runs":0,"metres":0,"msg":0,"pain":0,"assistant":0}
+2026-07-24 {"stage":"finish","plans":0,"runs":0,"metres":0,"msg":0,"pain":0,"assistant":0}
+2026-07-25 {"stage":"finish","plans":0,"runs":0,"metres":0,"msg":0,"pain":0,"assistant":0}
+2026-07-26 {"stage":"finish","plans":1,"runs":1,"metres":5020,"msg":1,"pain":1,"assistant":1}
+2026-07-27 {"stage":"finish","plans":2,"runs":2,"metres":10042,"msg":2,"pain":1,"assistant":2}
+2026-07-28 {"stage":"finish","plans":3,"runs":3,"metres":15066,"msg":3,"pain":1,"assistant":3}
+2026-07-29 {"stage":"finish","plans":4,"runs":4,"metres":20092,"msg":4,"pain":1,"assistant":4}
+2026-07-30 {"stage":"finish","plans":5,"runs":5,"metres":25120,"msg":5,"pain":1,"assistant":5}
+2026-07-31 {"stage":"finish","plans":5,"runs":5,"metres":25120,"msg":5,"pain":1,"assistant":5}
+2026-08-01 {"stage":"finish","plans":5,"runs":5,"metres":25120,"msg":5,"pain":1,"assistant":5}
+2026-08-02 {"stage":"finish","plans":5,"runs":5,"metres":25120,"msg":5,"pain":1,"assistant":5}
+2026-08-03 {"stage":"finish","plans":5,"runs":5,"metres":25120,"msg":5,"pain":1,"assistant":5}
+2026-08-04 {"stage":"finish","plans":5,"runs":5,"metres":25120,"msg":5,"pain":1,"assistant":5}
+✔ finish (850.152765ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 853.672263
+2026-08-05 {"stage":"off","plans":5,"runs":15,"metres":75210,"msg":5,"pain":0,"assistant":5}
+✔ off (908.729831ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 912.102091
+2026-08-05 {"stage":"on","plans":5,"runs":15,"metres":75210,"msg":5,"pain":0,"assistant":5}
+✔ on (967.766457ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 972.066648
+✖ restore (877.856386ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 888.429214
+
+✖ failing tests:
+
+test at rc38/month.mjs:28:7
+✖ restore (877.856386ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      5000,
+  +   5010,
+  +   5020
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/RC12/laboratorium/wicedyrektor/rc38/month.mjs:73:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at run (file:///tmp/RC12/laboratorium/wicedyrektor/rc38/month.mjs:17:15)
+    at file:///tmp/RC12/laboratorium/wicedyrektor/rc38/month.mjs:26:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.12.0

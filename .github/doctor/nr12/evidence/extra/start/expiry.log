@@ -1,0 +1,20 @@
+{"mode":"alarm","days":29,"chat":503,"calendar":[],"alarmAfter":true}
+✔ alarm watch 29 (1727.373854ms)
+{"mode":"alarm","days":30,"chat":503,"calendar":[],"alarmAfter":false}
+✔ alarm watch 30 (1054.658365ms)
+{"mode":"alarm","days":31,"chat":503,"calendar":[],"alarmAfter":false}
+✔ alarm watch 31 (885.134385ms)
+{"mode":"control","days":29,"chat":503,"calendar":["- Bieg 6.2km"],"alarmAfter":false}
+✔ control watch 29 (860.019483ms)
+{"mode":"control","days":30,"chat":503,"calendar":["- Bieg 6.2km"],"alarmAfter":false}
+✔ control watch 30 (1225.556801ms)
+{"mode":"control","days":31,"chat":503,"calendar":["- Bieg 6.2km"],"alarmAfter":false}
+✔ control watch 31 (888.090323ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6651.874039

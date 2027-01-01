@@ -1,0 +1,216 @@
+{
+  "product": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "tool": "b08bf059a4685aef4e3498f85996a6c3107d516f",
+  "version": "v24.12.0",
+  "pin": {
+    "registry": "4c26fbf6400c8951b1f0af9cd1920b92803732d4",
+    "nomination": {
+      "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+      "wersja": "1.4.7",
+      "sekwencja": 24,
+      "stan": "kandydat",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.4.7",
+      "odbior": null,
+      "uwagi": "Nominacja podstawowego One z wy\u0142\u0105czonym Wies\u0142awem, do niezale\u017cnego odbioru. Wies\u0142aw nienominowany (J17-01). Dowody autora: regresja 2608 z 2610, zero b\u0142\u0119d\u00f3w, 2 pomini\u0119te. Pr\u00f3by w Chrome 83 z 83. Linux 53077079512: 33 z 36, powt\u00f3rka dw\u00f3ch zada\u0144 53090221324: 2 z 2, zostaje jedna niewykryta usterka testowa w Wies\u0142awie. Windows 53077082390: 9 z 10, jedna powt\u00f3rka ca\u0142o\u015bci 53084225296: 10 z 10. Aktualizacja 1.4.5, 1.4.6, 1.4.7, powr\u00f3t i ponownie 1.4.7 na dw\u00f3ch profilach. Alarm przez oba wydania 12 z 12. Instrukcja przesz\u0142a z czystej kopii. Niesprawdzone: fizyczne telefony, GPS w kieszeni, d\u017awi\u0119k, prawdziwy zegarek i serwer. Karty: WERDYKT-ONE-1.4.7.md i WERDYKT-WIESLAW-1.4.7.md. Odbi\u00f3r: ODBIOR-1.4.7.md. Wyniki: ODBIOR.md."
+    }
+  },
+  "jobs": {
+    "ix": {
+      "exit": 1,
+      "seconds": 0.08
+    },
+    "node": {
+      "exit": 1,
+      "seconds": 839.67
+    },
+    "sub": {
+      "exit": 0,
+      "seconds": 76.11
+    },
+    "micro": {
+      "exit": 1,
+      "seconds": 11.44
+    },
+    "integrity": {
+      "exit": 0,
+      "seconds": 1.13
+    },
+    "midnight": {
+      "exit": 0,
+      "seconds": 4.8
+    },
+    "rc": {
+      "exit": 0,
+      "seconds": 21.63
+    },
+    "three": {
+      "exit": 1,
+      "seconds": 11.05
+    },
+    "recipient": {
+      "exit": 0,
+      "seconds": 14.7
+    },
+    "instrument": {
+      "exit": 0,
+      "seconds": 12.56
+    },
+    "bridge": {
+      "exit": 0,
+      "seconds": 2.56
+    },
+    "transition": {
+      "exit": 0,
+      "seconds": 17.4
+    },
+    "inplace": {
+      "exit": 1,
+      "seconds": 1.11
+    },
+    "restart-1": {
+      "exit": 0,
+      "seconds": 6.1
+    },
+    "restart-2": {
+      "exit": 0,
+      "seconds": 6.64
+    },
+    "restart-3": {
+      "exit": 0,
+      "seconds": 6.77
+    },
+    "menu2": {
+      "exit": 0,
+      "seconds": 152.72
+    },
+    "returns": {
+      "exit": 0,
+      "seconds": 16.82
+    },
+    "food9": {
+      "exit": 0,
+      "seconds": 15.62
+    },
+    "mobile133": {
+      "exit": 0,
+      "seconds": 106.77
+    },
+    "day133": {
+      "exit": 0,
+      "seconds": 51.38
+    },
+    "calendar133": {
+      "exit": 1,
+      "seconds": 18.09
+    },
+    "ui": {
+      "exit": 0,
+      "seconds": 85.8
+    },
+    "session": {
+      "exit": 0,
+      "seconds": 132.49
+    },
+    "modules": {
+      "exit": 1,
+      "seconds": 141.99
+    },
+    "chrome": {
+      "exit": 0,
+      "seconds": 89.69
+    },
+    "settle": {
+      "exit": 0,
+      "seconds": 65.43
+    },
+    "ready": {
+      "exit": 0,
+      "seconds": 35.68
+    },
+    "goals": {
+      "exit": 0,
+      "seconds": 8.03
+    },
+    "live": {
+      "exit": 0,
+      "seconds": 69.77
+    },
+    "targeted": {
+      "exit": 0,
+      "seconds": 224.5
+    },
+    "chromium": {
+      "exit": 1,
+      "seconds": 496.11
+    },
+    "alarm": {
+      "exit": 0,
+      "seconds": 5.84
+    },
+    "privacy": {
+      "exit": 0,
+      "seconds": 2.62
+    },
+    "sport": {
+      "exit": 0,
+      "seconds": 2.25
+    },
+    "extra/return7": {
+      "exit": 1,
+      "seconds": 62.29
+    },
+    "extra/history9": {
+      "exit": 0,
+      "seconds": 4.48
+    },
+    "extra/coverage6": {
+      "exit": 0,
+      "seconds": 0.28
+    },
+    "extra/people7": {
+      "exit": 0,
+      "seconds": 4.21
+    },
+    "extra/years6": {
+      "exit": 0,
+      "seconds": 6.45
+    },
+    "extra/race7": {
+      "exit": 0,
+      "seconds": 1.05
+    },
+    "extra/equipment7": {
+      "exit": 0,
+      "seconds": 1.75
+    },
+    "extra/journey7": {
+      "exit": 0,
+      "seconds": 26.48
+    },
+    "extra/scan6": {
+      "exit": 0,
+      "seconds": 22.1
+    },
+    "extra/calc133": {
+      "exit": 0,
+      "seconds": 1.07
+    },
+    "extra/legacy9": {
+      "exit": 0,
+      "seconds": 1.05
+    }
+  },
+  "finished": true,
+  "targeted": {
+    "life": 0,
+    "tabs": 0,
+    "faults": 0,
+    "edges": 0,
+    "cold": 0,
+    "scale": 0,
+    "small": 0,
+    "team": 0,
+    "typing_probe": 0
+  }
+}

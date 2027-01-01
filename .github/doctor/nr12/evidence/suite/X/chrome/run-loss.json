@@ -1,0 +1,23 @@
+{
+  "overlay": false,
+  "id": "run-loss",
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "chromium": "159.0.8154.112",
+  "tabs": [],
+  "status": "PASS",
+  "write": 200,
+  "before": [
+    [
+      5427,
+      2160
+    ]
+  ],
+  "notice": "ONE\nZamknięta Beta\nZapis niepotwierdzony\n\nNie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.\n\nBieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ek",
+  "after": [
+    [
+      5427,
+      2160
+    ]
+  ],
+  "retry": "ONE\nZamknięta Beta\nKontekst\nOrganizacja syntetyczna / Zawodnik\nZmień konto\nArena\nUkład dnia\nW dzienniku jest już taki bieg. Nie wysłano kopii. Sprawdź rodzaj biegu w historii.\nDodaj bieg z pliku do dziennika\nWróć do tygodnia\nOdśwież widok\nZapytaj Wie"
+}
