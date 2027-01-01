@@ -13,6 +13,7 @@ const git=(...a)=>execFileSync('git',['-C',root,...a]).toString().trim();if(git(
 const files=new Set();registerHooks({resolve(n,c,d){const r=d(n,c);if(r.url.startsWith('file:'))files.add(fileURLToPath(r.url));return r}})
 const {strony}=await import('./uruchom.mjs');await import('./swiat.mjs');await import('./ekonomia.mjs');await import('../pomocnik/glos.mjs');await import('../one-button/atrapy.mjs');await import('../one-button/sterownik.mjs');await import('../towarzysz/kontrakt.mjs')
 const dodaj=x=>files.add(fileURLToPath(new URL(x,import.meta.url))),obok=fileURLToPath(new URL('./',import.meta.url));for(const n of readdirSync(obok,{recursive:true}))if(statSync(join(obok,n)).isFile())files.add(join(obok,n))
+const alive=fileURLToPath(new URL('../alive-iii/',import.meta.url));for(const n of readdirSync(alive,{recursive:true}))if(statSync(join(alive,n)).isFile())files.add(join(alive,n))
 for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs','../towarzysz/KONTRAKT.md'])dodaj(x)
 for(const k of ['../one-button/','../one-button-3/','../ochrona-9/','../lets-talk/','../wieslaw-4/'])for(const n of readdirSync(new URL(k,import.meta.url)))if(/\.(html|css|mjs)$/.test(n)&&!/test|pakiet|proba-|egzamin|koszty/.test(n))dodaj(k+n)
 for(const d of new Set([...files].map(dirname)))for(const n of readdirSync(d))if(n.endsWith('.json'))files.add(join(d,n))
