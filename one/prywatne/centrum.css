@@ -40,4 +40,3 @@ dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 10px;font:400 32px/1.05 var(--naglowek)}
 progress{width:100%;height:8px;accent-color:var(--akcent);margin:6px 0 0}
 @media(max-width:560px){button.glowny{width:100%}.start{padding:22px}header img{width:130px}}
-@media(prefers-color-scheme:light){:root{color-scheme:light;--tlo:#f5f4f2;--karta:#fff;--linia:#d9d6d1;--tekst:#16171b;--cichy:#5b5d66;--zar:#b8410f;--akcent:#ff7a3d;--ok:#157a4c;--zle:#b3261e}.uwaga{background:#fff3ec}.blad{background:#fdeeee}}

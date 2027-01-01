@@ -57,7 +57,7 @@ function start(r){
   fakt('Wersja',s.wersja?s.wersja+(s.stanWydania==='kandydat'?' · do odbioru':''):'brak plików programu')
   if(PRYWATNA()){
     fakt('Ostatnia dobra kopia',s.kopia?temu(s.kopia.czas)+', '+kiedy(s.kopia.czas)+' · '+(s.kopia.nosnik??'tylko ten komputer'):'jeszcze jej nie ma')
-    fakt('Aktualizacja','BiegaMy nie szuka jej w internecie. Wczytasz ją z pliku.')
+    fakt('Aktualizacja','tylko z pliku, bez internetu')
   }
 }
 function dzial(r,id,nazwa,rysuj,wczytaj){
@@ -93,8 +93,9 @@ function aktualizacja(r){
   const b=el(r,'button','Wczytaj aktualizację z pliku');b.type='button';b.disabled=zajete;b.onclick=()=>p.click()
   p.onchange=()=>{const f=p.files[0];if(f)void wykonaj(async()=>{const w=await wyslij('/aktualizacja',f);return 'Zainstalowano wersję '+w.numer+'. Poprzednia została i możesz do niej wrócić.'},'Instaluję aktualizację')}
   if(s.poprzednia){
-    el(r,'p','Przed obecną wersją używana była '+s.poprzednia+'.','cichy')
-    guzik(r,'Cofnij aktualizację',async()=>{if(!await pytanie('Wrócić do wersji '+s.poprzednia+'?','Dane zostają. Najpierw robimy kopię i sprawdzamy, czy starsza wersja je otwiera.','Tak, wróć'))return;const w=await zrob('wroc',{numer:s.poprzednia});return 'Działa znowu wersja '+w.numer+'.'})
+    const nowsza=s.poprzednia.split('.').map(Number).reduce((w,x,i)=>w||x-Number(s.wersja.split('.')[i]),0)>0
+    el(r,'p',nowsza?'Cofnięta wersja '+s.poprzednia+' nadal jest na dysku.':'Poprzednia wersja, '+s.poprzednia+', nadal jest na dysku.','cichy')
+    guzik(r,nowsza?'Włącz ponownie '+s.poprzednia:'Cofnij aktualizację',async()=>{if(!await pytanie((nowsza?'Włączyć wersję ':'Wrócić do wersji ')+s.poprzednia+'?','Dane zostają. Najpierw robimy kopię i sprawdzamy, czy ta wersja je otwiera.',nowsza?'Tak, włącz':'Tak, wróć'))return;const w=await zrob('wroc',{numer:s.poprzednia});return 'Działa wersja '+w.numer+'.'})
   }
 }
 function laboratorium(r){

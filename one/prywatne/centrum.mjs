@@ -232,7 +232,7 @@ export async function centrum({program,baza,rodzaj='prywatna',otworz=otworzPrzeg
     return start(lab,{mimo:true})
   }
   const zeton=randomBytes(24).toString('base64url'),znak=createHash('sha256').update(resolve(baza)).digest('hex').slice(0,24)
-  const PLIKI={'/':['centrum.html','text/html;charset=utf-8'],'/centrum.css':['centrum.css','text/css;charset=utf-8'],'/centrum.js':['centrum-strona.mjs','text/javascript;charset=utf-8'],'/logo.webp':['../media/logo.webp','image/webp'],'/ikona.png':['../../icon-192.png','image/png'],'/naglowek.ttf':['../fonty/bebas-neue.ttf','font/ttf']}
+  const PLIKI={'/':['centrum.html','text/html;charset=utf-8'],'/centrum.css':['centrum.css','text/css;charset=utf-8'],'/centrum.js':['centrum-strona.mjs','text/javascript;charset=utf-8'],'/logo.webp':['../media/logo.webp','image/webp'],'/ikona.png':['../../icon-192.png','image/png'],'/naglowek.ttf':['../../assets/fonty/BebasNeue-Regular.ttf','font/ttf']}
   let gospodarz=null
   const serwer=http.createServer(async(req,res)=>{
     const daj=(kod,t,typ='application/json;charset=utf-8')=>{res.writeHead(kod,{'Content-Type':typ,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});res.end(t)}
