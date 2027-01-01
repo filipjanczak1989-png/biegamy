@@ -15,6 +15,7 @@ export function przygotuj(p,{recznie=null,zawody=null,etapy=[]}={}){
   const probki=p.probki.map((raw,i)=>{
     const x={...raw}
     if(!ok(x.t)||x.t<0||x.t>p.czas||i&&x.t<=p.probki[i-1].t)throw Error('Niejednoznaczny czas')
+    if(x.wys < -500 || x.wys > 9000)delete x.wys
     for(const k of ['wys','tetno','kad','v','nach','d'])if(!ok(x[k]))delete x[k]
     if(wadliwa)delete x.kad
     if(p.natywny&&p.natywny.jakosc?.ocena!=='pełna')delete x.v
@@ -80,7 +81,7 @@ export function przygotuj(p,{recznie=null,zawody=null,etapy=[]}={}){
     let i=0,b=probki.length
     while(i+1<b){const m=(i+b)>>1;if(probki[m].t<=t)i=m;else b=m}
     const x=probki[i],pauza=q.przerwy.find(z=>inside(z,t))?.skad??null
-    const brak=t<x.t||t-x.t>10||pauza==='brak pomiaru'
+    const brak=t<x.t||t-x.t>10||(t>x.t&&probki[i+1]?.t-x.t>10)||pauza==='brak pomiaru'
     const luka=brak||!q.slad||x.skok===true||!gps(x)||gaps.some(g=>t>g.od&&t<g.do)
     const lap=q.okrazenia.findIndex(z=>inside(z,t)),etap=etapy.find(z=>inside(z,t))
     const v=pauza||brak||slabsza||luka&&q.natywny||luka&&q.dystans==='ślad GPS'?null:x.v??null

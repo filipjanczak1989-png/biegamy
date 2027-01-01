@@ -282,6 +282,12 @@ if(!globalThis.__poPolsku){
   przejrzyj(document.documentElement)
   document.addEventListener('invalid',niepoprawne,true)
   for(const n of ['input','change'])document.addEventListener(n,zdejmij,true)
+  // W przeglądarce po angielsku pole liczbowe odrzuca przecinek. Kto pisze po polsku, wpisze 10,5 i dostanie 10,5 km, a nie 105.
+  if(Intl.NumberFormat().format(1.5)==='1.5')document.addEventListener('beforeinput',e=>{
+    if(e.inputType!=='insertText'||e.data!==','||e.target.type!=='number')return
+    e.preventDefault()
+    document.execCommand('insertText',false,'.')
+  },true)
   // Ponowna próba zapisu bez żadnej zmiany (na przykład po wypełnieniu przez kod) liczy poprawność od nowa.
   document.addEventListener('click',e=>{for(const p of e.target.closest?.('form')?.elements??[])if(nadane.has(p))zdejmij({target:p})},true)
   document.addEventListener('pointerdown',e=>{if(otwarty&&!otwarty.pudlo.contains(e.target))zamknij()},true)

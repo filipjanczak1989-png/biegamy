@@ -313,7 +313,14 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        okno.close()
        await idz(HIST)
        const d=root.querySelector('.samodzielny-gpx')
-       if(d){d.open=true;cel(d)}
+       if(!d)return
+       d.open=true;cel(d)
+       // Okno wyboru od razu, dopóki przeglądarka pamięta to dotknięcie. Jeśli się spóźnimy, czeka przycisk „Wybierz pliki”.
+       for(let i=0;i<20;i++){
+         const plik=d.querySelector('input[type=file]')
+         if(plik){if(navigator.userActivation?.isActive)plik.click();return}
+         await new Promise(r=>setTimeout(r,50))
+       }
      })
    }
    const zakres=rozwin(okno,'Co mogę dodać do biegu?')
@@ -401,6 +408,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    ikona(b,({Dzisiaj:'bieg',Trening:'tydzien',Wiesław:'wiadomosc',Społeczność:'ludzie',Ja:'cel'})[n])
    b.append(n)
  }
+ // Numer alarmowy pod ręką na każdym ekranie, niezależnie od przewinięcia. Nie mówi nic o stanie zdrowia, bo stoi zawsze (Astra II, 17ae2277).
+ const pomoc=el(nav,'a','112','pf-sos')
+ pomoc.href='tel:112'
+ pomoc.setAttribute('aria-label','Zadzwoń pod numer alarmowy 112')
  const oznacz=()=>[...nav.children].forEach((b,i)=>nazwy[i]===obecny()?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
  nav.obserwator=new MutationObserver(oznacz)
  nav.obserwator.observe(root,{attributes:true,attributeFilter:['data-ekran']})
@@ -728,7 +739,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
-   if(zTelefonu)btn(szybkie,'Zmierz bieg telefonem',()=>location.assign('/genesis#telefon'))
+   if(zTelefonu&&n!=='Pomoc i bezpieczeństwo')btn(akcja==='Otwórz trening'?przyciski:szybkie,'Pomiar biegu na Androidzie',()=>location.assign('/genesis#telefon'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }

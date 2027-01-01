@@ -80,7 +80,17 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
         let j=i
         while(j<koniec&&(!kl||kl[j+1]===kl[i]))j++
         const b=Math.min(koniec,j+1)
-        w.push({klasa:kl?kl[i]:0,pkt:uprosc(T.x,T.y,i,b,tol)})
+        const pkt=uprosc(T.x,T.y,i,b,tol)
+        // Granice są zmierzonymi próbkami, nawet gdy znikają po uproszczeniu prostej.
+        if(s.zaznaczenie){
+          for(const t of s.zaznaczenie){
+            let l=i,r=b
+            while(l<r){const mid=(l+r)>>>1;if(T.t[mid]<t)l=mid+1;else r=mid}
+            if(T.t[l]===t&&!pkt.includes(l))pkt.push(l)
+          }
+          pkt.sort((a,b)=>a-b)
+        }
+        w.push({klasa:kl?kl[i]:0,pkt})
         if(b===koniec)break
         i=b
       }
@@ -135,10 +145,7 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
       g.setLineDash([6,5]);g.strokeStyle=B.cichy;g.lineWidth=1.5;g.stroke();g.setLineDash([])
       if(r>=56){g.fillStyle=B.tekst;g.textAlign='center';g.fillText('Strefa prywatna',X(zx),Y(zy)+r*.55)}
     }
-    // Luki: tu nie znamy drogi. Linia przerywana łączy ostatnie i pierwsze znane miejsce. Strefy ukrytej nie łączymy niczym.
-    g.setLineDash([3,7]);g.strokeStyle=B.brak;g.lineWidth=2.5
-    for(const q of T.luki)if(q.a&&q.b&&q.rodzaj!=='ukryte'){g.beginPath();g.moveTo(X(q.a[0]),Y(q.a[1]));g.lineTo(X(q.b[0]),Y(q.b[1]));g.stroke()}
-    g.setLineDash([])
+    // Nie rysuj nawet linii przerywanej przez brak pomiaru.
     // Trasa.
     // Przy barwieniu odcinkami praca idzie na wierzch, żeby na okrążeniach nie ginęła pod przerwami.
     const L=s.klasy?.odcinki?[...linie()].sort((x,y)=>y.klasa-x.klasa):linie(),kolory=s.klasy?.odcinki?[B.znak,B.brak]:s.klasy?skala(s.barwa,B.jasny):[B.znak],wyb=s.zaznaczenie
@@ -211,6 +218,19 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     for(const q of kmM)q.rys=false
     if(s.warstwy.okrazenia)for(const q of granice){const x=X(q.m[0]),y=Y(q.m[1]);if(wolne(x,y,4))pozniej.push(()=>kolo(x,y,4,B.tekst,B.obrys))}
     for(const f of pozniej.reverse())f()
+    if(wyb)for(const [i,t] of wyb.entries()){
+      const q=polozenieW(p,t,zL)
+      if(!q)continue
+      const [x,y]=merkator(q.lat,q.lon)
+      kolo(X(x),Y(y),10,i?'#096660':'#aa3606','#fff')
+      g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='center'
+      g.fillText(i?'B':'A',X(x),Y(y)+4)
+      g.textAlign='start'
+    }
+    if(s.drugiPunkt){
+      const [x,y]=merkator(s.drugiPunkt.lat,s.drugiPunkt.lon)
+      kolo(X(x),Y(y),7,'#128d82','#fff')
+    }
     // Wskazany punkt.
     if(s.wskaz!==null){
       const q=polozenieW(p,s.wskaz,zL)
@@ -278,7 +298,11 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
       s.klasy=k?.stan==='policzone'?k:null
       opiszLegende()
     }
-    if('zaznaczenie' in z)s.zaznaczenie=z.zaznaczenie
+    if('zaznaczenie' in z){
+      if(z.zaznaczenie!==s.zaznaczenie)uproszczone.clear()
+      s.zaznaczenie=z.zaznaczenie
+    }
+    if('drugiPunkt' in z)s.drugiPunkt=z.drugiPunkt
     if('wskaz' in z)s.wskaz=z.wskaz
     if('strefy' in z)s.strefy=z.strefy
     if('tlo' in z){s.tlo=z.tlo;rama.classList.toggle('mapa-z-podkladem',!!z.tlo)}

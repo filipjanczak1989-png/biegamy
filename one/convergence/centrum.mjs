@@ -34,7 +34,7 @@ function el(rodzic,tag,tekst='',klasa=''){
 }
 async function surowe(typ,q={},sesja,rewizja){
   const api=document.querySelector('meta[name=one-alpha]')?.dataset.api
-  const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json',...(api?{'X-One-API':api}:{})},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json',...(api?{'X-One-API':api}:{})},body:JSON.stringify({typ,q,sesja,rewizja})}).catch(()=>{throw Error('Utracono połączenie. Sprawdź stan danych po powrocie sieci, zanim ponowisz operację.')})
   if(!r.ok){
     // Brama telefonów: to urządzenie zostało odłączone. Dane z telefonu sprząta strona łączenia.
     if(r.status===403&&api&&(await r.clone().json().catch(()=>null))?.odlaczony)location.replace('/para')
@@ -42,7 +42,7 @@ async function surowe(typ,q={},sesja,rewizja){
     const {numer,kolizje}=[409,500].includes(r.status)?await r.json().catch(()=>({})):{}
     throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status,...(kolizje?{kolizje}:{})})
   }
-  return r.json()
+  return r.json().catch(()=>{throw Error('Nie można odczytać odpowiedzi serwera. Sprawdź stan danych przed ponowieniem operacji.')})
 }
 const wejscie=q=>surowe('wejscie',zeton?{...q,zeton}:q)
 const gen=q=>wejscie({typ:'polecenie',org:kontekst.org,rola:kontekst.rola,q})
@@ -340,7 +340,7 @@ function planNaZegarek(s,plan){
     return
   }
   // Trzy różne rzeczy: przyjęte przez intervals.icu, widoczne w kalendarzu i takie, przy których One i kalendarz się różnią. Żadna nie mówi, że zegarek już je ma.
-  if(plan.ile)el(s,'p','Potwierdzone w kalendarzu intervals.icu · '+plan.ile+', ostatni '+plan.do+'. Zegarek pobierze je przy swojej synchronizacji.')
+  if(plan.ile)el(s,'p','Potwierdzone w kalendarzu intervals.icu · '+plan.ile+', ostatni '+plan.do+'. '+(plan.sprawdzono?'Kalendarz obejrzeliśmy '+kiedy(plan.sprawdzono)+' i zaglądamy tam co 12 godzin, więc późniejszej zmiany możesz tu jeszcze nie widzieć. ':'')+'Zegarek pobierze je przy swojej synchronizacji.')
   if(plan.wyslano)el(s,'p','Wysłane, czekają na potwierdzenie · '+plan.wyslano+'. Sprawdzamy to co kilka minut.','sub')
   if(plan.doSprawdzenia.length){
     el(s,'p','Wymaga sprawdzenia · '+plan.doSprawdzenia.length)

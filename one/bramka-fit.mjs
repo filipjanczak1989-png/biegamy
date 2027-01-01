@@ -13,7 +13,9 @@ function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź źródło, zgodę i wersję importu.'),{kod})
 }
 // Drugi zapis tego samego treningu albo tylko podobny: w obu wypadkach rozstrzyga zawodnik. Zasada jest wspólna z przejściem i licznikiem akcji.
-const pokrycie=(w,v)=>porownaj(w,v)!=='inny'
+// Po zamianie pomiaru wpis zachowuje swój podpisany start, a nowy pomiar mógł zacząć się wcześniej. O porze treningu mówi pomiar, który obowiązuje.
+const pora=w=>w.pomiarZ?.utc===undefined?w:{...w,utc:w.pomiarZ.utc}
+const pokrycie=(w,v)=>porownaj(pora(w),pora(v))!=='inny'
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 // Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
 const uznaneZaOsobne=w=>w.decyzja?.wybor==='osobny'?w.decyzja.kolizje??[w.decyzja]:[]
@@ -91,12 +93,14 @@ export function bramka(db,terminy,{dopuszczona}={}){
     let z=odczyt(k.org,k.konto).findLast(x=>x.dostawca===inne[0].dostawca&&x.id===inne[0].wpis)
     wymagaj(z?.aktywny&&nowy.metry>0,409)
     // Dłuższy pomiar nie może zajść na inny bieg tej osoby.
-    wymagaj(!m.wpisy.some(x=>!tenSam(z,x)&&!tenSam(nowy,x)&&start(x)!=='dzien'&&nakladanie({...z,czas:nowy.czas},x)&&!osobne(z,x)&&!osobne(x,z)),409)
-    const pomiarZ={dostawca:nowy.dostawca,id:nowy.id,zrodlo:klasa(nowy)},bylo=z
+    wymagaj(!m.wpisy.some(x=>!tenSam(z,x)&&!tenSam(nowy,x)&&start(x)!=='dzien'&&nakladanie({...z,czas:nowy.czas,...(start(nowy)==='dzien'?{}:{utc:nowy.utc})},pora(x))&&!osobne(z,x)&&!osobne(x,z)),409)
+    const pomiarZ={dostawca:nowy.dostawca,id:nowy.id,zrodlo:klasa(nowy),...(start(nowy)==='urzadzenie'&&nowy.utc!==z.utc&&start(z)!=='dzien'?{utc:nowy.utc}:{})},bylo=z
     // Wątpliwość należy do pomiaru, a nie do wpisu: nowy pomiar przynosi własną albo zdejmuje dawną.
     const watpliwy={doWyjasnienia:nowy.doWyjasnienia,wyjasniono:undefined,poprawiono:undefined}
     if(nowy.metry!==z.metry)zapisz(k,z={...z,...poKorekcie(z,'dystans',nowy.metry),nazwa:z.nazwa??'',pomiarZ,...watpliwy})
     if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z={...z,...poKorekcie(z,'opis',undefined,{nazwa:z.nazwa??'',czas:nowy.czas,ruch:nowy.ruch}),pomiarZ,...watpliwy})
+    // Te same liczby nie zmieniają dystansu, ale nowy pomiar mógł przynieść wątpliwość albo ją zdjąć.
+    if(z===bylo&&!!nowy.doWyjasnienia!==!!z.doWyjasnienia)zapisz(k,z={...z,typ:'pomiar',wersja:z.wersja+1,nazwa:z.nazwa??'',pomiarZ,...watpliwy})
     return z!==bylo
   }
   // Podpowiedź przy pytaniu o ten sam trening. null: nie ma czego podpowiadać, bo wpisu nie da się zamienić.
@@ -262,7 +266,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
   function gpx(p,s,q,zrodlo){
     // slad: ślad GPS i licznik zegarka się nie zgadzają (F16, F20). Trasa zostaje w przeglądarce, więc mówi o tym ekran, który ją widział.
     const {osobny,zamiast,wPlikuCm,slad,...reszta}=q??{}
-    wymagaj(slad===undefined||zrodlo==='fit'&&slad===true)
+    wymagaj(slad===undefined||['fit','tcx'].includes(zrodlo)&&slad===true)
     wymagaj([undefined,true].includes(zamiast)&&!(zamiast&&osobny))
     wymagaj(wPlikuCm===undefined||zrodlo==='fit'&&Number.isSafeInteger(wPlikuCm)&&wPlikuCm>0&&wPlikuCm<=1e9)
     wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
@@ -279,6 +283,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const istnieje=m.historia.find(x=>tenSam(x,w))
       if(istnieje){
         wymagaj(istnieje.wersje.at(-1).aktywny,409)
+        // Plik zapisany, zanim One sprawdzało ślad, dostaje znak przy ponownym dodaniu. Dystans podany później przez osobę zostaje jej decyzją.
+        const z=odczyt(k.org,k.konto).findLast(x=>tenSam(x,w))
+        if(slad&&!z.doWyjasnienia&&!istnieje.wersje.some(x=>['dystans','potwierdzenie','pomiar'].includes(x.typ)))zapisz(k,{...z,typ:'pomiar',wersja:z.wersja+1,nazwa:z.nazwa??'',doWyjasnienia:true,poprawkaZrodla:z.wersja+1})
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)

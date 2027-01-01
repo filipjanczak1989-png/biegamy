@@ -160,7 +160,7 @@ const lista=[
   ["kolejka-raportow.mjs","      if(czekaja.length>=miejsc)throw","      if(false)throw",'kolejka-raportow.test.mjs'],
   // Poza listą: sprawdzenie sesji przed wejściem do kolejki. Bez niego odmowa jest taka sama, tylko później.
   ["serwer.mjs","    finally{zwolnij();for(","    finally{for(",'kolejka-raportow.test.mjs'],
-  ["lapy.mjs","const slad=cofniecia.length||luki.length?null:","const slad=",'fit-wiarygodnosc.test.mjs'],
+  ["lapy.mjs","slad=sprzeczny&&(cofniecia.length||luki.length)?{...sprzeczny,obok:true}:sprzeczny","slad=sprzeczny",'fit-wiarygodnosc.test.mjs'],
   ["lapy.mjs","roznica>=JAKOSC.sladM&&roznica>=","roznica>=",'fit-wiarygodnosc.test.mjs'],
   ["lapy.mjs","l[l.length>>1]>JAKOSC.kadencja?","l.at(-1)>JAKOSC.kadencja?",'fit-wiarygodnosc.test.mjs'],
   ["przebieg.mjs","    for(const x of l)if(x.kad>JAKOSC.kadencja){delete x.kad;delete x.krok}\n","",'fit-wiarygodnosc.test.mjs'],
@@ -205,6 +205,12 @@ const lista=[
   ["ochrona/straz.mjs","potwierdzany=poTerminie==='potwierdz'&&!!zapas","potwierdzany=!!zapas","niezalezne-one.test.mjs"],
   ["ochrona/straz.mjs","return powod!=='wracam'?'zly-powod':zapas.wrocil(osoba)?","return zapas.wrocil(osoba)?","niezalezne-one.test.mjs"],
   ["ten-sam-bieg.mjs","godziny>=1&&godziny<=3","godziny>=1&&godziny<=2","jeden-bieg.test.mjs"],
+  ["jeden-plik.mjs","plik.format==='TCX'?sladObokLicznika(","false?sladObokLicznika(","jeden-plik.test.mjs"],
+  ["bramka-fit.mjs","porownaj(pora(w),pora(v))!=='inny'","porownaj(w,v)!=='inny'","zamiana-pory.test.mjs"],
+  ["bramka-fit.mjs","    if(z===bylo&&!!nowy.doWyjasnienia!==!!z.doWyjasnienia)","    if(false)","sprzeczny-slad.test.mjs"],
+  ["bramka-fit.mjs","if(slad&&!z.doWyjasnienia&&!istnieje.wersje.some(","if(false&&!istnieje.wersje.some(","sprzeczny-slad.test.mjs"],
+  ["bramka-fit.mjs","['dystans','potwierdzenie','pomiar'].includes(x.typ)","[].includes(x.typ)","sprzeczny-slad.test.mjs"],
+  ["lapy.mjs","if(b.t-a.t>=JAKOSC.lukaS||","if(","sprzeczny-slad.test.mjs"],
   ["jeden-plik.mjs","trening:t})}","trening:t,slad:o.slad})}","jeden-plik.test.mjs"],
   ["jeden-plik.mjs","plik:o.slad?czytajTelefon(o,nazwa):null","plik:null","jeden-plik.test.mjs"],
   ["jeden-plik.mjs","catch{throw e}\n    return {format:'fit'","catch{}\n    return {format:'fit'","jeden-plik.test.mjs"],
@@ -212,7 +218,7 @@ const lista=[
   ["bramka-fit.mjs","nowy.doWyjasnienia;nowy.poprawiono=true}","nowy.doWyjasnienia}","fit-calosc.test.mjs"],
   ["analiza.mjs","&&!w.doWyjasnienia).map",").map","fit-calosc.test.mjs"],
   ["bramka-fit.mjs","      if(q.operacja==='dystans'){delete nowy.doWyjasnienia;nowy.poprawiono=true}\n","      if(q.operacja==='dystans')nowy.poprawiono=true\n","fit-calosc.test.mjs"],
-  ["bramka-fit.mjs","slad===undefined||zrodlo==='fit'&&slad===true","slad===undefined||slad===true","fit-calosc.test.mjs"],
+  ["bramka-fit.mjs","slad===undefined||['fit','tcx'].includes(zrodlo)&&slad===true","slad===undefined||slad===true","fit-calosc.test.mjs"],
   ["pomiar-biegu.mjs","...(uwagi?.slad?{doWyjasnienia:true}:{})","","fit-calosc.test.mjs"],
   ["pomiar-biegu.mjs","(q.slad===true||poprzednie.some(","(q.slad===true||[].some(","fit-calosc.test.mjs"],
   ["pomiar-biegu.mjs","wymagaj(q.slad===true&&!gpx)","wymagaj(true)","fit-calosc.test.mjs"],
@@ -226,7 +232,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // porównanie właściciela klucza w szkic.mjs (konto wchodzi też do nazwy i do sumy kontrolnej kopii, więc cudzy klucz niczego nie otwiera),
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs','niezalezne-one.test.mjs','swiadek-wpisow.test.mjs','jeden-bieg.test.mjs','fit-calosc.test.mjs','jeden-plik.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs','niezalezne-one.test.mjs','swiadek-wpisow.test.mjs','jeden-bieg.test.mjs','fit-calosc.test.mjs','jeden-plik.test.mjs','sprzeczny-slad.test.mjs','zamiana-pory.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

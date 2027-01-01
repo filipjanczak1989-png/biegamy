@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {jedenPlik} from './jeden-plik.mjs'
 import {czytajFit,bezPomiarow,podsumujFit} from './lapy.mjs'
 import {przebieg} from './przebieg.mjs'
-import {swiatPrzebiegu,doFit} from './swiat-przebieg.mjs'
+import {swiatPrzebiegu,doFit,doTcx} from './swiat-przebieg.mjs'
 import {probaFit} from './syntetyczny-fit.mjs'
 
 const UTC=Date.UTC(2026,11,20,7)
@@ -23,6 +23,14 @@ test('FIT z samymi okrążeniami, bez próbek: nie ma mapy ani wykresów, ale do
   assert.deepEqual([w.format,w.plik,w.telefon],['fit',null,null])
   assert.deepEqual(d.lapy,bezPomiarow(czytajFit(b)))
   assert.deepEqual(w.podsumowanie,d.w)
+})
+test('TCX: dziennik liczy ze śladu, a licznik sprzeczny ze śladem zostawia znak',()=>{
+  const dobry=jedenPlik(doTcx(bieg()),'a.tcx').doDziennika(0),p=bieg()
+  p.probki.forEach(x=>{x.d*=1.5})
+  const zly=jedenPlik(doTcx(p),'b.tcx').doDziennika(0)
+  assert.equal(dobry.obok.jakosc,undefined)
+  assert.equal(zly.obok.jakosc.slad.zeSladu,true)
+  assert.equal(zly.w.metry,dobry.w.metry)
 })
 test('telefon bez trasy: samo podsumowanie, nic do narysowania i nic dopisanego',()=>{
   const w=jedenPlik(telefon(null),'b.json')

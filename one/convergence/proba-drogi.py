@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         sp.run(['node', '--no-warnings', 'one/koordynacja/zestaw-probny.mjs', str(zest)], cwd=ROOT, check=True, stdout=sp.DEVNULL)
         ile = lambda: sorted(w['metry'] for w in api(k, 'porownaj', {})['wpisy'])
         def telefon(plik):
-            k.get_by_role('button', name='Zmierz bieg telefonem').click()
+            k.get_by_role('button', name='Pomiar biegu na Androidzie').click()
             k.wait_for_selector('input[type=file]')
             sprawdz('ekran mówi, że bieg mierzy osobna aplikacja, i nie ma łączenia kodem', 'osobna aplikacja' in tekst(k) and not k.get_by_role('button', name='Zgadzam się, pokaż kod').count() and miesci(k), tekst(k)[:400])
             foto(k, 'droga-telefon')
@@ -76,9 +76,12 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         sprawdz('bieg z telefonu jest w dzienniku', len(ile()) == len(przed) + 1 and 11940 in ile(), ile())
 
         k.get_by_role('button', name='Dodaj aktywność').first.click()
-        k.get_by_role('button', name='Wczytaj plik').click()
-        gotowe(k, 1500)
-        k.set_input_files('.samodzielny-gpx input[type=file]', str(zest / '2-rano-zegarek.fit'))
+        k.on('filechooser', lambda o: None)
+        k.wait_for_timeout(500)
+        with k.expect_file_chooser() as okno:
+            k.get_by_role('button', name='Wczytaj plik').click()
+        sprawdz('z ekranu Dzisiaj do okna wyboru pliku są dwa dotknięcia', True)
+        okno.value.set_files(str(zest / '2-rano-zegarek.fit'))
         k.get_by_role('button', name='Zapisz trening').click()
         k.wait_for_timeout(1500)
         pytanie = k.locator('.samodzielny-gpx').inner_text()

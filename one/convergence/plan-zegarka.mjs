@@ -181,7 +181,8 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
     const nadal=()=>polaczenie(konto)?.od===pol.od,koniec=pola=>{const w=wstrzymanie(polaczenie(konto));zmien(konto,pol.od,pola.plan_odcisk&&w?{...pola,plan_odcisk:'!'+w+' '+pola.plan_odcisk}:pola);return pola.plan_blad?'błąd':'gotowe'}
     function blad(r){
       if(r.status===403)return koniec({plan:null,plan_blad:'intervals.icu odmówił zapisu w kalendarzu. Włącz wysyłanie planu ponownie.',plan_nastepna:teraz+DOBA})
-      const co=pol.plan?['Wyślemy plan później.','Nie udało się wysłać planu.']:['Przyszłe treningi usuniemy później.','Nie udało się jeszcze usunąć przyszłych treningów z intervals.icu.']
+      // Brak odpowiedzi albo błąd serwera nie znaczy, że nic nie dotarło. Mówimy to wprost i sprawdzamy kalendarz przy następnej próbie.
+      const co=pol.plan?['Wyślemy plan później.',r.status>=400&&r.status<500?'Nie udało się wysłać planu.':'Nie wiemy, czy plan dotarł do intervals.icu. Nie wysyłaj go tam ręcznie.']:['Przyszłe treningi usuniemy później.','Nie udało się jeszcze usunąć przyszłych treningów z intervals.icu.']
       return koniec({plan_blad:r.status===429?'intervals.icu prosi o przerwę. '+co[0]:co[1]+' Spróbujemy ponownie.',
         plan_nastepna:r.status===429?Math.max(przerwaDo(),teraz+15*MIN):teraz+(r.status===401?H:15*MIN)})
     }
@@ -375,7 +376,7 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
     return {ujawnienie:UJAWNIENIE_PLANU,prawo:(pol?.zakres??'').includes(ZAKRES_PLANU),wlaczony:!!pol?.plan,...stanWstrzymania(pol),od:pol?.plan_od??null,ostatnio:pol?.plan_ostatnio??null,
       blad:pol?.plan_blad??(doSprawdzenia.length?'Plan w One i kalendarz intervals.icu się różnią. Sprawdź treningi poniżej.':null),
       ...(pol?.plan&&niepewne.has(pol.konto)?{niepewne:niepewne.get(pol.konto)}:pol?.plan&&!sprawdzone.has(pol.konto)&&pol.plan_przejecie!==dzien(zegar())&&wszystkie.length&&dawneNumery(pol).size?{sprawdzamy:true}:{}),
-      ile:l.length,wyslano:wyslano.length,doSprawdzenia,do:l.map(w=>w.dzien).sort().at(-1)??null}
+      ile:l.length,...(l.length&&zgodnosc.has(pol.konto)?{sprawdzono:zgodnosc.get(pol.konto)}:{}),wyslano:wyslano.length,doSprawdzenia,do:l.map(w=>w.dzien).sort().at(-1)??null}
   }
   return {czekaja,wyslij,ponow,stan,wstrzymaj,wznow}
 }

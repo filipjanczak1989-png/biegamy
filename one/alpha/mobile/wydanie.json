@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Nowy ekran „Pomoc i bezpieczeństwo”: numery pomocy i przycisk, który wstrzymuje treningi. Wyjaśnisz tam też zgłoszoną sprawę, na każdym swoim telefonie.",
-    "BiegaMy One działa w całości bez Wiesława. W tym wydaniu jest wyłączony.",
-    "Ten sam bieg z dwóch urządzeń: widzisz oba pomiary i wybierasz, który zostaje. Także gdy zegar był przestawiony o godzinę.",
-    "Po odtworzeniu danych z kopii wracają też nowsze treningi i wiadomości, a cofnięte zgody i stare plany nie wracają.",
-    "Zdobyta odznaka zostaje także po poprawieniu treningu."
+    "Trening z pliku wczytujesz raz. Od razu widzisz podsumowanie, trasę, wykresy i odtwarzanie, a po zapisie całą kartę treningu.",
+    "Za Twoją zgodą trasa zostaje na tym urządzeniu, więc wrócisz do niej bez szukania pliku. Na serwer nie trafia.",
+    "Przyciski, pola i pytania są po polsku także w przeglądarce ustawionej na inny język.",
+    "Numer 112 jest zawsze w menu.",
+    "Gdy pomiar jest niepewny, rekord czeka, aż potwierdzisz dystans. Dystans poprawisz w karcie treningu."
   ]
 }

@@ -12,16 +12,18 @@ ANG=r'January|February|March|April|June|July|August|September|October|November|D
 SKROT=r'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Mon|Tue|Wed|Thu|Fri|Sat|Sun'
 ZASADY=[('data dla komputera',re.compile(r'(?<![\d-])20\d\d-\d\d-\d\d(?!\d)')),('godzina AM/PM',re.compile(r'\d ?[AaPp]\.?[Mm]\b\.?(?!\w)')),
   ('data amerykańska',re.compile(r'\b(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])/(?:20)?\d\d\b')),('angielska nazwa',re.compile(r'\b(?:'+ANG+r')\b|\b(?:'+SKROT+r')\.? \d|\d (?:'+SKROT+r')\b')),
+  # Słowa przycisków, pól i komunikatów, które przeglądarka albo biblioteka wstawia po swojemu. Nazwy własne i standardy (GPS, FIT, GPX, TCX, Bluetooth, World, Heritage) zostają.
+  ('angielskie słowo',re.compile(r'\b(?:Choose|No file|Browse|Upload|Download|Replay|Play|Pause|Reset|Loading|Retry|Error|Save|Cancel|Submit|Close|Search|Settings|Log ?(?:in|out)|Sign ?(?:in|out|up)|Send|Back|Next|Previous|Delete|Edit|Open|Update|Warning|Failed|Success|Share|Copy|Undo|Redo|Yes|Please|Required|Invalid|Unknown|Undefined|null|NaN|bpm|pace|heart rate|distance|elevation|Zoom|Layers?|Fullscreen|Speed|Laps?|Workout|Dashboard|Feedback|Light|Dark|Editorial|Classic|offline|online|Email|Password|Username)\b',re.I)),
   ('kropka zamiast przecinka',re.compile(r'\b\d+\.\d+ ?(?:km|kg|m|min|%|l|g)\b(?!/)|^\d+\.\d$'))]
 POMIN=re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń|Odłącz|Zakończ|Drukuj)')
 # Teksty, które wpisał człowiek albo które są nazwą pliku, zostają takie, jakie są.
-WYJATKI=re.compile(r'\.(?:gpx|fit|tcx|zip|json)\b|Git [0-9a-f]{12}',re.I)
+WYJATKI=re.compile(r'\.(?:gpx|fit|tcx|zip|json)\b|Wiesław Next|Git [0-9a-f]{12}',re.I)
 wady,ekrany,bledy={},0,[]
 def obejrzyj(p,gdzie):
   global ekrany
   ekrany+=1
   # Tekst widoczny oraz to, co czyta czytnik ekranu i co stoi w polach.
-  linie=p.evaluate("""()=>{const w=e=>e.getClientRects().length;return [...document.body.innerText.split('\\n'),...[...document.querySelectorAll('[aria-label],[title]')].filter(w).flatMap(e=>[e.getAttribute('aria-label'),e.title]),
+  linie=p.evaluate("""()=>{const w=e=>e.getClientRects().length;return [...document.body.innerText.split('\\n'),...[...document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')].filter(w).flatMap(e=>[e.getAttribute('aria-label'),e.title,e.placeholder,e.alt]),
     ...[...document.querySelectorAll('input:not([aria-hidden]),textarea,option')].filter(e=>e.tagName==='OPTION'||w(e)).map(e=>e.tagName==='OPTION'?e.textContent:e.value)].filter(Boolean)}""")
   natywne=p.evaluate("[...document.querySelectorAll('input[type=date],input[type=time],input[type=month],input[type=datetime-local],input[type=week]')].filter(e=>!e.closest('.pl-pole')).length")
   if natywne:wady.setdefault(('pole w zapisie systemu',str(natywne)),gdzie)
@@ -69,7 +71,11 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
           try:
             na()
             if not p.evaluate(KLIK,n):continue
-            p.wait_for_timeout(250);spokoj(p);obejrzyj(p,kto+' · '+(m or 'start')+' · '+n)
+            p.wait_for_timeout(250)
+            # Pytanie „tak czy nie” czeka na człowieka. Próba zagląda do niego i odpowiada „nie”.
+            okno=p.locator('dialog.one-pytanie[open]')
+            if okno.count():obejrzyj(p,kto+' · '+(m or 'start')+' · '+n+' · pytanie');okno.get_by_role('button').last.click()
+            spokoj(p);obejrzyj(p,kto+' · '+(m or 'start')+' · '+n)
           except Exception as e:bledy.append(kto+' · '+n+': '+str(e).splitlines()[0][:150])
       p.goto(url+'/genesis#konto');p.wait_for_selector('main h2');p.wait_for_timeout(600)
       for n in p.evaluate("()=>[...document.querySelectorAll('#zakladki button')].map(e=>e.textContent.trim())"):

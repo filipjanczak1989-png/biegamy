@@ -1,6 +1,6 @@
 // Jeden plik, jeden odczyt. Z tych samych bajtów powstaje to, co trafia do dziennika (okrążenia albo segmenty, bez trasy, tętna i mocy), i to, co widać na mapie i wykresach.
 // Wszystko zostaje w przeglądarce. Do serwera idzie tylko to, co osoba zatwierdzi, i nigdy położenie.
-import {bezPomiarow,czytajFit,podsumujFit,podsumujGpx,rozbieznosc} from './lapy.mjs'
+import {bezPomiarow,czytajFit,podsumujFit,podsumujGpx,rozbieznosc,sladObokLicznika} from './lapy.mjs'
 import {czytajPrzebieg,czytajTelefon} from './przebieg.mjs'
 const EPOKA=Date.UTC(1989,11,31)
 const wymagaj=(ok,opis)=>{if(!ok)throw Object.assign(Error(opis),{kod:400})}
@@ -60,7 +60,12 @@ export function jedenPlik(bajty,nazwa=''){
   }
   return {format:plik.format.toLowerCase(),nazwa,bajty,plik,telefon:null,doDziennika}
   function doDziennika(nr=0){
-    if(plik&&plik.format!=='FIT'){const lapy=segmentySladu(plik,nr);return {lapy,w:podsumujGpx(lapy),roznica:null,obok:{}}}
+    if(plik&&plik.format!=='FIT'){
+      const lapy=segmentySladu(plik,nr),c=plik.surowe.czesci[nr]
+      // TCX też niesie licznik zegarka obok śladu. Dystans liczymy ze śladu, ale o sprzeczności mówimy tak samo jak przy FIT.
+      const slad=plik.format==='TCX'?sladObokLicznika(plik.surowe.probki.filter((p,i,l)=>p.t>=c.od&&p.t<=c.do&&p.lat!==undefined&&p.lon!==undefined).filter((p,i,l)=>!i||p.t>l[i-1].t).map(p=>({t:p.t,...(p.d===undefined?{}:{cm:Math.round(p.d*100)}),sz:p.lat,dl:p.lon}))):null
+      return {lapy,w:podsumujGpx(lapy),roznica:null,obok:slad?{jakosc:{cofniecia:[],luki:[],slad:{...slad,zeSladu:true}}}:{}}
+    }
     const obok={},lapy=bezPomiarow(czytajFit(bajty,obok))
     return {lapy,w:podsumujFit(lapy),roznica:rozbieznosc(lapy,obok),obok}
   }

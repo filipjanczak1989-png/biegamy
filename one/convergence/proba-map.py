@@ -57,6 +57,8 @@ const bieg=(o,u)=>swiatPrzebiegu(o,{utc:u}),moj=bieg([{s:900,v:3},{s:90,stop:tru
 z('moj.fit',doFit(moj))
 z('inny.gpx',doGpx(swiatPrzebiegu(interwaly({ile:4,s:232,v:4.3}),{utc:utc-9*864e5,ziarno:5})))
 z('porownanie.gpx',doGpx(moj));z('porownanie.tcx',doTcx(moj))
+const zly=bieg([{s:1800,v:2}],utc-7*864e5);zly.probki.forEach(x=>{x.d*=1.5});z('sprzeczny.tcx',doTcx(zly))
+const hala=bieg([{s:1500,v:2.9}],utc-12*864e5);hala.probki.forEach(x=>{delete x.lat;delete x.lon});z('bieznia.fit',doFit(hala))
 const t=bieg([{s:1200,v:3.1}],utc-3*864e5),pr=[];let d=0
 for(let i=0;i<=1200;i++){d=i*3.1;pr.push([i,Math.round(d*10)/10,Math.round((52+d/111195)*1e6)/1e6,17,80])}
 const trening={sesja:'5b1f0c52-7c2e-4a70-9a55-0a4c1d3f7e10',utc:utc-3*864e5,strefa:'Europe/Warsaw',rodzaj:'Bieg',metry:3720,szacowaneM:0,czas:1200,aktywny:1200,ruch:1200,przerw:0,przerwyS:0,jakosc:'pełna',aplikacja:'0.4-lab'}
@@ -163,7 +165,7 @@ def poprawka(p):
     ekran(p, 'Dziennik treningów')
     k = p.locator('.treningi > section').filter(has_text='plik FIT').first
     d = rozwin(p, 'Popraw dystans', k)
-    d.get_by_label('Dystans biegu (km)', exact=True).fill('5.2')
+    d.get_by_label('Dystans biegu (km)', exact=True).fill('5,2')
     klik(p, 'Zapisz dystans', d)
     expect(p.locator('body')).to_contain_text('Dystans poprawiony na 5,2 km')
     k = p.locator('.treningi > section').filter(has_text='plik FIT').first
@@ -174,6 +176,37 @@ def poprawka(p):
     expect(d.locator('[data-roznica-dystansu]')).to_contain_text('W dzienniku 5,2 km, w tym pliku 4,859 km. Dystans w dzienniku poprawiono ręcznie.')
     expect(d.get_by_role('img', name=re.compile('Mapa trasy. 4,86 km'))).to_be_visible()
     foto(p, 'plik-poprawiony-dystans')
+
+def przecinek(p):
+    # Przeglądarka jest po angielsku, a osoba pisze z przecinkiem.
+    ekran(p, 'Dziennik treningów')
+    d = rozwin(p, 'Dodaj bieg ręcznie')
+    pole = d.get_by_label('Dystans biegu (km)', exact=True)
+    pole.click()
+    p.keyboard.type('10,5')
+    assert pole.evaluate('x=>x.valueAsNumber') == 10.5, pole.evaluate('x=>x.value')
+    pole.fill('')
+
+def bieznia(p):
+    # Bez trasy nie ma pustej mapy, a wpis z ręki nie udaje, że ma wykresy.
+    ekran(p, 'Dziennik treningów')
+    f = rozwin(p, 'Wczytaj plik treningu')
+    plik(f, 'bieznia.fit')
+    expect(f.locator('[data-gotowe=calosc]')).to_have_count(1)
+    expect(f.locator('figure[data-wykres]').first).to_be_visible()
+    expect(f.locator('[data-blok=mapa]')).to_have_count(0)
+    expect(f).to_contain_text('nie ma trasy')
+    klik(p, 'Zapisz trening', f)
+    expect(f).to_contain_text('zapisany w dzienniku')
+    foto(p, 'plik-bieznia')
+    d = rozwin(p, 'Dodaj bieg ręcznie')
+    d.get_by_label('Data biegu', exact=True).fill('2026-12-01')
+    for nazwa, ile in (('Start biegu', '09:10'), ('Dystans biegu (km)', '6'), ('Czas (minuty)', '36')):
+        d.get_by_label(nazwa, exact=True).fill(ile)
+    klik(p, 'Sprawdź bieg', d); klik(p, 'Zapisz bieg ręczny')
+    k = p.locator('.treningi > section').filter(has_text='wpis ręczny').first
+    expect(k).to_be_visible()
+    expect(k.locator('[data-trasa-wpisu]')).to_have_count(0)
 
 def telefon(p):
     ekran(p, 'Dziennik treningów')
@@ -194,10 +227,11 @@ def telefon(p):
 
 def te_same_liczby(p):
     # Dziennik i mapa czytają teraz ten sam odczyt. Liczby do zapisu muszą być takie jak z dawnego czytnika, bo po nich serwer poznaje powtórkę.
-    for n in ('porownanie.gpx', 'porownanie.tcx'):
+    for n in ('porownanie.gpx', 'porownanie.tcx', 'sprzeczny.tcx'):
         bajty = list((Path(katalog)/n).read_bytes())
-        r = p.evaluate("""async([b,n])=>{const u=new Uint8Array(b),L=await import('/lapy.mjs'),J=await import('/jeden-plik.mjs');return [n.endsWith('tcx')?L.czytajTcx(u):L.czytajGpx(u),J.jedenPlik(u,n).doDziennika(0).lapy]}""", [bajty, n])
+        r = p.evaluate("""async([b,n])=>{const u=new Uint8Array(b),L=await import('/lapy.mjs'),J=await import('/jeden-plik.mjs');const slad={},d=J.jedenPlik(u,n).doDziennika(0);return [JSON.stringify([n.endsWith('tcx')?L.czytajTcx(u,slad):L.czytajGpx(u),slad.jakosc??null]),JSON.stringify([d.lapy,d.obok.jakosc??null])]}""", [bajty, n])
         assert r[0] == r[1], (n, r)
+        assert ('slad' in r[1]) == (n == 'sprzeczny.tcx'), (n, r)
 
 def bez_modulu(p):
     # Mapa się nie wczytała: wykresy, kilometry i kształt trasy zostają, a ekran mówi, czego brakuje.
@@ -238,7 +272,7 @@ with tempfile.TemporaryDirectory() as katalog, Popen(['node','--no-warnings','pr
             subprocess.run(['node','--no-warnings','--input-type=module','-e',PLIKI,'--',katalog,str(dzis)],cwd=Path(__file__).parent,check=True)
             wyslane=[]
             a.on('request', lambda r: wyslane.append((r.url, r.post_data or '')) if r.method == 'POST' else None)
-            for krok in (jeden_plik,wroc_bez_zgody,wroc_z_pamieci,poprawka,telefon,te_same_liczby):
+            for krok in (jeden_plik,wroc_bez_zgody,wroc_z_pamieci,poprawka,przecinek,bieznia,telefon,te_same_liczby):
                 krok(a)
                 print('  '+krok.__name__, flush=True)
             # Położenie nie wychodzi z przeglądarki ani razem z zapisem biegu, ani przy oglądaniu trasy.

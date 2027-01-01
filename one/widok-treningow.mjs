@@ -264,10 +264,11 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       d.dataset.poprawDystans=''
       el(d,'summary','Popraw dystans')
       const p=el(el(d,'label','Dystans biegu (km)'),'input')
-      Object.assign(p,{type:'number',required:true,min:'0.001',max:'1000',step:'0.001',inputMode:'decimal',value:w.metry/1000||''})
+      // Zwykłe pole z przecinkiem: pole liczbowe w przeglądarce ustawionej po angielsku pokazuje kropkę i nie przyjmuje przecinka.
+      Object.assign(p,{type:'text',required:true,autocomplete:'off',inputMode:'decimal',value:w.metry?String(w.metry/1000).replace('.',','):''})
       przycisk(d,'Zapisz dystans',async()=>{
-        if(!p.reportValidity())return 'Podaj dystans w kilometrach.'
-        const metry=Math.round(p.valueAsNumber*1000)
+        const t=p.value.trim().replace(',','.'),metry=/^\d{1,4}(\.\d{1,3})?$/.test(t)?Math.round(t*1000):0
+        if(metry<1||metry>1e6){p.focus();return 'Podaj dystans w kilometrach, na przykład 10,2.'}
         if(metry===w.metry)return 'Dystans bez zmian.'
         await api('koryguj',{operacja:'dystans',dostawca:w.dostawca,id:w.id,wersja:(await api('porownaj')).wersja,metry})
         await strona(pozycja.strona??0)

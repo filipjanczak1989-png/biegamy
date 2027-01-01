@@ -91,6 +91,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
     if(m.kadencja)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
     if(m.moc)kafel(k,{nazwa:'Moc',wartosc:ile(m.moc.srednia),jednostka:'W'})
     for(const u of p.uwagi)el(miejsce,'p',u,'sub')
+    if(!p.slad)el(miejsce,'p','W tym pliku nie ma trasy, tak jest na przykład po bieżni albo hali. Mapy nie pokazujemy, a wykresy i odcinki są niżej.','sub')
     // Najpierw liczby i decyzja o zapisie. Mapa i wykresy dużego pliku liczą się dłużej, więc dochodzą pod spodem.
     if(zapis){const z=el(miejsce,'section');z.dataset.blok='zapis-treningu';void zapis(z,wejscie,czesc,()=>zamknij(ktory))}
     znacznik('podsumowanie')
