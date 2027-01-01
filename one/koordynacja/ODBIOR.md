@@ -41,13 +41,7 @@ Regresja bez Wiesława była na `0106a71b`, nie na tym numerze: 2283 z 2604, wsz
 
 ### Niezależny odbiór
 
-| Kto | Wynik na `4a26efa2` |
-|---|---|
-| Wicedyrektor, Reality Check XL | nie otrzymano |
-| Astra I, Release Doctor AFTER | nie otrzymano |
-| Astra II, III, V | nie otrzymano |
-| Janusz XX, A i B | nie otrzymano, blokuje dopuszczenie |
-| Astra Lokalna | nie otrzymano |
+Otrzymane raporty Wicedyrektora, Janusza XX, Cloud II i III oraz Astry I, II, III i V. Brakuje Astry Lokalnej. Wpisy, dowody i warunki: `REJESTR-ODBIORU-1.4.7.md`. Podsumowanie: `RAPORT-ODBIORU-1.4.7.md`. **Werdykt Janusza: bez zgody na wspólny odbiór Filipa i Kasi.** Następca 1.4.8 nie jest nominowany.
 
 ## 1.4.6, gałąź `wydanie/one-1.4.6`
 
