@@ -1,0 +1,18 @@
+(node:1314) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+STATE pending 0 0
+STATE unknown-verified-by-B 1 10000
+STATE other-account 0 0
+STATE correction 2 9901
+STATE no-resurrection 3 0
+STATE restore 4 9901
+RESTORE 1 9901
+✔ one finished session across clients, retry, edit, withdrawal and cold restore (3619.712988ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4519.799114

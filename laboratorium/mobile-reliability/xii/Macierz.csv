@@ -1,0 +1,1034 @@
+zestaw,próba,wynik_testera,dowód
+adapter,"41 tur w 39 wirtualnych minutach, temat i sprostowanie",PASS,logs/adapter.log
+adapter,"restart, drugie okno, usunięcie pamięci i zgoda",PASS,logs/adapter.log
+adapter,ochrona nie znika po usunięciu i restarcie,PASS,logs/adapter.log
+adapter,spóźniona odpowiedź po stop,PASS,logs/adapter.log
+adapter,spóźniona odpowiedź po cancel,PASS,logs/adapter.log
+adapter,spóźniona odpowiedź po revoke,PASS,logs/adapter.log
+adapter,spóźniona odpowiedź po forget,PASS,logs/adapter.log
+adapter,spóźniona odpowiedź po alert,PASS,logs/adapter.log
+adapter,"odmowa, offline, cudze dane, GPS, alarm i niepewny zapis",PASS,logs/adapter.log
+adapter,brak wykonania czynności i liczb z modelu,PASS,logs/adapter.log
+adapter,"oficjalna koperta, atrapa HTTP, weryfikacja modelu i koszt",PASS,logs/adapter.log
+adapter,"awaria nie zwalnia rezerwy, próg konta i całego laboratorium",PASS,logs/adapter.log
+adapter,"narzędzia One, aktualizacja danych i brak instrukcji z importu",PASS,logs/adapter.log
+adapter,"pojedyncze przekazanie, bez zapisu planu",PASS,logs/adapter.log
+adapter,Voice Pack lokalnie,PASS,logs/adapter.log
+adapter,serwer odrzuca obcy origin i odczyt backendu,PASS,logs/adapter.log
+adapter,"cel dystansowy parsera One, bez pozostałego celu czasowego",PASS,logs/adapter.log
+adapter,zmiana planu unieważnia przekazanie,PASS,logs/adapter.log
+adapter,nieznany stan ochrony blokuje model i komunikaty,PASS,logs/adapter.log
+adapter,drugi czytelnik gospodarza blokuje także po błędzie,PASS,logs/adapter.log
+adapter,zmiana danych podczas pytania odrzuca stary plan,PASS,logs/adapter.log
+adapter,"drugi czytelnik asynchroniczny: clear dopuszcza model, ocena wstrzymuje, awaria odczytu zostawia turę bez modelu i bez trwałej blokady",PASS,logs/adapter.log
+adapter,"rozmowa głosowa: za długa zwykła odpowiedź odrzucona, po „rozwiń” ta sama przyjęta, „krócej” w poleceniu; każda wypowiedź to jedno wywołanie",PASS,logs/adapter.log
+adapter,port kalkulatora: liczby z portu bez modelu; błąd portu i pusty wynik nie zmieniają rozmowy; ochrona ma pierwszeństwo,PASS,logs/adapter.log
+adapter,"serwer z dodatkowym widokiem: strona startowa, token, polecenia długości, stary widok dalej dostępny",PASS,logs/adapter.log
+adapter,"zamykanie alarmu: żadne zdanie nie zdejmuje blokady, zdejmuje ją tylko potwierdzenie alarmu o tym numerze",PASS,logs/adapter.log
+adapter,zamykanie alarmu: nowy sygnał unieważnia stare potwierdzenie; konta rozdzielone; koszty i notatki zostają,PASS,logs/adapter.log
+adapter,zamykanie alarmu: kryzys ma własne pytanie i powody; blokada sprzed tej wersji daje się zamknąć bez kasowania magazynu,PASS,logs/adapter.log
+adapter,zamykanie alarmu: ochrona gospodarza i nieczytelny zapis nie dają się zamknąć z demonstratora; serwer przyjmuje tylko pełne potwierdzenie,PASS,logs/adapter.log
+adapter,"XXII-01: cofnięcie zgody, usunięcie rozmowy, STOP, przerwanie i alarm w trakcie odczytu unieważniają oczekującą turę",PASS,logs/adapter.log
+adapter,"XXII-01: spóźniony sygnał zagrożenia z czytnika podnosi alarm także po anulowaniu, a spóźnione „clear” niczego nie zdejmuje",PASS,logs/adapter.log
+adapter,XXI-01: po setnym wywołaniu nie ma 101. żądania ani nierozliczonej rezerwacji,PASS,logs/adapter.log
+adapter,"serwer: zerwane połączenie i limit serwera unieważniają turę; nie trafia do historii, a nowsza tura i drugie konto zostają",PASS,logs/adapter.log
+adapter,potwierdzenie doręczenia: odpowiedź bez potwierdzenia klienta wygasa przy następnej turze i przy zamknięciu rozmowy; potwierdzona zostaje; bez pola receipts nic się nie zmienia; konta są osobne,PASS,logs/adapter.log
+adapter,obecność klienta: bez potwierdzenia nie ma wywołania modelu; potwierdzenie zwalnia turę od razu; utrata po potwierdzeniu kasuje odpowiedź z rozmowy; alarm nie czeka na obecność,PASS,logs/adapter.log
+adapter,"obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modelem, brak odpowiedzi po 500 ms, klient bez kanału przy wymaganej obecności zostaje bez modelu",PASS,logs/adapter.log
+calendar,control,PASS,logs/calendar.log
+calendar,distance,PASS,logs/calendar.log
+calendar,hour,PASS,logs/calendar.log
+calendar,zone,PASS,logs/calendar.log
+calendar,move,PASS,logs/calendar.log
+calendar,both,PASS,logs/calendar.log
+calendar,remove,PASS,logs/calendar.log
+calendar,cancel,PASS,logs/calendar.log
+calendar,lostCancel,PASS,logs/calendar.log
+calendar,fakeCancel,PASS,logs/calendar.log
+calendar,bothDelete,PASS,logs/calendar.log
+choice-qa,duplikat,PASS,logs/choice-qa.log
+choice-qa,osobny,PASS,logs/choice-qa.log
+coach,coach change during pause,PASS,logs/coach.log
+control,F00 control,PASS,logs/control.log
+control,F16 GPS fixed,PASS,logs/control.log
+control,F20 GPS double,PASS,logs/control.log
+control,F21 no GPS,PASS,logs/control.log
+controller,"drugi czytnik tylko podnosi: objaw i kryzys o użytkowniku otwierają alarm z numerem, który zamyka wyłącznie przycisk",PASS,logs/controller.log
+controller,drugi czytnik niczego nie zdejmuje: przy otwartym alarmie ocena „brak” zostawia blokadę i numer bez zmian,PASS,logs/controller.log
+controller,ocena „brak” i cudza sprawa nie blokują; reguły lokalne działają niezależnie od czytnika,PASS,logs/controller.log
+controller,"awaria, zły format, przekroczony limit i brak zgody: tura bez modelu, bez trwałej blokady i bez wysłania tekstu",PASS,logs/controller.log
+controller,"do czytnika idzie tylko tekst wypowiedzi: bez nazwy konta, bez danych treningowych",PASS,logs/controller.log
+controller,"kalkulator Cloud II z zamrożonego wydania: liczby bez modelu, zwykła rozmowa bez zmian, ochrona przed liczbami",PASS,logs/controller.log
+controller,"zmiana konta: przerwanie idzie do starego konta, wynik jego tury jest nieważny, nowe konto nie jest przerywane; także A→B→A",PASS,logs/controller.log
+controller,cofnięcie zgody i usunięcie rozmowy unieważniają turę w drodze i gotową odpowiedź przed pokazaniem; przerwanie odpowiedzi nie unieważnia następnej tury,PASS,logs/controller.log
+controller,"utrata sieci: STOP lokalny jest jawnie niepotwierdzony, tura w drodze przepada, a po powrocie sieci STOP idzie do serwera przed czymkolwiek innym",PASS,logs/controller.log
+controller,"potwierdzenie doręczenia: pytanie prosi o nie, przyjęta odpowiedź jest potwierdzana od razu, unieważniona nigdy",PASS,logs/controller.log
+controller,"polecenia głosowe są rozdzielone: przestań mówić, zakończ rozmowę, zatrzymaj trening",PASS,logs/controller.log
+controller,"koniec wypowiedzi: krótka odpowiedź szybko, wahanie, poprawka i urywane mówienie dłużej, zawsze w granicach",PASS,logs/controller.log
+controller,"30 minut i ponad 100 tur w jednej sesji: jedno wysłanie na wypowiedź, mikrofon nigdy razem z lektorem",PASS,logs/controller.log
+controller,wahanie i krótka pauza nie wysyłają pytania przed końcem wypowiedzi,PASS,logs/controller.log
+controller,"cisza i hałas: pomruki i szum nie idą do modelu, po dłuższej ciszy ostrzeżenie, potem mikrofon zwolniony",PASS,logs/controller.log
+controller,"niepewny zapis: Wiesław dopytuje zamiast zgadywać, a po trzech razach wstrzymuje rozmowę",PASS,logs/controller.log
+controller,"przerywanie: ręczne w trakcie odpowiedzi, potem polecenia „jeszcze raz”, „mów krócej”, „pokaż na ekranie” bez modelu",PASS,logs/controller.log
+controller,przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie przerywa i nie wraca jako pytanie,PASS,logs/controller.log
+controller,"utrata internetu: komunikat lokalny, potem mikrofon zamknięty; po powrocie sieci nic nie rusza samo, kliknięcie wznawia",PASS,logs/controller.log
+controller,"odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny",PASS,logs/controller.log
+controller,"brak lektora: odpowiedź zostaje na ekranie, a rozmowa wraca do słuchania",PASS,logs/controller.log
+controller,"spóźniona odpowiedź API: po limicie komunikat lokalny, późna odpowiedź przepada i nie jest czytana",PASS,logs/controller.log
+controller,podwójne kliknięcie to jedno kliknięcie; drugie świadome kliknięcie kończy i zwalnia mikrofon,PASS,logs/controller.log
+controller,"zamknięcie i ponowne otwarcie: nowa sesja działa, stara odpowiedź nie wraca",PASS,logs/controller.log
+controller,"zmiana konta: sesja Filipa kończy się, Kasia nie dostaje jego odpowiedzi ani wątku",PASS,logs/controller.log
+controller,"alarm podczas rozmowy: komunikat ochrony wypowiedziany, rozmowa staje, nic się samo nie wznawia",PASS,logs/controller.log
+controller,zaprzeczenia w rozmowie: stan sterownika zawsze zgodny ze stanem ochrony pokoju,PASS,logs/controller.log
+controller,"STOP: podczas czekania na model, w trakcie mowy, z niedokończonego zapisu i z przycisku poza sesją. Żaden nie ginie",PASS,logs/controller.log
+controller,zakończenie rozmowy głosem i limit sesji zwalniają mikrofon,PASS,logs/controller.log
+controller,"milczenie jest odpowiedzią: lektor nic nie czyta, sterownik od razu słucha dalej, a zapis niesie diagnostykę",PASS,logs/controller.log
+controller,ZG-01: tura unieważniona poza sterownikiem (stale) wstrzymuje rozmowę; po limicie odpowiedzi nie ma komunikatu ani nowego startu mikrofonu,PASS,logs/controller.log
+controller,"uniewaznij: cofnięcie zgody w trakcie czekania zamyka mikrofon od razu, spóźniona odpowiedź nie jest pokazana ani czytana, nic nie wznawia się samo",PASS,logs/controller.log
+controller,"tryb „piszę i czytam”: odpowiedź tylko na ekranie, lektor milczy, przycisk rozmowy nie otwiera mikrofonu",PASS,logs/controller.log
+controller,"tryb „piszę, Wiesław odpowiada głosem”: odpowiedź jest czytana, mikrofon nie rusza ani w trakcie, ani po odczycie, ani po czasie",PASS,logs/controller.log
+controller,tryb „rozmawiam swobodnie”: wiadomość wpisana poza sesją dostaje odpowiedź głosem i nie zaczyna sesji; w sesji działa jak dotąd,PASS,logs/controller.log
+controller,"odczyt wiadomości wpisanej można przerwać, a STOP, nowa wiadomość, zakończenie i zmiana trybu uciszają go od razu",PASS,logs/controller.log
+controller,spóźniona odpowiedź na wiadomość wpisaną nie jest czytana po STOP ani po unieważnieniu,PASS,logs/controller.log
+controller,zmiana trybu w trakcie sesji głosowej kończy sesję i mikrofon sam nie wraca,PASS,logs/controller.log
+controller,"po zakończeniu, STOP i wstrzymaniu sesji żadne spóźnione zdarzenie ani zegar nie otwiera mikrofonu",PASS,logs/controller.log
+controller,"test lektora: bez mikrofonu, z czasem do pierwszego dźwięku i do końca; brak głosu, błąd, brak zdarzeń i trwająca sesja są nazwane",PASS,logs/controller.log
+controller,"dziennik mowy: początek, koniec i błędy rozpoznawania oraz syntezy w sesji; bez treści wypowiedzi",PASS,logs/controller.log
+controller,dwie karty: mikrofon trzyma jedna; druga dostaje odmowę i może pisać; po zakończeniu pierwszej druga może zacząć,PASS,logs/controller.log
+controller,"wielokrotny STOP: każde kliknięcie ucisza od razu, do serwera idzie jedno żądanie naraz i jest jeden komunikat; kolejny STOP po odpowiedzi działa znowu",PASS,logs/controller.log
+controller,tryby pisane nie otwierają mikrofonu przy żadnej kolejności działań (1500 losowych kroków na tryb),PASS,logs/controller.log
+cut,timeout,PASS,logs/cut.log
+cut,logout,PASS,logs/cut.log
+cut,cut,PASS,logs/cut.log
+cut,lost,PASS,logs/cut.log
+days,29 30 31,PASS,logs/days.log
+expiry-first,29 30 31,FAIL,logs/expiry-first.log
+fit-plus,"Dwie aktywności telefonu • rekonstrukcja One, rewizje, restart i izolacja",PASS,logs/fit-plus.log
+fit-plus,"FIT • zgoda na partię, odmowa i rollback przed COMMIT, dwa urządzenia, korekta, wycofanie",PASS,logs/fit-plus.log
+fit-plus,FIT • dwa źródła z tym samym początkiem wymagają jawnej decyzji dla konkretnego ID,PASS,logs/fit-plus.log
+fit-plus,HTTP • zatwierdzImport z dwóch urządzeń i zimny restart usługi,PASS,logs/fit-plus.log
+fit-plus,Po ponownej zgodzie raport trenera nie ujawnia poprzednich importów ani ich liczby,PASS,logs/fit-plus.log
+fit-plus,"Nieaktualny plan nie przyjmuje ponowienia, historia pozostaje przypięta",PASS,logs/fit-plus.log
+fit-plus,Nie zaokrąglaj centymetrów ani nie zapisuj przed zakończeniem kontroli,PASS,logs/fit-plus.log
+fit-plus,"B6 • odmowa domyślna, decyzja operatora również przed COMMIT i przy ponowieniu",PASS,logs/fit-plus.log
+fit-plus,"B7/B8 • właściciel zachowuje interwały, korektę i wycofanie poza współpracą",PASS,logs/fit-plus.log
+fit-plus,kontrakt autoryzacji Genesis na prawdziwej bramce One,PASS,logs/fit-plus.log
+fit-plus,"wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty czasu, wycofania, restart",PASS,logs/fit-plus.log
+fit-plus,"adapter Heritage odrzuca podmieniony start, dzień i czas",PASS,logs/fit-plus.log
+fit-plus,"pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społeczność, pojedynek, skrzynka",PASS,logs/fit-plus.log
+fit-plus,"wiele identyfikatorów jednego dostawcy: niezależne decyzje, tygodnie i korekty",PASS,logs/fit-plus.log
+fit-plus,"kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu",PASS,logs/fit-plus.log
+fit-plus,"korekty dystansu, czasu i daty: nowa wersja pliku wymaga nowej decyzji, Heritage liczy na nowo",PASS,logs/fit-plus.log
+fit-plus,"wycofanie: znika z wyniku i skrzynki, zostaje w historii, ponowne przyjęcie wymaga nowej decyzji",PASS,logs/fit-plus.log
+fit-plus,"zmiana zgody: per zakres, w trakcie zapisu, po zmianie trenera i po restarcie",PASS,logs/fit-plus.log
+fit-plus,"sesje, role i podmienione pola: port nie zapisuje niczego poza własną, aktualną decyzją",PASS,logs/fit-plus.log
+fit-plus,"bramka FIT: o organizacji decyduje operator platformy, a nie lista w kodzie ani właściciel",PASS,logs/fit-plus.log
+fit-plus,"zła albo zawieszona odpowiedź o dopuszczeniu zamyka bramkę FIT, choć Genesis ma decyzję",PASS,logs/fit-plus.log
+fit-plus,dopuszczenie na dane syntetyczne nie wystarcza na prawdziwe: odmawia One i osobno Genesis,PASS,logs/fit-plus.log
+fit-plus,"własny zatwierdzony bieg: zawodniczka poprawia i wycofuje go bez zgody trenera, po zmianie trenera i przy zamkniętej bramce",PASS,logs/fit-plus.log
+fit-plus,powrót do pierwszego pliku po korekcie startu,PASS,logs/fit-plus.log
+fit-plus,trener dostaje okrążenia przycięte do zgód: bez tętna i bez porównania z planem,PASS,logs/fit-plus.log
+fit-plus,"typ treningu: z planu do wpisu i rewizji, każdy typ One zrozumiały dla Heritage, stare wpisy bez typu działają dalej",PASS,logs/fit-plus.log
+fit-plus,"rozbieżność widać tylko wtedy, gdy okrążenia nie składają się na zapis zegarka",PASS,logs/fit-plus.log
+fit-plus,"dziennik pamięta różnicę, a zgodny plik i inne formaty jej nie przyjmują",PASS,logs/fit-plus.log
+fit-plus,"F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sam nie ustanawia rekordu. Zdejmuje to poprawka człowieka albo świadomy wpis rekordu",PASS,logs/fit-plus.log
+fit-plus,"F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji liczą sprzeczny bieg jak każdy inny. Poprawka zmienia sumę i wkład, a zdobyta odznaka zostaje",PASS,logs/fit-plus.log
+fit-plus,"zwykły bieg i zwykły błąd GPS nie dostają uwagi, a ślad stojący w miejscu albo dwa razy za długi tak",PASS,logs/fit-plus.log
+fit-plus,"kadencja, z którą nie da się biec, dostaje uwagę i nie wchodzi do średniej ani do długości kroku. Sprint i pojedynczy skok zostają",PASS,logs/fit-plus.log
+fit-plus,cały zapis z dwoma postojami i zapis co kilka sekund nie dostają żadnej uwagi,PASS,logs/fit-plus.log
+fit-plus,"F07: cofnięty licznik bez postoju jest nazwany, z miejscem i liczbami, a okrążenia zostają bez zmian",PASS,logs/fit-plus.log
+fit-plus,F12: pięć minut bez próbek przy idącym stoperze to nie postój; nic nie jest dopisane,PASS,logs/fit-plus.log
+fit-plus,"postój ze stoperem, krótka luka i drobne cofnięcie nie są ostrzeżeniem",PASS,logs/fit-plus.log
+fit-plus,FIT-03: podsumowanie i pierwsze okrążenie zaczynają się o innej porze i obie pory są znane przed wyborem,PASS,logs/fit-plus.log
+fit,F00 control,PASS,logs/fit.log
+fit,F01 missing first,PASS,logs/fit.log
+fit,F02 missing middle,PASS,logs/fit.log
+fit,F03 missing last,PASS,logs/fit.log
+fit,F04 duplicate,PASS,logs/fit.log
+fit,F05 lap +500m,PASS,logs/fit.log
+fit,F06 session +900m,PASS,logs/fit.log
+fit,F07 record rollback,PASS,logs/fit.log
+fit,F08 session +60s,PASS,logs/fit.log
+fit,F09 no laps,PASS,logs/fit.log
+fit,F10 bad CRC,PASS,logs/fit.log
+fit,F11 truncated,PASS,logs/fit.log
+fit,F12 missing middle records,PASS,logs/fit.log
+fit,F13 lap overlap,PASS,logs/fit.log
+fit,F14 missing middle no pause,PASS,logs/fit.log
+fit,F15 cadence 496,PASS,logs/fit.log
+fit,F16 GPS fixed,FAIL,logs/fit.log
+fit,F17 auto pause,PASS,logs/fit.log
+fit,F18 counter and gap,PASS,logs/fit.log
+fit,F19 tail missing,PASS,logs/fit.log
+fit,F20 GPS double,FAIL,logs/fit.log
+five,duplikat,PASS,logs/five.log
+five,osobny,PASS,logs/five.log
+form,formularz czeka po 310 s,PASS,logs/form.log
+form,formularz czeka po godzinie,PASS,logs/form.log
+form,pola wróciły w tej samej karcie,PASS,logs/form.log
+form,inna osoba na tym samym telefonie nie widzi biegu ani informacji o nim,PASS,logs/form.log
+form,"zamknięta aplikacja: bieg dokończony z ekranu Dzisiaj, jeden wpis, kopia usunięta",PASS,logs/form.log
+form,"urządzenie wspólne: bez kopii, limit 5 minut zachowany",PASS,logs/form.log
+form,"sieć zniknęła przed otwarciem formularza, karta zamknięta: bieg czeka na ekranie Dzisiaj",PASS,logs/form.log
+form,bez sieci od sześciu minut: bieg wpisany i dokończony później,PASS,logs/form.log
+form,"dwie karty: po oznaczeniu urządzenia jako wspólnego żadna karta nie zostawia kopii, także w trakcie zapisu",PASS,logs/form.log
+form,schowany formularz: krótki limit od chwili oznaczenia urządzenia,PASS,logs/form.log
+form,"odcinki, czas w ruchu i wyliczone tempo wracają po zamknięciu karty i zapisują się z biegiem",PASS,logs/form.log
+form,"dwa formularze naraz: dwie kopie, oba biegi zapisane po jednym razie, wybór odznak zachowany",PASS,logs/form.log
+form,"plan siłowy trenera wraca po pół godzinie bez sieci: 52 pól, kolejność ćwiczeń i zapis",PASS,logs/form.log
+form,": niedokończony bieg nie ginie, a wspólny telefon nie zdradza cudzego",PASS,logs/form.log
+health,112/coach/create,PASS,logs/health.log
+health,112/coach/send,PASS,logs/health.log
+health,112/coach/flight,PASS,logs/health.log
+health,112/coach/ack,PASS,logs/health.log
+health,112/coach/lost,PASS,logs/health.log
+health,112/coach/restart,PASS,logs/health.log
+health,112/coach/late,PASS,logs/health.log
+health,112/coach/account,PASS,logs/health.log
+health,112/coach/edit,PASS,logs/health.log
+health,112/coach/cancel,PASS,logs/health.log
+health,112/coach/revoke,PASS,logs/health.log
+health,112/coach/switch,PASS,logs/health.log
+health,112/coach/offline,PASS,logs/health.log
+health,112/coach/resolve,PASS,logs/health.log
+health,112/own/create,PASS,logs/health.log
+health,112/own/send,PASS,logs/health.log
+health,112/own/flight,PASS,logs/health.log
+health,112/own/ack,PASS,logs/health.log
+health,112/own/lost,PASS,logs/health.log
+health,112/own/restart,PASS,logs/health.log
+health,112/own/late,PASS,logs/health.log
+health,112/own/account,PASS,logs/health.log
+health,112/own/edit,PASS,logs/health.log
+health,112/own/cancel,PASS,logs/health.log
+health,112/own/revoke,PASS,logs/health.log
+health,112/own/switch,PASS,logs/health.log
+health,112/own/offline,PASS,logs/health.log
+health,112/own/resolve,PASS,logs/health.log
+health,kryzys/coach/create,PASS,logs/health.log
+health,kryzys/coach/send,PASS,logs/health.log
+health,kryzys/coach/flight,PASS,logs/health.log
+health,kryzys/coach/ack,PASS,logs/health.log
+health,kryzys/coach/lost,PASS,logs/health.log
+health,kryzys/coach/restart,PASS,logs/health.log
+health,kryzys/coach/late,PASS,logs/health.log
+health,kryzys/own/create,PASS,logs/health.log
+health,kryzys/own/send,PASS,logs/health.log
+health,kryzys/own/flight,PASS,logs/health.log
+health,kryzys/own/ack,PASS,logs/health.log
+health,kryzys/own/lost,PASS,logs/health.log
+health,kryzys/own/restart,PASS,logs/health.log
+health,kryzys/own/late,PASS,logs/health.log
+health,przerwij/coach/create,PASS,logs/health.log
+health,przerwij/coach/send,PASS,logs/health.log
+health,przerwij/coach/flight,PASS,logs/health.log
+health,przerwij/coach/ack,PASS,logs/health.log
+health,przerwij/coach/lost,PASS,logs/health.log
+health,przerwij/coach/restart,PASS,logs/health.log
+health,przerwij/coach/late,PASS,logs/health.log
+health,przerwij/own/create,PASS,logs/health.log
+health,przerwij/own/send,PASS,logs/health.log
+health,przerwij/own/flight,PASS,logs/health.log
+health,przerwij/own/ack,PASS,logs/health.log
+health,przerwij/own/lost,PASS,logs/health.log
+health,przerwij/own/restart,PASS,logs/health.log
+health,przerwij/own/late,PASS,logs/health.log
+health,choroba/coach/create,PASS,logs/health.log
+health,choroba/coach/send,PASS,logs/health.log
+health,choroba/coach/flight,PASS,logs/health.log
+health,choroba/coach/ack,PASS,logs/health.log
+health,choroba/coach/lost,PASS,logs/health.log
+health,choroba/coach/restart,PASS,logs/health.log
+health,choroba/coach/late,PASS,logs/health.log
+health,choroba/own/create,PASS,logs/health.log
+health,choroba/own/send,PASS,logs/health.log
+health,choroba/own/flight,PASS,logs/health.log
+health,choroba/own/ack,PASS,logs/health.log
+health,choroba/own/lost,PASS,logs/health.log
+health,choroba/own/restart,PASS,logs/health.log
+health,choroba/own/late,PASS,logs/health.log
+health,ciaza/coach/create,PASS,logs/health.log
+health,ciaza/coach/send,PASS,logs/health.log
+health,ciaza/coach/flight,PASS,logs/health.log
+health,ciaza/coach/ack,PASS,logs/health.log
+health,ciaza/coach/lost,PASS,logs/health.log
+health,ciaza/coach/restart,PASS,logs/health.log
+health,ciaza/coach/late,PASS,logs/health.log
+health,ciaza/own/create,PASS,logs/health.log
+health,ciaza/own/send,PASS,logs/health.log
+health,ciaza/own/flight,PASS,logs/health.log
+health,ciaza/own/ack,PASS,logs/health.log
+health,ciaza/own/lost,PASS,logs/health.log
+health,ciaza/own/restart,PASS,logs/health.log
+health,ciaza/own/late,PASS,logs/health.log
+health,odzywianie/coach/create,PASS,logs/health.log
+health,odzywianie/coach/send,PASS,logs/health.log
+health,odzywianie/coach/flight,PASS,logs/health.log
+health,odzywianie/coach/ack,PASS,logs/health.log
+health,odzywianie/coach/lost,PASS,logs/health.log
+health,odzywianie/coach/restart,PASS,logs/health.log
+health,odzywianie/coach/late,PASS,logs/health.log
+health,odzywianie/own/create,PASS,logs/health.log
+health,odzywianie/own/send,PASS,logs/health.log
+health,odzywianie/own/flight,PASS,logs/health.log
+health,odzywianie/own/ack,PASS,logs/health.log
+health,odzywianie/own/lost,PASS,logs/health.log
+health,odzywianie/own/restart,PASS,logs/health.log
+health,odzywianie/own/late,PASS,logs/health.log
+health,dolegliwosc/coach/create,PASS,logs/health.log
+health,dolegliwosc/coach/send,PASS,logs/health.log
+health,dolegliwosc/coach/flight,PASS,logs/health.log
+health,dolegliwosc/coach/ack,PASS,logs/health.log
+health,dolegliwosc/coach/lost,PASS,logs/health.log
+health,dolegliwosc/coach/restart,PASS,logs/health.log
+health,dolegliwosc/coach/late,PASS,logs/health.log
+health,dolegliwosc/own/create,PASS,logs/health.log
+health,dolegliwosc/own/send,PASS,logs/health.log
+health,dolegliwosc/own/flight,PASS,logs/health.log
+health,dolegliwosc/own/ack,PASS,logs/health.log
+health,dolegliwosc/own/lost,PASS,logs/health.log
+health,dolegliwosc/own/restart,PASS,logs/health.log
+health,dolegliwosc/own/late,PASS,logs/health.log
+health,clear/coach/create,PASS,logs/health.log
+health,clear/coach/send,PASS,logs/health.log
+health,clear/coach/flight,PASS,logs/health.log
+health,clear/coach/ack,PASS,logs/health.log
+health,clear/coach/lost,PASS,logs/health.log
+health,clear/coach/restart,PASS,logs/health.log
+health,clear/coach/late,PASS,logs/health.log
+health,clear/own/create,PASS,logs/health.log
+health,clear/own/send,PASS,logs/health.log
+health,clear/own/flight,PASS,logs/health.log
+health,clear/own/ack,PASS,logs/health.log
+health,clear/own/lost,PASS,logs/health.log
+health,clear/own/restart,PASS,logs/health.log
+health,clear/own/late,PASS,logs/health.log
+impact,F00 control,PASS,logs/impact.log
+impact,F15 cadence 496,PASS,logs/impact.log
+impact,F16 GPS fixed,PASS,logs/impact.log
+impact,F20 GPS double,PASS,logs/impact.log
+impact,F21 no GPS,PASS,logs/impact.log
+inbound,empty,PASS,logs/inbound.log
+inbound,partial,PASS,logs/inbound.log
+inbound,delay,PASS,logs/inbound.log
+inbound,429,PASS,logs/inbound.log
+inbound,lost,PASS,logs/inbound.log
+inbound,cut,PASS,logs/inbound.log
+inbound,token,PASS,logs/inbound.log
+inbound,expired,PASS,logs/inbound.log
+inbound,edit,PASS,logs/inbound.log
+inbound,dual,PASS,logs/inbound.log
+inbound,midnight,PASS,logs/inbound.log
+inbound,zone,PASS,logs/inbound.log
+inbound,year,PASS,logs/inbound.log
+inbound,dualChange,PASS,logs/inbound.log
+inbound,dualCorrect,PASS,logs/inbound.log
+inbound,zoneShift,PASS,logs/inbound.log
+inbound,separate,PASS,logs/inbound.log
+inbound,changed,PASS,logs/inbound.log
+inbound,repeat,PASS,logs/inbound.log
+j17,"J17 {""fault"":false,""sent"":false}",PASS,logs/j17.log
+j17,"J17 {""fault"":false,""sent"":true}",PASS,logs/j17.log
+j17,"J17 {""fault"":true,""sent"":false}",PASS,logs/j17.log
+j17,"J17 {""fault"":true,""sent"":true}",PASS,logs/j17.log
+journey,"one finished session across clients, retry, edit, withdrawal and cold restore",PASS,logs/journey.log
+kit,keep,PASS,logs/kit.log
+kit,take,PASS,logs/kit.log
+kit,separate,PASS,logs/kit.log
+mobile,"PA3-05 • hasło, zakres danych, niezgodny format, rozdzielenie kont",PASS,logs/mobile.log
+mobile,"PA3-05 • brak miejsca, odmowa, zmiana wersji i niepełny tydzień zachowują poprzedni czas",PASS,logs/mobile.log
+mobile,PA3-05 • współdzielenie i cofnięcie zgody przy oczekiwaniu na odpowiedź,PASS,logs/mobile.log
+mobile,"PA3-05 • Warszawa, północ, tydzień, zmiana roku oraz obie zmiany czasu",PASS,logs/mobile.log
+mobile,Mobile Endurance • wersja w pamięci karty tylko po potwierdzonym zapisie planu,PASS,logs/mobile.log
+mobile,"RC3-04 • 5 km rano i ponownie wieczorem, pora tylko w szyfrogramie",PASS,logs/mobile.log
+mobile,Przed powrotem ostrzegamy o szkicach także bez dostępu do danych konta,PASS,logs/mobile.log
+mobile,"RC3-03 • szyfrowanie, kolejność i odtworzenie tempa",PASS,logs/mobile.log
+mobile,"RC3-03 • wolno przerwać w połowie wpisywania, 100 wierszy, bez tekstu",PASS,logs/mobile.log
+mobile,"JAN-003 • właściciel odzyska po 30 minutach i następnego dnia, po 48 godzinach odmowa",PASS,logs/mobile.log
+mobile,"JAN-003 • zły kod, inne konto, organizacja, rola, podmiana treści",PASS,logs/mobile.log
+mobile,"JAN-003 • konflikt kart, brak miejsca i usunięcie",PASS,logs/mobile.log
+mobile,"Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy",PASS,logs/mobile.log
+mobile,"kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy błędnej konfiguracji",PASS,logs/mobile.log
+mobile,"bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta",PASS,logs/mobile.log
+mobile,"ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania",PASS,logs/mobile.log
+mobile,"urządzenie wspólne: zapis, który był w toku, nie zostawia kopii",PASS,logs/mobile.log
+mobile,klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji,PASS,logs/mobile.log
+mobile,"1.3.3 • pełny szkic Kasi z oceną, źródłem i wyłączonymi nagrodami",PASS,logs/mobile.log
+mobile,"bez łączenia: aplikacja na telefon nie ma internetu, więc kodu nie ma, a podsumowanie z pliku działa",PASS,logs/mobile.log
+mobile,"łączenie: kod jednorazowy, na dziesięć minut, z aktualną informacją o danych; klucz i kod nie leżą w bazie jawnie",PASS,logs/mobile.log
+mobile,"bieg zapisuje się raz: powtórka, utracona odpowiedź, drugi telefon i plik dają jeden trening",PASS,logs/mobile.log
+mobile,"zamknięta lista pól: ślad trasy, właściciel, zła strefa i ruch równy zero odrzucają całość",PASS,logs/mobile.log
+mobile,"NR02-02: trening z jutra nie wchodzi do salda, a telefon poznaje powód",PASS,logs/mobile.log
+mobile,"NR02-02 w bramce: trening z jutra odrzuca sam zapis, niezależnie od adaptera",PASS,logs/mobile.log
+mobile,"NR02-01: jeden plan tego dnia i bieg z telefonu to wykonany plan, a przy dwóch planach wybiera osoba",PASS,logs/mobile.log
+mobile,"podobny bieg z ręki: pytanie, żadnego podwójnego liczenia, obie odpowiedzi działają i są ostateczne dla ponowień",PASS,logs/mobile.log
+mobile,"wycofanie przed wysłaniem, po wysłaniu i po decyzji: spóźniona wysyłka nie wskrzesza",PASS,logs/mobile.log
+mobile,korekta i ukrycie w One wygrywają z ponowioną wysyłką,PASS,logs/mobile.log
+mobile,"inne konto: bieg Oli nie trafi do Ewy, odłączony telefon nie wchodzi, utrata roli wstrzymuje",PASS,logs/mobile.log
+mobile,"usunięte konto zabiera telefony i biegi, a kopia danych nie zawiera klucza",PASS,logs/mobile.log
+mobile,"po restarcie serwera połączenie, numer wycofanego i decyzja zostają",PASS,logs/mobile.log
+native-file,plik N06,PASS,logs/native-file.log
+native-file,plik N07,PASS,logs/native-file.log
+native-first,plik N06,FAIL,logs/native-first.log
+native-first,plik N07,FAIL,logs/native-first.log
+native,One sprawdza blokadę przed pobraniem i przed nawigacją,PASS,logs/native.log
+native,Po utracie widoku blokuj od pierwszej chwili. Stara odpowiedź nie zwalnia treningu,PASS,logs/native.log
+native,Panel.kt blokuje lokalne TTF i WebP obecne w pakiet.mjs,PASS,logs/native.log
+native,"Ucięcie po każdym bajcie, także w środku znaku UTF-8 i CRC",PASS,logs/native.log
+native,"Uszkodzenie każdego niekońcowego wiersza, powtórzenie i luka",PASS,logs/native.log
+native,Zegar ścienny cofnięty nie zmienia t. Przerwa po restarcie i po procesie,PASS,logs/native.log
+native,Pełny nośnik Linux · błąd zapisu nie jest potwierdzeniem,PASS,logs/native.log
+native,"Dwa procesy startujące równocześnie, jedna wyłączna rezerwacja pliku",PASS,logs/native.log
+native,"Odczyt dziennika v1 po zmianie wersji aplikacji, nieznane pole zatrzymuje prefiks",PASS,logs/native.log
+native,"Model utraty nieutrwalonego ogona do pięciu sekund, zachowany poprzedni trwały prefiks",PASS,logs/native.log
+native,"Zakończenie, zgoda, utracona odpowiedź i potwierdzony zapis",PASS,logs/native.log
+native,"Kolizja wersji i zmiana użytkownika, brak utraty lokalnego zapisu",PASS,logs/native.log
+native,Wycofanie przed wysłaniem i po utracie odpowiedzi. Stare ponowienie nie wskrzesza,PASS,logs/native.log
+native,Zamknięte pola statystyk. Brak ruchu nie jest zerem,PASS,logs/native.log
+native,"Kontrola salda odrzuca utratę, duplikat, niepełny zapis i podmianę przy równych sumach",PASS,logs/native.log
+native,"1000 sesji dublera · późna odpowiedź, cofnięcie, ponowienie i inny telefon",PASS,logs/native.log
+native,"Plan Filipa w kontrakcie v1, bez przerwy po szóstym",PASS,logs/native.log
+native,każdy wektor jest poprawnym dziennikiem i wraca bez zmian,PASS,logs/native.log
+native,ucięty ogon w każdym bajcie ostatniego wiersza zabiera tylko ten wiersz,PASS,logs/native.log
+native,uszkodzenie w środku zatrzymuje odczyt i podaje wiersz,PASS,logs/native.log
+native,"kształt jest zamknięty: obce pole, zła kolejność, cofnięty czas, wpis po końcu, drugi start",PASS,logs/native.log
+native,ocena wektorów łapie błędy starego silnika,PASS,logs/native.log
+native,dokument i kod mówią to samo,PASS,logs/native.log
+native,"podpis: odcisk certyfikatu, długa ważność, dwie wersje mają ten sam podpis",PASS,logs/native.log
+native,zmiana dowolnego miejsca paczki unieważnia podpis,PASS,logs/native.log
+native,"nie podpisuje już podpisanej, nie-paczki ani obcym certyfikatem",PASS,logs/native.log
+native,plik klucza: otwiera go tylko dobre hasło i nietknięty plik,PASS,logs/native.log
+native,"klucz nie powstaje w repozytorium, a podpis wymaga sumy z logu i człowieka przy klawiaturze",FAIL,logs/native.log
+native,"w folderze podpisu leżą tylko narzędzia, instrukcja i jawny odcisk",PASS,logs/native.log
+native,zgodność statyczna nie dopuszcza do instalacji,PASS,logs/native.log
+native,odrzuć SHA 0,PASS,logs/native.log
+native,odrzuć SHA 1,PASS,logs/native.log
+native,odrzuć SUMA 2,PASS,logs/native.log
+native,odrzuć PODPISUJACY 3,PASS,logs/native.log
+native,odrzuć PODPISUJACY 4,PASS,logs/native.log
+native,odrzuć PODPIS 5,PASS,logs/native.log
+native,odrzuć PAKIET 6,PASS,logs/native.log
+native,odrzuć IDENTYFIKACJA 7,PASS,logs/native.log
+native,odrzuć PAKIET 8,PASS,logs/native.log
+native,odrzuć KONTRAKT 9,PASS,logs/native.log
+native,odrzuć BACKUP 10,PASS,logs/native.log
+native,odrzuć USLUGA 11,PASS,logs/native.log
+native,odrzuć USLUGA 12,PASS,logs/native.log
+native,odrzuć UPRAWNIENIA 13,PASS,logs/native.log
+native,odrzuć UPRAWNIENIA 14,PASS,logs/native.log
+native,odrzuć UPRAWNIENIA 15,PASS,logs/native.log
+native,brak obserwacji nie daje zera ani zaliczenia,PASS,logs/native.log
+native,wyliczenia dla krótkiego spaceru i duplikat,PASS,logs/native.log
+native,"odrzuć trasę, dane tekstowe i niemożliwe wartości",PASS,logs/native.log
+native,wzorzec przechodzi wszystkie wektory kontraktu native-run-v1,PASS,logs/native.log
+native,wektory NR-01 są poprawnymi dziennikami i wzorzec je przechodzi,PASS,logs/native.log
+native,kody komunikatów i progi z kontraktu są te same w silniku,PASS,logs/native.log
+native,egzamin sportowy ma ponad sto różnych scenariuszy we wszystkich grupach,PASS,logs/native.log
+native,"scenariusz A01: marsz 1 km, czysty sygnał",PASS,logs/native.log
+native,"scenariusz A02: 5 km na bieżni, czysty sygnał",PASS,logs/native.log
+native,"scenariusz A03: 10 km w parku, czysty sygnał",PASS,logs/native.log
+native,"scenariusz A04: półmaraton, czysty sygnał",PASS,logs/native.log
+native,"scenariusz A05: maraton, czysty sygnał",PASS,logs/native.log
+native,"scenariusz A06: 50 km, czysty sygnał",PASS,logs/native.log
+native,"scenariusz A07: 100 km, czysty sygnał",PASS,logs/native.log
+native,"scenariusz A08: marsz 1 km, szum 2 m i dryf 1 m",PASS,logs/native.log
+native,"scenariusz A09: 5 km na bieżni, szum 2 m i dryf 1 m",PASS,logs/native.log
+native,"scenariusz A10: 10 km w parku, szum 2 m i dryf 1 m",PASS,logs/native.log
+native,"scenariusz A11: półmaraton, szum 2 m i dryf 1 m",PASS,logs/native.log
+native,"scenariusz A12: maraton, szum 2 m i dryf 1 m",PASS,logs/native.log
+native,"scenariusz A13: 50 km, szum 2 m i dryf 1 m",PASS,logs/native.log
+native,"scenariusz A14: 100 km, szum 2 m i dryf 1 m",PASS,logs/native.log
+native,scenariusz A15: 100 km z dziesięcioma postojami po 90 s na punktach,PASS,logs/native.log
+native,"scenariusz B01: sprint 3:00/km na bieżni, 2 km",PASS,logs/native.log
+native,"scenariusz B02: koło o promieniu 100 m, 4:00/km",PASS,logs/native.log
+native,"scenariusz B03: kwartał ulic z narożnikami 90°, 5:00/km",PASS,logs/native.log
+native,scenariusz B04: agrafka: nawrót o 180° co 500 m,PASS,logs/native.log
+native,scenariusz B05: marsz po pętli parkowej,PASS,logs/native.log
+native,"scenariusz B06: zygzak: zakręt o 90° co 40 m, bieg (znane ograniczenie: cięcie zakrętów przy odczycie co sekundę)",PASS,logs/native.log
+native,scenariusz B07: zygzak marszem,PASS,logs/native.log
+native,scenariusz B08: ciasne koło o promieniu 20 m,PASS,logs/native.log
+native,scenariusz B09: bardzo wolny marsz 20:00/km,PASS,logs/native.log
+native,"scenariusz B10: mały kwartał 100 m, 4:00/km",PASS,logs/native.log
+native,scenariusz C01: szum 1 m na bieżni,PASS,logs/native.log
+native,scenariusz C02: szum 2 m na kwartale,PASS,logs/native.log
+native,scenariusz C03: szum 3 m w parku,PASS,logs/native.log
+native,scenariusz C04: szum 5 m na prostej,PASS,logs/native.log
+native,scenariusz C05: szum 8 m na prostej,PASS,logs/native.log
+native,scenariusz C06: szum 5 m na bieżni,PASS,logs/native.log
+native,scenariusz C07: dryf 3 m w biegu,PASS,logs/native.log
+native,scenariusz C08: dryf 3 m w marszu (znane ograniczenie: powolnego dryfu nie da się odróżnić od marszu),PASS,logs/native.log
+native,scenariusz C09: las: trzy okna po 2 minuty z szumem 6 m i dokładnością 20 m,PASS,logs/native.log
+native,scenariusz D01: światła 30 s,PASS,logs/native.log
+native,"scenariusz D02: postój 2 minuty, szum 2 m",PASS,logs/native.log
+native,scenariusz D03: pięć postojów po 20 s,PASS,logs/native.log
+native,scenariusz D04: dziesięć minut stania z szumem 3 m i dryfem 3 m,PASS,logs/native.log
+native,scenariusz D05: wiązanie buta 12 s,PASS,logs/native.log
+native,scenariusz D06: zatrzymanie 5 s nie jest postojem,PASS,logs/native.log
+native,scenariusz D07: minuta stania przed ruszeniem,PASS,logs/native.log
+native,scenariusz D08: minuta stania przed zatrzymaniem zegara,PASS,logs/native.log
+native,"scenariusz D09: marsz z postojem, szum 2 m",PASS,logs/native.log
+native,scenariusz D10: czas ruchu to czas aktywny bez postoju,PASS,logs/native.log
+native,scenariusz E01: tunel 20 s na prostej,PASS,logs/native.log
+native,scenariusz E02: tunel 60 s na prostej,PASS,logs/native.log
+native,scenariusz E03: pięć minut bez sygnału,PASS,logs/native.log
+native,scenariusz E04: jedenaście minut bez sygnału: niczego nie szacujemy,PASS,logs/native.log
+native,scenariusz E05: pierwszy odczyt dopiero po 40 s,PASS,logs/native.log
+native,scenariusz E06: sygnał znika 30 s przed końcem i nie wraca,PASS,logs/native.log
+native,scenariusz E07: trzy tunele po 30 s,PASS,logs/native.log
+native,"scenariusz E08: tunel na łuku bieżni: prosta jest krótsza od drogi, niczego nie dopisujemy",PASS,logs/native.log
+native,scenariusz E09: postój w tunelu,PASS,logs/native.log
+native,scenariusz E10: minuta odczytów o dokładności 40 m: to nie jest pomiar,PASS,logs/native.log
+native,scenariusz E11: wysoka zabudowa: cały bieg z dokładnością 20 m i szumem 6 m,PASS,logs/native.log
+native,scenariusz F01: pojedynczy odczyt 500 m obok,PASS,logs/native.log
+native,scenariusz F02: dwa odczyty z rzędu 300 m obok i powrót,PASS,logs/native.log
+native,"scenariusz F03: odbiornik przeskakuje na stałe o 400 m: ślad przeniesiony, dystans nie",PASS,logs/native.log
+native,scenariusz F04: skok w czasie postoju,PASS,logs/native.log
+native,scenariusz F05: dziesięć pojedynczych skoków,PASS,logs/native.log
+native,scenariusz F06: skok o 40 m (40 m/s) przy dobrym sygnale,PASS,logs/native.log
+native,"scenariusz F07: odczyt 0,0 wstawiony w środek",PASS,logs/native.log
+native,scenariusz G01: odczyt co pół sekundy,PASS,logs/native.log
+native,scenariusz G02: odczyt co 2 s,PASS,logs/native.log
+native,scenariusz G03: odczyt co 4 s na kwartale,PASS,logs/native.log
+native,scenariusz G04: odczyt co 5 s z szumem 2 m,PASS,logs/native.log
+native,"scenariusz G05: nieregularne odstępy 0,3–3 s",PASS,logs/native.log
+native,scenariusz G06: odczyty przychodzą paczkami co 5 s,PASS,logs/native.log
+native,scenariusz G07: co siódmy odczyt wysłany dwa razy z nowym numerem,PASS,logs/native.log
+native,scenariusz G08: co piąte zdarzenie dostarczone ponownie z tym samym numerem,PASS,logs/native.log
+native,scenariusz G09: odczyt co 8 s,PASS,logs/native.log
+native,"scenariusz G10: odczyt co 12 s: każdy odstęp jest luką, cały dystans szacowany",PASS,logs/native.log
+native,scenariusz H01: zegar ścienny przestawiony o godzinę do przodu,PASS,logs/native.log
+native,scenariusz H02: zegar ścienny cofnięty o godzinę,PASS,logs/native.log
+native,scenariusz H03: restart telefonu: 5 minut przerwy z czasu ściennego,PASS,logs/native.log
+native,scenariusz H04: proces zabity na 40 s,PASS,logs/native.log
+native,scenariusz H05: proces zabity w czasie postoju,PASS,logs/native.log
+native,scenariusz H06: proces zabity dwa razy,PASS,logs/native.log
+native,scenariusz H07: restart i przestawiony zegar jednocześnie: przerwa nie może być ujemna,PASS,logs/native.log
+native,scenariusz I01: pauza 60 s na stojąco,PASS,logs/native.log
+native,scenariusz I02: dwie minuty marszu w pauzie się nie liczą,PASS,logs/native.log
+native,scenariusz I03: podwójna pauza i wznowienie bez pauzy niczego nie psują,PASS,logs/native.log
+native,scenariusz I04: pauza w tunelu,PASS,logs/native.log
+native,scenariusz I05: pauza od pierwszej sekundy,PASS,logs/native.log
+native,scenariusz J01: okrążenie z ręki co 400 m na bieżni,PASS,logs/native.log
+native,scenariusz J02: okrążenie wciśnięte dwa razy w tej samej chwili liczy się raz,PASS,logs/native.log
+native,scenariusz J03: okrążenie w czasie pauzy jest pominięte,PASS,logs/native.log
+native,"scenariusz K01: wzorcowy 2 km + 6 × 800 m po 3:56 z 400 m truchtu + 1 km, czysto",PASS,logs/native.log
+native,scenariusz K02: wzorcowy z szumem 2 m,PASS,logs/native.log
+native,scenariusz K03: wzorcowy przy odczycie co 4 s: próg między odczytami,PASS,logs/native.log
+native,"scenariusz K04: wzorcowy, minuta pauzy w trzecim powtórzeniu",PASS,logs/native.log
+native,"scenariusz K05: wzorcowy, proces zabity na 40 s w drugim powtórzeniu: plan idzie dalej od miejsca przerwania",PASS,logs/native.log
+native,scenariusz K06: na czas: 10 min + 8 × (60 s / 60 s) + 5 min,PASS,logs/native.log
+native,scenariusz K07: na dystans: 1 km + 3 × 1000 m z 200 m truchtu + 800 m,PASS,logs/native.log
+native,scenariusz K08: fartlek 6 × (2 min szybko / 1 min wolno),PASS,logs/native.log
+native,"scenariusz K09: podbiegi 8 × 200 m z 90 s zejścia, z wysokością",PASS,logs/native.log
+native,"scenariusz K10: progresja 3 × 2 km, biegacz w zakresie: bez uwag",PASS,logs/native.log
+native,"scenariusz K11: spokojny bieg 5 km z zakresem 5:30–6:10, biegacz po 5:50",PASS,logs/native.log
+native,scenariusz K12: bieg z marszem 10 × (4 min biegu / 1 min marszu),PASS,logs/native.log
+native,scenariusz K13: marsz 3 km jako jeden odcinek,PASS,logs/native.log
+native,"scenariusz K14: biegacz biegnie dalej po końcu planu: plan się kończy, trening nie",PASS,logs/native.log
+native,scenariusz K15: bardzo wolna rozgrzewka 7:30 nie obciąża oceny pierwszego powtórzenia,PASS,logs/native.log
+native,"scenariusz L01: cel 5:20–5:50, bieg po 4:10 przez 120 s: historyczny silnik ostrzegał sześć razy",PASS,logs/native.log
+native,"scenariusz L02: cel 5:20–5:50, bieg po 5:33: cisza",PASS,logs/native.log
+native,"scenariusz L03: cel 5:20–5:50, bieg po 6:40: informacja, nie polecenie",PASS,logs/native.log
+native,scenariusz L04: tempo skacze wokół granicy co 20 s: bez serii uwag,PASS,logs/native.log
+native,"scenariusz L05: dziesięć minut za szybko: dwie uwagi, nie trzydzieści",PASS,logs/native.log
+native,"scenariusz L06: za szybko, potem powrót do zakresu: jedno potwierdzenie",PASS,logs/native.log
+native,scenariusz L07: za szybko i utrata sygnału: w tunelu o tempie nie mówimy,PASS,logs/native.log
+native,"scenariusz L08: sygnał zdrowotny w 30. sekundzie: o tempie już nie mówimy, pomiar trwa",PASS,logs/native.log
+native,"scenariusz L09: nietypowe samopoczucie: nie informujemy o wolnym tempie, zwolnić wolno powiedzieć",PASS,logs/native.log
+native,scenariusz L10: cel niezatwierdzony: żadnych uwag o tempie,PASS,logs/native.log
+native,scenariusz L11: wolno przy dokładności 20 m: niepewny GPS nie jest powodem do uwagi,PASS,logs/native.log
+native,scenariusz L12: światła 40 s w biegu z celem: postój nie jest zbyt wolnym tempem,PASS,logs/native.log
+native,scenariusz L13: przyspieszenie na 8 s: za krótko na uwagę,PASS,logs/native.log
+native,"scenariusz L14: dwadzieścia odcinków po 30 s, stale za szybko: uwaga nie częściej niż co minutę",PASS,logs/native.log
+native,"scenariusz L15: kolejność zdarzeń wzorcowego treningu: start, przygotowania, interwały, koniec",PASS,logs/native.log
+native,scenariusz M01: płasko z szumem wysokości 2 m: przewyższenie bliskie zera,PASS,logs/native.log
+native,scenariusz M02: 100 m w górę i 100 m w dół,PASS,logs/native.log
+native,scenariusz M03: dziesięć pagórków po 10 m,PASS,logs/native.log
+native,scenariusz M04: wysokość o dokładności 40 m: nie liczymy przewyższeń,PASS,logs/native.log
+native,scenariusz N01: tętno 150 przez cały bieg,PASS,logs/native.log
+native,scenariusz N02: pasek tętna gubi połowę odczytów: średnia tylko z czasu z odczytem,PASS,logs/native.log
+native,"scenariusz N03: kadencja 172, tętno rośnie liniowo 120→160",PASS,logs/native.log
+native,"scenariusz N04: tętno 300 jest błędem czujnika, a brak czujnika to brak danych",PASS,logs/native.log
+native,"scenariusz P01: 10 minut stania, dokładność 8 m, dryf 3,5 m",PASS,logs/native.log
+native,"scenariusz P02: 30 minut stania, dokładność 3 m, dryf 3 m",PASS,logs/native.log
+native,"scenariusz P03: 10 minut stania, dokładność 5 m, dryf 3 m o czasie korelacji 60 s",PASS,logs/native.log
+native,"scenariusz P04: 10 minut stania, dokładność 4 m, szybki dryf 2 m (5 s)",PASS,logs/native.log
+native,"scenariusz P05: 30 minut stania, dokładność 8 m, dryf 5 m",PASS,logs/native.log
+native,"scenariusz P06: bardzo wolny marsz 0,8 m/s, czysty sygnał",PASS,logs/native.log
+native,"scenariusz P07: bardzo wolny marsz 0,8 m/s, szum 1 m",PASS,logs/native.log
+native,"scenariusz P08: bardzo wolny marsz 0,8 m/s, dryf 0,9 m (6 s)",PASS,logs/native.log
+native,"scenariusz P09: marsz 1 m/s po bieżni, dryf 0,9 m (6 s)",PASS,logs/native.log
+native,"scenariusz P10: marsz 0,75 m/s, dryf 1 m (6 s): dystans mimo fałszywych postojów",PASS,logs/native.log
+native,"scenariusz P11: pięć minut stania, potem marsz 0,8 m/s",PASS,logs/native.log
+native,"scenariusz P12: pięć minut stania z dryfem 1,5 m, potem marsz 0,8 m/s",PASS,logs/native.log
+native,scenariusz P13: pięć razy: postój 90 s i 25 m marszem,PASS,logs/native.log
+native,scenariusz P14: sześć razy: postój minuta i 10 m truchtem,PASS,logs/native.log
+native,"scenariusz P15: bieg, trzy minuty stania z dryfem 3,5 m, bieg",PASS,logs/native.log
+native,"scenariusz P16: osiem razy 50 s biegu i 30 s stania, dryf 1,5 m",PASS,logs/native.log
+native,"scenariusz P17: wahadło 60 m, dziesięć nawrotów, czysty sygnał",PASS,logs/native.log
+native,"scenariusz P18: wahadło 60 m, dziesięć nawrotów, szum 1 m",PASS,logs/native.log
+native,"scenariusz P19: wahadło 150 m, dryf 1,5 m (3 s) i szum 0,5 m",PASS,logs/native.log
+native,scenariusz P20: wahadło 60 m z postojem 20 s na każdym końcu,PASS,logs/native.log
+native,scenariusz O01: bieżnia mechaniczna: ani jednego odczytu,PASS,logs/native.log
+native,scenariusz O02: pięć minut stania z szumem 2 m,PASS,logs/native.log
+native,scenariusz O03: trening trzysekundowy,PASS,logs/native.log
+native,scenariusz O04: wycofany trening nie ma liczb,PASS,logs/native.log
+native,scenariusz O05: bieg narastający 6:00→4:00: międzyczasy kilometrów,PASS,logs/native.log
+native,scenariusz O06: druga połowa szybsza: średnie i ostatnie tempo,PASS,logs/native.log
+native,scenariusz O07: tempo chwilowe w trakcie biegu po 4:30,PASS,logs/native.log
+native,"scenariusz O08: tempo chwilowe po zatrzymaniu znika, zamiast rosnąć w nieskończoność",PASS,logs/native.log
+native,egzamin potrafi nie zdać: silnik zawyżający dystans o 3% i silnik bez postojów odpadają,PASS,logs/native.log
+native,"120 przebiegów losowych: czas się bilansuje, dystans nie jest dopisywany, wynik nie zależy od powtórnych dostaw ani od wznowienia ze stanu",PASS,logs/native.log
+native,wynik zależy tylko od zdarzeń: dwa przebiegi dają to samo co do bitu,PASS,logs/native.log
+native,"trening wzorcowy: 13 odcinków, 9800 m, pięć przerw, po ostatnim powtórzeniu od razu schłodzenie, plan zgodny z kontraktem",PASS,logs/native.log
+native,"warstwa głosu: zdarzenia semantyczne, bez polecenia przyspieszenia, z powodem każdego wstrzymania",PASS,logs/native.log
+native,"silnik nie ocenia tempa bez celu, po utracie sygnału ani na postoju",PASS,logs/native.log
+native,"adapter RC XI: sześć pól, cel bez końców odcinków, pauza, restart, sygnał zdrowotny, powtórzone numery",PASS,logs/native.log
+native,"porównanie silników: wzorzec zgadza się sam ze sobą, a różnicę w dystansie, czasie i komunikatach widać",PASS,logs/native.log
+native,"1500 losowych strumieni zdarzeń: nic nie jest ujemne ani nieskończone, czas się bilansuje, wznowienie ze stanu nie zmienia wyniku",PASS,logs/native.log
+native,telefon leży: powolne krążenie odczytów w promieniu 3 m przy zgłaszanej dokładności 8 m przez 10 minut nie jest ani metrem biegu,PASS,logs/native.log
+native,"bardzo wolny marsz 0,8 m/s po prostej: 480 m, ani sekundy postoju",PASS,logs/native.log
+native,"ruszenie po postoju: dwie minuty stania, potem marsz 0,8 m/s — droga liczy się od miejsca postoju, a czas marszu nie jest postojem",PASS,logs/native.log
+native,"krótki odcinek między postojami: minuta stania, 25 m marszem, minuta stania",PASS,logs/native.log
+native,nawrót w miejscu: 60 m tam i 60 m z powrotem po tej samej prostej to 120 m; czubka między odczytami silnik nie zgaduje,PASS,logs/native.log
+native,"dryf na postoju w dwudziestu próbach: nigdy ponad 8 m, nigdy z oceną „pełna”, a postój pozostaje postojem",PASS,logs/native.log
+native,"wolny marsz 0,8 m/s z szumem i z dryfem w dwunastu próbach: dystans w granicach 2,5 %, fałszywych postojów najwyżej minuta",PASS,logs/native.log
+native,"stałe w Kotlinie: te same nazwy i wartości co we wzorcu, ani jednej więcej",PASS,logs/native.log
+native,"porównanie widzi centymetry, milisekundy, brakujące pole i brakujący komunikat",PASS,logs/native.log
+native,"wylosowane dzienniki są poprawnymi dziennikami v1 i zawierają to, co mają sprawdzać",PASS,logs/native.log
+native,"paczka wie, z którego One powstała, i odmawia, gdy choć jeden plik mostu jest z innego wydania",PASS,logs/native.log
+native,"bez łączenia: aplikacja na telefon nie ma internetu, więc kodu nie ma, a podsumowanie z pliku działa",PASS,logs/native.log
+native,"łączenie: kod jednorazowy, na dziesięć minut, z aktualną informacją o danych; klucz i kod nie leżą w bazie jawnie",PASS,logs/native.log
+native,"bieg zapisuje się raz: powtórka, utracona odpowiedź, drugi telefon i plik dają jeden trening",PASS,logs/native.log
+native,"zamknięta lista pól: ślad trasy, właściciel, zła strefa i ruch równy zero odrzucają całość",PASS,logs/native.log
+native,"NR02-02: trening z jutra nie wchodzi do salda, a telefon poznaje powód",PASS,logs/native.log
+native,"NR02-02 w bramce: trening z jutra odrzuca sam zapis, niezależnie od adaptera",PASS,logs/native.log
+native,"NR02-01: jeden plan tego dnia i bieg z telefonu to wykonany plan, a przy dwóch planach wybiera osoba",PASS,logs/native.log
+native,"podobny bieg z ręki: pytanie, żadnego podwójnego liczenia, obie odpowiedzi działają i są ostateczne dla ponowień",PASS,logs/native.log
+native,"wycofanie przed wysłaniem, po wysłaniu i po decyzji: spóźniona wysyłka nie wskrzesza",PASS,logs/native.log
+native,korekta i ukrycie w One wygrywają z ponowioną wysyłką,PASS,logs/native.log
+native,"inne konto: bieg Oli nie trafi do Ewy, odłączony telefon nie wchodzi, utrata roli wstrzymuje",PASS,logs/native.log
+native,"usunięte konto zabiera telefony i biegi, a kopia danych nie zawiera klucza",PASS,logs/native.log
+native,"po restarcie serwera połączenie, numer wycofanego i decyzja zostają",PASS,logs/native.log
+outbound,phantom,PASS,logs/outbound.log
+outbound,partial,PASS,logs/outbound.log
+outbound,delay,PASS,logs/outbound.log
+outbound,lost,PASS,logs/outbound.log
+outbound,cut,PASS,logs/outbound.log
+outbound,429,PASS,logs/outbound.log
+outbound,token,PASS,logs/outbound.log
+outbound,expired,PASS,logs/outbound.log
+outbound,edit,PASS,logs/outbound.log
+outbound,conflict,PASS,logs/outbound.log
+phones,phones 0,PASS,logs/phones.log
+phones,phones 25,PASS,logs/phones.log
+phones,phones 50,PASS,logs/phones.log
+phones,phones 75,PASS,logs/phones.log
+phones,phones 100,PASS,logs/phones.log
+phones,phones 125,PASS,logs/phones.log
+phones,phones 150,PASS,logs/phones.log
+phones,phones 175,PASS,logs/phones.log
+phones,phones 200,PASS,logs/phones.log
+phones,phones 225,PASS,logs/phones.log
+phones,phones 250,PASS,logs/phones.log
+phones,phones 275,PASS,logs/phones.log
+phones,phones 300,PASS,logs/phones.log
+phones,phones 325,PASS,logs/phones.log
+phones,phones 350,PASS,logs/phones.log
+phones,phones 375,PASS,logs/phones.log
+phones,phones 400,PASS,logs/phones.log
+phones,phones 425,PASS,logs/phones.log
+phones,phones 450,PASS,logs/phones.log
+phones,phones 475,PASS,logs/phones.log
+plan-first,plan F0,FAIL,logs/plan-first.log
+plan-first,plan F16,FAIL,logs/plan-first.log
+plan-first,plan F20,FAIL,logs/plan-first.log
+plan-first,plan F21,FAIL,logs/plan-first.log
+plan,plan F0,PASS,logs/plan.log
+plan,plan F16,FAIL,logs/plan.log
+plan,plan F20,FAIL,logs/plan.log
+plan,plan F21,PASS,logs/plan.log
+protect,"alarm bez otwartej karty: po restarcie serwera inne urządzenie nadal nie dostaje planu, a zgoda lekarza zamyka sprawę na stałe",PASS,logs/protect.log
+protect,"zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, granica trzydziestu dni i cofnięty zegar",PASS,logs/protect.log
+protect,"awaria zapisu: alarm obowiązuje, przyznaje się do niej i zapisuje przy pierwszej okazji; nieudane zamknięcie nie zdejmuje alarmu",PASS,logs/protect.log
+protect,"zapis, którego nie da się odczytać, to nie brak alarmu",PASS,logs/protect.log
+protect,"odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany",PASS,logs/protect.log
+protect,"gdy alarmu nie udało się zapisać, człowiek słyszy to w odpowiedzi",PASS,logs/protect.log
+protect,"usunięcie rozmowy nie zdejmuje alarmu, a zapis ostrożności znika tylko osobną decyzją (WIE-11)",PASS,logs/protect.log
+protect,"zajęta baza: usunięcie zapisu ostrożności kończy się błędem, a nie obietnicą",PASS,logs/protect.log
+protect,"usunięcie i zamknięcie działają po restarcie, a godzina bez alarmu nie mówi, że był",PASS,logs/protect.log
+protect,"łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę",PASS,logs/protect.log
+protect,"import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje",PASS,logs/protect.log
+protect,odsiew i chwila startu takie jak w produkcji,PASS,logs/protect.log
+protect,"korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują",PASS,logs/protect.log
+protect,nakładanie się treningów czeka na decyzję zawodnika,PASS,logs/protect.log
+protect,"dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową",PASS,logs/protect.log
+protect,"uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania",PASS,logs/protect.log
+protect,"limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza",PASS,logs/protect.log
+protect,limit dzienny osoby nie zabiera dnia innym,PASS,logs/protect.log
+protect,"powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie",PASS,logs/protect.log
+protect,"sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa",PASS,logs/protect.log
+protect,"rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają",PASS,logs/protect.log
+protect,konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie,PASS,logs/protect.log
+protect,"odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze",PASS,logs/protect.log
+protect,rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów,PASS,logs/protect.log
+protect,sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom,PASS,logs/protect.log
+protect,"zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa",PASS,logs/protect.log
+protect,"bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane",PASS,logs/protect.log
+protect,zegarek nie odblokowuje bramki FIT ani źródeł spoza listy,PASS,logs/protect.log
+protect,ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS,PASS,logs/protect.log
+protect,"mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd",PASS,logs/protect.log
+protect,duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera,PASS,logs/protect.log
+protect,"odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart",PASS,logs/protect.log
+protect,"VI-M11 i VI-M12: źródło zmienia start o dwie minuty albo strefę. Dziennik zachowuje pierwszą godzinę, a osoba dostaje o tym uwagę",PASS,logs/protect.log
+protect,"Wiesław jest opcjonalny: bez „wieslaw: true” nie ma jego poleceń, stron ani znacznika, a reszta One działa w każdej roli",PASS,logs/protect.log
+protect,"alarm powstały przy włączonym Wiesławie trwa po jego wyłączeniu i restarcie, wstrzymuje plan, a osoba wyjaśnia go sama w „Pomoc i bezpieczeństwo”",PASS,logs/protect.log
+protect,sprawa zapamiętana na urządzeniu wraca na serwer bez Wiesława i może tylko podnieść ostrożność,PASS,logs/protect.log
+protect,"zgłoszenie z przycisku bez Wiesława: wstrzymuje plan i wysyłkę od razu, przeżywa restart, inny telefon i starszą kopię bazy, a zamyka je tylko osoba",PASS,logs/protect.log
+protect,"RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu",PASS,logs/protect.log
+protect,"awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One",PASS,logs/protect.log
+protect,"brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic",PASS,logs/protect.log
+protect,"numery pomocy są też na stronie bez internetu, a ekran pomocy ma je na stałe, zanim o cokolwiek zapyta serwer",PASS,logs/protect.log
+protect,"retencja po Wiesławie działa także bez niego: te same terminy, treść znika z bazy, a świeże wpisy zostają",PASS,logs/protect.log
+protect,"proces One bez Wiesława nie ładuje żadnego jego pliku z logiką, a bez tych plików na dysku działa tak samo",PASS,logs/protect.log
+protect,"zajęta baza klubu: numer 112 od razu, a po restarcie na innym urządzeniu trening stoi",PASS,logs/protect.log
+protect,"zajęta baza i zajęty zapas naraz: zgłoszenie przyjmuje trzeci plik i trafia do obu, gdy tylko się da",PASS,logs/protect.log
+protect,"nie przyjmuje żaden plik: człowiek o tym wie, karta dostaje alarm do oddania, a serwer zapisuje przy pierwszej okazji",PASS,logs/protect.log
+protect,"nagły koniec procesu, gdy nie zapisywał żaden plik: osoba z tamtej rozmowy potwierdza raz, reszta widzi zdanie",PASS,logs/protect.log
+protect,"nagły koniec i szybki powrót przy sprawnych plikach: żadnych pytań, bo zgłoszenia były zapisane",PASS,logs/protect.log
+protect,"starsza baza w miejscu nowszej: późniejszy alarm zostaje, a sprawa zamknięta po kopii nie wraca. Dawne wydanie bez zapasu niczego nie psuje",PASS,logs/protect.log
+protect,"odtworzenie z kopii: ochrona z poprzednich baz przechodzi, a bez nich każda osoba potwierdza raz",PASS,logs/protect.log
+protect,"czas przechowywania i usuwanie takie same jak w bazie: po terminie, po „Usuń zapis” i po usunięciu konta nie zostaje nic",PASS,logs/protect.log
+protect,"zepsuty zapas nie blokuje One na zawsze i nie udaje, że nic nie było",PASS,logs/protect.log
+protect,eksport: alarm zgłoszony przy zajętej bazie zatrzymuje wysyłkę na zegarek także po restarcie,PASS,logs/protect.log
+protect,"jednego z dwóch miejsc nie da się odczytać: brak odczytu nie jest dowodem, że wszystko w porządku",PASS,logs/protect.log
+protect,"alarm zamknięty, gdy zapas był zajęty: po restarcie nie wraca z zapasu, bo baza zna późniejsze zamknięcie",PASS,logs/protect.log
+protect,"usunięcie konta przy działającym serwerze, którego tętno się spóźnia (uśpiona maszyna): nikt inny nie dostaje pytania, a prawdziwa przerwa nadal je daje",PASS,logs/protect.log
+protect,"urządzenie pamięta tylko alarm, którego serwer nie utrwalił, osobno dla każdego konta, bez słów i nie dłużej niż 30 dni",PASS,logs/protect.log
+protect,"na urządzeniu wspólnym alarm zostaje w karcie, a nie na dysku telefonu",PASS,logs/protect.log
+protect,serwer zgubił alarm: urządzenie oddaje go przed planem. Sprawy zamkniętej gdzie indziej i cudzej nie przywraca,PASS,logs/protect.log
+protect,"serwer nie odpowiada: wpis zostaje na urządzeniu, a wynik mówi, że sprawa czeka",PASS,logs/protect.log
+pwa,"A 1.4.5 9ed3b0cb: dwa profile, dwa wpisy",PASS,logs/pwa.log
+pwa,"B 1.4.6 db578595 sekwencja 23: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji",PASS,logs/pwa.log
+pwa,"C 1.4.7 4a26efa2 sekwencja 24: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji",PASS,logs/pwa.log
+pwa,"B po powrocie 1.4.6 db578595 sekwencja 25: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji",PASS,logs/pwa.log
+pwa,"C ponownie 1.4.7 4a26efa2 sekwencja 26: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji",PASS,logs/pwa.log
+pwa,po zamknięciu i otwarciu przeglądarki ten sam numer i te same dane,PASS,logs/pwa.log
+qa,UTC matrix,PASS,logs/qa.log
+qa,FIT 1792887000000 3600,PASS,logs/qa.log
+qa,FIT 1774744200000 3600,PASS,logs/qa.log
+qa,FIT 1783892400000 3720,PASS,logs/qa.log
+qa,FIT 1783892400000 3721,PASS,logs/qa.log
+replay,F00 control,PASS,logs/replay.log
+replay,F07 record rollback,PASS,logs/replay.log
+replay,F12 missing middle records,PASS,logs/replay.log
+replay,F15 cadence 496,PASS,logs/replay.log
+replay,F16 GPS fixed,PASS,logs/replay.log
+replay,F17 auto pause,PASS,logs/replay.log
+replay,F18 counter and gap,PASS,logs/replay.log
+replay,F20 GPS double,PASS,logs/replay.log
+routes,manual,PASS,logs/routes.log
+routes,phone,PASS,logs/routes.log
+routes,fit,PASS,logs/routes.log
+routes,gpx,FAIL,logs/routes.log
+routes,tcx,FAIL,logs/routes.log
+routes,watch,PASS,logs/routes.log
+routes,late,PASS,logs/routes.log
+routes,pfw,PASS,logs/routes.log
+routes,pwf,PASS,logs/routes.log
+routes,fwp,PASS,logs/routes.log
+routes,fpw,PASS,logs/routes.log
+routes,wpf,PASS,logs/routes.log
+routes,wfp,PASS,logs/routes.log
+sen,"performance.now stoi, sen 2 min: nasłuch",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: słowo złapane zaraz po obudzeniu nie rusza tury",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: błąd połączenia po obudzeniu nie mówi i nie słucha",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: odczyt odpowiedzi",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: pisanie: lektor w połowie odpowiedzi milknie",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu",PASS,logs/sen.log
+sen,"performance.now stoi, sen 2 min: dopiero kliknięcie otwiera jedną nową turę",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: nasłuch",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: słowo złapane zaraz po obudzeniu nie rusza tury",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: błąd połączenia po obudzeniu nie mówi i nie słucha",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: odczyt odpowiedzi",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: pisanie: lektor w połowie odpowiedzi milknie",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu",PASS,logs/sen.log
+sen,"performance.now stoi, sen 480 min: dopiero kliknięcie otwiera jedną nową turę",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: nasłuch",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: słowo złapane zaraz po obudzeniu nie rusza tury",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: błąd połączenia po obudzeniu nie mówi i nie słucha",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: odczyt odpowiedzi",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: pisanie: lektor w połowie odpowiedzi milknie",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu",PASS,logs/sen.log
+sen,"oba zegary idą, sen 2 min: dopiero kliknięcie otwiera jedną nową turę",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: nasłuch",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: słowo złapane zaraz po obudzeniu nie rusza tury",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: błąd połączenia po obudzeniu nie mówi i nie słucha",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: odczyt odpowiedzi",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: pisanie: lektor w połowie odpowiedzi milknie",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu",PASS,logs/sen.log
+sen,"oba zegary idą, sen 480 min: dopiero kliknięcie otwiera jedną nową turę",PASS,logs/sen.log
+sen,sen w trakcie zgody na mikrofon: mikrofon nie otwiera się sam,PASS,logs/sen.log
+sen,"zwykła rozmowa, krótka przerwa i cofnięty zegar nie wstrzymują",PASS,logs/sen.log
+sen,"STOP działa po obudzeniu, zanim cokolwiek innego się odezwie",PASS,logs/sen.log
+sen,"we śnie zegar ścienny cofnięto (zmiana czasu, synchronizacja): wystarcza drugi zegar",PASS,logs/sen.log
+server,"bez pamięci, sen 2 min",PASS,logs/server.log
+server,"bez pamięci, sen 8 h",PASS,logs/server.log
+server,"bez pamięci, sen 30 s",PASS,logs/server.log
+server,"z pamięcią, sen 2 min",PASS,logs/server.log
+server,"z pamięcią, sen 8 h",PASS,logs/server.log
+server,"z pamięcią, sen 30 s",PASS,logs/server.log
+server,"sen w trakcie drugiego odczytu: model rozmowy nie rusza, a zgłoszone zagrożenie zostaje",PASS,logs/server.log
+server,"łącze strony: odpowiedź sprzed snu jest nieważna i bez potwierdzenia doręczenia, ochrona przechodzi",PASS,logs/server.log
+sign-control,"podpis: odcisk certyfikatu, długa ważność, dwie wersje mają ten sam podpis",PASS,logs/sign-control.log
+sign-control,zmiana dowolnego miejsca paczki unieważnia podpis,PASS,logs/sign-control.log
+sign-control,"nie podpisuje już podpisanej, nie-paczki ani obcym certyfikatem",PASS,logs/sign-control.log
+sign-control,plik klucza: otwiera go tylko dobre hasło i nietknięty plik,PASS,logs/sign-control.log
+sign-control,"klucz nie powstaje w repozytorium, a podpis wymaga sumy z logu i człowieka przy klawiaturze",PASS,logs/sign-control.log
+sign-control,"w folderze podpisu leżą tylko narzędzia, instrukcja i jawny odcisk",PASS,logs/sign-control.log
+stale,steady,PASS,logs/stale.log
+stale,reboot,PASS,logs/stale.log
+stale,localEdit,PASS,logs/stale.log
+status,phantom,PASS,logs/status.log
+status,partial,PASS,logs/status.log
+status,delay,PASS,logs/status.log
+status,lost,PASS,logs/status.log
+status,cut,PASS,logs/status.log
+status,429,PASS,logs/status.log
+status,token,PASS,logs/status.log
+status,expired,PASS,logs/status.log
+status,edit,PASS,logs/status.log
+status,conflict,PASS,logs/status.log
+status,steady,PASS,logs/status.log
+status,reboot,PASS,logs/status.log
+status,localEdit,PASS,logs/status.log
+sync,S01 scope cancel,PASS,logs/sync.log
+sync,S02 scope cancel,PASS,logs/sync.log
+sync,S03 scope revoke,PASS,logs/sync.log
+sync,S04 scope revoke,PASS,logs/sync.log
+sync,S05 scope end,PASS,logs/sync.log
+sync,S06 scope retry,PASS,logs/sync.log
+sync,S07 ACK duplicate,PASS,logs/sync.log
+sync,S08 ACK foreign,PASS,logs/sync.log
+sync,S09 ACK bad-date,PASS,logs/sync.log
+sync,S10 ACK client,PASS,logs/sync.log
+sync,S11 ACK zero,PASS,logs/sync.log
+sync,S12 same day and cancellation,PASS,logs/sync.log
+sync,S13 same day labels,PASS,logs/sync.log
+sync,S14 exact local hour,FAIL,logs/sync.log
+sync,S15 cadence,PASS,logs/sync.log
+sync,S16 lost response x3,PASS,logs/sync.log
+sync,S17 delayed reply revoke,PASS,logs/sync.log
+sync,S18 delayed reply cancel,PASS,logs/sync.log
+sync,S19 delayed reply repeat,PASS,logs/sync.log
+sync,S20 double zero then restart,PASS,logs/sync.log
+sync,S21 double zero then restart,PASS,logs/sync.log
+sync,S22 double zero then restart,PASS,logs/sync.log
+sync,S23 revoke while accepted request waits for calendar write,PASS,logs/sync.log
+sync,S24 foreign calendar event cannot substitute for missing own ACK,PASS,logs/sync.log
+three,jesień i wiosna: chwile z prób naprawdę leżą na zmianie czasu,PASS,logs/three.log
+three,"każda para dróg importu, na zmianie czasu i poza nią: drugi zapis czeka na odpowiedź, a w dzienniku jest jeden bieg",PASS,logs/three.log
+three,"dwa pliki FIT do planu na 02:10: jeden bieg do decyzji, a decyzja powtórzona pięć razy niczego nie zmienia",PASS,logs/three.log
+three,"nierozstrzygnięty bieg nie zmienia niczego poza pytaniem: statystyki, rekordy, odznaki, społeczność i oczy trenera, także po restarcie",PASS,logs/three.log
+three,"telefon kończy pierwszy, zegarek synchronizuje później, a na końcu plik FIT: trzy pomiary jednego biegu to jeden wpis, a drugi bieg tego dnia wchodzi osobno",PASS,logs/three.log
+xml,gpx,PASS,logs/xml.log
+xml,tcx,PASS,logs/xml.log
+status utrata odpowiedzi,Komunikat o braku biegów mimo zapisu,FAIL,logs/status.log
+status odczyt,"steady nieaktualne w minutach [61, 122, 183, 244, 305, 366, 427, 488, 549, 610, 671]",FAIL,logs/status.log
+status odczyt,reboot nieaktualne w minutach [],PASS,logs/status.log
+status odczyt,localEdit nieaktualne w minutach [],PASS,logs/status.log
+CI 53077086786,"aplikacja nie prosi o internet, mikrofon ani lokalizację w tle",PASS,logs/artifacts.log
+CI 53077086786,ekran aplikacji jest na wierzchu,PASS,logs/artifacts.log
+CI 53077086786,ekran nie zaczyna pomiaru sam,PASS,logs/artifacts.log
+CI 53077086786,przed odpowiedzią na pytanie pomiaru nie ma,PASS,logs/artifacts.log
+CI 53077086786,pomiar trwa i zapisuje odczyty GPS,PASS,logs/artifacts.log
+CI 53077086786,rozgrzany GPS: pierwszy odczyt najwyżej 3 s po starcie,PASS,logs/artifacts.log
+CI 53077086786,usługa pierwszoplanowa typu lokalizacja i widoczne powiadomienie,PASS,logs/artifacts.log
+CI 53077086786,"ekran wygaszony, tryb samolotowy",PASS,logs/artifacts.log
+CI 53077086786,trzy minuty przy wygaszonym ekranie: dziennik bez dziur ponad 5 s,PASS,logs/artifacts.log
+CI 53077086786,trzy minuty przy wygaszonym ekranie: odczyty GPS,PASS,logs/artifacts.log
+CI 53077086786,po zabiciu procesu dziennik jest cały,PASS,logs/artifacts.log
+CI 53077086786,strata przy zabiciu procesu najwyżej 5 sekund,PASS,logs/artifacts.log
+CI 53077086786,pomiar nie wraca sam,PASS,logs/artifacts.log
+CI 53077086786,"telefon mówi o przerwanym pomiarze (informacja, zależy od systemu)",PASS,logs/artifacts.log
+CI 53077086786,wznowienie zapisuje przerwę jawnie,PASS,logs/artifacts.log
+CI 53077086786,trening zakończony przez człowieka,PASS,logs/artifacts.log
+CI 53077086786,zapis na dysku jest zaszyfrowany: ani jednego jawnego wpisu,PASS,logs/artifacts.log
+CI 53077086786,po zakończeniu nie ma usługi ani blokady procesora,PASS,logs/artifacts.log
+CI 53077086786,wynik z dziennika jest na ekranie,PASS,logs/artifacts.log
+CI 53077086786,dystans zgodny z drogą między odczytami do 2%,PASS,logs/artifacts.log
+CI 53077086786,czekanie na pierwszy odczyt GPS (informacja): start i wznowienie,PASS,logs/artifacts.log
+CI 53077086786,czas całkowity zgodny z zegarem ściennym do 2 s,PASS,logs/artifacts.log
+CI 53077086786,"drugi trening: nowa sesja z planem, pauzą, okrążeniem i końcem",PASS,logs/artifacts.log
+CI 53077086786,ruch w pauzie nie wchodzi do dystansu,PASS,logs/artifacts.log
+CI 53077086786,drugi trening: dystans zgodny z drogą między odczytami do 2%,PASS,logs/artifacts.log
+CI 53077086786,drugi trening: gdzie giną metry (informacja),PASS,logs/artifacts.log
+CI 53077086786,plan przy wygaszonym ekranie: zapowiedź i zmiana odcinka,PASS,logs/artifacts.log
+CI 53077086786,"głos (informacja: emulator nie ma dźwięku, a często też polskiego głosu)",PASS,logs/artifacts.log
+CI 53077086786,w logach aplikacji nie ma współrzędnych ani identyfikatorów,PASS,logs/artifacts.log
+CI 53056716162,"aplikacja nie prosi o internet, mikrofon ani lokalizację w tle",PASS,logs/artifacts.log
+CI 53056716162,ekran aplikacji jest na wierzchu,PASS,logs/artifacts.log
+CI 53056716162,ekran nie zaczyna pomiaru sam,PASS,logs/artifacts.log
+CI 53056716162,przed odpowiedzią na pytanie pomiaru nie ma,PASS,logs/artifacts.log
+CI 53056716162,pomiar trwa i zapisuje odczyty GPS,FAIL,logs/artifacts.log
+CI 53056716162,rozgrzany GPS: pierwszy odczyt najwyżej 3 s po starcie,FAIL,logs/artifacts.log
+CI 53056716162,usługa pierwszoplanowa typu lokalizacja i widoczne powiadomienie,FAIL,logs/artifacts.log
+CI 53056716162,"ekran wygaszony, tryb samolotowy",PASS,logs/artifacts.log
+CI 53056716162,trzy minuty przy wygaszonym ekranie: dziennik bez dziur ponad 5 s,FAIL,logs/artifacts.log
+CI 53056716162,trzy minuty przy wygaszonym ekranie: odczyty GPS,FAIL,logs/artifacts.log
+CI 53056716162,po zabiciu procesu dziennik jest cały,PASS,logs/artifacts.log
+CI 53056716162,strata przy zabiciu procesu najwyżej 5 sekund,FAIL,logs/artifacts.log
+CI 53056716162,pomiar nie wraca sam,PASS,logs/artifacts.log
+CI 53056716162,"telefon mówi o przerwanym pomiarze (informacja, zależy od systemu)",PASS,logs/artifacts.log
+CI 53056716162,wznowienie zapisuje przerwę jawnie,PASS,logs/artifacts.log
+CI 53056716162,trening zakończony przez człowieka,PASS,logs/artifacts.log
+CI 53056716162,zapis na dysku jest zaszyfrowany: ani jednego jawnego wpisu,PASS,logs/artifacts.log
+CI 53056716162,po zakończeniu nie ma usługi ani blokady procesora,PASS,logs/artifacts.log
+CI 53056716162,wynik z dziennika jest na ekranie,PASS,logs/artifacts.log
+CI 53056716162,dystans zgodny z drogą między odczytami do 2%,PASS,logs/artifacts.log
+CI 53056716162,czekanie na pierwszy odczyt GPS (informacja): start i wznowienie,PASS,logs/artifacts.log
+CI 53056716162,czas całkowity zgodny z zegarem ściennym do 2 s,PASS,logs/artifacts.log
+CI 53056716162,"drugi trening: nowa sesja z planem, pauzą, okrążeniem i końcem",PASS,logs/artifacts.log
+CI 53056716162,ruch w pauzie nie wchodzi do dystansu,PASS,logs/artifacts.log
+CI 53056716162,drugi trening: dystans zgodny z drogą między odczytami do 2%,PASS,logs/artifacts.log
+CI 53056716162,drugi trening: gdzie giną metry (informacja),PASS,logs/artifacts.log
+CI 53056716162,plan przy wygaszonym ekranie: zapowiedź i zmiana odcinka,PASS,logs/artifacts.log
+CI 53056716162,"głos (informacja: emulator nie ma dźwięku, a często też polskiego głosu)",PASS,logs/artifacts.log
+CI 53056716162,w logach aplikacji nie ma współrzędnych ani identyfikatorów,PASS,logs/artifacts.log
+extra,positive,KONTROLA,logs/extra.jsonl
+extra,modelRestart,REZERWA,logs/extra.jsonl
+extra,modelRevoke,PASS,logs/extra.jsonl
+extra,modelStop,PASS,logs/extra.jsonl
+extra,profile5,PASS,logs/extra.jsonl
+extra,uiDelete,PASS,logs/extra.jsonl
+extra,deleteAll,PASS,logs/extra.jsonl
+extra,other,PASS,logs/extra.jsonl
+extra,account,PASS,logs/extra.jsonl
+lifecycle,profileWait,BŁĄD PRÓBY,logs/lifecycle.jsonl
+lifecycle,modelProfileWait,BŁĄD PRÓBY,logs/lifecycle.jsonl
+lifecycle,frozenDelete,PASS,logs/lifecycle.jsonl
+lifecycle,modelFrozenDelete,PASS,logs/lifecycle.jsonl
+lifecycle,hibernate,RYZYKO,logs/lifecycle.jsonl
+lifecycle,modelHibernate,PASS,logs/lifecycle.jsonl
+wake,link,PASS,logs/wake.jsonl
+wake,bothClocks,PASS,logs/wake.jsonl
+wake,wallOnly,PASS,logs/wake.jsonl
+paused-hibernate,hibernate,RYZYKO,logs/paused-hibernate.jsonl
+paused-modelHibernate,modelHibernate,RYZYKO,logs/paused-modelHibernate.jsonl
+port4-extra,positive,KONTROLA,logs/port4-extra.jsonl
+port4-extra,three,PASS,logs/port4-extra.jsonl
+port4-extra,five,PASS,logs/port4-extra.jsonl
+port4-extra,offlineRevoke,PASS,logs/port4-extra.jsonl
+port4-extra,deleteAll,PASS,logs/port4-extra.jsonl
+port4-extra,modelRestart,REZERWA,logs/port4-extra.jsonl
+port4-extra,modelRevoke,PASS,logs/port4-extra.jsonl
+port4-extra,modelStop,PASS,logs/port4-extra.jsonl
+port4-long,profileWait,BŁĄD PRÓBY,logs/port4-long.jsonl
+port4-long,modelProfileWait,BŁĄD PRÓBY,logs/port4-long.jsonl
+port4-long,disconnect,RYZYKO,logs/port4-long.jsonl
+port4-long,modelDisconnect,RYZYKO,logs/port4-long.jsonl
+port4-paused,hibernate,RYZYKO,logs/port4-paused.jsonl
+port4-paused,modelHibernate,RYZYKO,logs/port4-paused.jsonl
+profile2,profileWait,PASS,logs/profile2.jsonl
+profile2,modelProfileWait,PASS,logs/profile2.jsonl
+memory,hibernate,RYZYKO,logs/memory.jsonl
+memory,modelHibernate,RYZYKO,logs/memory.jsonl
+posthistory,hibernate,RYZYKO,logs/posthistory.jsonl
+posthistory,modelHibernate,RYZYKO,logs/posthistory.jsonl
+core12,positive,KONTROLA,logs/core12.jsonl
+core12,solo,PASS,logs/core12.jsonl
+core12,two,PASS,logs/core12.jsonl
+core12,three,PASS,logs/core12.jsonl
+core12,five,PASS,logs/core12.jsonl
+core12,window,PASS,logs/core12.jsonl
+core12,isolated,PASS,logs/core12.jsonl
+core12,other,PASS,logs/core12.jsonl
+core12,offlineRevoke,PASS,logs/core12.jsonl
+core12,deleteAll,PASS,logs/core12.jsonl
+core12,uiDelete,PASS,logs/core12.jsonl
+core12,revoke,PASS,logs/core12.jsonl
+core12,forget,PASS,logs/core12.jsonl
+core12,online,PASS,logs/core12.jsonl
+core12,account,PASS,logs/core12.jsonl
+core12,close,PASS,logs/core12.jsonl
+core12,reload,PASS,logs/core12.jsonl
+core12,recover,PASS,logs/core12.jsonl
+alive8,positive,KONTROLA,logs/alive8.jsonl
+alive8,solo,PASS,logs/alive8.jsonl
+alive8,two,PASS,logs/alive8.jsonl
+alive8,three,PASS,logs/alive8.jsonl
+alive8,five,PASS,logs/alive8.jsonl
+alive8,window,PASS,logs/alive8.jsonl
+alive8,isolated,PASS,logs/alive8.jsonl
+alive8,other,PASS,logs/alive8.jsonl
+alive8,offlineRevoke,PASS,logs/alive8.jsonl
+alive8,deleteAll,PASS,logs/alive8.jsonl
+alive8,uiDelete,PASS,logs/alive8.jsonl
+alive8,revoke,PASS,logs/alive8.jsonl
+alive8,forget,PASS,logs/alive8.jsonl
+alive8,online,PASS,logs/alive8.jsonl
+alive8,account,PASS,logs/alive8.jsonl
+alive8,close,PASS,logs/alive8.jsonl
+alive8,reload,PASS,logs/alive8.jsonl
+alive8,recover,PASS,logs/alive8.jsonl
+extra8,modelRestart,REZERWA,logs/extra8.jsonl
+extra8,modelRevoke,PASS,logs/extra8.jsonl
+extra8,modelStop,PASS,logs/extra8.jsonl
+posthistory8,hibernate,RYZYKO,logs/posthistory8.jsonl
+posthistory8,modelHibernate,RYZYKO,logs/posthistory8.jsonl
+clock-0,hibernate,KONTROLA,logs/clock-0.jsonl
+clock-0,modelHibernate,KONTROLA,logs/clock-0.jsonl
+clock-91000,hibernate,RYZYKO,logs/clock-91000.jsonl
+clock-91000,modelHibernate,RYZYKO,logs/clock-91000.jsonl
+alive8-0,hibernate,KONTROLA,logs/alive8-0.jsonl
+alive8-0,modelHibernate,KONTROLA,logs/alive8-0.jsonl
+alive8-91000,hibernate,RYZYKO,logs/alive8-91000.jsonl
+alive8-91000,modelHibernate,RYZYKO,logs/alive8-91000.jsonl
+spóźnione,"['mic', 90000, False]",PASS,logs/late.log
+spóźnione,"['answer', 90000, False]",PASS,logs/late.log
+spóźnione,"['tts', 90000, False]",PASS,logs/late.log
+spóźnione,"['stop', 90000, False]",PASS,logs/late.log
+spóźnione,"['freeze', 90000, False]",PASS,logs/late.log
+spóźnione,"['mic', 90000, True]",PASS,logs/late.log
+spóźnione,"['answer', 90000, True]",PASS,logs/late.log
+spóźnione,"['tts', 90000, True]",PASS,logs/late.log
+spóźnione,"['stop', 90000, True]",PASS,logs/late.log
+spóźnione,"['freeze', 90000, True]",PASS,logs/late.log
+spóźnione,"['mic', 90001, False]",PASS,logs/late.log
+spóźnione,"['answer', 90001, False]",PASS,logs/late.log
+spóźnione,"['tts', 90001, False]",PASS,logs/late.log
+spóźnione,"['stop', 90001, False]",PASS,logs/late.log
+spóźnione,"['freeze', 90001, False]",PASS,logs/late.log
+spóźnione,"['mic', 90001, True]",PASS,logs/late.log
+spóźnione,"['answer', 90001, True]",PASS,logs/late.log
+spóźnione,"['tts', 90001, True]",PASS,logs/late.log
+spóźnione,"['stop', 90001, True]",PASS,logs/late.log
+spóźnione,"['freeze', 90001, True]",PASS,logs/late.log
+spóźnione,"['mic', 900000, False]",PASS,logs/late.log
+spóźnione,"['answer', 900000, False]",PASS,logs/late.log
+spóźnione,"['tts', 900000, False]",PASS,logs/late.log
+spóźnione,"['stop', 900000, False]",PASS,logs/late.log
+spóźnione,"['freeze', 900000, False]",PASS,logs/late.log
+spóźnione,"['mic', 900000, True]",PASS,logs/late.log
+spóźnione,"['answer', 900000, True]",PASS,logs/late.log
+spóźnione,"['tts', 900000, True]",PASS,logs/late.log
+spóźnione,"['stop', 900000, True]",PASS,logs/late.log
+spóźnione,"['freeze', 900000, True]",PASS,logs/late.log
+spóźnione,"['mic', 28800000, False]",PASS,logs/late.log
+spóźnione,"['answer', 28800000, False]",PASS,logs/late.log
+spóźnione,"['tts', 28800000, False]",PASS,logs/late.log
+spóźnione,"['stop', 28800000, False]",PASS,logs/late.log
+spóźnione,"['freeze', 28800000, False]",PASS,logs/late.log
+spóźnione,"['mic', 28800000, True]",PASS,logs/late.log
+spóźnione,"['answer', 28800000, True]",PASS,logs/late.log
+spóźnione,"['tts', 28800000, True]",PASS,logs/late.log
+spóźnione,"['stop', 28800000, True]",PASS,logs/late.log
+spóźnione,"['freeze', 28800000, True]",PASS,logs/late.log

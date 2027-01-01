@@ -1,0 +1,18 @@
+(node:3133) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ bez pamięci, sen 2 min (216.637097ms)
+✔ bez pamięci, sen 8 h (24.476988ms)
+✔ bez pamięci, sen 30 s (20.786146ms)
+✔ z pamięcią, sen 2 min (113.680869ms)
+✔ z pamięcią, sen 8 h (31.209035ms)
+✔ z pamięcią, sen 30 s (46.144054ms)
+✔ sen w trakcie drugiego odczytu: model rozmowy nie rusza, a zgłoszone zagrożenie zostaje (27.367217ms)
+✔ łącze strony: odpowiedź sprzed snu jest nieważna i bez potwierdzenia doręczenia, ochrona przechodzi (9.857374ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 783.000077

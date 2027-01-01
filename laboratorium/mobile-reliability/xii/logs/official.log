@@ -1,0 +1,16 @@
+┌─────────┬────────────┬──────────────────────────────────────┬───────────┬──────────┐
+│ (index) │ 0          │ 1                                    │ 2         │ 3        │
+├─────────┼────────────┼──────────────────────────────────────┼───────────┼──────────┤
+│ 0       │ 'technika' │ 'nasłuch, potem świadome kliknięcie' │ '2 min'   │ 'dobrze' │
+│ 1       │ 'alive'    │ 'nasłuch, potem świadome kliknięcie' │ '2 min'   │ 'dobrze' │
+│ 2       │ 'technika' │ 'odpowiedź po obudzeniu'             │ '2 min'   │ 'dobrze' │
+│ 3       │ 'technika' │ 'odczyt w toku'                      │ '2 min'   │ 'dobrze' │
+│ 4       │ 'alive'    │ 'odczyt w toku'                      │ '2 min'   │ 'dobrze' │
+│ 5       │ 'alive'    │ 'odpowiedź po obudzeniu'             │ '2 min'   │ 'dobrze' │
+│ 6       │ 'technika' │ 'nasłuch, potem świadome kliknięcie' │ '480 min' │ 'dobrze' │
+│ 7       │ 'alive'    │ 'nasłuch, potem świadome kliknięcie' │ '480 min' │ 'dobrze' │
+│ 8       │ 'technika' │ 'odczyt w toku'                      │ '480 min' │ 'dobrze' │
+│ 9       │ 'technika' │ 'odpowiedź po obudzeniu'             │ '480 min' │ 'dobrze' │
+│ 10      │ 'alive'    │ 'odczyt w toku'                      │ '480 min' │ 'dobrze' │
+│ 11      │ 'alive'    │ 'odpowiedź po obudzeniu'             │ '480 min' │ 'dobrze' │
+└─────────┴────────────┴──────────────────────────────────────┴───────────┴──────────┘

@@ -1,0 +1,42 @@
+✔ PA3-05 • hasło, zakres danych, niezgodny format, rozdzielenie kont (382.999748ms)
+✔ PA3-05 • brak miejsca, odmowa, zmiana wersji i niepełny tydzień zachowują poprzedni czas (8.402453ms)
+✔ PA3-05 • współdzielenie i cofnięcie zgody przy oczekiwaniu na odpowiedź (12.501942ms)
+✔ PA3-05 • Warszawa, północ, tydzień, zmiana roku oraz obie zmiany czasu (816.09438ms)
+✔ Mobile Endurance • wersja w pamięci karty tylko po potwierdzonym zapisie planu (37.056851ms)
+✔ RC3-04 • 5 km rano i ponownie wieczorem, pora tylko w szyfrogramie (139.445577ms)
+✔ Przed powrotem ostrzegamy o szkicach także bez dostępu do danych konta (32.994279ms)
+✔ RC3-03 • szyfrowanie, kolejność i odtworzenie tempa (116.189339ms)
+✔ RC3-03 • wolno przerwać w połowie wpisywania, 100 wierszy, bez tekstu (1.123146ms)
+✔ JAN-003 • właściciel odzyska po 30 minutach i następnego dnia, po 48 godzinach odmowa (61.825945ms)
+✔ JAN-003 • zły kod, inne konto, organizacja, rola, podmiana treści (19.111379ms)
+✔ JAN-003 • konflikt kart, brak miejsca i usunięcie (8.87927ms)
+✔ Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy (26.15348ms)
+✔ kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy błędnej konfiguracji (32.830158ms)
+✔ bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta (1.862996ms)
+✔ ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania (59.792098ms)
+✔ urządzenie wspólne: zapis, który był w toku, nie zostawia kopii (33.648417ms)
+✔ klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji (7.668923ms)
+✔ 1.3.3 • pełny szkic Kasi z oceną, źródłem i wyłączonymi nagrodami (3.657991ms)
+(node:1379) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ bez łączenia: aplikacja na telefon nie ma internetu, więc kodu nie ma, a podsumowanie z pliku działa (3194.621562ms)
+✔ łączenie: kod jednorazowy, na dziesięć minut, z aktualną informacją o danych; klucz i kod nie leżą w bazie jawnie (2491.355185ms)
+✔ bieg zapisuje się raz: powtórka, utracona odpowiedź, drugi telefon i plik dają jeden trening (2547.989569ms)
+✔ zamknięta lista pól: ślad trasy, właściciel, zła strefa i ruch równy zero odrzucają całość (3377.087999ms)
+✔ NR02-02: trening z jutra nie wchodzi do salda, a telefon poznaje powód (2340.711139ms)
+✔ NR02-02 w bramce: trening z jutra odrzuca sam zapis, niezależnie od adaptera (99.53798ms)
+✔ NR02-01: jeden plan tego dnia i bieg z telefonu to wykonany plan, a przy dwóch planach wybiera osoba (2640.305916ms)
+✔ podobny bieg z ręki: pytanie, żadnego podwójnego liczenia, obie odpowiedzi działają i są ostateczne dla ponowień (3553.322457ms)
+✔ wycofanie przed wysłaniem, po wysłaniu i po decyzji: spóźniona wysyłka nie wskrzesza (2695.915022ms)
+✔ korekta i ukrycie w One wygrywają z ponowioną wysyłką (3182.492026ms)
+✔ inne konto: bieg Oli nie trafi do Ewy, odłączony telefon nie wchodzi, utrata roli wstrzymuje (2640.541357ms)
+✔ usunięte konto zabiera telefony i biegi, a kopia danych nie zawiera klucza (2782.08941ms)
+✔ po restarcie serwera połączenie, numer wycofanego i decyzja zostają (2581.889602ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35384.361223

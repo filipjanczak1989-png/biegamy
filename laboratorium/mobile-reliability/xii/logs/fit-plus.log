@@ -1,0 +1,59 @@
+(node:22572) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Dwie aktywności telefonu • rekonstrukcja One, rewizje, restart i izolacja (1373.215233ms)
+✔ FIT • zgoda na partię, odmowa i rollback przed COMMIT, dwa urządzenia, korekta, wycofanie (1278.281947ms)
+✔ FIT • dwa źródła z tym samym początkiem wymagają jawnej decyzji dla konkretnego ID (928.084093ms)
+✔ HTTP • zatwierdzImport z dwóch urządzeń i zimny restart usługi (1654.108949ms)
+✔ Po ponownej zgodzie raport trenera nie ujawnia poprzednich importów ani ich liczby (1219.913791ms)
+✔ Nieaktualny plan nie przyjmuje ponowienia, historia pozostaje przypięta (901.646154ms)
+✔ Nie zaokrąglaj centymetrów ani nie zapisuj przed zakończeniem kontroli (2168.747858ms)
+✔ B6 • odmowa domyślna, decyzja operatora również przed COMMIT i przy ponowieniu (8233.020132ms)
+✔ B7/B8 • właściciel zachowuje interwały, korektę i wycofanie poza współpracą (1824.692529ms)
+(node:22573) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ kontrakt autoryzacji Genesis na prawdziwej bramce One (2885.642876ms)
+✔ wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty czasu, wycofania, restart (2247.613046ms)
+✔ adapter Heritage odrzuca podmieniony start, dzień i czas (47.918367ms)
+(node:22594) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społeczność, pojedynek, skrzynka (4730.833886ms)
+✔ wiele identyfikatorów jednego dostawcy: niezależne decyzje, tygodnie i korekty (2825.703686ms)
+▶ kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu
+  ✔ duplikat (2614.867942ms)
+  ✔ osobny (3051.69212ms)
+✔ kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu (5668.929991ms)
+✔ korekty dystansu, czasu i daty: nowa wersja pliku wymaga nowej decyzji, Heritage liczy na nowo (4359.375179ms)
+✔ wycofanie: znika z wyniku i skrzynki, zostaje w historii, ponowne przyjęcie wymaga nowej decyzji (3138.460057ms)
+✔ zmiana zgody: per zakres, w trakcie zapisu, po zmianie trenera i po restarcie (3153.655836ms)
+✔ sesje, role i podmienione pola: port nie zapisuje niczego poza własną, aktualną decyzją (1699.165975ms)
+✔ bramka FIT: o organizacji decyduje operator platformy, a nie lista w kodzie ani właściciel (2155.222619ms)
+✔ zła albo zawieszona odpowiedź o dopuszczeniu zamyka bramkę FIT, choć Genesis ma decyzję (2441.474787ms)
+▶ dopuszczenie na dane syntetyczne nie wystarcza na prawdziwe: odmawia One i osobno Genesis
+  ✔ decyzjaFit (2572.13199ms)
+  ✔ trybFit (2253.94104ms)
+✔ dopuszczenie na dane syntetyczne nie wystarcza na prawdziwe: odmawia One i osobno Genesis (4827.121875ms)
+✔ własny zatwierdzony bieg: zawodniczka poprawia i wycofuje go bez zgody trenera, po zmianie trenera i przy zamkniętej bramce (2326.205767ms)
+✔ powrót do pierwszego pliku po korekcie startu (2143.283965ms)
+✔ trener dostaje okrążenia przycięte do zgód: bez tętna i bez porównania z planem (2158.423469ms)
+✔ typ treningu: z planu do wpisu i rewizji, każdy typ One zrozumiały dla Heritage, stare wpisy bez typu działają dalej (2017.568225ms)
+(node:22661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rozbieżność widać tylko wtedy, gdy okrążenia nie składają się na zapis zegarka (29.074606ms)
+✔ dziennik pamięta różnicę, a zgodny plik i inne formaty jej nie przyjmują (3911.622618ms)
+✔ F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sam nie ustanawia rekordu. Zdejmuje to poprawka człowieka albo świadomy wpis rekordu (2831.583952ms)
+✔ F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji liczą sprzeczny bieg jak każdy inny. Poprawka zmienia sumę i wkład, a zdobyta odznaka zostaje (2945.620602ms)
+✔ zwykły bieg i zwykły błąd GPS nie dostają uwagi, a ślad stojący w miejscu albo dwa razy za długi tak (50.552828ms)
+✔ kadencja, z którą nie da się biec, dostaje uwagę i nie wchodzi do średniej ani do długości kroku. Sprint i pojedynczy skok zostają (40.303412ms)
+✔ cały zapis z dwoma postojami i zapis co kilka sekund nie dostają żadnej uwagi (117.717262ms)
+✔ F07: cofnięty licznik bez postoju jest nazwany, z miejscem i liczbami, a okrążenia zostają bez zmian (96.487155ms)
+✔ F12: pięć minut bez próbek przy idącym stoperze to nie postój; nic nie jest dopisane (32.105157ms)
+✔ postój ze stoperem, krótka luka i drobne cofnięcie nie są ostrzeżeniem (1.372626ms)
+✔ FIT-03: podsumowanie i pierwsze okrążenie zaczynają się o innej porze i obie pory są znane przed wyborem (29.315619ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51035.049194

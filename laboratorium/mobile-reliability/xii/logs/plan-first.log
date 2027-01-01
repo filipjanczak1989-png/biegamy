@@ -1,0 +1,92 @@
+(node:9548) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ plan F0 (4966.276849ms)
+✖ plan F16 (5235.241286ms)
+✖ plan F20 (3483.31391ms)
+✖ plan F21 (1379.278889ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16040.503049
+
+✖ failing tests:
+
+test at ../../../../../tmp/nr12/qa/plan.mjs:10:29
+✖ plan F0 (4966.276849ms)
+  AssertionError [ERR_ASSERTION]: heritage {"typ":"zatwierdzImport","id":"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87","plan":1,"wersja":1,"klucz":"fit0"} → 409
+
+  409 !== 200
+
+      at ok (file:///tmp/nr12/qa/one/convergence/srodowisko.mjs:107:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/nr12/qa/plan.mjs:27:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/qa/plan.mjs:10:29
+✖ plan F16 (5235.241286ms)
+  AssertionError [ERR_ASSERTION]: heritage {"typ":"zatwierdzImport","id":"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87","plan":1,"wersja":1,"klucz":"fit0"} → 409
+
+  409 !== 200
+
+      at ok (file:///tmp/nr12/qa/one/convergence/srodowisko.mjs:107:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/nr12/qa/plan.mjs:27:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/qa/plan.mjs:10:29
+✖ plan F20 (3483.31391ms)
+  AssertionError [ERR_ASSERTION]: heritage {"typ":"zatwierdzImport","id":"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87","plan":1,"wersja":1,"klucz":"fit0"} → 409
+
+  409 !== 200
+
+      at ok (file:///tmp/nr12/qa/one/convergence/srodowisko.mjs:107:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/nr12/qa/plan.mjs:27:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/qa/plan.mjs:10:29
+✖ plan F21 (1379.278889ms)
+  AssertionError [ERR_ASSERTION]: heritage {"typ":"zatwierdzImport","id":"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87","plan":1,"wersja":1,"klucz":"fit0"} → 409
+
+  409 !== 200
+
+      at ok (file:///tmp/nr12/qa/one/convergence/srodowisko.mjs:107:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/nr12/qa/plan.mjs:27:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

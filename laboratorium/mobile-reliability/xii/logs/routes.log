@@ -1,0 +1,64 @@
+(node:13042) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FIRST {"k":"manual","start":{"v":1,"history":[1],"rows":[["8d61e1cfa9fcb5583accb798385f364d094f6b14df2a5ea6","reczny",4500,1769925600000,1500,"Europe/Warsaw"]]},"retry":[200,200,200,200]}
+END {"k":"manual","codes":[200,409],"expired":401,"stale":200,"pre":{"v":4,"history":[4],"rows":[["8d61e1cfa9fcb5583accb798385f364d094f6b14df2a5ea6","reczny",4507,1769925600000,1500,"Europe/Warsaw"]]},"final":{"v":4,"history":[4],"rows":[["8d61e1cfa9fcb5583accb798385f364d094f6b14df2a5ea6","reczny",4507,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ manual (5827.850273ms)
+FIRST {"k":"phone","start":{"v":1,"history":[1],"rows":[["d05fec1e-5cb5-4be1-95c5-66e5317c8b61","telefon",4500,1769925600000,1500,"Europe/Warsaw"]]},"retry":["zapisany","zapisany","zapisany","zapisany"]}
+END {"k":"phone","codes":[200,409],"expired":401,"stale":"zapisany","pre":{"v":4,"history":[4],"rows":[["d05fec1e-5cb5-4be1-95c5-66e5317c8b61","telefon",4507,1769925600000,1500,"Europe/Warsaw"]]},"final":{"v":4,"history":[4],"rows":[["d05fec1e-5cb5-4be1-95c5-66e5317c8b61","telefon",4507,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ phone (4431.093728ms)
+FIRST {"k":"fit","start":{"v":1,"history":[1],"rows":[["283192b3e04027bc82219533836b9d397925011005b72e1f","gpx",4500,1769925600000,1500,"Europe/Warsaw"]]},"retry":[200,200,200,200]}
+END {"k":"fit","codes":[200,409],"expired":401,"stale":200,"pre":{"v":4,"history":[4],"rows":[["283192b3e04027bc82219533836b9d397925011005b72e1f","gpx",4507,1769925600000,1500,"Europe/Warsaw"]]},"final":{"v":4,"history":[4],"rows":[["283192b3e04027bc82219533836b9d397925011005b72e1f","gpx",4507,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ fit (3886.043501ms)
+✖ gpx (3115.147509ms)
+✖ tcx (3255.14327ms)
+FIRST {"k":"watch","start":{"v":1,"history":[1],"rows":[["i1001","intervals",4500,1769925600000,1560,"Europe/Warsaw"]]},"retry":["read","read","read","read"]}
+END {"k":"watch","codes":[200,409],"expired":401,"stale":"read","pre":{"v":4,"history":[4],"rows":[["i1001","intervals",4507,1769925600000,1560,"Europe/Warsaw"]]},"final":{"v":4,"history":[4],"rows":[["i1001","intervals",4507,1769925600000,1560,"Europe/Warsaw"]]}}
+✔ watch (5274.276993ms)
+FIRST {"k":"late","start":{"v":1,"history":[1],"rows":[["9b819b90ff8853d0a3fc0686fe0767b715beba5eca1ec641","gpx",4500,1754373600000,1500,"Europe/Warsaw"]]},"retry":[200,200,200,200]}
+END {"k":"late","codes":[200,409],"expired":401,"stale":200,"pre":{"v":4,"history":[4],"rows":[["9b819b90ff8853d0a3fc0686fe0767b715beba5eca1ec641","gpx",4507,1754373600000,1500,"Europe/Warsaw"]]},"final":{"v":4,"history":[4],"rows":[["9b819b90ff8853d0a3fc0686fe0767b715beba5eca1ec641","gpx",4507,1754373600000,1500,"Europe/Warsaw"]]}}
+✔ late (2567.415886ms)
+ORDER {"order":"pfw","steps":[["phone","zapisany",1],["fit",409,1],["watch","pending",1]],"end":{"v":1,"history":[1],"rows":[["53c86ae7-191e-4d71-80a9-ece24ae290f3","telefon",4500,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ pfw (2893.484619ms)
+ORDER {"order":"pwf","steps":[["phone","zapisany",1],["watch","pending",1],["fit",409,1]],"end":{"v":1,"history":[1],"rows":[["25c79c5a-9fb7-4039-90be-43d45e15e371","telefon",4500,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ pwf (4109.916018ms)
+ORDER {"order":"fwp","steps":[["fit",200,1],["watch","pending",1],["phone","czeka",1]],"end":{"v":1,"history":[1],"rows":[["283192b3e04027bc82219533836b9d397925011005b72e1f","gpx",4500,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ fwp (3300.292858ms)
+ORDER {"order":"fpw","steps":[["fit",200,1],["phone","czeka",1],["watch","pending",1]],"end":{"v":1,"history":[1],"rows":[["283192b3e04027bc82219533836b9d397925011005b72e1f","gpx",4500,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ fpw (4566.015563ms)
+ORDER {"order":"wpf","steps":[["watch","read",1],["phone","czeka",1],["fit",409,1]],"end":{"v":1,"history":[1],"rows":[["i1001","intervals",4500,1769925600000,1560,"Europe/Warsaw"]]}}
+✔ wpf (8615.087575ms)
+ORDER {"order":"wfp","steps":[["watch","read",1],["fit",409,1],["phone","czeka",1]],"end":{"v":1,"history":[1],"rows":[["i1001","intervals",4500,1769925600000,1560,"Europe/Warsaw"]]}}
+✔ wfp (6451.631921ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59268.164214
+
+✖ failing tests:
+
+test at ../../../../../tmp/nr12/qa/routes.mjs:36:68
+✖ gpx (3115.147509ms)
+  ReferenceError: DOMParser is not defined
+      at czytajGpx (file:///tmp/nr12/qa/one/lapy.mjs:267:14)
+      at file (file:///tmp/nr12/qa/phones.mjs:10:99)
+      at send (file:///tmp/nr12/qa/routes.mjs:30:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/nr12/qa/routes.mjs:38:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+
+test at ../../../../../tmp/nr12/qa/routes.mjs:36:68
+✖ tcx (3255.14327ms)
+  ReferenceError: DOMParser is not defined
+      at tcxNaGpx (file:///tmp/nr12/qa/one/lapy.mjs:311:14)
+      at czytajTcx (file:///tmp/nr12/qa/one/lapy.mjs:336:38)
+      at file (file:///tmp/nr12/qa/phones.mjs:10:72)
+      at send (file:///tmp/nr12/qa/routes.mjs:30:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/nr12/qa/routes.mjs:38:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)

@@ -1,0 +1,33 @@
+(node:12073) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ 29 30 31 (5140.516497ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5897.449496
+
+✖ failing tests:
+
+test at ../../../../../tmp/nr12/qa/laboratorium/mobile-reliability/v/expiry.mjs:44:1
+✖ 29 30 31 (5140.516497ms)
+  AssertionError [ERR_ASSERTION]: wejscie wejdz {"typ":"wejdz","org":"studio","rola":"zawodnik"} → 401
+
+  401 !== 200
+
+      at Object.toz (file:///tmp/nr12/qa/one/convergence/srodowisko.mjs:126:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async x.wejdz (file:///tmp/nr12/qa/one/convergence/swiat-zegarka.mjs:26:52)
+      at async TestContext.<anonymous> (file:///tmp/nr12/qa/laboratorium/mobile-reliability/v/expiry.mjs:51:36)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

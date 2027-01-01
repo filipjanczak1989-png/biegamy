@@ -1,0 +1,72 @@
+# ONE REAL RUN · niezależny AFTER 1.4.7
+
+**GO do dalszych prób laboratoryjnych podstawowego One. NO GO do bezwarunkowego odbioru całego zestawu.** Bieg odnalazł się po zmianie urządzenia. Dwie ścieżki tego samego FIT dają różne rekordy. Stan zewnętrznego kalendarza może być nieaktualny. Po uśpieniu pozostaje ryzyko niechcianej rozmowy.
+
+| Zakres | Werdykt | Podstawa |
+|---|---|---|
+| One | GO w laboratorium | [7 dróg i 6 kolejności](logs/routes.log), [XML w Chromium](logs/xml.log), [zestaw nominacji](logs/kit.log) |
+| Native Run | GO dla zgodności pliku i One, HOLD dla pierwszego biegu | [APK i porównanie CI](logs/artifacts.log), [N06/N07](logs/native-file.log). NR-EMU pozostaje otwarte |
+| FIT | NO GO dla wiarygodności rekordów z planu | [porównanie tych samych bajtów](DrogiFIT.csv), [F00–F20](FIT.csv) |
+| Synchronizacja | NO GO dla aktualności potwierdzenia | [status widoczny użytkownikowi](logs/status.log), [S14](logs/sync.log). Brak zaobserwowanego fałszywego pierwszego sukcesu HTTP 200 bez zapisu |
+| Integralność po awarii | GO w próbach kontrolowanych | [500 osób](Telefony.csv), [przerwania HTTP](logs/cut.log), [zimne kopie](logs/journey.log). Nie rozciąga się na pamięć flash telefonu |
+| PWA | GO w Chromium | [dwa profile](logs/pwa.log), [szkice](logs/form.log), [powrót i plan offline](logs/mobile.log) |
+| Samodzielność One | GO dla przebadanych ścieżek | [71/71 testów łącznych ochrony, samodzielności i integracji](logs/protect.log). Podstawowe One bez modelu |
+| Opcjonalny Wiesław | NO GO dla ciągłej rozmowy | [macierz rozdzielona wersjami](Glos.csv). Jawny STOP działał, brak sygnału uśpienia pozostaje ryzykiem |
+| Sprzęt | NOT TESTED | [jeden protokół](LOKALNA.md). Bez fizycznego M12, Windows, mikrofonu, radia GPS i zegarka |
+
+## Co dokładnie sprawdzono
+
+- One `4a26efa24c374c6832dfd71c248f0777e93240ae`, Native Run `9ff22dfc83342cc5f27809fb4989ec464fb867cd`. Instrukcja Klaudiusza I z `4c26fbf6400c8951b1f0af9cd1920b92803732d4`. RC XL `2a66da10b6e5713725bbe17701c03ba49bf15a05` stanowi punkt odniesienia. Wyników Wicedyrektora nie doliczam.
+- Własny BEFORE `8a26078d54c21cd1547fb5a6c6d2206162ba3b02`. Produkty odczytane z Git, zmiany tylko w laboratorium. Linux, Node 24.12.0, Chromium, syntetyczne konta, SQLite, lokalny HTTP i lokalny symulator Intervals. Bez kluczy, zewnętrznych kalendarzy, Haiku i rzeczywistych nagrań.
+- [Macierz CSV](Macierz.csv) zawiera testy, powtórki, kontrole oraz pierwsze błędy środowiska. Wiersze nakładają się. Nie należy dodawać ich do jednej miary skuteczności. PASS oznacza spełnienie konkretnej asercji. Brak zapisu w kolumnie oznacza brak pomiaru. W [instrukcji](ODTWORZENIE.md) są minimalne reprodukcje i opis zmian w testerach.
+
+## Gdzie jest ostatnia potwierdzona wersja
+
+1. W Native Run przed zakończeniem istnieje lokalny dziennik. Po przerwaniu można ufać wyłącznie poprawnemu prefiksowi. W PWA zgoda i prywatne urządzenie pozwalają odzyskać szkic. Wspólny telefon nie powinien zachować kopii. Szkic nie potwierdza wpisu.
+2. Po zakończeniu bez sieci źródłem pozostają telefon lub plik. W wydaniu 0.3-lab przenosi się JSON. Połączenie kodem z symulatora jest osobnym testem portu. W razie braku odpowiedzi zachować źródło i odczytać dziennik z nowej sesji. Po korekcie nowsza jest wersja serwera.
+3. [Próby pełnej drogi](routes.mjs) obejmują ręczny, port telefonu, FIT, GPX, TCX, Intervals oraz FIT spóźniony o 180 dni. W każdym przypadku pominęłam pierwsze potwierdzenie, powtórzyłam operację raz i trzy razy, sprawdziłam puste konto drugiej osoby, równoległą zmianę z dwóch sesji, wycofanie, ponowienie, przywrócenie, restart i odczyt oddzielnej kopii zamkniętych baz. Po korekcie jedna odpowiedź 200, druga 409. Dawna sesja po restarcie 401. Po odtworzeniu jeden wpis, wersja 4 i cztery pozycje historii. Porównanie obejmuje ID, źródło techniczne, UTC, strefę, metry, czas i długość historii. Kopia to odrębny odczyt bazy, nie drugi import. Nie testowałam tu kreatora szyfrowanej kopii Androida.
+4. [Wygaśnięcie sesji w trakcie zapisu](interrupted.mjs) przez zatrzymanie ostatniego bajtu. Po przekroczeniu terminu i po wylogowaniu 401, zero wpisów. Zerwanie po części żądania również pozostawia zero. Po odrzuceniu odpowiedzi po zapisie był już jeden wpis. We wszystkich czterech próbach po czterech ponowieniach i restarcie dokładnie jeden bieg 7315 m.
+5. [Zmiana telefonu](phones.mjs) to 20 oddzielnych grup po 25 tożsamości HTTP, z restartem i nową sesją B. Od 1 do 5 wpisów na osobę, FIT lub FIT plus historia ręczna. 167 oczekujących, 167 zapisanych z pominiętą odpowiedzią i 166 potwierdzonych. Po korekcie +11 m i trzech ponowieniach pliku **500/500 zgodnych, 1500/1500 wpisów, 0 strat, 0 nadmiarowych, 0 utraconych korekt**. Porównanie każdej krotki UTC, metrów i sekund oraz wersji dziennika z niezależnym wzorcem w [surowym logu](logs/phones.log). To zmiana klienta logicznego, nie 500 jednoczesnych smartfonów.
+6. Przy sześciu kolejnościach telefon, FIT i zegarek po restarcie pozostał jeden aktywny wpis. Oczekująca decyzja nie jest zatwierdzeniem. [Trzy pliki Klaudiusza](logs/kit.log) dały po pozostawieniu telefonu 11940 i 5000 m, po zamianie 12000 i 5000 m, po jawnym rozdzieleniu trzy wpisy. Przy przejęciu pomiaru pięć kliknięć dało 200 i cztery 409, bez mnożenia wpisów. To odporność danych, nie pięć identycznych odpowiedzi. [55 par i przepływy FIT](logs/qa.log) obejmują zmianę czasu, północ i 1 h ±120/121 s. [Decyzje planu](logs/three.log) i [zegarka](logs/five.log) obejmują pięciokrotne zatwierdzenie.
+
+## FIT i rekordy
+
+[Zamrożone testy](logs/fit.log) 19/21. F16 i F20 nadal czerwone, bo oczekiwały całkowitego odrzucenia. Aktualny warunek sportowy sprawdzam obok. [Kontrakt Cloud II](logs/fair.log) z 802c4da9aadb45baa4d3115af1077995fde1a441 bez potwierdzenia wymaga wyjaśnienia. Brak GPS jest innym przypadkiem. [41/41 dodatkowych testów](logs/fit-plus.log) obejmuje też korekty i wycofanie partii FIT. [8/8 ponowień](logs/replay.log) dla przyjętych plików po zmianie 3000 na 3041 m nie cofnęło korekty. F07 i F12 pokazują ostrzeżenia.
+
+**F16-PLAN i F20-PLAN**. W XI sprzeczne 5 km trafiało do rekordów samodzielnie. Teraz [dziennik](logs/control.log) pokazuje ostrzeżenie i zero rekordów, [plan](logs/plan.log) daje po jednym rekordzie 5 km dla śladu 0 m i 10000 m. Oba warianty zapisały po 5000 m w aktywności, tygodniu i celu miesiąca. Historia planu pokazuje 100%. W Heritage obecne pierwsza piątka, pierwszy krok i zimowy wojownik także w kontroli. Wyliczenie akcji na projekcji daje 5000 m. Nie dowodzi to faktycznego zapisu punktów w aktywnej akcji ani przypisania każdej odznaki konkretnemu rekordowi. Ponowienie po restarcie zachowało pojedynczy wynik. Kontrole poprawnego GPS i braku GPS po jednym rekordzie obiema drogami.
+
+## Intervals i ochrona
+
+- [Eksport 10/10](logs/outbound.log), [import 19/19](logs/inbound.log), [konflikty 11/11](logs/calendar.log), [S01–S24 23/24](logs/sync.log). Wyniki są odczytami pośrednika, bez potwierdzenia producenta i bez dowodu transferu na zegarek. S14 z dokładną godziną 06:15 zwraca 400 i brak wysyłki. Kontrakt obsługuje porę. Godzina pozostaje do decyzji właściciela zgód. Kadencja 174 w opisie, nie dowód ustawienia celu na urządzeniu.
+- Po HTTP 200 bez zapisu licznik 0, po częściowym 1 z 2, po uzgodnieniu 2 z 2. Przy utracie odpowiedzi były już dwa wpisy, chociaż komunikat mówił, że wysłanie się nie udało. Bezpieczniej oznaczyć niepewność. Konflikty 5 kontra 19 km i 6 kontra 19 km, zmiana godziny i strefy, usunięcie oraz edycja obu stron zakończyły się ostrzeżeniem. Obcy wpis pozostał.
+- **Nieaktualne potwierdzenie**. Po zdalnym usunięciu bez restartu lub lokalnej zmiany [11 odczytów](logs/status.log) od minuty 61 do 671 nadal mówiło „Potwierdzone w kalendarzu intervals.icu · 1”. W 732. minucie licznik spadł do zera, w 793. było ostrzeżenie. To punkty próbkowania. W [stale](logs/stale.log) test dokumentuje przebieg, dopiero niezależna asercja w CSV ocenia komunikat. Użyto rzeczywistej funkcji formatowania z atrapami elementów, nie pełnego ekranu.
+- [126/126](Ochrona.csv) obejmuje 84 warianty blokujące, 28 ostrożności i 14 kontrolnych. Przy pięciu blokadach przed utworzeniem lub wysłaniem 0/20 nowych wpisów zewnętrznych. Przy alarmie w locie, po wysyłce lub utracie odpowiedzi plan mógł już pozostać u pośrednika. Blokada nie cofa tego, co pobrało urządzenie. Po zmianie trenera pozostał własny trening, zniknął trening trenera. [J17-02 4/4](logs/j17.log) z zajętą bazą i restartem. [Dni 29, 30, 31](logs/days.log) pokazały blokadę lokalną tylko dnia 29. W kolejnych dniach eksport nadal czekał na decyzję, u pośrednika 0. Powrót lokalnego planu po 30 dobach wymaga decyzji o ochronie.
+
+## Native Run i pierwszy pomiar
+
+[Kontrola artefaktów](logs/artifacts.log) z przebiegu [53077086786](https://github.com/filipjanczak1989-png/biegamy/actions/runs/53077086786). SHA-256 niepodpisanego APK 0.3-lab to `0b6c8133876c58589b39b0d8510aa8aed22bdc38575adb29865d349d2ffd7c75`. Zgodne metadane obu SHA, przypięcia plików mostu, osiem zasobów APK porównanych bajtowo, sześć nazw uprawnień zgodnych z manifestem. Brak INTERNET, RECORD_AUDIO i ACCESS_BACKGROUND_LOCATION. Nie podpisywałam ani nie instalowałam APK. Powiązanie SHA wynika z metadanych i kontroli źródeł. Niepodpisany plik sam nie rozróżnia obu wydań.
+
+**NR-EMU nadal otwarte.** Odczytałam starszy [przebieg 53056716162](https://github.com/filipjanczak1989-png/biegamy/actions/runs/53056716162) dla 59460c865def23b9d1fa79ffb29256d816dd596a. Wynik 23/29. Po „Rozpocznij” już w punkcie kontrolnym po 20 s był jeden wpis, bez GPS. Warunek usługi pierwszoplanowej z powiadomieniem niespełniony. Późniejsze wymuszone zabicie procesu było dopiero po teście wygaszenia. Luka od t=0 do 246524 ms, po wznowieniu 108,03 m. Log „pomiar trwa” potwierdza zlecenie pierwszego taktu, nie potwierdza wykonania ani trwałego zapisu. Brak komunikatu wskazującego przyczynę. Na nominacji 29/29 w załączonym raporcie emulatora, 717,05 m wobec 718 m, osobna zamierzona luka 42205 ms. Nie jest to mój nowy przebieg Androida.
+
+Niepodpisane APK z obu przebiegów identyczne. W podglądach emulatora różne sumy plików, identyczne składniki ZIP poza META-INF. W native-run/android zmieniły się tylko dwie linie diagnostyki w emulator/proba.mjs. Brak dowodu naprawy. Zalecam osobny dowód pierwszego utrwalonego taktu, pierwszego GPS i powodu zakończenia procesu bez współrzędnych. Bez postępu nie pokazywać gotowości do schowania telefonu.
+
+[Node 238/239](logs/native.log) w pierwszej próbie. Przyczyną jedynego błędu było /tmp/.git. Kontrola [6/6 poza repozytorium](logs/sign-control.log) z TMPDIR=/dev/shm. Pełny nośnik Linux, urwania zapisu, cofnięcie zegara, brak GPS i restart to testy kontraktu lub wzorca. [N06/N07](logs/native-file.log) używają rzeczywistego dziennika zdarzeń i silnika odniesienia JS, laboratoryjnego odwzorowania Podsumowanie.kt i wejścia plikowego One. Pauza 120 s, czas aktywny 600 z 720 s, 1797 m. Drugi wektor z przerwą procesu 40 s, 1794 m. W obu po korekcie i ponownym wczytaniu z kopii 1807 m, jeden wpis, wersja 2. Brak nowego wykonania Kotlin/JVM, odmowy uprawnień w Androidzie, fizycznego zapełnienia flash lub odtwarzania kopii z hasłem na Samsungu.
+
+## Powrót PWA
+
+[Log](logs/pwa.log) z trwałych profili Chromium. 1.4.5 (9ed3b0cbcf952614b4c6026b0c611b89d56666ab) → 1.4.6 (db5785954e252a2d7feb81374f271eba37c54613) → 1.4.7 → 1.4.6 → 1.4.7. Sekwencje 22–26, dwie ostatnie syntetyczne metadane w lokalnym kanale testowym. Osiem przejść, zero niezaliczonych. Pięć własnych wpisów rowerowych w każdym profilu, po restarcie aktywny worker i jedna pamięć offline. Widoczne wejścia Wiesława po kolejnych przejściach 1, 0, 1, 0. Nie stwierdziłam skutków dla wpisów, błędów strony ani dodatkowych pytań. Nie uruchamiałam rozmowy w trakcie rollbacku. Osobno 32/32 w mobile i próba formularza, m.in. dwie karty, odcinki, czas ruchu, nagrody, utrata sieci przed formularzem i przełączenie konta. Nie dowodzi to migracji każdego otwartego formularza między wersjami.
+
+## Wiesław wyłącznie w laboratorium
+
+| Wariant | Wynik |
+|---|---|
+| Cloud III 1cd0df7cc35db1816b9e29a3c22ff6f9bf81eae7, wbudowany Alive III | [12/12 oficjalnych symulacji](logs/official.log), [18 scenariuszy](logs/core12.jsonl) z kontrolą dodatnią. Tytuł serwera THE REAL WIESŁAW VII, identyfikuję po SHA. [Port Sports Brain IV](logs/port4-extra.jsonl) sprawdzony osobno |
+| Astra II Alive VIII a31e5294771d3879dc111ffb64cc6667769af54c | Przypina 2c5dc664e187fc168dc44f53ad2b4cbfaf757658. [18 scenariuszy](logs/alive8.jsonl) na tym przypięciu. Brak potwierdzonego wspólnego pakietu z 1cd0df7c. Nie podmieniałam wersji |
+
+W obu seriach 17 scenariuszy ochronnych bez wywołania adaptera przed zwolnieniem czytnika i bez starej treści w kolejnej turze po anulowaniu. Kontrola dodatnia uruchomiła atrapę. [Profil](logs/profile2.jsonl) po przeładowaniu, [STOP, cofnięcie zgody, deleteAll, 3 i 5 kart](logs/port4-extra.jsonl) bez starej odpowiedzi. Po wejściu w adapter wywołanie już nastąpiło, anulowanie odbiera prawo do użycia wyniku. [44/44 sterownik i czytnik](logs/controller.log), [36/36 laboratorium](logs/adapter.log), 40 testów snu, 8 serwera i [40/40 własnych sekwencji opóźnionych zdarzeń](logs/late.log). Oceniałam zdarzenia atrap. Nie zmierzyłam jakości dźwięku.
+
+**Sen bez freeze**. Dwie karty, odpowiedź wstrzymana w czytniku lub adapterze, zatrzymane timery i skok zegara strony o 91 s lub 8 h. Nie zatrzymałam procesu serwera. Na [Cloud III po 91 s](logs/clock-91000.jsonl) i [po 8 h](logs/posthistory.jsonl) brak mowy i nasłuchu, ale znacznik poprzedniego pytania pozostał w historii i trafił do kontekstu kolejnej tury. Druga karta [bez znacznika w widoku i liście pamięci](logs/memory.jsonl). To problem ciągłości w tym samym koncie, nie wykazany wyciek między kontami. Na [Alive VIII po 91 s](logs/alive8-91000.jsonl) i [po 8 h](logs/posthistory8.jsonl) także po jednym odczycie i aktywny mikrofon atrapy w obu fazach. Kontrole bez przesunięcia w clock-0 i alive8-0. Krótkie przełączanie sieci bez jawnego STOP [pozwoliło dokończyć turę](logs/port4-long.jsonl). Brak dowodu trwałej utraty połączenia w tej próbie.
+
+**Koszt**. W [próbie SIGKILL](logs/port4-extra.jsonl) po wejściu w atrapę pozostało 0,007911 symulowanej rezerwy po ponownym otwarciu bazy. Nie potwierdzono rozliczenia niepewnej tury. Zachować rezerwę do wyjaśnienia, nie ponawiać automatycznie. Koszt rzeczywistych wywołań 0. Haiku i fizyczny mikrofon NOT TESTED.
+
+ASTRA CLOUD III — VOICE, MOBILE & DATA RELIABILITY

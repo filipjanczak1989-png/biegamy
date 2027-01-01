@@ -1,0 +1,30 @@
+(node:16298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ plik N06 (3775.559697ms)
+✖ plik N07 (1954.838291ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7455.980665
+
+✖ failing tests:
+
+test at ../../../../../tmp/nr12/qa/native-file.mjs:39:33
+✖ plik N06 (3775.559697ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (file:///tmp/nr12/qa/native-file.mjs:45:328)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at ../../../../../tmp/nr12/qa/native-file.mjs:39:33
+✖ plik N07 (1954.838291ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (file:///tmp/nr12/qa/native-file.mjs:45:328)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)

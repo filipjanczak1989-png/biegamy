@@ -1,0 +1,18 @@
+(node:12074) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F00","sha":"405851661c884946f34d814b91b7c2c68f30c53005ef2051ca7ccae3ca058ad7","meters":[5000],"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"action":5000,"week":[5000],"month":5000,"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]],"preview":"10.01.2026, 06:15:00 (Warszawa) · 5 km · 27:00 łącznie z postojami. W ruchu 25:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT"}
+✔ F00 control (8537.20142ms)
+OBS {"id":"F16","sha":"501f24eeadc945fd6370badefbd7a092fbc725dc0d247126bf50158521d5324f","meters":[5000],"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"action":5000,"week":[5000],"month":5000,"records":[["5 km",0],["10 km",0],["półmaraton",0],["maraton",0]],"preview":"10.01.2026, 06:15:00 (Warszawa) · 5 km · 27:00 łącznie z postojami. W ruchu 25:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nŚlad GPS i licznik zegarka się nie zgadzają: po śladzie 0 km, według licznika 5 km. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT"}
+✔ F16 GPS fixed (4645.72557ms)
+OBS {"id":"F20","sha":"d773ad52a05b67b83ef6d61f07e0d917865e87ee95cf42043e70c9589e440300","meters":[5000],"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"action":5000,"week":[5000],"month":5000,"records":[["5 km",0],["10 km",0],["półmaraton",0],["maraton",0]],"preview":"10.01.2026, 06:15:00 (Warszawa) · 5 km · 27:00 łącznie z postojami. W ruchu 25:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nŚlad GPS i licznik zegarka się nie zgadzają: po śladzie 10 km, według licznika 5 km. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT"}
+✔ F20 GPS double (5135.089413ms)
+OBS {"id":"F21","sha":"ef134fb43ca6fb4fd7964d4642a7417ec6fe6b8fc406a73d10c8243e2ca48ebd","meters":[5000],"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"action":5000,"week":[5000],"month":5000,"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]],"preview":"10.01.2026, 06:15:00 (Warszawa) · 5 km · 27:00 łącznie z postojami. W ruchu 25:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT"}
+✔ F21 no GPS (5554.01069ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25556.452346

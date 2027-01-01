@@ -1,0 +1,16 @@
+(node:14316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FIRST {"k":"gpx","start":{"v":1,"history":[1],"rows":[["3327ca92d1dd1599ccd21cbf970a0fdc03f11379a26a07a2","gpx",4500,1769925600000,1500,"Europe/Warsaw"]]},"retry":[200,200,200,200]}
+END {"k":"gpx","codes":[200,409],"expired":401,"stale":200,"pre":{"v":4,"history":[4],"rows":[["3327ca92d1dd1599ccd21cbf970a0fdc03f11379a26a07a2","gpx",4507,1769925600000,1500,"Europe/Warsaw"]]},"final":{"v":4,"history":[4],"rows":[["3327ca92d1dd1599ccd21cbf970a0fdc03f11379a26a07a2","gpx",4507,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ gpx (6764.18982ms)
+FIRST {"k":"tcx","start":{"v":1,"history":[1],"rows":[["66cc668757d191950fd6640324312b20531690de311d6674","gpx",4500,1769925600000,1500,"Europe/Warsaw"]]},"retry":[200,200,200,200]}
+END {"k":"tcx","codes":[200,409],"expired":401,"stale":200,"pre":{"v":4,"history":[4],"rows":[["66cc668757d191950fd6640324312b20531690de311d6674","gpx",4507,1769925600000,1500,"Europe/Warsaw"]]},"final":{"v":4,"history":[4],"rows":[["66cc668757d191950fd6640324312b20531690de311d6674","gpx",4507,1769925600000,1500,"Europe/Warsaw"]]}}
+✔ tcx (4673.687611ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12101.623438

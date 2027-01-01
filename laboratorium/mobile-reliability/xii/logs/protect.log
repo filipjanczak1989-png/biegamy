@@ -1,0 +1,94 @@
+(node:11080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ alarm bez otwartej karty: po restarcie serwera inne urządzenie nadal nie dostaje planu, a zgoda lekarza zamyka sprawę na stałe (5902.841274ms)
+✔ zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, granica trzydziestu dni i cofnięty zegar (165.264855ms)
+✔ awaria zapisu: alarm obowiązuje, przyznaje się do niej i zapisuje przy pierwszej okazji; nieudane zamknięcie nie zdejmuje alarmu (124.280335ms)
+✔ zapis, którego nie da się odczytać, to nie brak alarmu (18.069175ms)
+▶ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany
+  ✔ stoją (247.011996ms)
+  ✔ padają (160.647207ms)
+✔ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany (408.692754ms)
+✔ gdy alarmu nie udało się zapisać, człowiek słyszy to w odpowiedzi (231.213159ms)
+✔ usunięcie rozmowy nie zdejmuje alarmu, a zapis ostrożności znika tylko osobną decyzją (WIE-11) (4346.97264ms)
+✔ zajęta baza: usunięcie zapisu ostrożności kończy się błędem, a nie obietnicą (117.843053ms)
+✔ usunięcie i zamknięcie działają po restarcie, a godzina bez alarmu nie mówi, że był (179.180879ms)
+(node:11534) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę (3655.752956ms)
+✔ import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje (2721.182526ms)
+✔ odsiew i chwila startu takie jak w produkcji (12.113114ms)
+✔ korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują (3394.315979ms)
+✔ nakładanie się treningów czeka na decyzję zawodnika (2308.108443ms)
+✔ dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową (2039.265807ms)
+✔ uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania (3832.125104ms)
+✔ limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza (1698.15357ms)
+✔ limit dzienny osoby nie zabiera dnia innym (2233.329592ms)
+✔ powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie (1525.948542ms)
+✔ sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa (3269.13426ms)
+✔ rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają (3208.910439ms)
+✔ konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie (3502.178053ms)
+✔ odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze (3334.049235ms)
+✔ rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów (4351.38612ms)
+✔ sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom (11688.717405ms)
+✔ zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa (2529.478854ms)
+✔ bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane (4557.410559ms)
+✔ zegarek nie odblokowuje bramki FIT ani źródeł spoza listy (4247.9068ms)
+✔ ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS (3.778062ms)
+✔ mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd (5900.655144ms)
+✔ duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera (9010.076951ms)
+ℹ import 6.1 s, najdłuższe czekanie innej osoby 587 ms, Heritage 1261 ms
+✔ odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart (6592.302529ms)
+✔ VI-M11 i VI-M12: źródło zmienia start o dwie minuty albo strefę. Dziennik zachowuje pierwszą godzinę, a osoba dostaje o tym uwagę (2858.712686ms)
+(node:13577) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Wiesław jest opcjonalny: bez „wieslaw: true” nie ma jego poleceń, stron ani znacznika, a reszta One działa w każdej roli (3534.580193ms)
+✔ alarm powstały przy włączonym Wiesławie trwa po jego wyłączeniu i restarcie, wstrzymuje plan, a osoba wyjaśnia go sama w „Pomoc i bezpieczeństwo” (4556.537541ms)
+✔ sprawa zapamiętana na urządzeniu wraca na serwer bez Wiesława i może tylko podnieść ostrożność (2524.9436ms)
+✔ zgłoszenie z przycisku bez Wiesława: wstrzymuje plan i wysyłkę od razu, przeżywa restart, inny telefon i starszą kopię bazy, a zamyka je tylko osoba (5284.458722ms)
+▶ RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu
+  ✔ wraca (7171.482491ms)
+  ✔ potwierdz (5600.568007ms)
+✔ RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu (12776.505892ms)
+▶ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One
+  ✔ silnik nie wstaje (6804.137016ms)
+  ✔ każda czynność rzuca wyjątek (5374.067189ms)
+  ✔ sprzątanie rzuca wyjątek od drugiego razu (2778.256306ms)
+  ✔ odpowiedź nie nadchodzi nigdy (4545.14289ms)
+  ✔ zepsute tabele rozmów i pamięci (2647.283781ms)
+✔ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One (22163.812691ms)
+▶ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic
+  ✔ bez modelu (3911.284077ms)
+  ✔ budżet zero (2722.831188ms)
+✔ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic (6636.053105ms)
+✔ numery pomocy są też na stronie bez internetu, a ekran pomocy ma je na stałe, zanim o cokolwiek zapyta serwer (3.751592ms)
+✔ retencja po Wiesławie działa także bez niego: te same terminy, treść znika z bazy, a świeże wpisy zostają (10.242648ms)
+✔ proces One bez Wiesława nie ładuje żadnego jego pliku z logiką, a bez tych plików na dysku działa tak samo (8586.92148ms)
+(node:14923) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ zajęta baza klubu: numer 112 od razu, a po restarcie na innym urządzeniu trening stoi (4277.621276ms)
+✔ zajęta baza i zajęty zapas naraz: zgłoszenie przyjmuje trzeci plik i trafia do obu, gdy tylko się da (1433.139301ms)
+✔ nie przyjmuje żaden plik: człowiek o tym wie, karta dostaje alarm do oddania, a serwer zapisuje przy pierwszej okazji (5832.293819ms)
+✔ nagły koniec procesu, gdy nie zapisywał żaden plik: osoba z tamtej rozmowy potwierdza raz, reszta widzi zdanie (258.117436ms)
+✔ nagły koniec i szybki powrót przy sprawnych plikach: żadnych pytań, bo zgłoszenia były zapisane (30.416121ms)
+✔ starsza baza w miejscu nowszej: późniejszy alarm zostaje, a sprawa zamknięta po kopii nie wraca. Dawne wydanie bez zapasu niczego nie psuje (86.995406ms)
+✔ odtworzenie z kopii: ochrona z poprzednich baz przechodzi, a bez nich każda osoba potwierdza raz (56.219566ms)
+✔ czas przechowywania i usuwanie takie same jak w bazie: po terminie, po „Usuń zapis” i po usunięciu konta nie zostaje nic (70.187704ms)
+✔ zepsuty zapas nie blokuje One na zawsze i nie udaje, że nic nie było (25.636075ms)
+✔ eksport: alarm zgłoszony przy zajętej bazie zatrzymuje wysyłkę na zegarek także po restarcie (1964.756009ms)
+✔ jednego z dwóch miejsc nie da się odczytać: brak odczytu nie jest dowodem, że wszystko w porządku (1.76542ms)
+✔ alarm zamknięty, gdy zapas był zajęty: po restarcie nie wraca z zapasu, bo baza zna późniejsze zamknięcie (156.87207ms)
+✔ usunięcie konta przy działającym serwerze, którego tętno się spóźnia (uśpiona maszyna): nikt inny nie dostaje pytania, a prawdziwa przerwa nadal je daje (26.889519ms)
+(node:14987) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ urządzenie pamięta tylko alarm, którego serwer nie utrwalił, osobno dla każdego konta, bez słów i nie dłużej niż 30 dni (4.349831ms)
+✔ na urządzeniu wspólnym alarm zostaje w karcie, a nie na dysku telefonu (1.269486ms)
+✔ serwer zgubił alarm: urządzenie oddaje go przed planem. Sprawy zamkniętej gdzie indziej i cudzej nie przywraca (2015.901971ms)
+✔ serwer nie odpowiada: wpis zostaje na urządzeniu, a wynik mówi, że sprawa czeka (1.03274ms)
+ℹ tests 71
+ℹ suites 0
+ℹ pass 71
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184555.450139

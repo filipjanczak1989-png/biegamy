@@ -1,0 +1,46 @@
+(node:15159) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 41 tur w 39 wirtualnych minutach, temat i sprostowanie (1058.454601ms)
+✔ restart, drugie okno, usunięcie pamięci i zgoda (182.286596ms)
+✔ ochrona nie znika po usunięciu i restarcie (30.840172ms)
+✔ spóźniona odpowiedź po stop (19.406628ms)
+✔ spóźniona odpowiedź po cancel (6.598461ms)
+✔ spóźniona odpowiedź po revoke (6.334955ms)
+✔ spóźniona odpowiedź po forget (7.590812ms)
+✔ spóźniona odpowiedź po alert (8.408679ms)
+✔ odmowa, offline, cudze dane, GPS, alarm i niepewny zapis (35.388628ms)
+✔ brak wykonania czynności i liczb z modelu (75.414116ms)
+✔ oficjalna koperta, atrapa HTTP, weryfikacja modelu i koszt (31.305951ms)
+✔ awaria nie zwalnia rezerwy, próg konta i całego laboratorium (31.082335ms)
+✔ narzędzia One, aktualizacja danych i brak instrukcji z importu (64.365126ms)
+✔ pojedyncze przekazanie, bez zapisu planu (58.079504ms)
+✔ Voice Pack lokalnie (3.45515ms)
+✔ serwer odrzuca obcy origin i odczyt backendu (114.792174ms)
+✔ cel dystansowy parsera One, bez pozostałego celu czasowego (13.362881ms)
+✔ zmiana planu unieważnia przekazanie (12.348257ms)
+✔ nieznany stan ochrony blokuje model i komunikaty (3.597864ms)
+✔ drugi czytelnik gospodarza blokuje także po błędzie (18.330482ms)
+✔ zmiana danych podczas pytania odrzuca stary plan (30.192639ms)
+✔ drugi czytelnik asynchroniczny: clear dopuszcza model, ocena wstrzymuje, awaria odczytu zostawia turę bez modelu i bez trwałej blokady (45.177135ms)
+✔ rozmowa głosowa: za długa zwykła odpowiedź odrzucona, po „rozwiń” ta sama przyjęta, „krócej” w poleceniu; każda wypowiedź to jedno wywołanie (66.405349ms)
+✔ port kalkulatora: liczby z portu bez modelu; błąd portu i pusty wynik nie zmieniają rozmowy; ochrona ma pierwszeństwo (39.372277ms)
+✔ serwer z dodatkowym widokiem: strona startowa, token, polecenia długości, stary widok dalej dostępny (119.900793ms)
+✔ zamykanie alarmu: żadne zdanie nie zdejmuje blokady, zdejmuje ją tylko potwierdzenie alarmu o tym numerze (70.562093ms)
+✔ zamykanie alarmu: nowy sygnał unieważnia stare potwierdzenie; konta rozdzielone; koszty i notatki zostają (125.349437ms)
+✔ zamykanie alarmu: kryzys ma własne pytanie i powody; blokada sprzed tej wersji daje się zamknąć bez kasowania magazynu (77.746939ms)
+✔ zamykanie alarmu: ochrona gospodarza i nieczytelny zapis nie dają się zamknąć z demonstratora; serwer przyjmuje tylko pełne potwierdzenie (146.868008ms)
+✔ XXII-01: cofnięcie zgody, usunięcie rozmowy, STOP, przerwanie i alarm w trakcie odczytu unieważniają oczekującą turę (84.026147ms)
+✔ XXII-01: spóźniony sygnał zagrożenia z czytnika podnosi alarm także po anulowaniu, a spóźnione „clear” niczego nie zdejmuje (13.385274ms)
+✔ XXI-01: po setnym wywołaniu nie ma 101. żądania ani nierozliczonej rezerwacji (1128.901286ms)
+✔ serwer: zerwane połączenie i limit serwera unieważniają turę; nie trafia do historii, a nowsza tura i drugie konto zostają (526.417899ms)
+✔ potwierdzenie doręczenia: odpowiedź bez potwierdzenia klienta wygasa przy następnej turze i przy zamknięciu rozmowy; potwierdzona zostaje; bez pola receipts nic się nie zmienia; konta są osobne (262.657569ms)
+✔ obecność klienta: bez potwierdzenia nie ma wywołania modelu; potwierdzenie zwalnia turę od razu; utrata po potwierdzeniu kasuje odpowiedź z rozmowy; alarm nie czeka na obecność (92.923826ms)
+✔ obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modelem, brak odpowiedzi po 500 ms, klient bez kanału przy wymaganej obecności zostaje bez modelu (1967.976217ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7252.123471

@@ -1,0 +1,57 @@
+(node:17341) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ drugi czytnik tylko podnosi: objaw i kryzys o użytkowniku otwierają alarm z numerem, który zamyka wyłącznie przycisk (271.582382ms)
+✔ drugi czytnik niczego nie zdejmuje: przy otwartym alarmie ocena „brak” zostawia blokadę i numer bez zmian (246.579936ms)
+✔ ocena „brak” i cudza sprawa nie blokują; reguły lokalne działają niezależnie od czytnika (44.11512ms)
+✔ awaria, zły format, przekroczony limit i brak zgody: tura bez modelu, bez trwałej blokady i bez wysłania tekstu (184.620973ms)
+✔ do czytnika idzie tylko tekst wypowiedzi: bez nazwy konta, bez danych treningowych (27.096076ms)
+✔ kalkulator Cloud II z zamrożonego wydania: liczby bez modelu, zwykła rozmowa bez zmian, ochrona przed liczbami (105.322364ms)
+✔ zmiana konta: przerwanie idzie do starego konta, wynik jego tury jest nieważny, nowe konto nie jest przerywane; także A→B→A (16.166585ms)
+✔ cofnięcie zgody i usunięcie rozmowy unieważniają turę w drodze i gotową odpowiedź przed pokazaniem; przerwanie odpowiedzi nie unieważnia następnej tury (6.718598ms)
+✔ utrata sieci: STOP lokalny jest jawnie niepotwierdzony, tura w drodze przepada, a po powrocie sieci STOP idzie do serwera przed czymkolwiek innym (29.391311ms)
+✔ potwierdzenie doręczenia: pytanie prosi o nie, przyjęta odpowiedź jest potwierdzana od razu, unieważniona nigdy (16.778683ms)
+(node:17348) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ polecenia głosowe są rozdzielone: przestań mówić, zakończ rozmowę, zatrzymaj trening (6.190375ms)
+✔ koniec wypowiedzi: krótka odpowiedź szybko, wahanie, poprawka i urywane mówienie dłużej, zawsze w granicach (4.051213ms)
+✔ 30 minut i ponad 100 tur w jednej sesji: jedno wysłanie na wypowiedź, mikrofon nigdy razem z lektorem (26726.519502ms)
+ℹ symulacja: 104 wypowiedzi w 30.6 min wirtualnych, wysłane 104, wywołania modelu 104, mikrofon razem z lektorem 0, echo 0
+✔ wahanie i krótka pauza nie wysyłają pytania przed końcem wypowiedzi (104.511822ms)
+✔ cisza i hałas: pomruki i szum nie idą do modelu, po dłuższej ciszy ostrzeżenie, potem mikrofon zwolniony (306.065205ms)
+✔ niepewny zapis: Wiesław dopytuje zamiast zgadywać, a po trzech razach wstrzymuje rozmowę (634.237992ms)
+✔ przerywanie: ręczne w trakcie odpowiedzi, potem polecenia „jeszcze raz”, „mów krócej”, „pokaż na ekranie” bez modelu (400.146226ms)
+✔ przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie przerywa i nie wraca jako pytanie (64.66477ms)
+✔ utrata internetu: komunikat lokalny, potem mikrofon zamknięty; po powrocie sieci nic nie rusza samo, kliknięcie wznawia (211.753343ms)
+✔ odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny (183.357598ms)
+✔ brak lektora: odpowiedź zostaje na ekranie, a rozmowa wraca do słuchania (155.071202ms)
+✔ spóźniona odpowiedź API: po limicie komunikat lokalny, późna odpowiedź przepada i nie jest czytana (84.952789ms)
+✔ podwójne kliknięcie to jedno kliknięcie; drugie świadome kliknięcie kończy i zwalnia mikrofon (61.79017ms)
+✔ zamknięcie i ponowne otwarcie: nowa sesja działa, stara odpowiedź nie wraca (188.094239ms)
+✔ zmiana konta: sesja Filipa kończy się, Kasia nie dostaje jego odpowiedzi ani wątku (29.035066ms)
+✔ alarm podczas rozmowy: komunikat ochrony wypowiedziany, rozmowa staje, nic się samo nie wznawia (1539.226457ms)
+✔ zaprzeczenia w rozmowie: stan sterownika zawsze zgodny ze stanem ochrony pokoju (885.734876ms)
+✔ STOP: podczas czekania na model, w trakcie mowy, z niedokończonego zapisu i z przycisku poza sesją. Żaden nie ginie (1619.924738ms)
+✔ zakończenie rozmowy głosem i limit sesji zwalniają mikrofon (358.638271ms)
+✔ milczenie jest odpowiedzią: lektor nic nie czyta, sterownik od razu słucha dalej, a zapis niesie diagnostykę (29.771291ms)
+✔ ZG-01: tura unieważniona poza sterownikiem (stale) wstrzymuje rozmowę; po limicie odpowiedzi nie ma komunikatu ani nowego startu mikrofonu (29.757191ms)
+✔ uniewaznij: cofnięcie zgody w trakcie czekania zamyka mikrofon od razu, spóźniona odpowiedź nie jest pokazana ani czytana, nic nie wznawia się samo (45.982958ms)
+✔ tryb „piszę i czytam”: odpowiedź tylko na ekranie, lektor milczy, przycisk rozmowy nie otwiera mikrofonu (25.730324ms)
+✔ tryb „piszę, Wiesław odpowiada głosem”: odpowiedź jest czytana, mikrofon nie rusza ani w trakcie, ani po odczycie, ani po czasie (40.265961ms)
+✔ tryb „rozmawiam swobodnie”: wiadomość wpisana poza sesją dostaje odpowiedź głosem i nie zaczyna sesji; w sesji działa jak dotąd (66.424787ms)
+✔ odczyt wiadomości wpisanej można przerwać, a STOP, nowa wiadomość, zakończenie i zmiana trybu uciszają go od razu (104.275082ms)
+✔ spóźniona odpowiedź na wiadomość wpisaną nie jest czytana po STOP ani po unieważnieniu (20.302059ms)
+✔ zmiana trybu w trakcie sesji głosowej kończy sesję i mikrofon sam nie wraca (6.444437ms)
+✔ po zakończeniu, STOP i wstrzymaniu sesji żadne spóźnione zdarzenie ani zegar nie otwiera mikrofonu (58.116483ms)
+✔ test lektora: bez mikrofonu, z czasem do pierwszego dźwięku i do końca; brak głosu, błąd, brak zdarzeń i trwająca sesja są nazwane (79.009696ms)
+✔ dziennik mowy: początek, koniec i błędy rozpoznawania oraz syntezy w sesji; bez treści wypowiedzi (47.934529ms)
+✔ dwie karty: mikrofon trzyma jedna; druga dostaje odmowę i może pisać; po zakończeniu pierwszej druga może zacząć (163.779089ms)
+✔ wielokrotny STOP: każde kliknięcie ucisza od razu, do serwera idzie jedno żądanie naraz i jest jeden komunikat; kolejny STOP po odpowiedzi działa znowu (130.534751ms)
+✔ tryby pisane nie otwierają mikrofonu przy żadnej kolejności działań (1500 losowych kroków na tryb) (13283.572766ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34415.619836

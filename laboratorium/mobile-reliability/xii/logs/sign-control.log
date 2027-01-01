@@ -1,0 +1,14 @@
+✔ podpis: odcisk certyfikatu, długa ważność, dwie wersje mają ten sam podpis (82.587317ms)
+✔ zmiana dowolnego miejsca paczki unieważnia podpis (1231.741174ms)
+✔ nie podpisuje już podpisanej, nie-paczki ani obcym certyfikatem (97.625431ms)
+✔ plik klucza: otwiera go tylko dobre hasło i nietknięty plik (75.337404ms)
+✔ klucz nie powstaje w repozytorium, a podpis wymaga sumy z logu i człowieka przy klawiaturze (635.201266ms)
+✔ w folderze podpisu leżą tylko narzędzia, instrukcja i jawny odcisk (10.630413ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2847.627158

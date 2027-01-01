@@ -1,0 +1,2 @@
+{"case": "profileWait", "error": "Error('Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because \\'unsafe-eval\\' is not a"}
+{"case": "modelProfileWait", "error": "Error('Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because \\'unsafe-eval\\' is not a"}

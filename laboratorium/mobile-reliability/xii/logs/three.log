@@ -1,0 +1,18 @@
+(node:13384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ jesień i wiosna: chwile z prób naprawdę leżą na zmianie czasu (3.342728ms)
+✔ każda para dróg importu, na zmianie czasu i poza nią: drugi zapis czeka na odpowiedź, a w dzienniku jest jeden bieg (61651.589363ms)
+▶ dwa pliki FIT do planu na 02:10: jeden bieg do decyzji, a decyzja powtórzona pięć razy niczego nie zmienia
+  ✔ duplikat (4373.014904ms)
+  ✔ osobny (2107.381854ms)
+✔ dwa pliki FIT do planu na 02:10: jeden bieg do decyzji, a decyzja powtórzona pięć razy niczego nie zmienia (6482.893034ms)
+✔ nierozstrzygnięty bieg nie zmienia niczego poza pytaniem: statystyki, rekordy, odznaki, społeczność i oczy trenera, także po restarcie (5861.354454ms)
+✔ telefon kończy pierwszy, zegarek synchronizuje później, a na końcu plik FIT: trzy pomiary jednego biegu to jeden wpis, a drugi bieg tego dnia wchodzi osobno (1409.026923ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76339.366415

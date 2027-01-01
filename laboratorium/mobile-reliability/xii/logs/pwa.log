@@ -1,0 +1,18 @@
+OK  A 1.4.5 9ed3b0cb: dwa profile, dwa wpisy
+OK  B 1.4.6 db578595 sekwencja 23: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+PROFILE Filip db578595 [24010, 24020] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 1}
+PROFILE Kasia db578595 [24011, 24021] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 1}
+OK  C 1.4.7 4a26efa2 sekwencja 24: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+PROFILE Filip 4a26efa2 [24010, 24020, 24030] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 0}
+PROFILE Kasia 4a26efa2 [24011, 24021, 24031] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 0}
+OK  B po powrocie 1.4.6 db578595 sekwencja 25: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+PROFILE Filip db578595 [24010, 24020, 24030, 24040] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 1}
+PROFILE Kasia db578595 [24011, 24021, 24031, 24041] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 1}
+OK  C ponownie 1.4.7 4a26efa2 sekwencja 26: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+PROFILE Filip 4a26efa2 [24010, 24020, 24030, 24040, 24050] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 0}
+PROFILE Kasia 4a26efa2 [24011, 24021, 24031, 24041, 24051] {'stan': 'activated', 'czeka': False, 'pamieci': 1} {'voice': 0}
+OK  po zamknięciu i otwarciu przeglądarki ten sam numer i te same dane
+WESZŁY PRZY PONOWNYM LOGOWANIU ['Filip db578595', 'Kasia db578595', 'Filip 4a26efa2', 'Kasia 4a26efa2', 'Filip db578595', 'Kasia db578595', 'Filip 4a26efa2', 'Kasia 4a26efa2']
+STRONA BEZ INTERNETU Z NOWEGO WYDANIA PO OTWARCIU NR [1, 1, 1, 1]
+PYTANIA PRZY AKTUALIZACJI 0 []
+WYDANIA {"A": ["1.4.5", "9ed3b0cb", 22, false], "B": ["1.4.6", "db578595", 23, false], "C": ["1.4.7", "4a26efa2", 24, false], "B po powrocie": ["1.4.6", "db578595", 25, true], "C ponownie": ["1.4.7", "4a26efa2", 26, false]}

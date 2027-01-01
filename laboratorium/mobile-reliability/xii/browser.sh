@@ -1,0 +1,13 @@
+set -eu
+out=$PWD/logs
+cd ../x
+for spec in 'extra positive modelRestart modelRevoke modelStop profile5 uiDelete deleteAll other account' 'lifecycle profileWait modelProfileWait frozenDelete modelFrozenDelete hibernate modelHibernate' 'wake link bothClocks wallOnly';do
+ set -- $spec
+ tool=$1;shift
+ python3 "$tool.py" "$d/wieslaw-lab/wieslaw-4" iii none "$@" >"$out/$tool.jsonl" 2>"$d/$tool.err" &
+done
+wait
+for k in hibernate modelHibernate;do
+ python3 paused.py "$d/wieslaw-lab/wieslaw-4" iii none "$k" >"$out/paused-$k.jsonl" 2>"$d/$k.err" &
+done
+wait

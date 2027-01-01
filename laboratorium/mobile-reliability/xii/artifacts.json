@@ -1,0 +1,23 @@
+[
+  {
+    "run": 53077086786,
+    "sha": "9ff22dfc83342cc5f27809fb4989ec464fb867cd",
+    "name": "native-run-do-podpisu",
+    "id": 18376267068,
+    "digest": "sha256:430990ae3a9a26e97efd8164e322faf96b5b4885e641cac1865a144f46e3a37e"
+  },
+  {
+    "run": 53077086786,
+    "sha": "9ff22dfc83342cc5f27809fb4989ec464fb867cd",
+    "name": "native-run-proba-pomiar",
+    "id": 18377719808,
+    "digest": "sha256:fe35e3a5519dbd34f39655f3f9771bb669b59d7ee97d35f15070352a3b52d9c4"
+  },
+  {
+    "run": 53056716162,
+    "sha": "59460c865def23b9d1fa79ffb29256d816dd596a",
+    "name": "native-run-proba-pomiar",
+    "id": 18367554601,
+    "digest": "sha256:bdd1792d747f2140840529875cbb3c09ac39e44ea8e3487945c968c6dae1164b"
+  }
+]

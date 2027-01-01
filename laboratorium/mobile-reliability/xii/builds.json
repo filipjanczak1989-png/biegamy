@@ -1,0 +1,23 @@
+[
+  {
+    "run": 53056716162,
+    "sha": "59460c865def23b9d1fa79ffb29256d816dd596a",
+    "name": "native-run-do-podpisu",
+    "id": 18367678843,
+    "digest": "sha256:2b1e650104d750f2b7a18eceec356ac767177fbdfe7f80defd8910c7b3d03c50"
+  },
+  {
+    "run": 53077086786,
+    "sha": "9ff22dfc83342cc5f27809fb4989ec464fb867cd",
+    "name": "native-run-tylko-emulator",
+    "id": 18375448760,
+    "digest": "sha256:397693ed7ce7c5654bb0a027300eca13a18ba1460088d74e45be82e5562c5609"
+  },
+  {
+    "run": 53056716162,
+    "sha": "59460c865def23b9d1fa79ffb29256d816dd596a",
+    "name": "native-run-tylko-emulator",
+    "id": 18368565411,
+    "digest": "sha256:6576f71b7b21962748b8f160837fa9a5dae8caf1121b4df3ede3cf62917fa7dd"
+  }
+]

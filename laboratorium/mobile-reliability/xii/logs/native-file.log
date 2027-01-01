@@ -1,0 +1,14 @@
+(node:16566) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FILE {"code":"N06","trening":{"sesja":"00000000-0000-4000-8000-000000000001","utc":1798617600000,"strefa":"Europe/Warsaw","rodzaj":"Spokojny bieg","metry":1797,"szacowaneM":0,"czas":720,"aktywny":600,"ruch":599,"przerw":0,"przerwyS":0,"jakosc":"pełna","aplikacja":"wektory"},"ack":{"sesja":"00000000-0000-4000-8000-000000000001","stan":"zapisany","powtorzenie":true},"meters":[1807],"version":2}
+✔ plik N06 (7895.478047ms)
+FILE {"code":"N07","trening":{"sesja":"00000000-0000-4000-8000-000000000001","utc":1798617600000,"strefa":"Europe/Warsaw","rodzaj":"Spokojny bieg","metry":1794,"szacowaneM":0,"czas":640,"aktywny":600,"ruch":598,"przerw":1,"przerwyS":40,"jakosc":"ograniczona","aplikacja":"wektory"},"ack":{"sesja":"00000000-0000-4000-8000-000000000001","stan":"zapisany","powtorzenie":true},"meters":[1807],"version":2}
+✔ plik N07 (1973.261743ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10496.886637
