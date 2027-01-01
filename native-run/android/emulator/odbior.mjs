@@ -41,6 +41,7 @@ try{
   // Start bez sygnału: odbiornik gaśnie przy otwartym pytaniu.
   await gps(true);await dotknij(/^Zacznij trening$/);await czekaj(/Rozpocząć pomiar\?/,15);await gps(false);await dotknij(/^(Zacznij bez GPS|Rozpocznij)$/i)
   stany.czekanie=await czekaj(/Szukam GPS\. Czas już biegnie/,30);zdjecie('06-czeka-na-gps');zapisz('czekanie na GPS: ekran mówi, że czas już biegnie',stany.czekanie&&trwa()&&ile('polozenie')===0)
+
   await gps(true);const ruszyl=await znika(/Szukam GPS/,60);await spij(15000);stany.nagrywanie=tekst();zdjecie('07-nagrywa')
   zapisz('sygnał wraca: dystans rośnie, ostrzeżenie znika',ruszyl&&ile('polozenie')>8&&/Zakończ trening/.test(stany.nagrywanie)&&!/GPS/.test(stany.nagrywanie.replace(/Odczyty GPS/g,'')),ile('polozenie')+' odczytów')
   await gps(false);stany.utrata=await czekaj(/Bez sygnału GPS\. Czas biegnie/,45);zdjecie('08-bez-sygnalu');const przed=wpisow(pliki()[0]);await spij(5000)
@@ -52,9 +53,14 @@ try{
   await zPowiadomienia(/^Wznów$/i);await otworz();zapisz('wznowienie z powiadomienia',ile('wznow')===1&&await czekaj(/Zakończ trening/,15))
 
   // Zamknięcie aplikacji z listy ostatnich. Pomiar żyje w usłudze.
-  const n0=ile('takt');sh('input','keyevent','KEYCODE_APP_SWITCH');await spij(2500);sh('input','swipe','540','1200','540','150','180');await spij(3000);sh('input','keyevent','HOME');await spij(8000)
+  const n0=ile('takt');sh('input','keyevent','HOME');await spij(1500);const zadanie=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(zadanie)sh('am','stack','remove',zadanie);await spij(8000)
   const zamkniety=!new RegExp('ActivityRecord\\{[^}]*'+P).test(sh('dumpsys','activity','activities'));zapisz('aplikacja zamknięta z listy ostatnich: pomiar trwa, powiadomienie zostaje',zamkniety&&trwa()&&ile('takt')>n0&&/Trwa pomiar biegu/.test(powiadomienia()),'ekran '+(zamkniety?'zamknięty':'NADAL OTWARTY')+', taktów '+n0+' → '+ile('takt'))
   await otworz();const po=await czekaj(/Zakończ trening/,20);zdjecie('11-otwarta-ponownie');zapisz('ponowne otwarcie pokazuje trwający trening, a nie przerwany',po&&!/został przerwany/.test(po)&&ile('przerwa')===0)
+
+  // System zamyka proces z ekranem: tak robi przy aktualizacji WebView i Usług Google Play. 1.01.2027 zabił tak aplikację w chwili startu.
+  const ekranPid=()=>sh('pidof',P+':ekran').trim()||sh('pidof',P).trim(),n1=ile('takt');sh('run-as',P,'kill','-9',ekranPid());await spij(9000);const n2=trwa()?ile('takt'):0
+  zapisz('system zabija proces ekranu: pomiar biegnie dalej bez przerwy',trwa()&&n2-n1>4&&ile('przerwa')===0,'taktów '+n1+' → '+n2+(trwa()?'':', usługa STOI'));await otworz();zapisz('po tym ekran wraca do trwającego treningu',await czekaj(/Zakończ trening/,20));zdjecie('11a-po-zabiciu-ekranu')
+  if(!trwa()){await dotknij(/^Wznów trening$/,5);await dotknij(/^(Rozpocznij|Zacznij bez GPS)$/i,40);await spij(5000)}
 
   // Cofnięcie zgody w trakcie: system zabija aplikację.
   const przedCofnieciem=ile('polozenie');sh('pm','revoke',P,'android.permission.ACCESS_FINE_LOCATION');sh('pm','revoke',P,'android.permission.ACCESS_COARSE_LOCATION');await spij(6000)
@@ -62,7 +68,7 @@ try{
   zapisz('po cofnięciu zgody trening czeka na decyzję i niczego nie stracił',stany.odzyskanie&&dziennik().uszkodzony===null&&ile('polozenie')>=przedCofnieciem,przedCofnieciem+' → '+ile('polozenie')+' odczytów')
   await dotknij(/^Wznów trening$/);await dotknij(NIE,15);zapisz('wznowienie bez zgody: wyjaśnienie, trening dalej czeka',await czekaj(/Bez dokładnej lokalizacji/,15)&&!trwa());await dotknij(/^Rozumiem$/i)
   for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION'])sh('pm','grant',P,'android.permission.'+z)
-  await otworz();await dotknij(/^Wznów trening$/);await dotknij(/^Rozpocznij$/i,40);await spij(15000);zapisz('odzyskany trening biegnie dalej, przerwa jest zapisana jawnie',trwa()&&ile('przerwa')===1&&/Przerwa w pomiarze/.test(tekst()));zdjecie('13-wznowiony')
+  await otworz();await dotknij(/^Wznów trening$/);await dotknij(/^Rozpocznij$/i,40);await spij(15000);zapisz('odzyskany trening biegnie dalej, przerwa jest zapisana jawnie',trwa()&&ile('przerwa')>=1&&/Przerwa w pomiarze/.test(tekst()));zdjecie('13-wznowiony')
   await dotknij(/^Zakończ trening$/);await dotknij(/^Tak, zakończ trening$/);stany.zakonczony=await czekaj(/Gotowe/,30);zdjecie('14-zapisany');zapisz('zakończenie: wynik na ekranie, usługi nie ma',stany.zakonczony&&dziennik().zdarzenia.at(-1).typ==='zakoncz'&&!trwa())
   // Każdy stan ma własne zdanie. Zdanie z jednego nie pojawia się w drugim.
   const ZNAK={czekanie:/Szukam GPS\./,utrata:/Bez sygnału GPS\./,pauza:/^Pauza$[\s\S]*Wznów/m,odzyskanie:/Trening został przerwany/,zakonczony:/^Gotowe$/m},pomylki=Object.entries(ZNAK).flatMap(([k,w])=>Object.entries(stany).filter(([n,t])=>w.test(t)!==(n===k)).map(([n])=>k+'/'+n))
@@ -70,11 +76,18 @@ try{
 
   // Plik dla BiegaMy One i droga przez prawdziwe One.
   const przewin=()=>sh('input','swipe','500','1500','500','500','300')
-  if(!await znajdz(/^Podsumowanie do pliku$/,2))przewin();await dotknij(/^Podsumowanie do pliku$/);await dotknij(/^Wybierz miejsce$/i);await spij(2000);zdjecie('15-miejsce');await dotknij(/^SAVE$|^Zapisz$/i)
-  const ok=await czekaj(/Podsumowanie zapisane/,20);await dotknij(/^Dobrze$/i);const json=sh('ls','/sdcard/Download').split('\n').map(x=>x.trim()).find(x=>x.endsWith('.json')),plik=join(wyniki,'bieg.json');writeFileSync(plik,sh('cat','/sdcard/Download/'+json))
+  const doPliku=async jak=>{przewin();await spij(1200);await dotknij(/^(Podsumowanie|Zapisz) do pliku$/);const pytanie=await czekaj(/Zapisać/,10);zdjecie('15-pytanie');await dotknij(jak);await spij(2000);await dotknij(/^SAVE$|^Zapisz$/i);return pytanie&&await czekaj(/(Podsumowanie zapisane|Trening zapisany w pliku)/,20)&&pytanie}
+  const ok=await doPliku(/^(Bez trasy|Wybierz miejsce)$/i);await dotknij(/^Dobrze$/i);const json=sh('ls','/sdcard/Download').split('\n').map(x=>x.trim()).find(x=>x.endsWith('.json')),plik=join(wyniki,'bieg.json');writeFileSync(plik,sh('cat','/sdcard/Download/'+json))
   const one=spawnSync(process.execPath,['--no-warnings','--test',fileURLToPath(new URL('../../zgodnosc/plik-one.test.mjs',import.meta.url))],{encoding:'utf8',env:{...process.env,PLIK:plik,TZ:'Europe/Warsaw'}})
   zapisz('plik z telefonu w One: zapis, analiza, plan, ponowienie, poprawka, usunięcie i przywrócenie',ok&&one.status===0,one.status===0?json:one.stdout.slice(0,1500))
-  if(!await znajdz(/^Usuń trening$/,2))przewin();await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(2000);const zostalo=pliki().length?dziennik().zdarzenia.filter(e=>e.typ==='polozenie').length:0;zapisz('usunięcie w telefonie zabiera trasę',zostalo===0)
+  // Ten sam plik z trasą, tylko po wyborze. Ostatnia próbka ma dystans z podsumowania, a droga po położeniach zgadza się z nim w granicach odbiornika.
+  if(/Z trasą/.test(ok)){
+    const pytanie=await doPliku(/^Z trasą$/i);await dotknij(/^Dobrze$/i);const nazwy=sh('ls','-t','/sdcard/Download').split('\n').map(x=>x.trim()).filter(x=>x.endsWith('.json')),o=JSON.parse(sh('cat',"'/sdcard/Download/"+nazwy[0]+"'")),pr=o.slad?.probki??[],zl=pr.filter(x=>x[2]!=null)
+    const droga=zl.slice(1).reduce((n,x,i)=>n+(x[2]-zl[i][2])*6371008.8*Math.PI/180,0)
+    zapisz('trening z trasą w jednym pliku: ostrzeżenie, zgodny dystans, bez właściciela i planu',/skąd wychodzisz/.test(pytanie)&&o.typ==='biegamy-trening'&&zl.length>20&&Math.abs(pr.at(-1)[1]-o.trening.metry)<=1&&!/lokalny|plan/.test(JSON.stringify(o)),zl.length+' położeń, '+o.trening.metry+' m w podsumowaniu, '+Math.round(droga)+' m po śladzie razem z przerwami, pliki '+nazwy.length)
+    writeFileSync(join(wyniki,'bieg-z-trasa.json'),JSON.stringify(o))
+  }
+  przewin();await spij(1200);await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(2000);const zostalo=pliki().length?dziennik().zdarzenia.filter(e=>e.typ==='polozenie').length:0;zapisz('usunięcie w telefonie zabiera trasę',zostalo===0)
 
   // NR-EMU: pierwszy pomiar z 31.12 miał jeden wpis i stanął. Układ kluczy odmawia zaraz po założeniu zapisu.
   sh('pm','clear',P);for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)
