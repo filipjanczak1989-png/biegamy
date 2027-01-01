@@ -1,6 +1,8 @@
-# One 1.4.9: BiegaMy w domu
+# One 1.4.10: BiegaMy w domu
 
-Sekwencja 26, gałąź `codex/claudius-stabilizacja-133`. Następca zamrożonego 1.4.8 (`986074e320be967f803512fb0b6ddd200b6694f2`). Dowody 1.4.8 należą do 1.4.8. Wydanie do prób na danych zmyślonych, czeka na niezależny odbiór.
+Sekwencja 27, gałąź `codex/claudius-stabilizacja-133`. Następca 1.4.8 (`986074e320be967f803512fb0b6ddd200b6694f2`) i 1.4.9 (`3a9832bba8b545ea536720023eec8ce2033e6e6f`). Dowody starszych numerów należą do nich.
+
+1.4.9 zamroziłem i sam odrzuciłem tego samego wieczoru: regresja była zielona, ale na ekranie demonstracji stał przycisk prowadzący donikąd (F-14), a bieg z telefonu podobny do wpisu z ręki nie miał gdzie dostać decyzji (F-15). Wydanie do prób na danych zmyślonych, czeka na niezależny odbiór.
 
 ## Co nowego
 
@@ -12,7 +14,7 @@ Sekwencja 26, gałąź `codex/claudius-stabilizacja-133`. Następca zamrożonego
 
 ## Co poprawia
 
-Trzynaście ustaleń z pierwszego dnia: `prywatne/PIERWSZY-DZIEN.md`. Najważniejsze poza domem:
+Szesnaście ustaleń z pierwszego dnia: `prywatne/PIERWSZY-DZIEN.md`. Najważniejsze poza domem:
 
 | Zgłoszenie | Przed | Po | Test |
 |---|---|---|---|
