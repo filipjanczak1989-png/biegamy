@@ -7,3 +7,15 @@ export async function spokoj({cisza=40,najwyzej=240}={}){
   while(Date.now()-od<cisza*1000&&Date.now()-start<najwyzej*1000){await new Promise(r=>setTimeout(r,2000));const jest=pid();if(jest!==bylo){bylo=jest;od=Date.now();zmian++}}
   console.log('Usługi Google Play: zmian procesu '+zmian+', czekano '+Math.round((Date.now()-start)/1000)+' s')
 }
+// Ekran mógł zniknąć razem z procesem Usług Google. Wtedy otwieramy go jeszcze raz, najwyżej trzy razy, i zawsze mówimy, że tak było. Każdy inny powód zostaje błędem próby.
+const sh=(...a)=>(spawnSync('adb',['shell',...a],{encoding:'utf8',maxBuffer:1<<27}).stdout??'')
+export async function naWierzchu(P,otworz){
+  for(let i=0;i<3;i++){
+    await otworz()
+    if(new RegExp('ResumedActivity.*'+P.replaceAll('.','\\.')+'/').test(sh('dumpsys','activity','activities')))return
+    const powod=(spawnSync('adb',['logcat','-d'],{encoding:'utf8',maxBuffer:1<<27}).stdout??'').split('\n').filter(w=>w.includes('Killing')&&w.includes(P)).at(-1)??''
+    if(!/in dying proc com\.google\.android\.gms/.test(powod))return
+    console.log('INFORMACJA: system zamknął ekran aplikacji razem z Usługami Google Play, otwieram ponownie ('+(i+1)+')')
+    await new Promise(r=>setTimeout(r,15000))
+  }
+}

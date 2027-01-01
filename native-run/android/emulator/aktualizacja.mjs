@@ -8,7 +8,7 @@ import {mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSync} from 'node
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
-import {spokoj} from './spokoj.mjs'
+import {naWierzchu,spokoj} from './spokoj.mjs'
 import {sprawdzTrening} from '../../../one/convergence/bieg-z-telefonu.mjs'
 const [paczki,lib,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',HASLO='ProbneHaslo2026',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
@@ -24,7 +24,7 @@ async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Er
 const przewin=()=>sh('input','swipe','500','1500','500','500','300')
 const wersja=()=>+(/versionCode=(\d+)/.exec(sh('dumpsys','package',P))?.[1]??0)
 const skroty=()=>sh('sh','-c',"'sha256sum /data/data/"+P+"/files/sesje/*'").split('\n').filter(w=>/^[0-9a-f]{64}/.test(w)).sort()
-const otworz=async()=>{sh('am','start','-W','-n',P+'/.Ekran');await spij(5000)}
+const otworz=()=>naWierzchu(P,async()=>{sh('am','start','-W','-n',P+'/.Ekran');await spij(5000)})
 async function trening(s){
   await dotknij(/^Zacznij trening$/);await dotknij(/^Rozpocznij$/i,40);await spij(s*1000)
 }

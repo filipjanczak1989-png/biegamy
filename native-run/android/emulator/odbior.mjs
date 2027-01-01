@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
-import {spokoj} from './spokoj.mjs'
+import {naWierzchu,spokoj} from './spokoj.mjs'
 const [apk,,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
 const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:90000});return (r.stdout??'')+(r.stderr??'')},sh=(...a)=>adb('shell',...a)
@@ -19,7 +19,7 @@ const tekst=()=>wezly().flatMap(n=>[pole(n,'text'),pole(n,'content-desc')]).filt
 async function znajdz(wzor,prob=20){for(let i=0;i<prob;i++){const n=wezly().filter(n=>wzor.test(pole(n,'text'))||wzor.test(pole(n,'content-desc'))).at(-1),b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(n?pole(n,'bounds'):'');if(b)return [(+b[1]+ +b[3])>>1,(+b[2]+ +b[4])>>1];await spij(1000)}return null}
 async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Error('nie widać '+wzor);sh('input','tap',...x.map(String));await spij(1200)}
 const czekaj=async(wzor,s=40)=>{for(const koniec=Date.now()+s*1000;;){const t=tekst();if(wzor.test(t))return t;if(Date.now()>koniec)return '';await spij(1000)}},znika=async(wzor,s=40)=>{for(const koniec=Date.now()+s*1000;;){const t=tekst();if(t&&!wzor.test(t))return true;if(Date.now()>koniec)return false;await spij(1000)}}
-const otworz=async()=>{sh('am','start','-W','-n',P+'/.Ekran');await spij(5000)},gps=async tak=>{sh('settings','put','secure','location_mode',tak?'3':'0');await spij(1500)}
+const otworz=()=>naWierzchu(P,async()=>{sh('am','start','-W','-n',P+'/.Ekran');await spij(5000)}),gps=async tak=>{sh('settings','put','secure','location_mode',tak?'3':'0');await spij(1500)}
 const pliki=()=>sh('run-as',P,'ls','-t','files/sesje').split(/\s+/).filter(x=>x.endsWith('.zapis')),wpisow=p=>+sh('run-as',P,'wc','-l','files/sesje/'+p).trim().split(/\s+/)[0]
 const dziennik=()=>odczytaj(execFileSync('adb',['exec-out','content','read','--uri','content://'+P+'.podglad/'+pliki()[0].replace('.zapis','')],{maxBuffer:1<<27}).toString()),ile=typ=>dziennik().zdarzenia.filter(e=>e.typ===typ).length
 const trwa=()=>/isForeground=true/.test(sh('dumpsys','activity','services',P)),powiadomienia=()=>sh('dumpsys','notification','--noredact')
