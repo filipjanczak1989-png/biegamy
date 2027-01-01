@@ -201,7 +201,7 @@ function widok(s){
     for(const id of ['wspolne','wejscia','gc','mirror-m1','hpl','wieslaw','rozmowa','jezioro','silownia','flagship'])if($(id))$(id).hidden=true
     $('dowod').textContent=bad?'Nie udało się potwierdzić zgodności wersji BiegaMy.':k?.aktualne?'One · '+k.version+' · serwer i klient zgodne':'Sprawdzam Product First…'
     $('status').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+' · zamknij okno One przed zmianą wydania'
-  }else $('status').textContent='Centrum online · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
+  }else $('status').textContent='Centrum działa · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''
   $('nazwa').textContent=p.nazwa
   $('opis').textContent='PWA '+p.id+' · '+p.sha.slice(0,8)+'\n'
@@ -276,8 +276,8 @@ async function wykonaj(akcja,cicho=false){
     }
   }catch(e){
     msg.className='blad'
-    msg.textContent=e instanceof TypeError?'Brak połączenia z centrum. Otwórz skrót ponownie.':e.message
-    if(e instanceof TypeError){clearInterval(odczyt);$('status').className='blad';$('status').textContent='Centrum offline'}
+    msg.textContent=e instanceof TypeError?'Brak połączenia z centrum. Otwórz skrót ponownie.':e instanceof SyntaxError?'Nie udało się odczytać odpowiedzi Centrum. Sprawdź stan aplikacji.':e.message
+    if(e instanceof TypeError){clearInterval(odczyt);$('status').className='blad';$('status').textContent='Centrum niedostępne'}
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
 document.querySelectorAll('button:not(#odsluchaj):not(#ucisz)').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
