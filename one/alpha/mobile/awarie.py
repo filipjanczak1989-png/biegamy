@@ -60,7 +60,6 @@ def sprawdz(p,out,url):
   print('KOMUNIKAT',kod)
  assert p.locator('meta[name=one-alpha]').get_attribute('content')=='1.0.0'
  p.on('dialog',lambda d:d.accept())
- p.add_locator_handler(p.locator('dialog.one-pytanie[open]'), lambda d: d.get_by_role('button').first.click())
  oferta()
 
 def telefon(p,out,url):
