@@ -14,7 +14,7 @@ const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,ti
 const l=[],zapisz=(nazwa,ok,szczegol)=>{l.push({nazwa,ok:!!ok,szczegol});console.log((ok?'OK  ':'ŹLE ')+nazwa+(szczegol?' · '+szczegol:''))}
 const zdjecie=n=>{try{writeFileSync(join(wyniki,'o-'+n+'.png'),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<27}))}catch{}}
 const podajnik=fork(fileURLToPath(new URL('./podajnik.mjs',import.meta.url)),{silent:true});podajnik.stdout.resume()
-const pole=(n,k)=>new RegExp(' '+k+'="([^"]*)"').exec(n)?.[1]??'',wezly=()=>{sh('uiautomator','dump','/sdcard/ui.xml');return [...sh('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>n[0])}
+const pole=(n,k)=>new RegExp(' '+k+'="([^"]*)"').exec(n)?.[1]??'',wezly=()=>{sh('rm','-f','/sdcard/ui.xml');const r=sh('uiautomator','dump','/sdcard/ui.xml');if(!/dumped to/.test(r))console.log('   bez zrzutu ekranu: '+r.trim().split('\n').at(-1).slice(0,160));return [...sh('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>n[0])}
 const tekst=()=>wezly().flatMap(n=>[pole(n,'text'),pole(n,'content-desc')]).filter(Boolean).join('\n')
 async function znajdz(wzor,prob=20){for(let i=0;i<prob;i++){const n=wezly().filter(n=>wzor.test(pole(n,'text'))||wzor.test(pole(n,'content-desc'))).at(-1),b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(n?pole(n,'bounds'):'');if(b)return [(+b[1]+ +b[3])>>1,(+b[2]+ +b[4])>>1];await spij(1000)}return null}
 async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Error('nie widać '+wzor);sh('input','tap',...x.map(String));await spij(1200)}

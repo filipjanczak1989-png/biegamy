@@ -18,7 +18,7 @@ const l=[],zapisz=(nazwa,ok,szczegol)=>{l.push({nazwa,ok,szczegol});console.log(
 const zdjecie=n=>{try{writeFileSync(join(wyniki,'a-'+n+'.png'),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<27}))}catch{}}
 const podajnik=fork(fileURLToPath(new URL('./podajnik.mjs',import.meta.url)),{silent:true})
 podajnik.stdout.resume()
-const wezly=()=>{sh('uiautomator','dump','/sdcard/ui.xml');return [...sh('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>n[0])},pole=(n,k)=>new RegExp(' '+k+'="([^"]*)"').exec(n)?.[1]??''
+const wezly=()=>{sh('rm','-f','/sdcard/ui.xml');const r=sh('uiautomator','dump','/sdcard/ui.xml');if(!/dumped to/.test(r))console.log('   bez zrzutu ekranu: '+r.trim().split('\n').at(-1).slice(0,160));return [...sh('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>n[0])},pole=(n,k)=>new RegExp(' '+k+'="([^"]*)"').exec(n)?.[1]??''
 async function znajdz(wzor,prob=20){for(let i=0;i<prob;i++){const n=wezly().filter(n=>wzor.test(pole(n,'text'))||wzor.test(pole(n,'content-desc'))).at(-1),b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(n?pole(n,'bounds'):'');if(b)return [(+b[1]+ +b[3])>>1,(+b[2]+ +b[4])>>1];await spij(1000)}return null}
 async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Error('nie widać '+wzor);sh('input','tap',...x.map(String));await spij(1200)}
 const przewin=()=>sh('input','swipe','500','1500','500','500','300')
@@ -82,7 +82,11 @@ try{
   zapisz('plik podsumowania: One go przyjmuje, trasy w nim nie ma',/Trening zapisany w pliku/.test(podsum)&&przyjete&&!/lat|52[.]/.test(JSON.stringify(o)),JSON.stringify(o.trening))
   if(!await znajdz(/^Usuń trening$/,2))przewin();await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(1500);await lista();const w2=await przywroc()
   zapisz('usunięty trening nie wraca z kopii',/nie wróciły: 1/.test(w2)&&/Były już w telefonie: 1/.test(w2),w2.split('\n').filter(x=>/\d/.test(x)).join(' '))
-  const log=adb('logcat','-d');zapisz('w logach aplikacji nie ma współrzędnych, hasła ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/\d{2}\.\d{3}|Probne|[0-9a-f]{8}-[0-9a-f]{4}/.test(w.replace(/^\d\d-\d\d \d\d:\d\d:\d\d\.\d+ +/,'')))&&!log.includes('FATAL EXCEPTION'))
+  // Dwa osobne pytania. Awarię narzędzia próby (uiautomator) też widać w dzienniku systemu, a nie jest to awaria aplikacji.
+  const log=adb('logcat','-d').split('\n'),wyciek=log.filter(w=>/NativeRun/.test(w)&&/\d{2}\.\d{3}|Probne|[0-9a-f]{8}-[0-9a-f]{4}/.test(w.replace(/^\d\d-\d\d \d\d:\d\d:\d\d\.\d+ +/,''))),awarie=log.filter((w,i)=>/FATAL EXCEPTION/.test(w)&&log.slice(i,i+4).some(x=>x.includes('Process: '+P)))
+  zapisz('w logach aplikacji nie ma współrzędnych, hasła ani identyfikatorów',!wyciek.length,wyciek.length?'wierszy '+wyciek.length+', znaczniki: '+[...new Set(wyciek.map(w=>w.split('NativeRun').at(-1).replace(/[\d.]+/g,'#').slice(0,60)))].join(' | '):'')
+  const inne=log.filter(w=>/FATAL EXCEPTION/.test(w)).length-awarie.length
+  zapisz('aplikacja ani razu się nie zawiesiła',!awarie.length,inne?'awarie innych programów w dzienniku systemu: '+inne:'')
   kod=l.every(x=>x.ok)?0:1
 }catch(e){
   console.log('PRZERWANE '+e.stack);zdjecie('awaria')
