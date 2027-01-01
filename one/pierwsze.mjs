@@ -410,6 +410,9 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    ikona(b,({Dzisiaj:'bieg',Trening:'tydzien',Wiesław:'wiadomosc',Społeczność:'ludzie',Ja:'cel'})[n])
    b.append(n)
  }
+ const pomoc=el(nav,'a','112','pf-sos')
+ pomoc.href='tel:112'
+ pomoc.setAttribute('aria-label','Zadzwoń pod numer alarmowy 112')
  const oznacz=()=>[...nav.children].forEach((b,i)=>nazwy[i]===obecny()?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
  nav.obserwator=new MutationObserver(oznacz)
  nav.obserwator.observe(root,{attributes:true,attributeFilter:['data-ekran']})
@@ -737,7 +740,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
-   if(zTelefonu)btn(szybkie,'Zmierz bieg telefonem',()=>location.assign('/genesis#telefon'))
+   if(zTelefonu&&n!=='Pomoc i bezpieczeństwo')btn(akcja==='Otwórz trening'?przyciski:szybkie,'Pomiar na Androidzie',()=>location.assign('/genesis#telefon'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }

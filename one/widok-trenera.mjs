@@ -121,7 +121,13 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
     for(const x of [belka,skrot,spis])x.replaceChildren()
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
     const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
+    s.placeholder='Wpisz i naciśnij Enter'
     const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;uklad=null;return pokaz()})
+    if(p.osoby.length)przycisk(belka,'Do listy osób',()=>{
+      const wpis=spis.querySelector('[data-osoba]')
+      if(wpis){wpis.tabIndex=-1;wpis.focus({preventScroll:true});wpis.scrollIntoView({block:'start'})}
+    })
+    s.oninput=()=>{pokazGrupe.textContent=s.value.trim()===szukaj?'Pokaż grupę':'Szukaj w grupie'}
     s.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pokazGrupe.click()}}
     if(szukaj||filtr||grupa||sortuj!=='uwaga')przycisk(belka,'Wyczyść filtry',()=>{
       grupa=filtr=szukaj='';sortuj='uwaga';strona=0;uklad=null;return pokaz()
