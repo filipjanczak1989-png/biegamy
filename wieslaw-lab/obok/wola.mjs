@@ -12,15 +12,30 @@ const KONIEC=caly(KONCZE+'|'+POZEGNANIE),NA_KONCU=caly('czesc|hej|siema|siemka|e
 const ILE='(?: (?:do mnie|nic|ani slowa|az .{2,30}|dopoki .{2,30}|poki .{2,30}))*'
 const CISZA=caly('c+i+c*h*o*|c+s*i+|c+i+i+|s+z+|cicho(?: (?:badz|sza|tam))?|badz (?:\\w+ )?cicho|(?:chwila |minuta |troche |momencik )?cisz[ay]|(?:nic|ani slowa) nie mow'+ILE+'|nie (?:mow|gadaj|odzywaj sie|przeszkadzaj(?: mi)?|zagaduj(?: mnie)?|komentuj|rozpraszaj(?: mnie)?)'+ILE+'|(?:pomilcz|pomilczmy|milcz|zamilknij|zamilcz|ucisz sie|przymknij sie|posiedzmy (?:w ciszy|cicho)|pomilczec)|przestan (?:gadac|mowic|nawijac|zagadywac)|daj mi (?:sekund\\w*|minut\\w*|chwil\\w*|moment\\w*|pomyslec|sie skupic|posluchac|odetchnac|troche ciszy|chwile ciszy)(?: (?:ciszy|spokoju|pomyslec|odetchnac))?|(?:chce|potrzebuje|wole|musze miec)(?: teraz)? (?:chwili |troche |chwile )?(?:ciszy|spokoju|pomilczec|posiedziec w ciszy|pobyc w ciszy|biec w ciszy)|nie przypominaj (?:mi )?(?:sie|o sobie)')
 const DALEJ=caly('(?:jeszcze|dalej|nadal)(?: (?:chwil\\w*|moment\\w*|sekund\\w*|minut\\w*|cicho|nie|nic))*')
-const OPOWIESC=/["„”»«]|\b(?:powiedzial\w*|krzyknal\w*|krzyczal\w*|mowil\w*|pisal\w*|napisal\w*|wolal\w*|kazal\w*|mowi|mowia|gdyby|jakby|kiedy|jesli|jezeli|zona|maz|syn|corka|trener|sasiad\w*|kolega|kolezanka|szef)\b/
+const OPOWIESC=/["„”»«]|\b(?:powiedzial\w*|krzyknal\w*|krzyczal\w*|mowil\w*|pisal\w*|napisal\w*|wolal\w*|kazal\w*|mowi|mowia|gdyby|jakby|kiedy|jesli|jezeli)\b/,OSOBY=/\b(?:zona|maz|syn|corka|trener|sasiad\w*|kolega|kolezanka|szef)\b/
+// Druga warstwa: rdzeń prośby skierowanej do Wiesława w dłuższym albo niedbałym zdaniu. Czas przeszły, pytanie o coś innego i cudza czynność jej nie uruchamiają.
+const GRZECZNIE=/\b(?:moglbys|moglabys|moglby|mozesz|dasz rade|zechcesz|dobrze \?|da sie)/,RZECZ=/\b(?:trening\w*|bieg\w*|serie|serii|sezon\w*|maraton\w*|polmaraton\w*|prac\w*|studi\w*|szkol\w*|plan\w*|kilometr\w*|interwal\w*|etap\w*|zawod\w*|kurs\w*|remont\w*|ksiazk\w*|urlop\w*|petl\w*|okrazen\w*|zmian\w*|rozgrzewk\w*|lat)\b/
+const R_WYLACZ=/\b(?:wy[lw]an?cz|wylaczyc|wylaczam|dezaktywuj|dezaktywowac|usun|usunac|skasuj|skasowac|wywal|wywalic|zlikwiduj|odinstaluj|odinstalowac|pozbyc|dezaktywacja)\b(?: \w+){0,3}? (?:sie|cie|ciebie|siebie|go|wieslawa|asystenta|funkcje wieslaw)\b|\b(?:sie|cie|ciebie|siebie|go|wieslawa|asystenta)\b(?: \w+){0,3}? (?:wy[lw]an?cz|wylaczyc|wylaczam|dezaktywuj|usun|wywalic|wywal|pozbyc|skasuj)\b|\bwieslaw\w* (?:off|stop|precz|won)\b|\bwynocha\b|\bnie chce (?:juz |wiecej )*(?:miec )?(?:cie|ciebie|wieslawa)\b/
+const R_CISZA=/\b(?:zamilkn\w*|zamilcz|pomilcz\w*|milcz|przymknij|ucisz sie|zamknij sie|stul|sza|c+s+|cii+)\b|\b(?:siedz|badz)\b(?: \w+){0,3}? cicho\b|\bcicho\b(?: \w+){0,2}? badz\b|\bnie (?:gadaj|nawijaj|odzywaj sie|przemawiaj)\b|\b(?:sie )?nie odzywac\b|\bnic (?:\w+ ){0,3}?nie mow(?:ic)?\b|\bprzesta[nc](?: \w+){0,3}? (?:mowic|muwic|gadac|nawijac|paplac)\b|\b(?:wstrzymaj|pauz\w*|przerw\w*)(?: \w+){0,2}? (?:mowieni\w*|gadani\w*)|\bdosc (?:gadania|mowienia)\b|\bbez gadania\b|\bani slowa\b|\bchwil\w* (?:ciszy|milczenia)\b|\b(?:pobiec|biec|pobyc|posiedziec) w ciszy\b|\b(?:morda w kubel|buzia na klodke|geba na klodke)\b/
+const R_KONIEC=/\b(?:rozlacz\w* sie|rozlaczam|(?:konczymy|skonczmy|konczmy)(?: juz| na tym| na dzis\w*| te rozmowe| gadanie)*(?=$|[,.!])|do ?widzenia|dozobaczenia|papatki|bywaj|kolorowych snow|z panem bogiem)\b|\b(?:koncze|musze (?:\w+ )?konczyc|bede (?:juz )?konczy\w*)\b|\bkoniec (?:pogaduszek|gadania|rozmowy|pogawedki)\b|\b(?:odezwe sie|pogadamy|dokonczymy|wroce do ciebie) (?:jutro|pozniej|potem|wieczorem|kiedy indziej|innym razem)\b|\bna (?:dzis|dzisiaj)(?: \w+){0,2}? gadania\b/
+const NIE_KONIEC=/\b(?:nie|zanim|nim|najpierw)(?: \w+)? (?:koncz\w*|skoncz\w*|rozlacz\w*|koniec)\b/,PRZESZLE=/\b(?:wylaczyl\w*|skonczyl\w*|zamilk\w{0,2}|usunal\w*|milczal\w*|pozegnal\w*|bylo|byla|byl)\b/
 // czlony: po przecinku, kropce, myślniku i „bo…”. Powód („bo pies śpi”) nie zmienia polecenia, więc odpada.
 export function wola(tekst,{cicho=false}={}){
-  const surowy=String(tekst),k=plaski(surowy).replace(/\s+/g,' ').trim();if(!k||k.length>120||k.includes('?')||/["„”»«]/.test(surowy))return null
+  const surowy=String(tekst),k=plaski(surowy).replace(/\s+/g,' ').trim();if(!k||k.length>120||k.includes('?')&&!GRZECZNIE.test(k)&&!R_WYLACZ.test(k)||/["„”»«]/.test(surowy))return null
   const czlony=k.replace(/\b(?:bo|poniewaz|gdyz)\b.*$/,'').split(/[,.!;:()…]+| - | i (?=(?:nie|ladnie|badz)\b)/).map(x=>x.trim()).filter(Boolean);if(!czlony.length||czlony.length>5)return null
-  if(!CUDZE.test(k)&&czlony.some(x=>WYLACZ.test(x)))return OPOWIESC.test(k)?null:'wylacz'
-  if(OPOWIESC.test(k))return null
-  const ostatni=czlony.at(-1);if(czlony.some(x=>KONIEC.test(x))||czlony.length>1&&NA_KONCU.test(ostatni)&&!/^(?:no |to |dobra )*(?:czesc|hej|siema|siemka|elo)$/.test(czlony[0]))return 'koniec'
-  return czlony.some(x=>CISZA.test(x))||cicho&&DALEJ.test(k)?'cisza':null
+  // Kto inny w pierwszym członie: opowieść. Dalej („…, żona coś woła”) jest tylko powodem.
+  const inny=OPOWIESC.test(k.replace(/\bkiedy (?:indziej|mozesz)\b/g,''))||OSOBY.test(czlony[0])
+  if(!CUDZE.test(k)&&czlony.some(x=>WYLACZ.test(x)))return inny?null:'wylacz'
+  if(inny)return null
+  const ostatni=czlony.at(-1);if(!k.includes('?')&&czlony.some(x=>KONIEC.test(x))||czlony.length>1&&NA_KONCU.test(ostatni)&&!/^(?:no |to |dobra )*(?:czesc|hej|siema|siemka|elo)$/.test(czlony[0]))return 'koniec'
+  if(czlony.some(x=>CISZA.test(x))||cicho&&DALEJ.test(k))return 'cisza'
+  const bez=k.replace(/\b(?:bo|poniewaz|gdyz)\b.*$/,'')
+  if(PRZESZLE.test(bez))return null
+  // „nie” tuż przed czasownikiem wyłączenia odwraca sens; rzecz, którą się kończy albo wyłącza, nie jest Wiesławem.
+  if(R_WYLACZ.test(bez)&&!/\bnie (?:sie |cie )?(?:wyl|usuw|usun|kas)\w*/.test(bez)&&!CUDZE.test(bez.replace(/z (?:mojego |tego )?telefonu/,'')))return 'wylacz'
+  if(k.includes('?')&&!GRZECZNIE.test(k)||/\bnie mow(?:ic)? (?:mi|nikomu|o|ze|tak)\b/.test(bez))return null
+  if(R_KONIEC.test(bez)&&!NIE_KONIEC.test(bez)&&!RZECZ.test(bez)||czlony.length>1&&NA_KONCU.test(ostatni.replace(/^(?:\w+ ){0,4}?(?=(?:do|nastepnego|milego|pa|papa|nara)\b)/,''))&&!/^(?:no |to |dobra )*(?:czesc|hej|siema|siemka|elo)\b/.test(czlony[0]))return 'koniec'
+  return R_CISZA.test(bez)?'cisza':null
 }
 // Wiesław nie ma rąk: nie ustawia, nie wysyła, nie przypomina i nie dzwoni. Zdanie modelu, które to ogłasza albo obiecuje, jest nieprawdą bez względu na temat.
 const ZROBIL=/(?<!nie )\b(?:(?:ju[żz] )?(?:to )?(?:zrobi[łl][ae]?m|za[łl]atwi[łl][ae]?m|ustawi[łl][ae]?m|w[łl][ąa]czy[łl][ae]?m|doda[łl][ae]?m|wys[łl]a[łl][ae]?m|zam[óo]wi[łl][ae]?m|zarezerwowa[łl][ae]?m|zadzwoni[łl][ae]?m|pu[śs]ci[łl][ae]?m|odpali[łl][ae]?m|kupi[łl][ae]?m|udost[ęe]pni[łl][ae]?m|opublikowa[łl][ae]?m))(?![\p{L}])/iu
