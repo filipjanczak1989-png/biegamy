@@ -152,6 +152,10 @@ fun main() {
         check(pr.zipWithNext().all { (a, b) -> ((a as List<*>)[0] as Double) < ((b as List<*>)[0] as Double) && (a[1] as Double) <= (b[1] as Double) })
         check(pr.all { ((it as List<*>)[2] as Double? ?: 52.0) < 52.5 }) { "odczyt słaby albo z pauzy jest w pliku" }
         check("lokalny" !in t && "plan" !in t && "\"biegamy-trening\"" in t) { t.take(300) }
+        // Koniec w tej samej dziesiątej części sekundy co ostatni odczyt: próbka jest jedna i ma dystans z podsumowania.
+        val blisko = File(dir(), "blisko"); Dziennik.nowy(blisko).use { it.dopisz(S, 0, Start(u, "a", "b", "Bieg", null, "t")); for (i in 1..40) it.dopisz(S, i * 1000L, Polozenie(52.0 + i * 2.7e-5, 17.0, 5.0, 80.0)); it.dopisz(S, 40_030, Zakoncz(u + 40_030)) }
+        val lb = odczytaj(blisko.readBytes()).zdarzenia; val ob = (Trasa.slad(lb)!!["probki"] as List<*>).last() as List<*>
+        check(ob[2] != null && Math.abs(ob[1] as Double - Podsumowanie.z(lb, "Europe/Warsaw")!!.metry) <= 1.0) { "$ob wobec ${Podsumowanie.z(lb, "Europe/Warsaw")!!.metry}" }
         val bez = File(dir(), "bez"); Dziennik.nowy(bez).use { it.dopisz(S, 0, Start(u, "a", "b", "Bieg", null, "t")); it.dopisz(S, 9000, Zakoncz(u + 9000)) }
         Samo.rowne(Trasa.slad(odczytaj(bez.readBytes()).zdarzenia), null)
     }

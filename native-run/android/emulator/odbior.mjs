@@ -92,7 +92,7 @@ try{
   if(/Z trasą/.test(ok)){
     const pytanie=await doPliku(/^Z trasą$/i);await dotknij(/^Dobrze$/i);const nazwy=sh('ls','-t','/sdcard/Download').split('\n').map(x=>x.trim()).filter(x=>x.endsWith('.json')),o=JSON.parse(sh('cat',"'/sdcard/Download/"+nazwy[0]+"'")),pr=o.slad?.probki??[],zl=pr.filter(x=>x[2]!=null)
     const droga=zl.slice(1).reduce((n,x,i)=>n+(x[2]-zl[i][2])*6371008.8*Math.PI/180,0)
-    zapisz('trening z trasą w jednym pliku: ostrzeżenie, zgodny dystans, bez właściciela i planu',/skąd wychodzisz/.test(pytanie)&&o.typ==='biegamy-trening'&&zl.length>20&&Math.abs(pr.at(-1)[1]-o.trening.metry)<=1&&!/lokalny|plan/.test(JSON.stringify(o)),zl.length+' położeń, '+o.trening.metry+' m w podsumowaniu, '+Math.round(droga)+' m po śladzie razem z przerwami, pliki '+nazwy.length)
+    zapisz('trening z trasą w jednym pliku: ostrzeżenie, zgodny dystans, bez właściciela i planu',[...Object.entries({ostrzezenie:/skąd wychodzisz/.test(pytanie),polozenia:zl.length>20,dystans:Math.abs(pr.at(-1)[1]-o.trening.metry)<=1,bezWlasciciela:!/lokalny|plan/.test(JSON.stringify(o))})].every(([k,x])=>x||(console.log('   nie zgadza się: '+k+' · ostatnia próbka '+JSON.stringify(pr.at(-1))+', podsumowanie '+o.trening.metry+', pytanie '+JSON.stringify(pytanie.slice(-300))),false))&&o.typ==='biegamy-trening',zl.length+' położeń, '+o.trening.metry+' m w podsumowaniu, '+Math.round(droga)+' m po śladzie razem z przerwami, pliki '+nazwy.length)
     writeFileSync(join(wyniki,'bieg-z-trasa.json'),JSON.stringify(o))
   }
   przewin();await spij(1200);await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(2000);const zostalo=pliki().length?dziennik().zdarzenia.filter(e=>e.typ==='polozenie').length:0;zapisz('usunięcie w telefonie zabiera trasę',zostalo===0)
