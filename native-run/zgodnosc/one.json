@@ -1,6 +1,6 @@
 {
- "sha": "ccfc436ae71e17bd2fb5c6301f5dde63c4af9561",
- "wersja": "1.4.10",
+ "sha": "c93432821928fc604b80aa902c8b082ca67629ef",
+ "wersja": "1.4.11",
  "pliki": {
   "one/telefon.mjs": "72375922fb49c4ba90d4dfb261ff84723a696f0cacba313f994f9b34c27bc15a",
   "one/genesis/przebieg.mjs": "3d98a7543320a2dbb1205446830297d9da64c1cd062e794a56f03ebd05208b93",
@@ -11,6 +11,6 @@
   "one/wybor-pomiaru.mjs": "fdfe1428876854dad10f544d54443501660331add9efe4620e3b0f4051dbfcf0",
   "one/convergence/bieg-z-telefonu.mjs": "57d66f4880589eca68946bab48af4bf4ce06ec40bdae1302cbadafc18e41759c",
   "one/convergence/centrum.mjs": "7db12111ac46313d254aa1f96a0c15f6347793808f26b0202852bd775d594f9f",
-  "one/alpha/mobile/wydanie.json": "3834406fc44b4658beac4b3ace9d549ca75136184840a70472bc6323aebee6fe"
+  "one/alpha/mobile/wydanie.json": "2cc5338319c369abbe99a12394304460e6ecaab3f429b2fcb1403da4369b2933"
  }
 }
