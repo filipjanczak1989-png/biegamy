@@ -86,6 +86,7 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd bieg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emulator.log 2>&1 &
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emulator.log; exit 1; }
+          python3 -c 'import PIL' 2>/dev/null || sudo apt-get install -y -qq python3-pil > /dev/null
           sleep 20
           node native-run/android/emulator/${{ matrix.skrypt }} native-run/android/build/proby/lib /tmp/wyniki
       - uses: actions/upload-artifact@v4

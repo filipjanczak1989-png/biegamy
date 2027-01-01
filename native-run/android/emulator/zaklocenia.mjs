@@ -19,15 +19,23 @@ const pole=(n,k)=>new RegExp(' '+k+'="([^"]*)"').exec(n)?.[1]??''
 const wezly=()=>{sh('rm','-f','/sdcard/ui.xml');const r=sh('uiautomator','dump','/sdcard/ui.xml');return /dumped to/.test(r)?sh('cat','/sdcard/ui.xml').match(/<node [^>]*>/g)??[]:null}
 const tekst=()=>wezly()?.flatMap(n=>[pole(n,'text'),pole(n,'content-desc')]).filter(Boolean).join('\n')??null
 async function dotknij(wzor,prob=20){for(let i=0;i<prob;i++){const n=(wezly()??[]).filter(n=>wzor.test(pole(n,'text'))||wzor.test(pole(n,'content-desc'))).at(-1),b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(n?pole(n,'bounds'):'');if(b){sh('input','tap',String((+b[1]+ +b[3])/2|0),String((+b[2]+ +b[4])/2|0));await spij(1200);return true}await spij(700)}throw Error('nie widać '+wzor)}
+// Dowód przy porażce, czytelny z samego dziennika przebiegu: co widać na ekranie (mały obraz), kto ma ekran, jakie procesy żyją i co mówi WebView.
+function dowod(nazwa){
+  zdjecie(nazwa);const p=join(wyniki,'z-'+nazwa+'.png'),m=spawnSync('python3',['-I','-c',"import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('L');k=len(set(i.resize((90,200)).getdata()));i=i.resize((216,480));b=io.BytesIO();i.save(b,'JPEG',quality=35);print('odcieni',k,'OBRAZ',base64.b64encode(b.getvalue()).decode())",p],{encoding:'utf8'})
+  console.log('   DOWÓD '+nazwa+': '+(m.stdout||m.stderr).trim())
+  console.log('   procesy: '+sh('ps','-A','-o','PID,ETIME,NAME').split('\n').filter(w=>/biegamy|webview|sandboxed/i.test(w)).map(w=>w.trim().replace(/\s+/g,' ')).join(' · '))
+  console.log('   okna: '+(sh('dumpsys','activity','activities').match(/ResumedActivity.*/g)??[]).join(' · '))
+  console.log('   log:\n'+adb('logcat','-d','-t','400').split('\n').filter(w=>/NativeRun|chromium|cr_|WebView|Killing.*biegamy|ANR|Displayed.*biegamy/.test(w)).slice(-25).map(w=>'     '+w.slice(0,220)).join('\n'))
+}
 const otworz=()=>naWierzchu(P,async()=>{for(let i=0;i<3;i++)if(/Status: ok/.test(sh('am','start','-W','-n',P+'/.Ekran')))break})
 const plik=()=>sh('run-as',P,'ls','-t','files/sesje').split(/\s+/).find(x=>x.endsWith('.zapis')),dziennik=()=>odczytaj(execFileSync('adb',['exec-out','content','read','--uri','content://'+P+'.podglad/'+plik().replace('.zapis','')],{maxBuffer:1<<27}).toString()).zdarzenia
 const trwa=()=>/isForeground=true/.test(sh('dumpsys','activity','services',P)),puls=()=>{for(let i=0;i<5;i++)try{return JSON.parse(sh('run-as',P,'cat','files/puls.json'))}catch{}return null}
-const sek=t=>{const m=/(?:^|\n)(?:(\d+):)?(\d{1,2}):(\d\d)(?:\n|$)/.exec(t??'');return m?(+(m[1]??0))*3600+ +m[2]*60+ +m[3]:null}
+const sek=t=>{const m=/(?:^|\n)(?:(\d+):)?(\d{1,2}):(\d\d)\nCzas aktywny/.exec(t??'');return m?(+(m[1]??0))*3600+ +m[2]*60+ +m[3]:null}
 // Ekran i rejestrator obok siebie: oba mówią, że trening trwa, a czas różni się najwyżej o kilka sekund, które zajmuje sam odczyt.
 async function zgodny(opis,limitS=25){
   const od=Date.now();let t=null,bezZrzutu=0
   for(;;){t=tekst();if(t===null)bezZrzutu++;else if(/Zakończ trening/.test(t))break;if(Date.now()-od>limitS*1000)break;await spij(800)}
-  const p=puls(),s=p?.stan,czasP=s?Math.round((s.czasAktywnyMs??0)/1000):null,czasE=sek(t),ok=/Zakończ trening/.test(t??'')&&!/został przerwany/.test(t)&&!!p?.aktywna&&(czasE===null||Math.abs(czasE-czasP)<=6)
+  const p=puls(),s=p?.stan,czasP=s?Math.round((s.czasAktywnyMs??0)/1000):null,czasE=sek(t),ok=/Zakończ trening/.test(t??'')&&!/został przerwany/.test(t)&&!!p?.aktywna&&czasE!==null&&Math.abs(czasE-czasP)<=6
   if(!ok){zdjecie('niezgodny-'+l.length);console.log('   ekran: '+(t===null?'brak zrzutu':JSON.stringify(t.slice(0,300)))+' · rejestrator: '+JSON.stringify({aktywna:!!p?.aktywna,czas:czasP,blad:p?.blad}))}
   return {ok,szczegol:opis+'ekran '+(czasE??'bez zegara')+' s, rejestrator '+czasP+' s, po '+Math.round((Date.now()-od)/100)/10+' s'+(bezZrzutu?', bez zrzutu '+bezZrzutu+' razy':'')}
 }
@@ -47,9 +55,9 @@ try{
   await otworz();await dotknij(/^Zacznij trening$/);const t0=Date.now();await dotknij(/^Rozpocznij$/i,60);uwaga('pierwszy fix GPS po '+Math.round((Date.now()-t0)/1000)+' s od pytania o start');await spij(12000)
   const a=await zgodny('');zapisz('trening trwa, ekran zgadza się z rejestratorem',a.ok,a.szczegol)
 
-  // Dziesięć zamknięć z listy ostatnich i otwarć. Liczymy każde, także wolne.
-  const czasy=[];let widac=0;for(let i=0;i<10;i++){sh('input','keyevent','HOME');await spij(1200);const z=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(z)sh('am','stack','remove',z);await spij(1500);await otworz();const w=await zgodny('');if(w.ok)widac++;czasy.push(w.szczegol)}
-  zapisz('dziesięć zamknięć i otwarć: ekran za każdym razem pokazuje trwający trening',widac===10,widac+' z 10 · '+czasy.map(c=>/po ([\d.]+) s/.exec(c)?.[1]).join(', ')+' s')
+  // Czterdzieści zamknięć z listy ostatnich i otwarć. Liczymy każde, także wolne.
+  const czasy=[];let widac=0;const RAZY=40;for(let i=0;i<RAZY;i++){sh('input','keyevent','HOME');await spij(i%2?1500:300);const z=/taskId=(\d+): run\.biegamy/.exec(sh('am','stack','list'))?.[1];if(z)sh('am','stack','remove',z);await spij(i%4<2?2000:100);await otworz();const w=await zgodny('');if(w.ok)widac++;else dowod('otwarcie-'+(i+1));czasy.push(w.szczegol)}
+  zapisz('czterdzieści zamknięć i otwarć: ekran za każdym razem pokazuje trwający trening',widac===RAZY,widac+' z '+RAZY+' · '+czasy.map(c=>/po ([\d.]+) s/.exec(c)?.[1]).join(', ')+' s')
 
   await zaklocenie('inne aplikacje na wierzchu',async()=>{sh('am','start','-a','android.settings.SETTINGS');await spij(6000);sh('am','start','-a','android.intent.action.VIEW','-d','https://example.test/');await spij(6000);sh('input','keyevent','APP_SWITCH');await spij(2500);sh('input','keyevent','HOME')})
   await zaklocenie('wygaszony ekran przez minutę',async()=>{sh('input','keyevent','SLEEP');await spij(60000)})
@@ -62,7 +70,7 @@ try{
 
   const przed=puls()?.stan;await dotknij(/^Zakończ trening$/);await dotknij(/^Tak, zakończ trening$/);await spij(3000);const d=dziennik();zdjecie('koniec')
   const po=tekst()??'';zapisz('zakończenie po wszystkich zakłóceniach: wynik na ekranie, usługi nie ma, zapis bez przerw',/Gotowe/.test(po)&&!trwa()&&d.at(-1).typ==='koniec'||/Gotowe/.test(po)&&!trwa()&&!d.some(e=>e.typ==='przerwa'),d.length+' wpisów, '+Math.round((przed?.metryZmierzone??0))+' m')
-  zapisz('w dzienniku systemu nie ma położeń ani treści treningu',!adb('logcat','-d').split('\n').some(w=>/NativeRun/.test(w)&&/5[12]\.\d{3}|17\.0000/.test(w)))
+  zapisz('w dzienniku systemu nie ma położeń ani treści treningu',!adb('logcat','-d').split('\n').some(w=>/NativeRun/.test(w)&&/5[12]\.\d{3}|17\.0000/.test(w.slice(w.indexOf('NativeRun')))))
   kod=l.some(x=>x.ok===false)?1:0
 }catch(e){zdjecie('blad');zapisz('próba doszła do końca',false,e.message)}
 finally{
