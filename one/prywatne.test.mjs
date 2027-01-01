@@ -184,3 +184,16 @@ test('90 dni: dwie osoby, trener, restarty, zmiana czasu, kopie i cofnięta zgod
   const kopie=spisKopii(uklad(s.dom).kopie);assert.ok(kopie.length>=3&&kopie.every(x=>sprawdzKopie(x.katalog,{klucz:Buffer.from(kluczKopii(s.dom),'hex')}).ok),String(kopie.length))
   t.diagnostic(JSON.stringify({biegi:zeszyt.f.length+zeszyt.k.length,plan:plan.length,kopie:kopie.length,zdarzenia:g.nr??s.s.g.stan().nr}))
 })
+test('nagłówek bezpieczeństwa: każda reguła raz, obrazy tylko stąd i z danych strony, połączenia tylko z tym komputerem',async t=>{
+  const s=await domowy(t)
+  for(const a of ['/','/genesis']){
+    const r=await fetch(s.adres+a),csp=r.headers.get('content-security-policy'),nazwy=csp.split(';').map(x=>x.trim().split(' ')[0])
+    assert.deepEqual(nazwy,[...new Set(nazwy)],a+' '+csp)
+    assert.match(csp,/img-src 'self' data:(;|$)/,a);assert.match(csp,/default-src 'self'/);for(const x of csp.match(/https?:[^ ;]+/g)??[])assert.match(x,/^http:\/\/127\.0\.0\.1:\d+$/)
+  }
+})
+test('kwadrans bez ruchu i przerwa w połączeniu to dwa różne zdarzenia: brak sieci nie zamyka konta',()=>{
+  const t=n=>readFileSync(new URL(n,import.meta.url),'utf8'),panel=t('./panel.mjs'),pwa=t('./convergence/pwa.mjs'),odn=t('./convergence/odnawianie.mjs')
+  const wychodzi=/addEventListener\('([\w-]+)',async\(\)=>\{\s*poPrzerwie=true/.exec(panel)?.[1]
+  assert.ok(wychodzi);assert.ok(odn.includes("new Event('"+wychodzi+"')"));assert.ok(!panel.includes("new Event('"+wychodzi+"')")&&!pwa.includes("'"+wychodzi+"'"),'to samo zdarzenie ogłasza utratę sieci')
+})

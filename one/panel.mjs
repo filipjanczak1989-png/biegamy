@@ -760,7 +760,7 @@ const szkic=lokalny?null:szkicPol({api:typ=>wywolajOne(typ),magazyn:sessionStora
 }})
 if(szkic)addEventListener('one-wyjscie',()=>szkic.zapomnij())
 // Kwadrans bez ruchu na wspólnym komputerze (prywatne/ekran.mjs). Pola zostają zaszyfrowane dla właściciela, a ekran wraca do wyboru osoby.
-if(szkic)addEventListener('one-przerwa',async()=>{
+if(szkic)addEventListener('one-kwadrans',async()=>{
   poPrzerwie=true
   clearTimeout(zegarSzkicu)
   if(!schowek&&sesja)await szkic.pamietaj(rekordPol())
