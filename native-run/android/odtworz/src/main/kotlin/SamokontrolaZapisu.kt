@@ -135,6 +135,24 @@ fun main() {
         Samo.rowne(Podsumowanie.z(odczytaj(s2.readBytes()).zdarzenia, "UTC")!!.let { listOf(it.metry, it.ruch, it.jakosc) }, listOf(0L, null, "brak"))
     }
 
+    Samo.proba("trasa: GPX tylko z zakończonego treningu, bez pauzy, słabych odczytów, właściciela i numeru sesji, a dziura i przerwa dzielą linię") {
+        val f = File(dir(), "t"); val u = 1_798_617_600_000
+        Dziennik.nowy(f).use {
+            it.dopisz(S, 0, Start(u, "lokalny-x", "b1", "Bieg", null, "t"))
+            for (i in 1..10) it.dopisz(S, i * 1000L, Polozenie(52.0 + i * 1e-5, 17.0, 5.0, 80.0))
+            it.dopisz(S, 11_000, Polozenie(53.0, 17.0, 45.0)); it.dopisz(S, 12_000, Pauza); it.dopisz(S, 13_000, Polozenie(54.0, 17.0, 5.0)); it.dopisz(S, 20_000, Wznow)
+            for (i in 21..25) it.dopisz(S, i * 1000L, Polozenie(52.1 + i * 1e-5, 17.0, 5.0))
+            for (i in 60..64) it.dopisz(S, i * 1000L, Polozenie(52.2 + i * 1e-5, 17.0, 5.0))
+            Samo.rowne(Trasa.gpx(odczytaj(f.readBytes()).zdarzenia), null)
+            it.dopisz(S, 65_000, Zakoncz(u + 65_000))
+        }
+        val g = Trasa.gpx(odczytaj(f.readBytes()).zdarzenia)!!
+        Samo.rowne(listOf(Regex("<trkseg>").findAll(g).count(), Regex("<trkpt ").findAll(g).count(), Regex("<ele>").findAll(g).count()), listOf(3, 20, 10))
+        check("53.0" !in g && "54.0" !in g && "lokalny" !in g && S !in g && "<time>2026-12-30T" in g) { g.take(300) }
+        val bez = File(dir(), "bez"); Dziennik.nowy(bez).use { it.dopisz(S, 0, Start(u, "a", "b", "Bieg", null, "t")); it.dopisz(S, 9000, Zakoncz(u + 9000)) }
+        Samo.rowne(Trasa.gpx(odczytaj(bez.readBytes()).zdarzenia), null)
+    }
+
     // Kolejka z One udawanym w pamięci.
     class One { var kod = 200; var padnij = 0; val dostal = ArrayList<Map<*, *>>(); var odpowiedz: ((Map<*, *>) -> Any?)? = null; val stany = HashMap<String, String>(); val konto = "k-ola" }
     fun droga(o: One) = Droga { _, klucz, t ->

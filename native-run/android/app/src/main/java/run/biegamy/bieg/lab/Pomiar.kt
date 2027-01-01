@@ -66,6 +66,7 @@ class Pomiar : Service(), LocationListener {
     @SuppressLint("WakelockTimeout")
     private fun otworz(i: Intent) {
         blad = null
+        val start: Start
         check(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         if (i.action == START) {
             check(sesje.przerwana(null) == null)
@@ -84,12 +85,14 @@ class Pomiar : Service(), LocationListener {
             sesje.zapiszProbe(s, mapOf("bateriaStart" to bateria()))
             // Głos powstaje przed pierwszym zdarzeniem: zanim system go przygotuje, zdania czekają kilka sekund, a potem przepadają.
             przygotujGlos()
-            zdarzenie(0, Start(System.currentTimeMillis(), sesje.wlasciciel(), sesje.uruchomienie(), i.getStringExtra("rodzaj") ?: "Bieg", Koperta.plan(Json.czytaj(i.getStringExtra("plan") ?: "null")), WERSJA))
+            start = Start(System.currentTimeMillis(), sesje.wlasciciel(), sesje.uruchomienie(), i.getStringExtra("rodzaj") ?: "Bieg", Koperta.plan(Json.czytaj(i.getStringExtra("plan") ?: "null")), WERSJA)
+            zdarzenie(0, start)
         } else {
             val s = checkNotNull(i.getStringExtra("sesja"))
             otwierana = s
             val (d, o) = sesje.wznow(s)
             dziennik = d
+            start = o.zdarzenia.first().tresc as Start
             sesja = s
             silnik = Silnik()
             prowadzenie = Prowadzenie(true)
@@ -100,7 +103,7 @@ class Pomiar : Service(), LocationListener {
             val ost = o.zdarzenia.last().t
             val znany = sesje.poczatek(s)
             if (znany != null) poczatek = znany else {
-                val minelo = (System.currentTimeMillis() - (o.zdarzenia.first().tresc as Start).utc).coerceIn(ost, T_MAX)
+                val minelo = (System.currentTimeMillis() - start.utc).coerceIn(ost, T_MAX)
                 poczatek = SystemClock.elapsedRealtime() - minelo
                 sesje.zapiszZegar(s, poczatek)
             }
@@ -108,7 +111,8 @@ class Pomiar : Service(), LocationListener {
             zdarzenie(t, Przerwa(ost, t, if (znany != null) "proces" else "restart", if (znany != null) "monotoniczny" else "utc"))
             if (pauza) czlowiek(Wznow)
         }
-        opisTreningu = (sesje.odczyt(sesja!!).zdarzenia.first().tresc as Start).let { linkedMapOf("rodzaj" to it.rodzaj, "plan" to it.plan?.let(Koperta::planDoMapy)) }
+        // Opis bierzemy z tego, co właśnie mamy w ręku. Ponowny odczyt pliku pytał układ kluczy zaraz po starcie, a jego jednorazowa odmowa zatrzymywała pomiar po jednym wpisie (NR-EMU).
+        opisTreningu = linkedMapOf("rodzaj" to start.rodzaj, "plan" to start.plan?.let(Koperta::planDoMapy))
         aktywna = sesja
         otwierana = null
         // Bez tego procesor zasypia razem z ekranem i takt przestaje pilnować utraty sygnału. Zwalniamy przy każdym zakończeniu.
@@ -158,6 +162,7 @@ class Pomiar : Service(), LocationListener {
     private fun zdarzenie(t: Long, x: Tresc) {
         val e = checkNotNull(dziennik).dopisz(checkNotNull(sesja), t, x)
         ostatniTakt = e.t
+        znak = SystemClock.elapsedRealtime()
         val mowa = silnik.przyjmij(e)
         val s = silnik.stan()
         migawka = s
@@ -236,6 +241,8 @@ class Pomiar : Service(), LocationListener {
         @Volatile private var otwierana: String? = null
         val zajeta: String? get() = aktywna ?: otwierana
         @Volatile var migawka: Stan? = null; private set
+        // Chwila ostatniego zapisanego wpisu. Takt jest co sekundę także bez GPS, więc dłuższa cisza znaczy, że stoi pomiar, a nie odbiornik.
+        @Volatile var znak = 0L; private set
         @Volatile var blad: String? = null; private set
         @Volatile var glosStan: Glos? = null; private set
         // Rodzaj i zatwierdzony plan trwającego treningu, z jego dziennika.

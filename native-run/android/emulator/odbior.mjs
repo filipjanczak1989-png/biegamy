@@ -4,9 +4,10 @@
 // node native-run/android/emulator/odbior.mjs <apk> <katalog lib odtwarzacza> <katalog wyników>
 import {execFileSync,fork,spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
+import {czytajPrzebieg,przebieg} from '../../../one/przebieg.mjs'
 const [apk,,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
 const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:90000});return (r.stdout??'')+(r.stderr??'')},sh=(...a)=>adb('shell',...a)
@@ -41,6 +42,7 @@ try{
   // Start bez sygnału: odbiornik gaśnie przy otwartym pytaniu.
   await gps(true);await dotknij(/^Zacznij trening$/);await czekaj(/Rozpocząć pomiar\?/,15);await gps(false);await dotknij(/^(Zacznij bez GPS|Rozpocznij)$/i)
   stany.czekanie=await czekaj(/Szukam GPS\. Czas już biegnie/,30);zdjecie('06-czeka-na-gps');zapisz('czekanie na GPS: ekran mówi, że czas już biegnie',stany.czekanie&&trwa()&&ile('polozenie')===0)
+  zapisz('czekanie na GPS to nie zawieszony pomiar: zapis rośnie, a ekran mówi, że lokalizacja jest wyłączona',ile('takt')>3&&/Lokalizacja w telefonie jest wyłączona/.test(stany.czekanie)&&!/nie odpowiada/.test(stany.czekanie),ile('takt')+' taktów bez ani jednego odczytu')
   await gps(true);const ruszyl=await znika(/Szukam GPS/,60);await spij(15000);stany.nagrywanie=tekst();zdjecie('07-nagrywa')
   zapisz('sygnał wraca: dystans rośnie, ostrzeżenie znika',ruszyl&&ile('polozenie')>8&&/Zakończ trening/.test(stany.nagrywanie)&&!/GPS/.test(stany.nagrywanie.replace(/Odczyty GPS/g,'')),ile('polozenie')+' odczytów')
   await gps(false);stany.utrata=await czekaj(/Bez sygnału GPS\. Czas biegnie/,45);zdjecie('08-bez-sygnalu');const przed=wpisow(pliki()[0]);await spij(5000)
@@ -74,6 +76,10 @@ try{
   const ok=await czekaj(/Podsumowanie zapisane/,20);await dotknij(/^Dobrze$/i);const json=sh('ls','/sdcard/Download').split('\n').map(x=>x.trim()).find(x=>x.endsWith('.json')),plik=join(wyniki,'bieg.json');writeFileSync(plik,sh('cat','/sdcard/Download/'+json))
   const one=spawnSync(process.execPath,['--no-warnings','--test',fileURLToPath(new URL('../../zgodnosc/plik-one.test.mjs',import.meta.url))],{encoding:'utf8',env:{...process.env,PLIK:plik,TZ:'Europe/Warsaw'}})
   zapisz('plik z telefonu w One: zapis, analiza, plan, ponowienie, poprawka, usunięcie i przywrócenie',ok&&one.status===0,one.status===0?json:one.stdout.slice(0,1500))
+  // Trasa: osobna czynność z ostrzeżeniem. Ten sam plik czyta analiza One, a droga zgadza się z tym, co policzył telefon.
+  const {trening:bt}=JSON.parse(readFileSync(plik,'utf8'));if(!await znajdz(/^Trasa do pliku$/,2))przewin();await dotknij(/^Trasa do pliku$/);const ostrzega=await czekaj(/Widać na niej, skąd wychodzisz/,10);zdjecie('15a-trasa');await dotknij(/^Wybierz miejsce$/i);await spij(2000);await dotknij(/^SAVE$|^Zapisz$/i);await czekaj(/Trasa zapisana/,20);await dotknij(/^Dobrze$/i)
+  const gpx=sh('ls','/sdcard/Download').split('\n').map(x=>x.trim()).find(x=>x.startsWith('BiegaMy-trasa-')),slad=Buffer.from(sh('cat','/sdcard/Download/'+gpx)),zOne=przebieg(czytajPrzebieg(new Uint8Array(slad),'trasa.gpx'),0)
+  zapisz('trasa do pliku: ostrzeżenie, a One widzi ślad tego samego biegu',ostrzega&&zOne.slad&&Math.abs(zOne.utc-bt.utc)<120000&&Math.abs(zOne.metry-(bt.metry-bt.szacowaneM))<=Math.max(30,.1*bt.metry)&&zOne.probki.some(x=>x.lat!==undefined),Math.round(zOne.metry)+' m w pliku wobec '+bt.metry+' m w podsumowaniu, w tym '+bt.szacowaneM+' m oszacowanych')
   if(!await znajdz(/^Usuń trening$/,2))przewin();await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(2000);const zostalo=pliki().length?dziennik().zdarzenia.filter(e=>e.typ==='polozenie').length:0;zapisz('usunięcie w telefonie zabiera trasę',zostalo===0)
 
   // NR-EMU: pierwszy pomiar z 31.12 miał jeden wpis i stanął. Układ kluczy odmawia zaraz po założeniu zapisu.

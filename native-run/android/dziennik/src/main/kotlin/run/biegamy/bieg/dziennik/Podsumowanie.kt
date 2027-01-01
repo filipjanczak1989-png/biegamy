@@ -3,7 +3,7 @@ package run.biegamy.bieg.dziennik
 import java.security.MessageDigest
 import run.biegamy.bieg.silnik.*
 
-// Jedyne dane treningu, które mogą opuścić telefon. Zamknięta lista pól z kontraktu synchro-1. Trasy, właściciela i planu tu nie ma i nie da się ich dołożyć.
+// Dane treningu dla One. Trasa wychodzi wyłącznie osobną czynnością (Trasa.kt) albo w kopii z hasłem. Zamknięta lista pól z kontraktu synchro-1. Trasy, właściciela i planu tu nie ma i nie da się ich dołożyć.
 data class Podsumowanie(
     val sesja: String, val utc: Long, val strefa: String, val rodzaj: String, val metry: Long, val szacowaneM: Long, val czas: Long, val aktywny: Long, val ruch: Long?,
     val przerw: Int, val przerwyS: Long, val jakosc: String, val aplikacja: String,

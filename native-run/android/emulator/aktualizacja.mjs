@@ -1,5 +1,5 @@
 // Aktualizacja bez utraty treningów, kopia z hasłem i plik podsumowania, na paczce takiej jak do instalacji (bez podglądu dziennika i bez debugowania).
-// Trening zapisany w wersji 3, drugi przerwany w pół, wgrana wersja 4 z tym samym podpisem, potem odinstalowanie i powrót z kopii.
+// Trening zapisany w wydawanej wersji, drugi przerwany w pół, wgrana następna z tym samym podpisem, potem odinstalowanie i powrót z kopii.
 // To emulator, nie telefon. Android 13 jest ostatnim systemem Galaxy M12, ale nakładki Samsunga tu nie ma.
 // node native-run/android/emulator/aktualizacja.mjs <katalog prób> <katalog lib odtwarzacza> <katalog wyników>
 import {execFileSync,fork,spawnSync} from 'node:child_process'
@@ -11,6 +11,7 @@ import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
 import {sprawdzTrening} from '../../../one/convergence/bieg-z-telefonu.mjs'
 const [paczki,lib,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',HASLO='ProbneHaslo2026',spij=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(wyniki,{recursive:true})
+const WYDANIE=+/KOD=(\d+)/.exec(readFileSync(new URL('../buduj.mjs',import.meta.url),'utf8'))[1],NASTEPNA=WYDANIE+1
 const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:90000});return (r.stdout??'')+(r.stderr??'')},sh=(...a)=>adb('shell',...a)
 const l=[],zapisz=(nazwa,ok,szczegol)=>{l.push({nazwa,ok,szczegol});console.log((ok?'OK  ':'ŹLE ')+nazwa+(szczegol?' · '+szczegol:''))}
 const zdjecie=n=>{try{writeFileSync(join(wyniki,'a-'+n+'.png'),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<27}))}catch{}}
@@ -37,7 +38,7 @@ async function haslo(dwaRazy){
 let kod=1
 try{
   adb('root');await spij(4000);adb('wait-for-device')
-  zapisz('wersja 3 instaluje się',/Success/.test(adb('install',join(paczki,'wydanie.apk')))&&wersja()===3)
+  zapisz('wydawana wersja instaluje się',/Success/.test(adb('install',join(paczki,'wydanie.apk')))&&wersja()===WYDANIE)
   const zgody=()=>{for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)}
   zgody();sh('settings','put','secure','location_mode','3');sh('settings','put','system','screen_off_timeout','1800000');sh('settings','put','global','window_animation_scale','0');sh('settings','put','global','transition_animation_scale','0')
   zapisz('paczka do instalacji nie daje się debugować',/not debuggable|run-as/.test(sh('run-as',P,'ls')))
@@ -49,10 +50,10 @@ try{
   sh('am','force-stop',P);const przed=skroty()
   zapisz('drugi trening przerwany w pół, pliki na dysku',przed.filter(x=>x.endsWith('.zapis')).length===2,przed.length+' plików')
   // Aktualizacja.
-  zapisz('obcy podpis: telefon odmawia',/INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match/.test(adb('install','-r',join(paczki,'obca.apk')))&&wersja()===3)
-  zapisz('następna wersja z tym samym podpisem wchodzi bez odinstalowania',/Success/.test(adb('install','-r',join(paczki,'nastepna.apk')))&&wersja()===4)
+  zapisz('obcy podpis: telefon odmawia',/INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match/.test(adb('install','-r',join(paczki,'obca.apk')))&&wersja()===WYDANIE)
+  zapisz('następna wersja z tym samym podpisem wchodzi bez odinstalowania',/Success/.test(adb('install','-r',join(paczki,'nastepna.apk')))&&wersja()===NASTEPNA)
   zapisz('wszystkie pliki treningów są bajt w bajt te same',skroty().join()===przed.join())
-  zapisz('starsza wersja nie zastąpi nowszej',/VERSION_DOWNGRADE/.test(adb('install','-r',join(paczki,'wydanie.apk')))&&wersja()===4)
+  zapisz('starsza wersja nie zastąpi nowszej',/VERSION_DOWNGRADE/.test(adb('install','-r',join(paczki,'wydanie.apk')))&&wersja()===NASTEPNA)
   await otworz();zdjecie('2-po-aktualizacji')
   zapisz('po aktualizacji przerwany trening czeka na decyzję',!!await znajdz(/^Trening został przerwany$/))
   await dotknij(/^Zakończ i zapisz$/);await spij(2000);await dotknij(/^Gotowe$/)

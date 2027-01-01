@@ -66,9 +66,12 @@ function widokStart(r){
 }
 // Długość kreski na pasku odcinków: czytelny stosunek, nie dokładna skala.
 const waga=o=>{const m=o.metry??o.sekundy*3;return m<300?1:m<600?2:m<1000?3:m<2000?5:8}
-function sygnal(s){
+// Trzy różne rzeczy: pomiar stoi, telefon ma wyłączoną lokalizację, odbiornik szuka satelitów. Pierwszą poznajemy po ciszy w dzienniku, bo takt zapisuje się co sekundę także bez GPS.
+const CISZA=6000
+function sygnal(s,z){
+  if(z?.ciszaMs>CISZA)return 'Pomiar nie odpowiada od '+Math.round(z.ciszaMs/1000)+' s. To, co zapisane, jest bezpieczne. Zakończ trening, a jeśli to nie pomoże, zamknij aplikację i otwórz ją ponownie.'
   if(s.stan==='pauza')return ''
-  if(s.sygnal==='brak')return s.metryZmierzone?'Bez sygnału GPS. Czas biegnie, tempa i nowych metrów teraz nie ma.':'Szukam GPS. Czas już biegnie.'
+  if(s.sygnal==='brak')return (s.metryZmierzone?'Bez sygnału GPS. Czas biegnie, tempa i nowych metrów teraz nie ma.':'Szukam GPS. Czas już biegnie.')+(z?.lokalizacja===false?' Lokalizacja w telefonie jest wyłączona, włącz ją.':'')
   return s.sygnal==='slaby'?'Słaby sygnał GPS. Te odczyty nie wchodzą do dystansu.':''
 }
 const CEL={szybciej:'Szybciej niż w planie. Zwolnij trochę.',wolniej:'Wolniej niż w planie.','w-zakresie':'W zakresie. Tak trzymaj.'}
@@ -89,7 +92,7 @@ function widokTrwa(r){
       (pauza?'':b('zakoncz','Zakończ trening','link full')))+'</footer>')
   const j=x.jakosc
   wpisz({zostalo:o?'Zostało '+(o.zostaloM!=null?(o.zostaloM>=1000?liczba(o.zostaloM/1000,1)+' km':Math.ceil(o.zostaloM/10)*10+' m'):zegar(Math.ceil((o.zostaloMs??0)/1000)*1000)):'',
-    sygnal:sygnal(s),tempo:s.tempoChwilowe==null?'--:--':tempo(s.tempoChwilowe),cel:o?.wobecCelu?CEL[o.wobecCelu]:'',zakres:o?.cel?'Cel '+tempo(o.cel[0])+'–'+tempo(o.cel[1]):'',
+    sygnal:sygnal(s,r.zdrowie),tempo:s.tempoChwilowe==null?'--:--':tempo(s.tempoChwilowe),cel:o?.wobecCelu?CEL[o.wobecCelu]:'',zakres:o?.cel?'Cel '+tempo(o.cel[0])+'–'+tempo(o.cel[1]):'',
     dystans:km(razem(s)),czas:zegar(s.czasAktywnyMs),srednie:tempo(s.tempoSrednie),ruchu:tempo(x.tempo.wRuchu),postoje:zegar(x.czas.postojeMs),caly:zegar(s.czasCalkowityMs),
     jakosc:'Odczyty GPS: '+j.przyjete+(j.slabe?', słabe: '+j.slabe:'')+(s.metrySzacowane>0?'. Oszacowane bez sygnału: '+km(s.metrySzacowane)+' km, może być więcej.':'.')})
 }
@@ -122,7 +125,7 @@ function widokWynik(){
         ['Pierwszy odczyt GPS po starcie',p.pierwszyOdczytMs==null?'brak':liczba(p.pierwszyOdczytMs/1000,1)+' s'],['Najdłuższa luka GPS',p.lukaGpsMs==null?'brak':liczba(p.lukaGpsMs/1000,1)+' s'],['Najdłuższa cisza dziennika',liczba((p.ciszaDziennikaMs??0)/1000,1)+' s'],
         ['Odczyty GPS',p.odczytow],['Odczyty słabe i skoki',x.jakosc.slabe+' i '+x.jakosc.skoki],['Przerwy procesu',p.przerw],['Metry zmierzone',liczba(s.metryZmierzone,0)],['Metry oszacowane',liczba(s.metrySzacowane,0)],
         ['Czas od startu, ms',s.czasCalkowityMs],['Bateria na starcie i na końcu',(p.bateriaStart??'?')+' % i '+(p.bateriaKoniec??'?')+' %'],['Zdania zlecone i wypowiedziane',(p.komunikatow??0)+' i '+(p.wypowiedzianych??0)]])+'</details>'+
-      '<footer class="dwa">'+b('gotowe','Gotowe','cta')+b('podsumowanie','Podsumowanie do pliku')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
+      '<footer class="dwa">'+b('gotowe','Gotowe','cta')+b('podsumowanie','Podsumowanie do pliku')+b('trasa','Trasa do pliku')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
   })
   if(s)wpisz({dystans:km(razem(s)),czas:zegar(s.czasAktywnyMs),srednie:tempo(s.tempoSrednie),ruchu:tempo(x?.tempo.wRuchu)})
 }
@@ -158,7 +161,7 @@ const CZYNNOSCI={
   wznowPrzerwana:()=>wynikPolecenia(wyslij('wznowPrzerwana',{sesja:otwarty.sesja})),
   zakonczPrzerwana:()=>{const s=otwarty.sesja;if(wynikPolecenia(wyslij('zakonczPrzerwana',{sesja:s})))otwarty={sesja:s,t:wyslij('trening',{sesja:s}).trening}},
   usun:()=>okno('Usunąć ten trening?',PYTANIE_USUN+b('takUsun','Tak, usuń','danger'),'Zostaw'),takUsun:()=>{if(wynikPolecenia(wyslij('wycofaj',{sesja:otwarty.sesja}))){otwarty=null;klucz=''}},
-  kopia:()=>wynikPolecenia(wyslij('kopia')),przywroc:()=>{if(wynikPolecenia(wyslij('przywroc')))klucz=''},podsumowanie:()=>wynikPolecenia(wyslij('podsumowanie',{sesja:otwarty.sesja})),
+  kopia:()=>wynikPolecenia(wyslij('kopia')),przywroc:()=>{if(wynikPolecenia(wyslij('przywroc')))klucz=''},podsumowanie:()=>wynikPolecenia(wyslij('podsumowanie',{sesja:otwarty.sesja})),trasa:()=>wynikPolecenia(wyslij('trasa',{sesja:otwarty.sesja})),
   gotowe:()=>{otwarty=null;historia=false},historia:()=>{otwarty=null;historia=true;klucz=''},
   motyw:()=>okno('Wygląd',b('styl','Ciemny')+b('stylday','Jasny')+b('stylsun','Słońce, wysoki kontrast')),styl:()=>motyw(''),stylday:()=>motyw('day'),stylsun:()=>motyw('sun'),
 }

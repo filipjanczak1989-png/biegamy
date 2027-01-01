@@ -49,7 +49,8 @@ class Sesje(private val k: Context) {
         val o = try { odczyt(s) } catch (_: BrakKlucza) { return@firstOrNull false }
         val x = o.zdarzenia.lastOrNull()?.tresc
         val czeka = o.uszkodzony == null && !o.nowsza && x != null && x !is Zakoncz && x !is Wycofaj
-        if (!czeka) zamkniete += s
+        // Zapis bez żadnego wpisu może właśnie powstawać. Zapamiętany jako zamknięty nie pokazałby się potem jako przerwany.
+        if (!czeka && o.zdarzenia.isNotEmpty()) zamkniete += s
         czeka
     }
 

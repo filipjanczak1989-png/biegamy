@@ -12,17 +12,17 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=zasoby))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-MOST = """(k=>{const s={klatki:k,bieg:null,i:0,glos:{wlaczony:false,stan:null},przerwana:null,sesje:{},blad:null,polecenia:[],odmow:null};globalThis.__s=s
+MOST = """(k=>{const s={klatki:k,bieg:null,i:0,glos:{wlaczony:false,stan:null},przerwana:null,sesje:{},blad:null,zdrowie:{ciszaMs:400,lokalizacja:true},polecenia:[],odmow:null};globalThis.__s=s
 const ID='00000000-0000-4000-8000-0000000000aa',proba={pierwszyOdczytMs:0,lukaGpsMs:1000,ciszaDziennikaMs:1000,odczytow:600,przerw:0,przerwaMs:0,bateriaStart:80,bateriaKoniec:77,komunikatow:9,wypowiedzianych:9}
 s.klatka=()=>{const x=structuredClone(s.klatki[s.bieg].klatki[s.i]);x.sesja=ID;if(s.pauza){x.stan='pauza';x.sygnal=null;x.tempoChwilowe=null;if(x.szczegoly.odcinek)x.szczegoly.odcinek.wobecCelu=null}else if(x.stan==='zakonczona')x.stan='trwa';return x}
 const zapisz=(id=ID)=>{const g=s.klatki[s.bieg],x=structuredClone(g.klatki.at(-1));s.sesje[id]={zapis:'zakonczona',utc:g.utc,rodzaj:g.opis.rodzaj,stan:x,proba:{...proba,przerw:x.przerwy.length,przerwaMs:x.przerwy.reduce((n,p)=>n+p.ms,0)}};s.bieg=null}
 globalThis.NativeRun={wyslij(j){const q=JSON.parse(j),ok=(x={})=>JSON.stringify({v:1,ok:true,...x});if(q.typ!=='stan')s.polecenia.push(q);if(s.odmow&&q.typ!=='stan')return JSON.stringify({v:1,ok:false,powod:s.odmow})
-switch(q.typ){case 'stan':return ok({stan:s.bieg?s.klatka():null,opis:s.bieg?s.klatki[s.bieg].opis:null,przerwana:s.bieg?null:s.przerwana,blad:s.blad,glos:s.glos})
+switch(q.typ){case 'stan':return ok({stan:s.bieg?s.klatka():null,opis:s.bieg?s.klatki[s.bieg].opis:null,przerwana:s.bieg?null:s.przerwana,zdrowie:s.bieg?s.zdrowie:null,blad:s.blad,glos:s.glos})
 case 'start':s.bieg={Interwały:'interwaly',Spacer:'spacer'}[q.rodzaj]??'pauza';s.i=0;s.pauza=false;return ok()
 case 'pauza':s.pauza=true;return ok();case 'wznow':s.pauza=false;return ok();case 'okrazenie':return ok()
 case 'zakoncz':zapisz();return ok();case 'glos':s.glos={wlaczony:q.wlaczony,stan:'gotowy'};return ok()
 case 'oAplikacji':return ok({aplikacja:{wersja:'0.3-lab',kod:3,podpis:'ab12'.repeat(16),android:'13',telefon:'samsung SM-M127F'}})
-case 'kopia':case 'przywroc':case 'podsumowanie':return ok()
+case 'kopia':case 'przywroc':case 'podsumowanie':case 'trasa':return ok()
 case 'sesje':return ok({sesje:Object.entries(s.sesje).map(([sesja,t])=>({sesja,utc:t.utc,rodzaj:t.rodzaj,stan:t.zapis,metryZmierzone:t.stan?.metryZmierzone,metrySzacowane:t.stan?.metrySzacowane,czasAktywnyMs:t.stan?.czasAktywnyMs}))})
 case 'trening':return ok({trening:s.sesje[q.sesja]??{zapis:'przerwana',stan:s.klatki.przerwa.klatki[8],proba}})
 case 'wznowPrzerwana':s.przerwana=null;s.bieg='przerwa';s.i=s.klatki.przerwa.klatki.length-3;return ok()
@@ -80,7 +80,9 @@ with sync_playwright() as pw:
     # 3. Utrata sygnału, przerwany proces, uszkodzony zapis, odmowa.
     p = nowa(); klik(p, 'trening0', 'start'); k = klatki['spacer']['klatki']; brak = next((i for i, s in enumerate(k) if s['sygnal'] == 'brak' and s['metryZmierzone'])); szac = next(i for i, s in enumerate(k) if s['metrySzacowane'])
     klatka(p, brak); proba('bez sygnału: jawny napis, tempo puste', 'Bez sygnału GPS' in tekst(p) and p.inner_text('.big') == '--:--')
-    klatka(p, szac); klik(p, 'karta1'); proba('szacowane metry są nazwane', 'Oszacowane bez sygnału' in tekst(p)); p.close()
+    p.evaluate('__s.zdrowie={ciszaMs:900,lokalizacja:false}'); p.wait_for_timeout(1200); proba('wyłączona lokalizacja: ekran mówi, co włączyć, i nie twierdzi, że pomiar stoi', 'Lokalizacja w telefonie jest wyłączona' in tekst(p) and 'nie odpowiada' not in tekst(p))
+    p.evaluate('__s.zdrowie={ciszaMs:14000,lokalizacja:true}'); p.wait_for_timeout(1200); proba('pomiar stoi: inne zdanie niż przy braku GPS', 'Pomiar nie odpowiada od 14 s' in tekst(p) and 'Bez sygnału GPS' not in tekst(p)); zdj(p, 'pomiar-stoi')
+    p.evaluate('__s.zdrowie={ciszaMs:400,lokalizacja:true}'); klatka(p, szac); klik(p, 'karta1'); proba('szacowane metry są nazwane', 'Oszacowane bez sygnału' in tekst(p)); p.close()
     p = nowa(); p.evaluate("__s.przerwana='00000000-0000-4000-8000-0000000000bb'"); p.wait_for_selector('[data-a=wznowPrzerwana]'); zdj(p, 'przerwany'); proba('przerwany trening: trzy decyzje i zapisane liczby', all(p.locator(f'[data-a={a}]').count() == 1 for a in ('wznowPrzerwana', 'zakonczPrzerwana', 'usun')) and p.inner_text('[data-p=dystans]') not in ('', '—'))
     klik(p, 'wznowPrzerwana'); proba('po wznowieniu przerwa jest widoczna', 'Przerwa w pomiarze' in tekst(p)); p.close()
     p = nowa(); p.evaluate("__s.przerwana='00000000-0000-4000-8000-0000000000bb'"); klik(p, 'zakonczPrzerwana'); proba('zakończenie przerwanego pokazuje wynik', 'Średnie' in tekst(p)); p.close()
@@ -90,7 +92,7 @@ with sync_playwright() as pw:
     p = nowa(); p.locator('#glos').check(); proba('głos włącza człowiek, a stan głosu widać', p.evaluate('__s.polecenia.at(-1).wlaczony') is True and 'polski głos gotowy' in tekst(p)); p.close()
     p = nowa(); klik(p, 'trening0', 'start', 'glos'); proba('głos da się włączyć w biegu', 'Głos włączony' in tekst(p)); p.evaluate("__s.glos.stan='sluchawki-odlaczone'"); p.get_by_text('Włącz głos').wait_for(); klik(p, 'glos'); proba('po odłączeniu słuchawek jedno dotknięcie przywraca głos', p.evaluate('__s.polecenia.at(-1).wlaczony') is True and 'Głos włączony' in tekst(p)); p.close()
     p = nowa(); klik(p, 'historia'); proba('bez treningów kopii nie ma, przywrócenie jest', p.locator('[data-a=kopia]').count() == 0 and p.locator('[data-a=przywroc]').count() == 1); klik(p, 'gotowe', 'trening0', 'start', 'zakoncz', 'takZakoncz', 'podsumowanie')
-    q = p.evaluate('__s.polecenia.at(-1)'); proba('podsumowanie do pliku dotyczy otwartego treningu', q == {'v': 1, 'typ': 'podsumowanie', 'sesja': '00000000-0000-4000-8000-0000000000aa'}); klik(p, 'historia'); p.locator('summary').click(); t = tekst(p)
+    q = p.evaluate('__s.polecenia.at(-1)'); proba('podsumowanie do pliku dotyczy otwartego treningu', q == {'v': 1, 'typ': 'podsumowanie', 'sesja': '00000000-0000-4000-8000-0000000000aa'}); klik(p, 'trasa'); q = p.evaluate('__s.polecenia.at(-1)'); proba('trasa wychodzi tylko osobną czynnością, dla otwartego treningu', q == {'v': 1, 'typ': 'trasa', 'sesja': '00000000-0000-4000-8000-0000000000aa'}); klik(p, 'historia'); p.locator('summary').click(); t = tekst(p)
     proba('wersja, podpis i telefon są na ekranie', '0.3-lab (3)' in t and 'ab12 ab12 ab12 ab12' in t and 'SM-M127F' in t); klik(p, 'kopia'); proba('kopia: polecenie bez hasła na stronie', p.evaluate('__s.polecenia.at(-1)') == {'v': 1, 'typ': 'kopia'} and p.locator('input[type=password]').count() == 0); zdj(p, 'kopia'); p.close()
     p = nowa(); p.evaluate("__s.sesje={'00000000-0000-4000-8000-0000000000ee':{zapis:'brak-klucza',rodzaj:null,stan:null,proba:{}}}"); klik(p, 'historia'); p.locator('.lista button').click(); proba('zapis bez klucza: bez usuwania, z drogą do kopii', p.locator('[data-a=usun]').count() == 0 and p.locator('[data-a=przywroc]').count() == 1 and 'Uruchom telefon ponownie' in tekst(p)); p.close()
     # 4. Dotknięcie w chwili odświeżenia i klawiatura.

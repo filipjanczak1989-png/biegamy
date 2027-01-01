@@ -80,12 +80,12 @@ class Ekran : Activity() {
 
     private fun wykonaj(q: Map<*, *>): Map<String, Any?> {
         val typ = q["typ"] as? String
-        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening", "przebieg", "podsumowanie" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
+        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening", "przebieg", "podsumowanie", "trasa" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
         if (q["v"] != 1L || q.keys != pola) throw BladKontraktu("koperta")
         val sesja = q["sesja"] as? String
         if ("sesja" in pola && (sesja == null || sesja !in sesje.lista() || sesja == Pomiar.zajeta)) throw BladKontraktu("sesja")
         when (typ) {
-            "stan" -> return ok("stan" to Pomiar.migawka?.takeIf { Pomiar.aktywna != null }?.let(Koperta::stan), "przerwana" to if (Pomiar.zajeta == null) sesje.przerwana(null) else null, "blad" to Pomiar.blad, "opis" to Pomiar.opisTreningu?.takeIf { Pomiar.aktywna != null },
+            "stan" -> return ok("stan" to Pomiar.migawka?.takeIf { Pomiar.aktywna != null }?.let(Koperta::stan), "przerwana" to if (Pomiar.zajeta == null) sesje.przerwana(null) else null, "blad" to Pomiar.blad, "zdrowie" to if (Pomiar.aktywna == null) null else linkedMapOf("ciszaMs" to android.os.SystemClock.elapsedRealtime() - Pomiar.znak, "lokalizacja" to lokacja.isProviderEnabled(LocationManager.GPS_PROVIDER)), "opis" to Pomiar.opisTreningu?.takeIf { Pomiar.aktywna != null },
                 "glos" to linkedMapOf("wlaczony" to sesje.glos, "stan" to (Pomiar.glosStan ?: proba)?.stan))
             "trening" -> return ok("trening" to sesje.trening(sesja!!))
             "glos" -> {
@@ -99,13 +99,13 @@ class Ekran : Activity() {
             "przebieg" -> return ok("przebieg" to sesje.przebieg(sesja!!))
             // Wersja, podpis i telefon: do sprawdzenia aktualizacji i do karty próby. Bez numerów seryjnych.
             "oAplikacji" -> return ok("aplikacja" to linkedMapOf("wersja" to BuildConfig.VERSION_NAME, "kod" to BuildConfig.VERSION_CODE, "podpis" to podpis(), "android" to Build.VERSION.RELEASE, "telefon" to "${Build.MANUFACTURER} ${Build.MODEL}"))
-            "kopia", "przywroc", "podsumowanie" -> {
+            "kopia", "przywroc", "podsumowanie", "trasa" -> {
                 if (Pomiar.zajeta != null) throw BladKontraktu("trwa-inny")
                 if (!widoczny) throw BladKontraktu("ekran-niewidoczny")
                 if (pliki.zajete) throw BladKontraktu("pliki-zajete")
                 if (typ == "kopia" && sesje.lista().isEmpty()) throw BladKontraktu("nie-ma-czego")
-                if (typ == "podsumowanie" && sesje.opis(sesja!!, null)["stan"] != "zakonczona") throw BladKontraktu("niezakonczony")
-                runOnUiThread { when (typ) { "kopia" -> pliki.kopia(); "przywroc" -> pliki.przywroc(); else -> pliki.podsumowanie(sesja!!) } }
+                if ((typ == "podsumowanie" || typ == "trasa") && sesje.opis(sesja!!, null)["stan"] != "zakonczona") throw BladKontraktu("niezakonczony")
+                runOnUiThread { when (typ) { "kopia" -> pliki.kopia(); "przywroc" -> pliki.przywroc(); "trasa" -> pliki.trasa(sesja!!); else -> pliki.podsumowanie(sesja!!) } }
             }
             "pauza" -> usluga(Pomiar.PAUZA)
             "wznow" -> usluga(Pomiar.WZNOW)
