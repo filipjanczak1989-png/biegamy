@@ -43,7 +43,7 @@ Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komput
 | Silny ból z formularza: czy ma wstrzymywać trening (XXXIV-03), decyzja z lekarzem | dziś ból stoi przed planem, ale niczego nie blokuje |
 | Ciąża i dolegliwość: czy mają zatrzymywać wysyłkę na zegarek, decyzja z lekarzem | dziś nie zatrzymują |
 | Trening wysłany przed 112: zdejmować samemu czy zostawić przycisk | dziś zdejmuje osoba |
-| Zegarek zostawiony przy polskiej godzinie w podróży i ukrycie 31 odznak bez reguły (łatki 04 i 05 Cloud II): zgodę podaje gałąź Cloud II, potrzebne potwierdzenie Dyrektora | obie są włączone, da się je cofnąć osobno |
+| Trwała odznaka z biegu, którego ślad GPS przeczy licznikowi | dziś się przyznaje i zostaje |
 | Kiedy i komu włączyć Wiesława | podstawowe One wychodzi bez niego. Rekomendacje mają nadal osobny wyłącznik (`czeslaw/REKOMENDACJE.md`) |
 | Cztery odznaki z danych o samopoczuciu: treść zgody | nie da się ich zdobyć w One, dawne zostają |
 | Reguły rozpoznania zagrożeń: lekarz i psycholog | blokuje Wiesława, nie One |

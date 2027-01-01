@@ -33,7 +33,8 @@ export function sprawdzTrening(t){
 const KOLEJNOSC=['sesja','utc','strefa','rodzaj','metry','szacowaneM','czas','aktywny','ruch','przerw','przerwyS','jakosc','aplikacja']
 export const odcisk=t=>skrot(JSON.stringify(KOLEJNOSC.map(k=>t[k])))
 
-export const biegZTelefonu=({zegar=Date.now}={})=>({db,importy,p,poZapisie=()=>{}})=>{
+// laczenie: false zostawia wczytanie podsumowania z pliku i chowa łączenie kodem. Wydana aplikacja na telefon (0.3-lab) nie ma dostępu do internetu, więc kod nic by tam nie dał.
+export const biegZTelefonu=({zegar=Date.now,laczenie=true}={})=>({db,importy,p,poZapisie=()=>{}})=>{
   db.exec(`CREATE TABLE IF NOT EXISTS telefony_kody(
     konto TEXT PRIMARY KEY,org TEXT NOT NULL,kod TEXT NOT NULL,ujawnienie TEXT NOT NULL,wygasa INTEGER NOT NULL) STRICT;
     CREATE TABLE IF NOT EXISTS telefony_biegu(
@@ -154,11 +155,12 @@ export const biegZTelefonu=({zegar=Date.now}={})=>({db,importy,p,poZapisie=()=>{
     const k=osoba(sesja,rewizja),pola={stan:'typ',kod:'typ ujawnienie',odlacz:'typ id',rozstrzygnij:'typ sesja wybor dziennik',plik:'typ tekst'}
     wymagaj(q&&Object.hasOwn(pola,q.typ)&&zwykly(q,pola[q.typ]))
     switch(q.typ){
-      case 'stan':return {wlaczone:true,ujawnienie:UJAWNIENIE,dziennik:p.wykonaj(sesja,'porownaj',{}).wersja,
+      case 'stan':return {wlaczone:true,laczenie,ujawnienie:UJAWNIENIE,dziennik:p.wykonaj(sesja,'porownaj',{}).wersja,
         telefony:sql.telefony.all(k.konto,k.org).map(({id,nazwa,od,ostatnio})=>({id,nazwa,od,ostatnio})),
         czekaja:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='czeka').slice(0,20).map(w=>({...pokaz(w),kolizje:JSON.parse(w.kolizje),podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(JSON.parse(w.dane)),dostawca:'telefon',zrodlo:'gps'},JSON.parse(w.kolizje))})),
         ostatnie:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='zapisany').slice(0,10).map(pokaz)}
       case 'kod':{
+        wymagaj(laczenie,409,'Ta wersja aplikacji na telefon nie wysyła biegów sama. Dodaj bieg z pliku.')
         wymagaj(q.ujawnienie===UJAWNIENIE.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
         wymagaj(sql.ile.get(k.konto).n<TELEFONOW,409,'Masz już pięć połączonych telefonów. Odłącz któryś.')
         const kod=Array.from({length:8},()=>ALFABET[randomInt(ALFABET.length)]).join('')

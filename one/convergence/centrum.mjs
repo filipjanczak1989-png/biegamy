@@ -958,6 +958,11 @@ const sekcje={
   async Telefon(s){
     const z=await one('telefonBiegu',{typ:'stan'})
     el(s,'h2','Telefon do biegania')
+    // Droga bez domysłów: One nie mierzy biegu, robi to osobna aplikacja (BRING EVERYONE HOME).
+    el(s,'p','Bieg mierzy osobna aplikacja na telefon z Androidem: „BiegaMy Bieg”. Strona w przeglądarce nie utrzyma pomiaru przy zgaszonym ekranie, dlatego nie ma tu przycisku startu.')
+    el(s,'p','Na telefonie otwórz „BiegaMy Bieg” i rozpocznij trening. Internet nie jest potrzebny.')
+    el(s,'p','To wersja próbna. Plik do instalacji daje osoba, która prowadzi próby. Na iPhone jej nie ma. Bez niej dodasz bieg z zegarka, z pliku FIT albo ręcznie.','cichy')
+    przycisk(s,'Wróć do One',otworzOne,'drugi')
     if(!z.wlaczone){el(s,'p','Wysyłanie biegów z aplikacji pomiaru nie jest jeszcze włączone.');return}
     const km=w=>(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km',dwie=n=>String(n).padStart(2,'0'),zegar=t=>t>=3600?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):Math.floor(t/60)+':'+dwie(t%60)
     const opis=w=>[kiedy(w.utc),w.rodzaj,km(w),zegar(w.ruch||w.czas)].join(' · ')+(w.szacowaneM?', w tym '+w.szacowaneM+' m oszacowane bez sygnału':'')+(w.jakosc==='pełna'?'':'. Jakość pomiaru: '+w.jakosc)
@@ -972,22 +977,8 @@ const sekcje={
       el(r,'span',t.nazwa+' · połączony '+kiedy(t.od)+(t.ostatnio?', ostatnio '+kiedy(t.ostatnio):''))
       przycisk(r,'Odłącz',async()=>{await one('telefonBiegu',{typ:'odlacz',id:t.id});return 'Telefon odłączony. Zapisane biegi zostały.'},'grozny')
     }
-    el(s,'h3',z.telefony.length?'Połącz następny telefon':'Połącz telefon')
-    const lista=el(s,'ul')
-    for(const t of z.ujawnienie.punkty)el(lista,'li',t)
-    const miejsce=el(s,'p')
-    miejsce.setAttribute('role','status')
-    // Kod zostaje na ekranie, więc przycisk nie przerysowuje strony.
-    const b=el(s,'button','Zgadzam się, pokaż kod')
-    b.type='button'
-    b.addEventListener('click',async()=>{
-      b.disabled=true
-      try{const k=await one('telefonBiegu',{typ:'kod',ujawnienie:z.ujawnienie.wersja});miejsce.textContent='Kod: '+k.kod+'. Wpisz go w aplikacji na telefonie. Działa raz, do '+new Date(k.wygasa).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.'}
-      catch{miejsce.textContent='Nie udało się utworzyć kodu. Odśwież stronę i spróbuj ponownie.'}
-      b.disabled=false
-    })
     el(s,'h3','Dodaj bieg z pliku')
-    el(s,'p','W aplikacji na telefonie wybierz „Zapisz podsumowanie do pliku” i wskaż ten plik tutaj. Plik nie zawiera trasy. Ten sam bieg wysłany drugą drogą policzy się raz.','cichy')
+    el(s,'p','Po biegu wybierz w aplikacji „Podsumowanie do pliku” i wskaż ten plik tutaj. Bieg trafi do dziennika. Trasy w pliku nie ma, zostaje w telefonie. Ten sam bieg dodany drugi raz policzy się raz.')
     const plik=el(s,'input'),wynik=el(s,'p')
     plik.type='file';plik.accept='.json,application/json';plik.setAttribute('aria-label','Podsumowanie biegu z telefonu')
     wynik.setAttribute('role','status')
@@ -1000,6 +991,22 @@ const sekcje={
       }catch{wynik.textContent='Nie udało się odczytać podsumowania. Sprawdź, czy to plik z aplikacji BiegaMy.'}
       plik.value=''
     })
+    if(z.laczenie){
+      el(s,'h3',z.telefony.length?'Połącz następny telefon':'Połącz telefon')
+      const lista=el(s,'ul')
+      for(const t of z.ujawnienie.punkty)el(lista,'li',t)
+      const miejsce=el(s,'p')
+      miejsce.setAttribute('role','status')
+      // Kod zostaje na ekranie, więc przycisk nie przerysowuje strony.
+      const b=el(s,'button','Zgadzam się, pokaż kod')
+      b.type='button'
+      b.addEventListener('click',async()=>{
+        b.disabled=true
+        try{const k=await one('telefonBiegu',{typ:'kod',ujawnienie:z.ujawnienie.wersja});miejsce.textContent='Kod: '+k.kod+'. Wpisz go w aplikacji na telefonie. Działa raz, do '+new Date(k.wygasa).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.'}
+        catch{miejsce.textContent='Nie udało się utworzyć kodu. Odśwież stronę i spróbuj ponownie.'}
+        b.disabled=false
+      })
+    }
     if(z.ostatnie.length){
       el(s,'h3','Ostatnie biegi z telefonu')
       const l=el(s,'ul')
@@ -1128,11 +1135,12 @@ async function rysuj(){
 async function start(){
   // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli. Link „Moje konto” też zachowuje rolę.
   // Z ekranu One, który potrzebuje zgody na dane o zdrowiu, link prowadzi od razu do tych pytań.
-  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',zOne=doOne||oZdrowie||oZgody||oZegarek||location.hash==='#konto'
+  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',oTelefon=location.hash==='#telefon',zOne=doOne||oZdrowie||oZgody||oZegarek||oTelefon||location.hash==='#konto'
   if(zapamietajStart(location.hash)||zOne)history.replaceState(null,'',location.pathname)
   if(oZdrowie)aktywna='Dane o zdrowiu'
   if(oZgody)aktywna='Zgody'
   if(oZegarek)aktywna='Zegarek'
+  if(oTelefon)aktywna='Telefon'
   await wznow()
   if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola')??localStorage.getItem(ROLA_TELEFONU))}catch{}
   await rysuj()

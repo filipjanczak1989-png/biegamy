@@ -223,6 +223,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const stan=()=>root.dataset.ekran||DOM
  const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:(ludzie.includes(stan())||stan()==='Profil')?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
+ // Pomiar GPS jest w osobnej aplikacji. Przycisk prowadzi do wyjaśnienia i do wczytania biegu, i jest tylko tam, gdzie serwer to przyjmuje.
+ const zTelefonu=document.documentElement.hasAttribute('data-bieg-telefon')&&!!document.querySelector('header a[href="/genesis#konto"]')
  function dodaj(data,przywroc=false){
    if(data>dzien)data=dzien
    const okno=el(root,'dialog','','pf-add')
@@ -300,6 +302,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      const formularz=root.querySelector('[data-dodaj-start]')
      if(formularz){formularz.open=true;cel(formularz)}
    })
+   if(zTelefonu)btn(opcje,'Z telefonu',()=>{if(zamknac()){okno.close();location.assign('/genesis#telefon')}})
    const wskazowka=el(okno,'p','Wpisz czas i dystans z bieżni. Po zapisie biegu zatwierdź teren w szczegółach.','u-podpowiedz')
    wskazowka.hidden=true
    if(beta){
@@ -734,6 +737,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
+   if(zTelefonu)btn(szybkie,'Zmierz bieg telefonem',()=>location.assign('/genesis#telefon'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }

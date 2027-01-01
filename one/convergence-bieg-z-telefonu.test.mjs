@@ -11,8 +11,8 @@ import {UJAWNIENIE,odcisk,sprawdzTrening} from './convergence/bieg-z-telefonu.mj
 
 const DZIEN='2026-12-22'
 export const bieg=(zmiana={})=>({sesja:randomUUID(),utc:Date.parse(DZIEN+'T06:00Z'),strefa:'Europe/Warsaw',rodzaj:'Spokojny bieg',metry:10000,szacowaneM:120,czas:3100,aktywny:3050,ruch:3000,przerw:0,przerwyS:0,jakosc:'pełna',aplikacja:'0.3',...zmiana})
-async function swiat(t){
-  const czas={skok:0},s=srodowisko(t,{docelowy:true,telefonBiegu:{zegar:()=>Date.now()+czas.skok}}),x={s,czas,zetony:{},g:await s.start()}
+async function swiat(t,opcje={}){
+  const czas={skok:0},s=srodowisko(t,{docelowy:true,telefonBiegu:{zegar:()=>Date.now()+czas.skok,...opcje}}),x={s,czas,zetony:{},g:await s.start()}
   for(const id of ['aga','tom','ola','ewa'])x.zetony[id]=await s.zarejestruj(id,id[0].toUpperCase()+id.slice(1))
   await s.toz(x.zetony.aga,{typ:'zaloz',id:'studio',nazwa:'Studio',rodzaj:'studio',klucz:'o'})
   for(const [konto,rola] of [['tom','trener'],['ola','zawodnik'],['ewa','zawodnik']]){
@@ -30,6 +30,12 @@ async function swiat(t){
   x.baza=fn=>{const db=new DatabaseSync(s.pliki.klub,{readOnly:true});try{return fn(db)}finally{db.close()}}
   return x
 }
+test('bez łączenia: aplikacja na telefon nie ma internetu, więc kodu nie ma, a podsumowanie z pliku działa',async t=>{
+  const x=await swiat(t,{laczenie:false}),ania=await x.wejdz('ola'),tel=q=>x.s.post('telefonBiegu',q,ania)
+  const stan=await x.s.ok('telefonBiegu',{typ:'stan'},ania);assert.deepEqual([stan.wlaczone,stan.laczenie],[true,false])
+  assert.equal((await tel({typ:'kod',ujawnienie:stan.ujawnienie.wersja})).s,409);assert.deepEqual((await x.s.ok('telefonBiegu',{typ:'stan'},ania)).telefony,[])
+  assert.match(await (await fetch(x.s.adres()+'/')).text(),/data-bieg-telefon/)
+})
 test('łączenie: kod jednorazowy, na dziesięć minut, z aktualną informacją o danych; klucz i kod nie leżą w bazie jawnie',async t=>{
   const x=await swiat(t),ola=await x.wejdz('ola')
   assert.equal((await x.s.post('telefonBiegu',{typ:'kod',ujawnienie:'stara'},ola)).s,409)
