@@ -1,0 +1,170 @@
+(node:23540) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"event":"normal","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":true,"next":true,"marker":true}
+✖ normal (4496.082343ms)
+✖ offline (1691.474546ms)
+OBS {"event":"stopOffline","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✖ stopOffline (1860.087362ms)
+OBS {"event":"offOn","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✖ offOn (2178.345447ms)
+OBS {"event":"erase","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✖ erase (2394.845742ms)
+OBS {"event":"withdraw","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✖ withdraw (2639.980183ms)
+OBS {"event":"switch","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✖ switch (3401.493334ms)
+OBS {"event":"nap","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✖ nap (1895.298304ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21512.281318
+
+✖ failing tests:
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ normal (4496.082343ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ offline (1691.474546ms)
+  Error: One: brak-polaczenia
+      at blad (file:///tmp/nr12/side/wieslaw-lab/obok/drzwi.mjs:11:39)
+      at surowe (file:///tmp/nr12/side/wieslaw-lab/obok/drzwi.mjs:18:233)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.kontekst (file:///tmp/nr12/side/wieslaw-lab/obok/drzwi.mjs:26:17)
+      at async pokoj (file:///tmp/nr12/side/wieslaw-lab/obok/most.mjs:37:14)
+      at async obokOne (file:///tmp/nr12/side/wieslaw-lab/obok/most.mjs:150:57)
+      at async w.start (file:///tmp/nr12/side/wieslaw-lab/obok/swiat.mjs:16:11)
+      at async obok (file:///tmp/nr12/side/wieslaw-lab/obok/swiat.mjs:18:3)
+      at async TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:11:11)
+      at async Test.run (node:internal/test_runner/test:1113:7) {
+    kod: 0,
+    powod: 'brak-polaczenia'
+  }
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ stopOffline (1860.087362ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ offOn (2178.345447ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ erase (2394.845742ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ withdraw (2639.980183ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ switch (3401.493334ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ nap (1895.298304ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:33:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

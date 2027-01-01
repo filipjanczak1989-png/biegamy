@@ -1,0 +1,21 @@
+próba,oczekiwany_zakres_odpowiedzi,wynik
+kontrola,A@1/2220,NOT TESTED
+przewijanie,A@1/2220,NOT TESTED
+następne pytanie,A@1/300,NOT TESTED
+wybór 3–5 km,A@1/3000-5000m,NOT TESTED
+inna karta B,B@1/900,NOT TESTED
+korekta i nowe pytanie,A@2/2220,NOT TESTED
+STOP offline,,NOT TESTED
+zmiana konta,,NOT TESTED
+zmiana trenera,,NOT TESTED
+zmiana klubu,,NOT TESTED
+usunięcie treningu,,NOT TESTED
+cofnięcie sportu,,NOT TESTED
+wyłączenie,,NOT TESTED
+zmiana A na B przed odpowiedzią,,NOT TESTED
+korekta przed odpowiedzią,,NOT TESTED
+zmiana źródła,,NOT TESTED
+deleteAll,,NOT TESTED
+brak zgody modelu,,NOT TESTED
+wznowienie po STOP,,NOT TESTED
+brak próbki bez obliczenia,,NOT TESTED

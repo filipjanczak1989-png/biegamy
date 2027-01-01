@@ -1,0 +1,26 @@
+(node:23790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"event":"normal","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":true,"next":true,"marker":true}
+✔ normal (5198.009688ms)
+OBS {"event":"offline","calls":0,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ offline (1347.459298ms)
+OBS {"event":"stopOffline","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ stopOffline (1629.573887ms)
+OBS {"event":"offOn","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ offOn (2474.58828ms)
+OBS {"event":"erase","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ erase (2277.196586ms)
+OBS {"event":"withdraw","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ withdraw (1887.203902ms)
+OBS {"event":"switch","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ switch (1566.307852ms)
+OBS {"event":"nap","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ nap (1432.317143ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18789.968845

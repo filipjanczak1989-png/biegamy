@@ -1,0 +1,27 @@
+(node:23757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK  na początku wyłączony
+OK  wyłączony nie woła modelu i mówi wprost
+OK  włączony przyciskiem
+OK  pisanie: wyłączenie nie wysyła i nie kasuje tekstu
+OK  nasłuch trwa
+OK  nasłuch: mikrofon zamknięty
+OK  nasłuch: nic nie rusza samo
+OK  model dostał pytanie
+OK  oczekiwanie: spóźniona odpowiedź nie dochodzi
+OK  lektor mówi
+OK  „kończymy” zamyka lektora i mikrofon, pożegnanie widać
+OK  druga karta widzi, że włączony
+OK  druga karta wyłącza: pierwsza milknie od razu
+OK  pierwsza pokazuje wyłączenie
+OK  ochrona: numer na ekranie i w One
+OK  pasek kieruje do One
+OK  brak poziomego przewijania na 390 px
+OK  serwer padł: pasek mówi to wprost
+OK  bez błędów strony poza utratą serwera
+Failed to load resource: the server responded with a status of 400 (Bad Request)
+Failed to load resource: the server responded with a status of 400 (Bad Request)
+Failed to load resource: net::ERR_CONNECTION_REFUSED
+Failed to load resource: net::ERR_CONNECTION_REFUSED
+Failed to load resource: net::ERR_CONNECTION_REFUSED
+WSZYSTKO OK

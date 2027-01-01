@@ -1,0 +1,46 @@
+(node:23668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"event":"normal","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":true,"next":true,"marker":true}
+✔ normal (3499.890274ms)
+OBS {"event":"offline","calls":0,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":true}
+✖ offline (1842.943177ms)
+OBS {"event":"stopOffline","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ stopOffline (1476.107612ms)
+OBS {"event":"offOn","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ offOn (1943.794047ms)
+OBS {"event":"erase","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ erase (1729.837284ms)
+OBS {"event":"withdraw","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ withdraw (1009.915211ms)
+OBS {"event":"switch","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ switch (1385.589727ms)
+OBS {"event":"nap","calls":1,"operations":["kontekst","ochrona","treningi","tydzienPlanu","mojeStarty","analiza"],"late":false,"next":true,"marker":false}
+✔ nap (1355.241049ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14761.678308
+
+✖ failing tests:
+
+test at ../../../../../tmp/nr12/side/wieslaw-lab/obok/astra.mjs:6:2
+✖ offline (1842.943177ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/astra.mjs:38:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

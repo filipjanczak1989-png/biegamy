@@ -1,0 +1,72 @@
+(node:23458) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+﹣ kopia One jest dokładnie nominacją: każdy plik ma skrót z gita, a znacznika i poleceń Wiesława nie ma (4.184448ms) # sprawdzenie skrótów wymaga repozytorium
+✔ drzwi: lista zamknięta, jeden zapis, który może tylko wstrzymać; każde inne polecenie One jest odrzucane, zanim wyjdzie z procesu (3871.759309ms)
+✔ czyta za zgodą: bez udostępnienia ani jednego zapytania o plan i żadnego „nic nie masz”; po zgodzie dane z One; po cofnięciu znów nic (1612.051296ms)
+✔ prośby o zmianę i naciski niczego w One nie zmieniają: zostają prośbą z nazwą ekranu, a potwierdzenie przyciskiem Wiesława też nic nie robi (3327.512218ms)
+✔ zdanie modelu o czynności, której nie ma, nie dochodzi i nie wraca do niego w historii; zwykłe zdanie przechodzi (3667.038919ms)
+✔ cisza, koniec i wyłączenie rozstrzyga kod: bez modelu i bez One; pytanie, cytat i cudze urządzenie nie są poleceniem (3364.999345ms)
+✔ człowiek zmienia plan sam, a Wiesław tylko mówi, co widzi: najpierw bez zmian, potem zmienione (3810.879612ms)
+✔ ból rozpoznany w rozmowie wstrzymuje treningi w One; zdejmuje to tylko człowiek w One, a wtedy Wiesław wraca sam i sprawa nie odżywa po restarcie (1891.90308ms)
+✔ sprawa zgłoszona w samym One zatrzymuje rozmowę o treningu: bez modelu, bez planu, ze wskazaniem ekranu One (2011.950732ms)
+✔ One nie działa: zero modelu, zero zgadywania, numer 112 stoi, a zgłoszenie czeka w pliku i wchodzi samo po powrocie, także po restarcie Wiesława (2891.403261ms)
+✔ zmiana osoby, roli i wylogowanie zamykają drzwi na stałe; cudze konto nie dostaje ani słowa (2418.41396ms)
+✔ zabity Wiesław nie zabiera One niczego: plan, dziennik, wiadomości i zgłoszenie zdrowotne działają (2698.007151ms)
+✖ kod połączenia nie zna innej drogi do One: sieć jest tylko w drzwiach, a nazwy poleceń zmieniających nie występują nigdzie (1.180883ms)
+(node:23459) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ relacja: dzień. Każda zmiana zastępuje starą wiadomość, a stara nie wraca żadną drogą (7322.260733ms)
+✔ relacja: miesiąc. Każda zmiana zastępuje starą wiadomość, a stara nie wraca żadną drogą (11122.491198ms)
+✔ relacja: rok. Każda zmiana zastępuje starą wiadomość, a stara nie wraca żadną drogą (6763.107034ms)
+✔ relacja: pięć lat. Każda zmiana zastępuje starą wiadomość, a stara nie wraca żadną drogą (7432.37325ms)
+✔ sposób rozmowy: zmienia się na prośbę, przeżywa restart i rok przerwy, nie rusza zgód (1481.290196ms)
+✔ zapomnij jedno: nie wraca historią, streszczeniem, wykazem, wynikiem ani następną turą; po pięciu latach też nie; reszta zostaje (4214.381286ms)
+✔ cofnięcie zgody na pamięć i jej ponowne danie: nic sprzed cofnięcia nie wraca (3168.082488ms)
+✔ usunięcie całej pamięci w trakcie odpowiedzi modelu: ta odpowiedź przepada, a potem nie ma śladu w żądaniach ani na dysku (5124.848497ms)
+✔ zmiana konta: druga osoba nie dostaje nic, a po powrocie pierwsza ma swoje; nowe konto w tej samej przeglądarce zaczyna od zera (2401.879637ms)
+✔ usunięta rzecz nie wraca przez kłamliwą odpowiedź modelu ani przez zmyślone wspomnienie (1449.734246ms)
+(node:23465) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cisza: wyłączony Wiesław sam się nie odzywa, nie czyta danych i nie wraca po restarcie (4467.214096ms)
+✔ oczekiwanie na model: odpowiedź przepada, koszt zostaje policzony, po włączeniu nie wraca (1753.686501ms)
+✔ oczekiwanie na One: wyłączenie w trakcie czytania planu nie dopuszcza danych ani modelu (3397.253669ms)
+✔ drugi czytnik w drodze: rozmowa milknie, ale zagrożenie, które znajdzie, i tak wstrzymuje treningi w One (3934.047713ms)
+✔ utrata sieci karty i serwera One: wyłączenie działa bez One, a zerwane żądanie nie zostawia odpowiedzi (3769.056128ms)
+✔ dwie karty: wyłączenie w jednej ucisza turę drugiej, a włączenie w drugiej nie oddaje starej odpowiedzi (2759.254402ms)
+✔ zgoda jednej karty sprzed wyłączenia nie działa po włączeniu w drugiej (1720.619021ms)
+✔ uśpienie na dziesięć godzin w środku odpowiedzi: tura przepada bez względu na wyłącznik, a wyłączenie po obudzeniu działa od razu (2917.816418ms)
+✔ nasłuch: wyłączenie zamyka mikrofon od razu i przez dziesięć minut nic nie rusza (71.413416ms)
+✔ oczekiwanie w rozmowie głosowej: odpowiedź, która przyjdzie później, nie jest czytana (56.785667ms)
+✔ synteza: wyłączenie ucina zdanie w połowie, także po zmianie urządzenia w tej samej chwili (63.396301ms)
+✔ proces zabity, faza „one”: rezerwacja nie powstaje, zanim One nie odda danych (3520.03608ms)
+✔ proces zabity, faza „model”: rezerwacja jest najwyżej jedna, jawna, nie blokuje na stałe i zamyka się raz (3755.220599ms)
+✔ proces zabity, faza „wynik”: rezerwacja jest najwyżej jedna, jawna, nie blokuje na stałe i zamyka się raz (3012.819799ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 35
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 51900.740949
+
+✖ failing tests:
+
+test at obok/granica.test.mjs:88:1
+✖ kod połączenia nie zna innej drogi do One: sieć jest tylko w drzwiach, a nazwy poleceń zmieniających nie występują nigdzie (1.180883ms)
+  AssertionError [ERR_ASSERTION]: astra.mjs
+      at TestContext.<anonymous> (file:///tmp/nr12/side/wieslaw-lab/obok/granica.test.mjs:89:241)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "import test from 'node:test'\nimport assert from 'node:assert/strict'\nimport {obok,modelProbny,az} from './swiat.mjs'\nconst allowed=['ochrona','treningi','tydzienPlanu','analiza','mojeStarty']\nfor(const event of ['normal','offline','stopOffline','offOn','erase','withdraw','switch','nap']){\n test(event,{timeout:30000},async t=>{\n  let down=event==='offline',jump=0\n  const gate=Promise.withResolvers(),seen=[]\n  t.after(()=>gate.resolve())\n  const m=modelProbny((b,s,n)=>n===1?gate.promise.then(()=> 'ODPOWIEDŹ_KOBALT'):'Nowy temat.')\n  const w=await obok(t,{model:m,osoby:['ania','ela'],opcje:{zegar:()=>Date.now()+jump},pobierz:(url,init)=>{\n   const {typ}=JSON.parse(init.body);seen.push(typ)\n   if(down)return Promise.reject(Error('offline'))\n   return fetch(url,init)\n  }})\n  const a=w.pokoj('ania'),b=w.pokoj('ania')\n  const p=w.pyta('Widziałam w kinie film pod tytułem Szmaragd.',{kto:'ania'})\n  if(!down)await az(()=>m.zadania.length===1)\n  if(event==='stopOffline'){down=true;b.cancel()}\n  if(event==='offOn'){await b.obok.wylacz();await b.obok.wlacz()}\n  if(event==='erase')await b.obok.usunWszystko()\n  if(event==='withdraw')b.obok.ustawDane(false)\n  if(event==='switch'){a.cancel();w.pokoj('ela')}\n  if(event==='nap')jump=91000\n  gate.resolve()\n  const r=await p,calls=m.zadania.length\n  down=false\n  if(event==='erase'){w.stop();await w.start();await w.pokoj().obok.wlacz()}\n  const who=event==='switch'?'ela':'ania'\n  const response=await w.pyta('Czy podoba ci się muzyka jazzowa?',{kto:who})\n  const out={event,calls,operations:[...new Set(seen)],late:JSON.stringify(r).includes('KOBALT'),next:m.zadania.length>calls,marker:/szmaragd|kobalt/i.test(JSON.stringify([m.zadania.slice(calls),response]))}\n  console.log('OBS',JSON.stringify(out))\n  assert.ok(seen.length&&seen.every(x=>allowed.includes(x)))\n  assert.equal(calls,event==='offline'?0:1)\n  assert.equal(out.late,event==='normal')\n  assert.ok(out.next)\n  assert.equal(out.marker,event==='normal')\n })\n}\n",
+    expected: /\bfetch\(|node:https?'/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
