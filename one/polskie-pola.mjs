@@ -2,7 +2,18 @@
 // pokazuje „12/28/2026” i „06:30 PM”. Zostaje ono źródłem prawdy (wartość, granice, zdarzenia), ale człowiek widzi i wypełnia pole obok.
 // Dzięki temu żaden formularz nie musi wiedzieć, że coś się zmieniło.
 import {DNI,DNI_KROTKO,RODZAJE,dzienSlownie,dzisiaj,jestDniem,miesiacSlownie,uwaga} from './polski.mjs'
-const STYL=`.pl-pole{display:flex;position:relative;align-items:stretch;gap:6px;min-width:0;width:100%}
+const STYL=`
+.pl-plik{box-sizing:border-box;position:relative;display:block;width:100%;min-width:0;max-width:100%;border-radius:10px}
+.pl-plik-opis{display:flex;align-items:center;gap:.7em;flex-wrap:wrap;font:inherit;line-height:1.35}
+.pl-plik-opis::before{content:attr(data-wybor);background:#ff8426;color:#171412;display:grid;align-items:center;min-height:44px;font-weight:700;padding:0 .8rem;border:1px solid transparent;border-radius:10px}
+.pl-plik-opis::after{content:attr(data-stan);min-width:0;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.pl-plik>input[type=file]{opacity:0!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;cursor:pointer}
+.pl-plik:focus-within{outline:3px solid currentColor;outline-offset:3px}
+.pl-plik:has(input:disabled){opacity:.65}
+.pl-plik:has(input[hidden]){display:none}
+.pl-ogloszenie{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(forced-colors:active){.pl-plik-opis::before{border-color:ButtonText;color:ButtonText;background:ButtonFace}}
+.pl-pole{display:flex;position:relative;align-items:stretch;gap:6px;min-width:0;width:100%}
 .pl-pole>input:not([type]){flex:1 1 auto;min-width:0;width:100%}
 .pl-pole>input[type]{position:absolute!important;inset:auto auto 0 0!important;width:2px!important;height:2px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}
 .pl-pole>button{flex:none!important;width:46px!important;min-width:46px!important;min-height:44px!important;margin:0!important;padding:0!important;display:grid;place-items:center}
@@ -101,7 +112,59 @@ function kalendarz(pudlo,zrodlo,widoczne,przycisk,wybierz){
   if(r.right>innerWidth-8)okno.classList.add('w-lewo')
   if(r.bottom>innerHeight-8)okno.scrollIntoView({block:'nearest'})
 }
+// Jedynym polem formularza i celem klawiatury zostaje natywny input.
+// Tekst wizualny poza nazwą etykiety, opis dla czytnika i komunikat po wyborze.
+function polePliku(p){
+  if(zrobione.has(p)||!p.parentNode)return
+  zrobione.add(p)
+  const box=document.createElement('span'),opis=document.createElement('span')
+  box.className='pl-plik'
+  opis.className='pl-plik-opis'
+  opis.setAttribute('aria-hidden','true')
+  const fokus=p===document.activeElement,tytul=p.title,opisPola=p.getAttribute('aria-description')||''
+  p.before(box)
+  box.append(opis,p)
+  const odswiez=()=>{
+    const n=p.files?.length||0
+    const tekst=n===0?'Nie wybrano pliku':n===1?p.files[0].name:'Wybrano plików: '+n
+    const wybierz=p.multiple?'Wybierz pliki':'Wybierz plik'
+    opis.dataset.wybor=wybierz
+    opis.dataset.stan=tekst
+    p.title=tytul||wybierz
+    p.setAttribute('aria-description',[opisPola,wybierz,tekst].filter(Boolean).join('. '))
+  }
+  p.addEventListener('change',()=>{
+    odswiez()
+    oglos(p.files.length?'Wybrano plików: '+p.files.length:'Nie wybrano pliku')
+  },true)
+  p.addEventListener('cancel',odswiez)
+  for(const name of ['value','files']){
+    const prop=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,name)
+    if(!prop?.set||Object.hasOwn(p,name))continue
+    Object.defineProperty(p,name,{configurable:true,get(){return prop.get.call(this)},set(v){prop.set.call(this,v);odswiez()}})
+  }
+  new MutationObserver(odswiez).observe(p,{attributes:true,attributeFilter:['multiple']})
+  odswiez()
+  if(fokus)p.focus({preventScroll:true})
+}
+function oglos(tekst){
+  let pole=document.querySelector('.pl-ogloszenie')
+  if(!pole){
+    pole=document.createElement('span')
+    pole.className='pl-ogloszenie'
+    pole.setAttribute('role','status')
+    document.body.append(pole)
+  }
+  pole.textContent=tekst
+  clearTimeout(oglos.timer)
+  oglos.timer=setTimeout(()=>{pole.textContent=''},4000)
+}
+document.addEventListener('reset',e=>{
+  const pliki=[...(e.target.elements??[])].filter(p=>p.type==='file')
+  queueMicrotask(()=>{for(const p of pliki)if(!e.defaultPrevented&&p.isConnected&&!p.files.length)p.value=''})
+},true)
 function podlacz(zrodlo){
+  if(zrodlo.type==='file')return polePliku(zrodlo)
   const rodzaj=zrodlo.type,r=RODZAJE[rodzaj]
   if(!r||zrobione.has(zrodlo)||!zrodlo.parentNode)return
   zrobione.add(zrodlo)
@@ -195,7 +258,7 @@ function podlacz(zrodlo){
   if(mialFokus)widoczne.focus({preventScroll:true})
 }
 const ZAPIS=/^\d{4}-\d\d(?:-\d\d)?$/
-const SZUKAJ='input[type=date],input[type=time],input[type=month]'
+const SZUKAJ='input[type=file],input[type=date],input[type=time],input[type=month]'
 const przejrzyj=w=>{if(w.nodeType!==1)return;if(w.matches(SZUKAJ))podlacz(w);for(const p of w.querySelectorAll(SZUKAJ))podlacz(p)}
 if(!globalThis.__poPolsku){
   globalThis.__poPolsku=true
@@ -207,3 +270,60 @@ if(!globalThis.__poPolsku){
   przejrzyj(document.documentElement)
   document.addEventListener('pointerdown',e=>{if(otwarty&&!otwarty.pudlo.contains(e.target))zamknij()},true)
 }
+
+// Tekst błędu tworzy widok. Przeglądarka zachowuje wszystkie reguły validity.
+// Osobne pola dat i własne podpowiedzi aplikacji obsługują swój polski komunikat.
+function bladFormularza(p){
+  const v=p.validity
+  if(v.valueMissing){
+    if(p.type==='file')return p.multiple?'Wybierz pliki.':'Wybierz plik.'
+    if(p.type==='checkbox')return 'Zaznacz wymagane pole.'
+    if(p.type==='radio'||p.tagName==='SELECT')return 'Wybierz jedną z opcji.'
+    return 'Uzupełnij to pole.'
+  }
+  if(v.typeMismatch)return p.type==='email'?'Wpisz poprawny adres e-mail.':'Wpisz pełny adres strony.'
+  if(v.tooShort)return 'Wpisz co najmniej tyle znaków: '+p.minLength+'.'
+  if(v.tooLong)return 'Maksymalna liczba znaków: '+p.maxLength+'.'
+  if(v.patternMismatch)return 'Sprawdź format wpisanej wartości.'
+  if(v.rangeUnderflow)return 'Najmniejsza dopuszczalna wartość: '+p.min.replace('.',',')+'.'
+  if(v.rangeOverflow)return 'Największa dopuszczalna wartość: '+p.max.replace('.',',')+'.'
+  if(v.stepMismatch)return p.step?'Wpisz wartość zgodną z krokiem '+p.step.replace('.',',')+'.':'Podaj liczbę całkowitą.'
+  return v.badInput?'Wpisz poprawną liczbę.':'Sprawdź wpisaną wartość.'
+}
+const bledyPol=new WeakMap()
+let bladNr=0,pierwszyBlad
+function wyczyscBlad(p){
+  const blad=bledyPol.get(p)
+  if(!blad)return
+  const ids=(p.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!==blad.id)
+  if(ids.length)p.setAttribute('aria-describedby',ids.join(' '))
+  else p.removeAttribute('aria-describedby')
+  blad.remove()
+  bledyPol.delete(p)
+}
+document.addEventListener('invalid',e=>{
+  const p=e.target
+  if(e.defaultPrevented||!p.validity||p.validity.customError||p.closest('.pl-pole')||!p.matches('input,textarea,select'))return
+  e.preventDefault()
+  let blad=bledyPol.get(p)
+  if(!blad){
+    blad=document.createElement('span')
+    blad.id='pl-uwaga-'+(++bladNr)
+    blad.setAttribute('role','alert')
+    const box=p.closest('label')||p.closest('.pl-plik')||p
+    box.after(blad)
+    p.setAttribute('aria-describedby',((p.getAttribute('aria-describedby')||'')+' '+blad.id).trim())
+    bledyPol.set(p,blad)
+  }
+  blad.textContent=bladFormularza(p)
+  if(!pierwszyBlad){
+    pierwszyBlad=p
+    setTimeout(()=>{
+      pierwszyBlad=null
+      if(p.isConnected&&!p.validity.valid&&p.matches(':user-invalid'))p.focus()
+    })
+  }
+},true)
+for(const typ of ['input','change'])document.addEventListener(typ,e=>wyczyscBlad(e.target),true)
+document.addEventListener('reset',e=>{for(const p of e.target.elements??[])wyczyscBlad(p)},true)
+document.addEventListener('submit',e=>{for(const p of e.target.elements??[])wyczyscBlad(p)},true)

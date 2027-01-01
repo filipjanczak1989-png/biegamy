@@ -148,11 +148,11 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
               szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:ctrl.signal,dostep})
               obraz.querySelector('figure[data-blok=mapa]')?.remove()
             }catch{
-              if(dostep())host.textContent='Nie udało się otworzyć Replay. Analiza pozostaje dostępna. Po zakończeniu pracy odśwież stronę i otwórz plik ponownie.'
+              if(dostep())host.textContent='Nie udało się otworzyć odtwarzania. Analiza pozostaje dostępna. Po zakończeniu pracy odśwież stronę i otwórz plik ponownie.'
             }
           })
         }
-        otworz(p.slad?'Mapa i Replay':'Replay bez GPS')
+        otworz(p.slad?'Mapa i odtwarzanie':'Odtwarzanie bez GPS')
       }
       for(const [nr,[nazwa,opis,jednostka,pole]] of jest.filter(q=>widoczne.has(q[0])).entries()){
         let w=seria(pole)

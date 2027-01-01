@@ -4,7 +4,7 @@ Laboratorium na osobnej gałęzi astra-cloud-i/maps-replay-II. Baza 4a26efa24c37
 
 ## Wejście i kontrakt
 
-Uruchom w czystej kopii gałęzi pod Node 24.12.0. Zainstaluj zależności przez `node one/instaluj.mjs`. Użyj świeżego katalogu BM_DIRECTOR_HOME i `node one/product-first/director.mjs`. Test automatyczny uruchamia lokalny serwer próbny. Zawodnik → Dziennik treningów → Analiza treningu z pliku → wybór prywatnego źródła → Mapa i Replay → Odtwórz → Początek i koniec fragmentu. Wybór kolejnego pliku pozwala porównać odcinki. Wyczyszczenie usuwa dane z widoku, oryginał na dysku pozostaje.
+Uruchom w czystej kopii gałęzi pod Node 24.12.0. Zainstaluj zależności przez `node one/instaluj.mjs`. Użyj świeżego katalogu BM_DIRECTOR_HOME i `node one/product-first/director.mjs`. Test automatyczny uruchamia lokalny serwer próbny. Zawodnik → Dziennik treningów → Analiza treningu z pliku → wybór prywatnego źródła → Mapa i odtwarzanie → Odtwórz → Początek i koniec fragmentu. Wybór kolejnego pliku pozwala porównać odcinki. Wyczyszczenie usuwa dane z widoku, oryginał na dysku pozostaje.
 
 | Połączenie | Zakres i warunek integracji |
 |---|---|

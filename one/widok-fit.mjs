@@ -243,7 +243,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
       lapy=format==='fit'?bezPomiarow(czytajFit(bajty,slad)):format==='tcx'?czytajTcx(bajty):czytajGpx(bajty)
       w=format==='fit'?podsumujFit(lapy):podsumujGpx(lapy)
       if(format==='fit')roznica=rozbieznosc(lapy,slad)
-    }catch(e){if(nr===proba)panel.textContent=e.message;return}
+    }catch(e){if(nr===proba)panel.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku. Sprawdź dostęp i wybierz plik ponownie.';return}
     try{wersja=(await api('porownaj')).wersja}
     catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Wybierz plik ponownie po połączeniu.';return}
     if(nr!==proba||!panel.isConnected)return

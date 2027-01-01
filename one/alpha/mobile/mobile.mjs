@@ -42,7 +42,7 @@ const prace=new Set()
 let oferta,sprawdzam=false,wgrywam=false,odlozona='',ryzyko='',glos
 const opis=()=>{
   const wypisz=s=>s?'tak':'brak'
-  el('#a-info').textContent='Wydanie '+current.build.slice(0,12)+' · API '+current.api+' · bezpieczny kontekst '+wypisz(isSecureContext)+' · service worker '+wypisz(navigator.serviceWorker?.controller)+' · tryb aplikacji '+wypisz(zainstalowana())+' · sieć '+(online()?'dostępna według systemu':'offline')+'.'
+  el('#a-info').textContent='Wydanie '+current.build.slice(0,12)+' · API '+current.api+' · bezpieczny kontekst '+wypisz(isSecureContext)+' · service worker '+wypisz(navigator.serviceWorker?.controller)+' · tryb aplikacji '+wypisz(zainstalowana())+' · sieć '+(online()?'dostępna według systemu':'niedostępna')+'.'
   el('#a-info').dataset.anulowanie=AbortSignal.any?'partia':'kolejka'
   if(current.sha)el('#a-info').textContent+=' Git '+current.sha+' · baza Director III · wydanie testowe.'
   el('#a-install').textContent=zainstalowana()?'BiegaMy działa jako aplikacja.':'Android · menu Chrome → Zainstaluj aplikację. iPhone · Safari → Udostępnij → Do ekranu początkowego.'
@@ -442,7 +442,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
         blok.open=true
       }
       ostatniaKopia={id,wersja}
-      komunikat.textContent=navigator.serviceWorker.controller?'Zapisano plan na tym urządzeniu.':'Kopia zapisana. Sprawdź ponowne otwarcie po instalacji strony offline.'
+      komunikat.textContent=navigator.serviceWorker.controller?'Zapisano plan na tym urządzeniu.':'Kopia zapisana. Sprawdź ponowne otwarcie po zapisaniu strony do pracy bez sieci.'
     }catch(e){
       if(start!==numer)return
       if(['401','403'].includes(e.message)){plan.usunPlan();koniec();return}

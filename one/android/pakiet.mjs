@@ -50,7 +50,7 @@ export function przygotuj(cel){
   }
   const html=czytaj('index.html').toString().replace('<html lang="pl">','<html lang="pl" data-lokalnie data-wersja="0.11-local">')
   if(!html.includes('data-lokalnie'))throw Error('Sprawdź wejście One.')
-  pliki.set('index.html',html.replace('<main>',()=>'<template id="oryginal">'+scena+'</template><main><p role="status">Otwieram dziennik offline. Jeśli ten ekran pozostaje widoczny, sprawdź dostępność systemowego WebView i uruchom aplikację ponownie.</p>'))
+  pliki.set('index.html',html.replace('<main>',()=>'<template id="oryginal">'+scena+'</template><main><p role="status">Otwieram dziennik bez internetu. Jeśli ten ekran pozostaje widoczny, sprawdź dostępność systemowego WebView i uruchom aplikację ponownie.</p>'))
   function sprawdz(dir,prefix=''){
     if(lstatSync(dir).isSymbolicLink())throw Error('Dowiązanie w pakiecie')
     for(const f of readdirSync(dir,{withFileTypes:true})){

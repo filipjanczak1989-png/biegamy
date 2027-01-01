@@ -96,7 +96,7 @@ export async function telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzi
   pasek.setAttribute('aria-label','Potwierdzenia mobilności')
   pasek.max=16
   pasek.value=n
-  el(cel,'p','Plan biegowy · '+a.cel/1000+' km. Brak pomiarów offline.')
+  el(cel,'p','Plan biegowy · '+a.cel/1000+' km. Brak pomiarów bez połączenia.')
   const dieta=el(root,'section','','zapis')
   el(dieta,'h2',d.lista.length?'Jedzenie · '+d.kcal+' kcal':'Jedzenie')
   el(dieta,'p',d.lista.length?'Zapisane posiłki · '+d.lista.length:'Dziś nie ma jeszcze wpisów.')

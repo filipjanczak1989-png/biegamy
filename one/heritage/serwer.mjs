@@ -20,6 +20,7 @@ import {historia} from './historia.mjs'
 import {wymagajNode} from '../srodowisko.mjs'
 
 const pliki=new Map([['/polski.mjs','../polski.mjs'],['/galeria.mjs','galeria.mjs'],['/design3/share.mjs','../design3/share.mjs'],['/','index.html'],['/panel.js','panel.js'],['/styl.css','styl.css']])
+pliki.set('/polskie-pola.mjs','../polskie-pola.mjs')
 for(const f of ['medal.mjs','pracownia.mjs','gablota.mjs','one.css'])pliki.set('/miasto/'+f,'../miasto/'+f)
 const stemple=new Map([...definicje,...['puchar','seria','szczyt','tempo','flaga'].map(id=>({id,poziom:3}))].flatMap(b=>
   [false,true].map(tyl=>['/stempel/'+b.id+(tyl?'-r':'')+'.svg',{b,tyl}])))

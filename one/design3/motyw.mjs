@@ -122,7 +122,7 @@ function rozmowa(okno){
     tekst=document.createElement('p');tekst.className='rc6-pomoc'
     glos.after(tekst)
    }
-   tekst.textContent=mikrofon.disabled?'Sprawdź pakiet polski offline. Jeśli przeglądarka pozwoli go pobrać, zatwierdź pobranie. Do tego czasu pytanie możesz wpisać.':'Zezwól na mikrofon w ustawieniach witryny. Do swobodnej rozmowy wybierz też polski głos i włącz odczyt odpowiedzi.'
+   tekst.textContent=mikrofon.disabled?'Sprawdź polski pakiet do pracy bez internetu. Jeśli przeglądarka pozwoli go pobrać, zatwierdź pobranie. Do tego czasu pytanie możesz wpisać.':'Zezwól na mikrofon w ustawieniach witryny. Do swobodnej rozmowy wybierz też polski głos i włącz odczyt odpowiedzi.'
    glos.focus();glos.scrollIntoView({block:'start'})
   }
  }
@@ -143,7 +143,7 @@ function rozmowa(okno){
  pasek.append(komunikat)
  const aktualizuj=()=>{
   const stan=status.textContent
-  if(stan==='Brak dyktowania offline PL')status.textContent='Możesz pisać. Przeglądarka nie obsługuje polskiego dyktowania offline.'
+  if(stan==='Brak dyktowania offline PL')status.textContent='Możesz pisać. Przeglądarka nie obsługuje polskiego dyktowania bez internetu.'
   if(stan==='Przetwarzam…'){status.classList.remove('pm-transkrypcja');komunikat.textContent=''}
   for(const s of okno.querySelectorAll('dialog small'))if(s.textContent.startsWith("Dyktowanie działa lokalnie i wysyła"))s.textContent="Dyktowanie działa lokalnie. Wiadomość wysyłasz strzałką lub klawiszem Enter. Odczyt może usłyszeć ktoś obok."
   const brak=mikrofon.disabled||/brak|niedostępn|pakiet|tylko lokalnie|odmów|nie udostępnił|uprawni|nie udało się otworzyć wejścia|utracono mikrofon/i.test(stan)

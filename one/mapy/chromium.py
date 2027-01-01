@@ -39,7 +39,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,Popen(['node','--no-war
         if d.get_attribute('open') is None:d.locator('> summary').click()
         for ext in ['fit','gpx','tcx','json','hala.tcx']:
             p.get_by_label('Plik z treningiem',exact=True).set_input_files(str(Path(tmp)/('b.'+ext)))
-            click('Replay bez GPS' if ext=='hala.tcx' else 'Mapa i Replay')
+            click('Odtwarzanie bez GPS' if ext=='hala.tcx' else 'Mapa i odtwarzanie')
             z=p.locator('.bm-trasa')
             expect(z).to_be_visible()
             assert bool(z.locator('canvas').count())==(ext!='hala.tcx')
@@ -51,7 +51,7 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,Popen(['node','--no-war
             z.get_by_text('Pauza',exact=True).click()
             assert z.evaluate('e=>e.scrollWidth<=e.clientWidth')
             if ext=='fit':
-                z.screenshot(path=str(here/f'dowody-II/fit-{w}.png'))
+                z.screenshot(path=str(Path(os.getenv('BM_MAPY_PNG',here/'dowody-II'))/f'fit-{w}.png'))
             p.get_by_label('Początek fragmentu',exact=True).evaluate("e=>{e.value=30;e.dispatchEvent(new Event('input'))}")
             assert '0:30' in p.locator('[data-blok=fragment]').inner_text()
             print('Replay' ,w,ext,flush=True)
@@ -100,8 +100,8 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,Popen(['node','--no-war
     d=p.locator('details').filter(has=p.locator('> summary',has_text='Analiza treningu z pliku')).first
     if d.get_attribute('open') is None:d.locator('> summary').click()
     p.get_by_label('Plik z treningiem',exact=True).set_input_files(str(Path(tmp)/'b.fit'))
-    click('Mapa i Replay')
-    expect(p.get_by_text('Nie udało się otworzyć Replay',exact=False)).to_be_visible()
+    click('Mapa i odtwarzanie')
+    expect(p.get_by_text('Nie udało się otworzyć odtwarzania',exact=False)).to_be_visible()
     expect(p.locator('[data-blok=mapa] svg').first).to_be_visible()
     assert p.locator('[data-blok=wykresy] svg').count()>1
     print('Brak modułu · analiza zachowana')

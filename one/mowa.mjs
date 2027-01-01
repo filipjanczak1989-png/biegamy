@@ -15,7 +15,7 @@ const statusy={
   'vosk-model':'Lokalny Vosk nie jest gotowy. Sprawdź model PL i połączenie z Centrum.',
   'no-api':'Brak interfejsu rozpoznawania mowy. Użyj tekstu lub sprawdź aktualną wersję Chrome.',
   'no-local':'Brak potwierdzonego trybu lokalnego. Rozpoznawanie sieciowe wyłączone.',
-  'no-check':'Przeglądarka nie sprawdza pakietu offline. Zaktualizuj Chrome.',
+  'no-check':'Przeglądarka nie sprawdza pakietu lokalnego. Zaktualizuj Chrome.',
   unavailable:'Ten silnik nie obsługuje lokalnego pl-PL. Użyj tekstu.',
   downloadable:'Pakiet PL wymaga instalacji lub ponownej rejestracji w tym profilu Chrome. Otwórz ustawienia głosu.',
   downloading:'Chrome pobiera pakiet PL. Po zakończeniu sprawdź go ponownie.',
@@ -82,9 +82,9 @@ export function stanProby(){return pomiar?{...pomiar}:null}
 const przyczyny={
  'local-engine':'Lokalny Vosk nie nadąża lub nie odpowiada. Sprawdź model i połączenie z Centrum.',
  'not-allowed':'Chrome odmówił rozpoznawania po otwarciu mikrofonu. Sprawdź dostęp tej karty do mowy lokalnej.',
- 'service-not-allowed':'Chrome zablokował usługę rozpoznawania offline. Sprawdź pakiet polski.',
+ 'service-not-allowed':'Chrome zablokował usługę rozpoznawania na urządzeniu. Sprawdź pakiet polski.',
  'audio-capture':'Rozpoznawanie nie odebrało dźwięku. Sprawdź wybrane wejście.',
- 'language-not-supported':'Brak obsługi polskiego. Sprawdź pakiet offline.',
+ 'language-not-supported':'Brak obsługi polskiego. Sprawdź pakiet lokalny.',
  'no-speech':'Nie wykryto wypowiedzi. Sprawdź wyciszenie i spróbuj ponownie.',
  'network':'Błąd lokalnej usługi mowy. Spróbuj ponownie lub wpisz pytanie.',
  'aborted':'Chrome przerwał rozpoznawanie. Wróć do rozmowy i ponów próbę.'
@@ -150,7 +150,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   wejscie.onchange=()=>stop()
   if(vosk){
     const silnik=el(el(panel,'label','Silnik na tym komputerze '),'select')
-    el(silnik,'option','Chrome offline').value='chrome'
+    el(silnik,'option','Chrome bez internetu').value='chrome'
     el(silnik,'option','Vosk lokalny w Centrum').value='vosk'
     el(panel,'small','Vosk jest próbny. Może błędnie rozpoznawać liczby. Korzystaj z dyktowania i sprawdzaj tekst.')
     silnik.onchange=()=>{stop();S=silnik.value==='vosk'?vosk:chrome;void sprawdzStan()}
@@ -430,7 +430,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
         const kod=Object.hasOwn(przyczyny,e.error)?e.error:'inne'
         pomiar.blad='stt-'+kod
         const zachowaj=szkic&&widac()&&kompakt
-        stop((przyczyny[kod]??'Błąd rozpoznawania offline')+(zachowaj?' Sprawdź tekst przed wysłaniem.':'')+' · mikrofon wyłączony',false,kod==='not-allowed'?'uprawnienie':'blad',kod)
+        stop((przyczyny[kod]??'Błąd rozpoznawania na urządzeniu')+(zachowaj?' Sprawdź tekst przed wysłaniem.':'')+' · mikrofon wyłączony',false,kod==='not-allowed'?'uprawnienie':'blad',kod)
         if(zachowaj)pole.value=szkic
       }
       r.onend=()=>{
@@ -461,7 +461,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   }
   const test=guzik(panel,kompakt?'Sprawdź odczyt':'🔊 POSŁUCHAJ WIESŁAWA',()=>czytaj('No cześć. Wiesław jestem. Jak mnie słyszysz, to znaczy, że wreszcie dali mi dojść do głosu.'))
   const mow=kompakt?.mikrofon??guzik(pasek,'🎙️ MÓW DO WIESŁAWA',()=>sluchaj())
-  const instaluj=guzik(panel,'Pobierz polski pakiet offline Chrome',async()=>{
+  const instaluj=guzik(panel,'Pobierz polski pakiet do pracy bez internetu w Chrome',async()=>{
     if(przeszkoda()||S!==chrome||!widac()||pakiet!=='downloadable'||!confirm('Pobrać przez internet polski pakiet Chrome do rozpoznawania mowy na urządzeniu? To nie włącza mikrofonu.'))return
     instaluj.disabled=true
     stop('Pobieranie pakietu PL · mikrofon wyłączony')
@@ -515,9 +515,9 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   mow.title='Dyktuj do pola. Wyślij po sprawdzeniu.'
   auto.onchange=()=>{stop();odswiez()}
   const koniec=()=>stop()
-  const uwaga=el(akcje,'small',kompakt?'Dyktowanie działa lokalnie. Pytanie wyślesz osobno. Odczyt może usłyszeć ktoś obok.':'Głos odczytuje prywatne odpowiedzi na tym urządzeniu. Mikrofon słucha raz, tylko offline. Stop przerywa mowę.')
+  const uwaga=el(akcje,'small',kompakt?'Dyktowanie działa lokalnie. Pytanie wyślesz osobno. Odczyt może usłyszeć ktoś obok.':'Głos odczytuje prywatne odpowiedzi na tym urządzeniu. Mikrofon słucha raz, tylko na urządzeniu. Stop przerywa mowę.')
   uwaga.style.flexBasis='100%'
-  const sprawdz=guzik(panel,'Sprawdź pakiet polski offline',async()=>{
+  const sprawdz=guzik(panel,'Sprawdź polski pakiet do pracy bez internetu',async()=>{
     if(!zajety)await sprawdzStan()
   })
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},opcje)

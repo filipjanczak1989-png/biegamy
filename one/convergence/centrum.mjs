@@ -33,7 +33,7 @@ function el(rodzic,tag,tekst='',klasa=''){
 }
 async function surowe(typ,q={},sesja,rewizja){
   const api=document.querySelector('meta[name=one-alpha]')?.dataset.api
-  const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json',...(api?{'X-One-API':api}:{})},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json',...(api?{'X-One-API':api}:{})},body:JSON.stringify({typ,q,sesja,rewizja})}).catch(()=>{throw Error('Utracono połączenie. Sprawdź stan danych po powrocie sieci, zanim ponowisz operację.')})
   if(!r.ok){
     // Brama telefonów: to urządzenie zostało odłączone. Dane z telefonu sprząta strona łączenia.
     if(r.status===403&&api&&(await r.clone().json().catch(()=>null))?.odlaczony)location.replace('/para')
@@ -41,7 +41,7 @@ async function surowe(typ,q={},sesja,rewizja){
     const {numer,kolizje}=[409,500].includes(r.status)?await r.json().catch(()=>({})):{}
     throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status,...(kolizje?{kolizje}:{})})
   }
-  return r.json()
+  return r.json().catch(()=>{throw Error('Nie można odczytać odpowiedzi serwera. Sprawdź stan danych przed ponowieniem operacji.')})
 }
 const wejscie=q=>surowe('wejscie',zeton?{...q,zeton}:q)
 const gen=q=>wejscie({typ:'polecenie',org:kontekst.org,rola:kontekst.rola,q})

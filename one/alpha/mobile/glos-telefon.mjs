@@ -43,7 +43,7 @@ export function zamontuj({miejsce,opcje,mikrofon,pole,rozmowa,signal,ustawStan})
   test.onclick=async()=>{
     const s=await stanPL(window)
     if(signal.aborted)return
-    opis.textContent='Offline PL · '+s.offline+'. '+(s.lektor?'Sprawdź krótki odczyt na głos.':'Brak lokalnego głosu PL. Pozostaje tekst.')
+    opis.textContent='Polski bez internetu · '+s.offline+'. '+(s.lektor?'Sprawdź krótki odczyt na głos.':'Brak lokalnego głosu PL. Pozostaje tekst.')
     proba.disabled=!s.lektor
   }
   function koniec(stan=''){
