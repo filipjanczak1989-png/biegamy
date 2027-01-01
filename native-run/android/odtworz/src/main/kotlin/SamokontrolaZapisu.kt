@@ -150,7 +150,8 @@ fun main() {
         Samo.rowne(listOf(pr.size, s["przerwy"]), listOf(81, listOf(listOf(42.0, 50.0, "pauza"))))
         check(Math.abs((pr.last() as List<*>)[1] as Double - p.metry) <= 1.0) { "${pr.last()} wobec ${p.metry}" }
         check(pr.zipWithNext().all { (a, b) -> ((a as List<*>)[0] as Double) < ((b as List<*>)[0] as Double) && (a[1] as Double) <= (b[1] as Double) })
-        check("53," !in t && "54," !in t && "lokalny" !in t && "plan" !in t && "\"biegamy-trening\"" in t) { t.take(300) }
+        check(pr.all { ((it as List<*>)[2] as Double? ?: 52.0) < 52.5 }) { "odczyt słaby albo z pauzy jest w pliku" }
+        check("lokalny" !in t && "plan" !in t && "\"biegamy-trening\"" in t) { t.take(300) }
         val bez = File(dir(), "bez"); Dziennik.nowy(bez).use { it.dopisz(S, 0, Start(u, "a", "b", "Bieg", null, "t")); it.dopisz(S, 9000, Zakoncz(u + 9000)) }
         Samo.rowne(Trasa.slad(odczytaj(bez.readBytes()).zdarzenia), null)
     }
