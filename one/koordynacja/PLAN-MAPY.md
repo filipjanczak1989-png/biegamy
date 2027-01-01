@@ -1,4 +1,18 @@
-# Mapy i Replay: plan połączenia
+# Mapy i odtwarzanie: plan połączenia
+
+## Stan w następcy 1.4.8
+
+| Nr | Stan | Co zostało |
+|---|---|---|
+| M1 | **gotowe**, próba `mapy` | próba na M12 |
+| M2 | **gotowe w Native Run 0.4-lab**: „Zapisać trening do pliku?” → „Bez trasy” albo „Z trasą” | treść ostrzeżenia zatwierdza Dyrektor |
+| M3 | **gotowe**: plik „Z trasą” otwiera ten sam ekran co FIT. Jeden plik niesie podsumowanie i trasę | prawdziwy bieg z telefonu |
+| M4 | **gotowe jako wybór osoby**: „Zapamiętaj trasę na tym urządzeniu”, zaszyfrowane w przeglądarce, domyślnie nic nie zostaje | przegląd prywatności u Janusza |
+| M5 | otwarte: odtwarzanie w samej aplikacji na telefon | M1 na M12 |
+| M6, M7 | otwarte: trasa z intervals.icu i trasa dla trenera | osobne zgody, Dyrektor |
+
+Przenoszenie trasy między urządzeniami też wymaga osobnej zgody i dziś go nie ma. Poniżej zostaje plan z 1 stycznia, z chwili zamrożenia 1.4.7.
+
 
 1 stycznia 2027. Dostawa Astry Cloud I: `astra-cloud-i/maps-replay-one`, `d0034efb7d8634d014d35cf5ff6daceef87f49eb`. Do 1.4.7 nie wchodzi. Ten plan mówi, czego brakuje, kto to robi i w jakiej kolejności.
 

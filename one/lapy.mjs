@@ -9,7 +9,7 @@ const probki=new Set([probnyHash,
   '69eddfdbbb99396d7142e65e32e39f44941cd3dc5ae1e318a9717edd0534db1c'
 ])
 export const czyProbka=hash=>probki.has(hash)
-export const limitPliku=4*1024*1024
+export const limitPliku=25*1024*1024
 function sprawdz(ok,tekst='Sprawdź dane okrążeń.'){
   if(!ok)throw Object.assign(Error(tekst),{kod:400})
 }
@@ -24,7 +24,7 @@ export function crc(b){
 // slad: dystans i czas całego biegu, które zegarek podał obok okrążeń (podsumowanie sesji i ostatni punkt zapisu). Uszkodzony plik może stracić okrążenie,
 // a wtedy suma okrążeń jest za mała, choć w tym samym pliku stoi pełny dystans.
 export function czytajFit(b,slad={}){
-  sprawdz(b instanceof Uint8Array&&b.length>=14&&b.length<=limitPliku,'Plik FIT musi mieć od 14 bajtów do 4 MiB.')
+  sprawdz(b instanceof Uint8Array&&b.length>=14&&b.length<=limitPliku,'Plik FIT musi mieć od 14 bajtów do 25 MB.')
   const v=new DataView(b.buffer,b.byteOffset,b.byteLength)
   let i=b[0]
   const end=b.length-2
@@ -105,7 +105,12 @@ export function sladObokLicznika(probki){
   const l=probki.filter(x=>x.cm!==undefined&&Number.isFinite(x.sz)&&Number.isFinite(x.dl)&&Math.abs(x.sz)<=90&&Math.abs(x.dl)<=180&&(x.sz||x.dl))
   if(l.length<10||l.length<probki.length/2)return null
   let slad=0,licznik=0
-  for(let i=1;i<l.length;i++){slad+=metryMiedzy(l[i-1],l[i]);licznik+=Math.max(0,l[i].cm-l[i-1].cm)/100}
+  for(let i=1;i<l.length;i++){
+    const a=l[i-1],b=l[i]
+    // Luka i cofnięty licznik same rozsuwają te dwie drogi. Porównujemy tylko to, co jest po obu stronach.
+    if(b.t-a.t>=JAKOSC.lukaS||b.cm<=a.cm-JAKOSC.cofniecieCm)continue
+    slad+=metryMiedzy(a,b);licznik+=Math.max(0,b.cm-a.cm)/100
+  }
   const roznica=Math.abs(slad-licznik)
   return roznica>=JAKOSC.sladM&&roznica>=JAKOSC.sladCzesc*Math.max(slad,licznik)?{slad:Math.round(slad),licznik:Math.round(licznik)}:null
 }
@@ -122,15 +127,15 @@ export function jakoscZapisu(probki,stoper=[]){
     const wPostoju=postoje.reduce((n,[p,k])=>n+Math.max(0,Math.min(b.t,k)-Math.max(a.t,p)),0),bez=b.t-a.t-wPostoju
     if(bez>=JAKOSC.lukaS&&bez>zwykly*JAKOSC.razy)luki.push({od,do:koniec,s:bez,cm:a.cm!==undefined&&b.cm!==undefined&&b.cm>=a.cm?b.cm-a.cm:null})
   }
-  // Cofnięty licznik i luka same rozsuwają te dwie drogi, a człowiek dostał już o nich zdanie.
-  const slad=cofniecia.length||luki.length?null:sladObokLicznika(l),kadencja=kadencjaNiewiarygodna(l.map(x=>x.kad??0))
+  // Człowiek dostał już zdanie o luce albo cofniętym liczniku, więc drugiego nie dokładamy. Znak przy biegu zostaje, bo reszta zapisu dalej sobie przeczy.
+  const sprzeczny=sladObokLicznika(l),slad=sprzeczny&&(cofniecia.length||luki.length)?{...sprzeczny,obok:true}:sprzeczny,kadencja=kadencjaNiewiarygodna(l.map(x=>x.kad??0))
   return cofniecia.length||luki.length||slad||kadencja?{cofniecia,luki,...(slad?{slad}:{}),...(kadencja?{kadencja}:{})}:null
 }
 const zegarS=s=>{const x=Math.round(s),h=Math.floor(x/3600);return (h?h+':'+String(Math.floor(x%3600/60)).padStart(2,'0'):Math.floor(x/60))+':'+String(x%60).padStart(2,'0')},kmS=cm=>(cm/1e5).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 export const zdaniaJakosci=j=>!j?[]:[
   ...j.cofniecia.map(x=>'W '+zegarS(x.s)+' licznik dystansu w zegarku cofnął się z '+kmS(x.zCm)+' do '+kmS(x.naCm)+', chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.'),
   ...j.luki.map(x=>'Między '+zegarS(x.od)+' a '+zegarS(x.do)+' w pliku nie ma zapisu przez '+zegarS(x.s)+(x.cm?', a przybyło '+kmS(x.cm):'')+'. To nie jest postój. Nie wiadomo, jak wyglądał ten fragment, więc nic o nim nie dopisujemy.'),
-  ...j.slad?['Ślad GPS i licznik zegarka się nie zgadzają: po śladzie '+kmS(j.slad.slad*100)+', według licznika '+kmS(j.slad.licznik*100)+'. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.']:[],
+  ...j.slad&&!j.slad.obok?['Ślad GPS i licznik zegarka się nie zgadzają: po śladzie '+kmS(j.slad.slad*100)+', według licznika '+kmS(j.slad.licznik*100)+'. Zapisujemy dystans '+(j.slad.zeSladu?'ze śladu':'z licznika')+'. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.']:[],
   ...j.kadencja?['Kadencja w pliku to około '+j.kadencja+' kroków na minutę. Tak się nie da biec, więc nie bierzemy jej do analizy. Dystans i czas zostają.']:[]
 ]
 export function sprawdzLapy(lapy,dokladne=false){
@@ -305,7 +310,7 @@ export function czytajGpx(b){
 
 // TCX v2 zamieniamy na ślad GPX i liczymy tą samą drogą, więc ten sam bieg z obu plików daje ten sam wynik. Okrążenia rozdzielone przerwą
 // do 10 sekund to jeden ciągły ślad. Dystansu i kalorii wpisanych w pliku nie bierzemy.
-export function tcxNaGpx(xml){
+export function tcxNaGpx(xml,slad={}){
   sprawdz(!/<!DOCTYPE|<!ENTITY|<\?(?!xml\s)|\0/i.test(xml),'Niedozwolona deklaracja w TCX.')
   const ns='http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2'
   const root=new DOMParser().parseFromString(xml,'application/xml').documentElement
@@ -316,7 +321,7 @@ export function tcxNaGpx(xml){
   sprawdz(treningi[0].getAttribute('Sport')==='Running','Z pliku TCX czytamy tylko bieg.')
   const punkty=dzieci(treningi[0],'Lap').flatMap(l=>dzieci(l,'Track')).flatMap(t=>dzieci(t,'Trackpoint')).map(p=>{
     const m=jedno(p,'Position')
-    return m&&{czas:jedno(p,'Time')?.textContent.trim(),lat:jedno(m,'LatitudeDegrees')?.textContent.trim(),lon:jedno(m,'LongitudeDegrees')?.textContent.trim()}
+    return m&&{czas:jedno(p,'Time')?.textContent.trim(),lat:jedno(m,'LatitudeDegrees')?.textContent.trim(),lon:jedno(m,'LongitudeDegrees')?.textContent.trim(),metry:jedno(p,'DistanceMeters')?.textContent.trim()}
   }).filter(Boolean)
   sprawdz(punkty.length>1,'Ten plik TCX nie ma śladu trasy. Bieg z bieżni dopisz ręcznie.')
   const liczba=t=>/^[+-]?\d{1,3}(?:\.\d+)?$/.test(t??''),czasP=t=>/^[0-9T:.Z+-]{20,35}$/.test(t??'')?Date.parse(t):NaN,segmenty=[]
@@ -329,11 +334,14 @@ export function tcxNaGpx(xml){
     segmenty.at(-1).push('<trkpt lat="'+p.lat+'" lon="'+p.lon+'"><time>'+p.czas+'</time></trkpt>')
     t=c
   }
+  // TCX też niesie licznik zegarka obok śladu. Dystans dalej liczymy ze śladu, ale o sprzeczności mówimy tak samo jak przy FIT.
+  const obok=sladObokLicznika(punkty.map(p=>({t:czasP(p.czas)/1000,...(/^\d{1,7}(?:\.\d+)?$/.test(p.metry??'')?{cm:Math.round(p.metry*100)}:{}),sz:+p.lat,dl:+p.lon})).filter((x,i,l)=>!i||x.t>l[i-1].t))
+  if(obok)slad.jakosc={cofniecia:[],luki:[],slad:{...obok,zeSladu:true}}
   return '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="One"><trk>'+segmenty.filter(s=>s.length>1).map(s=>'<trkseg>'+s.join('')+'</trkseg>').join('')+'</trk></gpx>'
 }
-export function czytajTcx(b){
+export function czytajTcx(b,slad={}){
   sprawdz(b instanceof Uint8Array&&b.length&&b.length<=limitPliku)
-  const gpx=new TextEncoder().encode(tcxNaGpx(new TextDecoder('utf-8',{fatal:true}).decode(b)))
+  const gpx=new TextEncoder().encode(tcxNaGpx(new TextDecoder('utf-8',{fatal:true}).decode(b),slad))
   sprawdz(gpx.length<=limitPliku,'Plik TCX jest za długi.')
   return czytajGpx(gpx)
 }

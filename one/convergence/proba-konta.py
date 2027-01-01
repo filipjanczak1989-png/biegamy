@@ -413,8 +413,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             assert numer(e) == nr_eli
             assert 'wymaga drugiego składnika' not in e.locator('#widok').inner_text()
             zakladka(e, 'Kod z aplikacji')
-            e.once('dialog', lambda d: d.accept())
             e.locator('.mfa-wiersz').filter(has_text='Urządzenie 1').get_by_role('button', name='Usuń').click()
+            e.locator('dialog.one-pytanie').get_by_role('button', name='Tak').click()
             expect(e.locator('.mfa-wiersz')).to_have_count(1)
             zakladka(e, 'Konto')
             klik(e, 'Wyloguj')

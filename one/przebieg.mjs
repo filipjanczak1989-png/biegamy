@@ -121,12 +121,13 @@ const czasPliku=(t,o)=>{
 const czysta=o=>{for(const k of Object.keys(o))if(o[k]===undefined)delete o[k];return o}
 const sport=t=>/run/i.test(t??'')?'bieg':/bik|cycl|ride/i.test(t??'')?'rower':/swim/i.test(t??'')?'pływanie':/walk|hik/i.test(t??'')?'marsz':t?'inna':'nieznana'
 function czytajGpx(k,o){
-  const slady=dz(k,'trk'),probki=[],stopy=[],czesci=[]
+  const slady=dz(k,'trk'),probki=[],stopy=[],czesci=[],segmenty=[]
   wymagaj(slady.length,'Ten GPX to sama trasa bez treningu. Można z niej wczytać profil do planu startu.')
   for(const s of slady){
     const od=probki.length
     for(const [nr,seg] of dz(s,'trkseg').entries()){
       const przed=nr&&probki.at(-1)
+      segmenty.push(probki.length)
       for(const x of dz(seg,'trkpt')){
         const e=pierwszy(x,'extensions')
         probki.push(czysta({t:czasPliku(pierwszy(x,'time')?.t,o),lat:Number(x.a.lat),lon:Number(x.a.lon),wys:num(pierwszy(x,'ele')),tetno:num(wszedzie(e,'hr')),kad:num(wszedzie(e,'cad')),temp:num(wszedzie(e,'atemp')),moc:num(wszedzie(e,'power')??wszedzie(e,'PowerInWatts'))}))
@@ -136,7 +137,21 @@ function czytajGpx(k,o){
     }
     if(probki.length>od)czesci.push({od:probki[od].t,do:probki.at(-1).t,dyscyplina:sport(pierwszy(s,'type')?.t)})
   }
-  return {format:'GPX',utc:0,probki,stopy,lapy:[],czesci}
+  return {format:'GPX',utc:0,probki,stopy,lapy:[],czesci,segmenty}
+}
+// Plik z aplikacji BiegaMy Bieg z trasą. Dystans każdej próbki policzył silnik telefonu, ten sam, który podał wynik, więc mapa i podsumowanie nie mogą się rozejść.
+export function czytajTelefon(o,nazwa=''){
+  const s=o.slad,t=o.trening,liczba=(x,a,b)=>typeof x==='number'&&Number.isFinite(x)&&x>=a&&x<=b,para=w=>Array.isArray(w)&&liczba(w[0],0,31622400)&&liczba(w[1],w[0],31622400)
+  wymagaj(s?.v===1&&Array.isArray(s.probki)&&s.probki.length>=2&&s.probki.length<=PROBEK&&Array.isArray(s.przerwy)&&s.przerwy.every(para)&&Array.isArray(s.okrazenia)&&s.okrazenia.every(para)&&liczba(t?.utc,1,4102444800000),'Ślad w tym pliku jest uszkodzony.')
+  let przed=-1
+  const probki=s.probki.map(w=>{
+    wymagaj(Array.isArray(w)&&liczba(w[0],0,31622400)&&w[0]>przed&&liczba(w[1],0,1e7)&&(w[2]===null&&w[3]===null||liczba(w[2],-90,90)&&liczba(w[3],-180,180))&&(w[4]==null||liczba(w[4],-500,9000)),'Ślad w tym pliku jest uszkodzony.')
+    przed=w[0]
+    return czysta({t:w[0],d:w[1],lat:w[2]??undefined,lon:w[3]??undefined,wys:w[4]??undefined})
+  })
+  const koniec=probki.at(-1).t
+  return {nazwa,format:'telefon',bezStrefy:false,czesci:[{nr:0,dyscyplina:'bieg',utc:t.utc,sekundy:Math.round(koniec)}],
+    surowe:{format:'telefon',utc:t.utc,probki,stopy:s.przerwy.map(w=>[w[0],w[1]]),lapy:s.okrazenia.map(w=>({od:w[0],do:w[1],rodzaj:'ręczne'})),czesci:[{od:0,do:koniec,dyscyplina:'bieg'}]}}
 }
 function czytajTcx(k,o){
   const probki=[],lapy=[],czesci=[],stopy=[]

@@ -13,7 +13,9 @@ function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź źródło, zgodę i wersję importu.'),{kod})
 }
 // Drugi zapis tego samego treningu albo tylko podobny: w obu wypadkach rozstrzyga zawodnik. Zasada jest wspólna z przejściem i licznikiem akcji.
-const pokrycie=(w,v)=>porownaj(w,v)!=='inny'
+// Po zamianie pomiaru wpis zachowuje swój podpisany start, a nowy pomiar mógł zacząć się wcześniej. O porze treningu mówi pomiar, który obowiązuje.
+const pora=w=>w.pomiarZ?.utc===undefined?w:{...w,utc:w.pomiarZ.utc}
+const pokrycie=(w,v)=>porownaj(pora(w),pora(v))!=='inny'
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
 // Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
 const uznaneZaOsobne=w=>w.decyzja?.wybor==='osobny'?w.decyzja.kolizje??[w.decyzja]:[]
@@ -91,12 +93,14 @@ export function bramka(db,terminy,{dopuszczona}={}){
     let z=odczyt(k.org,k.konto).findLast(x=>x.dostawca===inne[0].dostawca&&x.id===inne[0].wpis)
     wymagaj(z?.aktywny&&nowy.metry>0,409)
     // Dłuższy pomiar nie może zajść na inny bieg tej osoby.
-    wymagaj(!m.wpisy.some(x=>!tenSam(z,x)&&!tenSam(nowy,x)&&start(x)!=='dzien'&&nakladanie({...z,czas:nowy.czas},x)&&!osobne(z,x)&&!osobne(x,z)),409)
-    const pomiarZ={dostawca:nowy.dostawca,id:nowy.id,zrodlo:klasa(nowy)},bylo=z
+    wymagaj(!m.wpisy.some(x=>!tenSam(z,x)&&!tenSam(nowy,x)&&start(x)!=='dzien'&&nakladanie({...z,czas:nowy.czas,...(start(nowy)==='dzien'?{}:{utc:nowy.utc})},pora(x))&&!osobne(z,x)&&!osobne(x,z)),409)
+    const pomiarZ={dostawca:nowy.dostawca,id:nowy.id,zrodlo:klasa(nowy),...(start(nowy)==='urzadzenie'&&nowy.utc!==z.utc&&start(z)!=='dzien'?{utc:nowy.utc}:{})},bylo=z
     // Wątpliwość należy do pomiaru, a nie do wpisu: nowy pomiar przynosi własną albo zdejmuje dawną.
-    const watpliwy={doWyjasnienia:nowy.doWyjasnienia}
+    const watpliwy={doWyjasnienia:nowy.doWyjasnienia,wyjasniono:undefined,poprawiono:undefined}
     if(nowy.metry!==z.metry)zapisz(k,z={...z,...poKorekcie(z,'dystans',nowy.metry),nazwa:z.nazwa??'',pomiarZ,...watpliwy})
     if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z={...z,...poKorekcie(z,'opis',undefined,{nazwa:z.nazwa??'',czas:nowy.czas,ruch:nowy.ruch}),pomiarZ,...watpliwy})
+    // Rewizja ma znany typ „dystans”, więc starsze wydanie po powrocie ją przeczyta. Te same liczby nie zmieniają dystansu, ale nowy pomiar mógł przynieść wątpliwość albo ją zdjąć.
+    if(z===bylo&&!!nowy.doWyjasnienia!==!!z.doWyjasnienia)zapisz(k,z={...z,typ:'dystans',wersja:z.wersja+1,nazwa:z.nazwa??'',pomiarZ,...watpliwy})
     return z!==bylo
   }
   // Podpowiedź przy pytaniu o ten sam trening. null: nie ma czego podpowiadać, bo wpisu nie da się zamienić.
@@ -126,7 +130,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   // Wyłącznie zaufany adapter hosta. HTTP nie może deklarować pomiaru GPS. zanotuj() zapisuje notatkę adaptera w tej samej transakcji.
-  function telefon(p,s,dane,{osobny,zamiast=false,zanotuj=()=>{}}={}){
+  // watpliwy: telefon sam ocenił pomiar jako słaby. Bieg się liczy, ale dystans ma potwierdzić osoba, tak samo jak przy sprzecznym pliku FIT.
+  function telefon(p,s,dane,{osobny,zamiast=false,watpliwy=false,zanotuj=()=>{}}={}){
     return transakcja(p,s,(k,m)=>{
       const d=dziennik().otworz(k.org,k.konto)
       d.port('gps','telefon')(dane)
@@ -141,12 +146,12 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {powtorzenie:true}
       }
       if(zamiast){
-        przejmij(k,m,w,m.wpisy.filter(x=>pokrycie(w,x)).map(opisWpisu))
+        przejmij(k,m,{...w,...(watpliwy?{doWyjasnienia:true}:{})},m.wpisy.filter(x=>pokrycie(w,x)).map(opisWpisu))
         zanotuj()
         return {powtorzenie:false}
       }
       const decyzja=osobnyTrening(m,w,osobny)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...decyzja})
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...(watpliwy?{doWyjasnienia:true}:{}),...decyzja})
       zanotuj()
       return {powtorzenie:false}
     })
@@ -261,7 +266,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
   function gpx(p,s,q,zrodlo){
     // slad: ślad GPS i licznik zegarka się nie zgadzają (F16, F20). Trasa zostaje w przeglądarce, więc mówi o tym ekran, który ją widział.
     const {osobny,zamiast,wPlikuCm,slad,...reszta}=q??{}
-    wymagaj(slad===undefined||zrodlo==='fit'&&slad===true)
+    wymagaj(slad===undefined||['fit','tcx'].includes(zrodlo)&&slad===true)
     wymagaj([undefined,true].includes(zamiast)&&!(zamiast&&osobny))
     wymagaj(wPlikuCm===undefined||zrodlo==='fit'&&Number.isSafeInteger(wPlikuCm)&&wPlikuCm>0&&wPlikuCm<=1e9)
     wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
@@ -278,6 +283,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const istnieje=m.historia.find(x=>tenSam(x,w))
       if(istnieje){
         wymagaj(istnieje.wersje.at(-1).aktywny,409)
+        // Plik zapisany, zanim One sprawdzało ślad, dostaje znak przy ponownym dodaniu. Dystans podany później przez osobę zostaje jej decyzją.
+        const z=odczyt(k.org,k.konto).findLast(x=>tenSam(x,w))
+        if(slad&&!z.doWyjasnienia&&!istnieje.wersje.some(x=>x.typ==='dystans'))zapisz(k,{...z,typ:'dystans',wersja:z.wersja+1,nazwa:z.nazwa??'',doWyjasnienia:true,poprawkaZrodla:z.wersja+1})
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)
@@ -375,6 +383,16 @@ export function bramka(db,terminy,{dopuszczona}={}){
         zapisz(k,{...w,typ:'przypisanie',wersja:w.wersja+1,przypisanie})
         return {wersja:m.wersja+1}
       }
+      // Osoba zna trasę i potwierdza dystans z licznika. Zdejmuje to tylko wątpliwość, więc liczby, start i przypisanie do planu zostają te same.
+      // W dzienniku to zwykła rewizja „dystans”: starsze wydanie i społeczność czytają ją jak dotąd.
+      if(q.operacja==='potwierdz'){
+        wymagaj(Object.keys(q).sort().join()==='dostawca,id,operacja,wersja')
+        const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
+        wymagaj(w?.aktywny&&w.doWyjasnienia,409)
+        const {doWyjasnienia,...pewny}=w
+        zapisz(k,{...pewny,nazwa:w.nazwa??'',typ:'dystans',wersja:w.wersja+1,wyjasniono:true})
+        return {wersja:m.wersja+1}
+      }
       const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null,{osobny,...reszta}=q
       wymagaj(Object.keys(reszta).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join()&&
         (osobny===undefined||osobny===true&&q.operacja==='przywroc'))
@@ -386,7 +404,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
       if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
       // Dystans podany przez człowieka to już jego decyzja, a nie sprzeczny odczyt.
-      if(q.operacja==='dystans')delete nowy.doWyjasnienia
+      if(q.operacja==='dystans'){delete nowy.doWyjasnienia;nowy.poprawiono=true}
       if(nowy.odcinkiReczne&&nowy.aktywny){
         try{odcinki(nowy.odcinkiReczne,nowy)}catch{wymagaj(false,409)}
       }
@@ -436,6 +454,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
       wymagaj(!duplikat||!stary?.aktywny,409)
       if(!duplikat){
         const odbiorca=p.odbiorcaOceny(s,k.konto)
+        // Ten sam dystans, który osoba już potwierdziła. Inne przypisanie odcinków nie pyta drugi raz.
+        if(w.doWyjasnienia&&stary?.wyjasniono&&stary.metry===w.metry){delete w.doWyjasnienia;w.wyjasniono=true}
         zapisz(k,{...w,nazwa:'',odbiorca:stary&&stary.odbiorca!==odbiorca?null:odbiorca,wersja:(stary?.wersja??0)+1,aktywny:true,
           typ:stary?'korekta FIT':'import',decyzja:wybor})
       }

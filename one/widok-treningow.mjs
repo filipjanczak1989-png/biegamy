@@ -1,3 +1,4 @@
+import {zapytaj} from './pytanie.mjs'
 import {km,opisOdcinka} from './wartosci-treningu.mjs'
 import {share} from './design3/share.mjs'
 import {filtrStrony} from './signature.mjs'
@@ -33,7 +34,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
   const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const beta=document.documentElement.hasAttribute('data-beta')
-  if(beta){
+  // Trener ogląda plik podopiecznego bez zapisu. Zawodnik ma jedno wejście dla pliku, na samej górze dziennika.
+  if(beta&&cel){
     const d=el(root,'details','','reczny')
     d.dataset.blok='analiza-pliku'
     el(d,'summary','Analiza treningu z pliku FIT, GPX lub TCX')
@@ -47,15 +49,14 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     spis.before(d)
   }
   let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
+  const slady=new Set()
   if(!cel&&beta){
     const celPliku=el(root,'div')
     root.insertBefore(celPliku,root.firstChild)
-    try{
-      if((await api('prawoImportu')).zapis){
-        const {samodzielnyGpx}=await import('./widok-fit.mjs')
-        samodzielnyGpx(celPliku,{api,el,przycisk,poZapisie:()=>strona(0)})
-      }
-    }catch{celPliku.textContent='Nie potwierdzono uprawnienia do zapisu śladu.'}
+    const {samodzielnyGpx}=await import('./widok-fit.mjs')
+    let zapis=false
+    try{zapis=(await api('prawoImportu')).zapis}catch{}
+    samodzielnyGpx(celPliku,{api,el,przycisk,lista,zapis,poZapisie:()=>strona(0),karta:poZapisieZPliku})
   }
   const wczytajTeczke=async()=>{
     if(!beta)return
@@ -94,8 +95,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(!w&&skaner){
       const skan=el(d,'div','','one-skan')
       d.insertBefore(skan,r)
-      import(skaner).then(({panel})=>panel(skan,wynik=>{
-        if((minuty.value||dystans.value)&&!confirm('Zastąpić wprowadzone dane?'))return false
+      import(skaner).then(({panel})=>panel(skan,async wynik=>{
+        if((minuty.value||dystans.value)&&!await zapytaj('Zastąpić wprowadzone dane?'))return false
         zeSkanu=true
         rodzaj.value=wynik.sport
         zDystansem()
@@ -124,7 +125,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         const podobny=[...strona.wpisy,...(strona.propozycje??[])].find(x=>
           x.id!==id&&x.dzien===q.dzien&&x.rodzaj===q.rodzaj&&Math.abs(x.czas-q.minuty*60)<=60)
         if(podobny){
-          if(!confirm('Jest podobny trening lub propozycja z zegarka. Czy to osobna aktywność?'))return 'Przerwano zapis. Sprawdź dziennik.'
+          if(!await zapytaj('Jest podobny trening lub propozycja z zegarka. Czy to osobna aktywność?'))return 'Przerwano zapis. Sprawdź dziennik.'
           break
         }
         od=strona.dalej
@@ -237,7 +238,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':w.zrodloImportu==='fit'?'plik FIT':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     if(w.tylkoMoj)el(blok,'p','Widzisz to tylko Ty. Ten trening jest sprzed zgody, którą ma teraz trener, więc on go nie dostał.','sub')
     if(w.sprzedZgody)el(blok,'p','Trener widzi ten trening. Jest sprzed Twojej obecnej zgody, ale zapisał się po niej.','sub')
-    if(w.doWyjasnienia)el(blok,'p','Ślad GPS i licznik zegarka się nie zgadzały. Bieg liczy się w dzienniku, ale sam nie ustanawia rekordu. Jeśli dystans jest dobry, popraw go tutaj albo wpisz rekord ręcznie.','sub')
+    if(w.doWyjasnienia){
+      const pytanie=el(blok,'div')
+      pytanie.dataset.watpliwy=''
+      el(pytanie,'p',(w.doWyjasnienia==='telefon'?'Przez dużą część biegu telefon nie miał dobrego sygnału GPS, więc dystans jest mniej pewny.':'Ślad GPS i licznik zegarka się nie zgadzały.')+' Bieg liczy się w dzienniku, ale sam nie ustanawia rekordu, dopóki '+(cel?'zawodnik nie potwierdzi dystansu.':'nie potwierdzisz dystansu.'),'sub')
+      // Potwierdza tylko osoba, która biegła. Liczby zostają te same, zmienia się tylko to, że dystans jest pewny.
+      if(!cel)przycisk(pytanie,'Dystans '+km(w.metry)+' się zgadza',async()=>zmien('koryguj',{operacja:'potwierdz',dostawca:w.dostawca,id:w.id,wersja:(await api('porownaj')).wersja},'Dystans potwierdzony. Ten bieg może ustanowić rekord.'))
+    }
     if(w.wPlikuCm)el(blok,'p','W pliku zegarka były dwa dystanse. Zapisany jest ten, który wybrano, drugi to '+km(w.wPlikuCm/100)+'.','sub')
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
@@ -251,6 +258,24 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       return idz('Wiadomości')
     }:null},zdrowie,wglad)
     if(cel)return
+    // Poprawka tam, gdzie widać liczbę. Bieg przypisany do odcinków planu poprawia się przy odcinkach.
+    if(beta&&w.grupa==='bieg'&&w.dostawca!=='fit'){
+      const d=el(blok,'details','','reczny')
+      d.dataset.poprawDystans=''
+      el(d,'summary','Popraw dystans')
+      const p=el(el(d,'label','Dystans biegu (km)'),'input')
+      // Zwykłe pole z przecinkiem: pole liczbowe w przeglądarce ustawionej po angielsku pokazuje kropkę i nie przyjmuje przecinka.
+      Object.assign(p,{type:'text',required:true,autocomplete:'off',inputMode:'decimal',value:w.metry?String(w.metry/1000).replace('.',','):''})
+      przycisk(d,'Zapisz dystans',async()=>{
+        const t=p.value.trim().replace(',','.'),metry=/^\d{1,4}(\.\d{1,3})?$/.test(t)?Math.round(t*1000):0
+        if(metry<1||metry>1e6){p.focus();return 'Podaj dystans w kilometrach, na przykład 10,2.'}
+        if(metry===w.metry)return 'Dystans bez zmian.'
+        await api('koryguj',{operacja:'dystans',dostawca:w.dostawca,id:w.id,wersja:(await api('porownaj')).wersja,metry})
+        await strona(pozycja.strona??0)
+        return 'Dystans poprawiony na '+km(metry)+'.'
+      })
+      el(d,'p','Zmieni się liczba w dzienniku, sumach, rekordach i u trenera. Poprzednia zostaje w historii wpisu, a trasa na mapie się nie zmienia.','sub')
+    }
     if(idz){
       const opcje=el(blok,'details')
       opcje.dataset.analizaWpisu=''
@@ -281,6 +306,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         })
       }
     }
+    // Trasa jest na serwerze nieobecna z zasady. Otwiera się z zapamiętanego na tym urządzeniu pliku albo ze wskazanego. Wpis ręczny nie ma z czego jej mieć.
+    if(beta&&w.grupa==='bieg'&&w.dostawca!=='reczny'&&!blok.dataset.zPliku)trasaWpisu(blok,w)
     const dodatki=el(blok,'div','','dodatki-wpisu')
     share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[
       ...(w.metry?[['Dystans',km(w.metry)]]:[]),...(w.czas?[['Czas',czas(w.czas)]]:[])
@@ -290,6 +317,80 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(w.grupa==='bieg'||w.odcinki)return
     formularzAktywnosci(dodatki,'Popraw trening',w)
     przycisk(dodatki,'Wycofaj z dziennika',()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:false},'Trening wycofany. Możesz go przywrócić na dole dziennika.'))
+  }
+  let konto=null
+  const mojeKonto=async()=>konto??=(await api('kontekst')).konto
+  const numer=w=>w.dostawca+'/'+w.id
+  const SAMO={telefon:'Telefon przekazał samo podsumowanie, bez trasy. Jest ona w telefonie: zapisz tam ten trening do pliku „Z trasą” i wskaż go tutaj.',intervals:'Zegarek przekazał samo podsumowanie, bez trasy i wykresów. Wskaż plik tego biegu z zegarka.',biegamy:'Z poprzedniej aplikacji przeszło samo podsumowanie. Jeśli masz plik z zegarka, wskaż go tutaj.'}
+  function trasaWpisu(blok,w){
+    const d=el(blok,'details'),tytul=el(d,'summary','Trasa, wykresy i odtwarzanie')
+    d.dataset.trasaWpisu=''
+    if(slady.has(numer(w)))tytul.textContent+=' · na tym urządzeniu'
+    d.ontoggle=()=>{
+      if(!d.open||d.children.length>1)return
+      const r=el(d,'div')
+      przycisk.wykonaj(async()=>{
+        const S=await import('./slad-lokalny.mjs'),k=await mojeKonto(),jest=await S.odczytaj(k,numer(w)).catch(()=>null),{widokPrzebiegu,zgodnyZWpisem}=await import('./widok-przebiegu.mjs')
+        if(jest){
+          await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,zapamietany:jest})
+          const a=el(r,'div','','wiersz')
+          przycisk(a,'Pobierz oryginalny plik',async()=>{const {pobierz}=await import('./eksport.mjs');pobierz(jest.nazwa,jest.bajty,'application/octet-stream');return 'Plik pobrany.'})
+          przycisk(a,'Usuń trasę z tego urządzenia',async()=>{
+            if(!await zapytaj('Usunąć trasę tego biegu z tego urządzenia? Trening w dzienniku zostaje.',{tak:'Usuń'}))return
+            await S.usun(k,numer(w));slady.delete(numer(w));await jeden(blok,w);return 'Trasa usunięta z tego urządzenia.'
+          })
+          return
+        }
+        el(r,'p',(SAMO[w.dostawca]??'Trasy nie wysyłamy na serwer i nie została zapamiętana na tym urządzeniu. Wskaż jeszcze raz plik tego biegu.')+(w.zegarek&&!SAMO[w.dostawca]?' '+SAMO.intervals:''),'sub')
+        const zgoda=el(r,'div')
+        await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,poOdczycie:(wejscie,p)=>{zgoda.replaceChildren();if(p&&zgodnyZWpisem(p,w)!=='start')void proponujSlad(zgoda,w,wejscie)}})
+      })
+    }
+  }
+  // Osobna zgoda, przy konkretnym treningu i dopiero po zapisie. Odmowa niczego nie zabiera: wszystko działa do zamknięcia strony.
+  async function proponujSlad(gdzie,w,wejscie){
+    const S=await import('./slad-lokalny.mjs'),mozna=S.mozna(),r=el(gdzie,'section')
+    r.dataset.blok='zapamietaj-trase'
+    if(slady.has(numer(w)))return void el(r,'p','Trasa tego biegu jest zapamiętana na tym urządzeniu.','sub')
+    el(r,'h4','Wrócić do trasy później?')
+    if(mozna!=='tak')return void el(r,'p',(mozna==='wspolne'?'To urządzenie jest oznaczone jako wspólne, więc trasa tu nie zostanie.':'Ta przeglądarka nie pozwala zapamiętać trasy.')+' Teraz zobaczysz wszystko, a później wskażesz ten sam plik jeszcze raz.','sub')
+    el(r,'p','Trasę i wykresy widzisz teraz, do zamknięcia tej strony. Jeśli chcesz wrócić do nich jutro albo za rok bez szukania pliku, możesz go zapamiętać na tym urządzeniu.')
+    el(r,'p','Plik zostaje tylko tutaj, zaszyfrowany. Nie trafia na serwer, do trenera ani na inne Twoje urządzenia. Przeglądarka może go usunąć, gdy zabraknie miejsca albo gdy ktoś wyczyści dane strony, więc zachowaj też oryginał.','sub')
+    przycisk(r,'Zapamiętaj trasę na tym urządzeniu',async()=>{
+      await S.zapamietaj(await mojeKonto(),numer(w),wejscie.bajty,{nazwa:wejscie.nazwa,dzien:w.dzien})
+      slady.add(numer(w))
+      r.replaceChildren()
+      el(r,'p','Trasa zapamiętana. Otworzysz ją z tego treningu w dzienniku, przyciskiem „Trasa, wykresy i odtwarzanie”.','sub')
+      return 'Trasa zapamiętana na tym urządzeniu.'
+    })
+  }
+  async function poZapisieZPliku(panel,wpis,wejscie){
+    const r=await api('treningi',{dostawca:wpis.dostawca,id:wpis.id}),w=r.wpisy[0]
+    if(!w||!panel.isConnected)return
+    el(panel,'h3','Szczegóły treningu')
+    const s=el(panel,'section','','zapis')
+    s.dataset.zPliku='tak'
+    karta(s,w)
+    await rekordyBiegu(s,w)
+    if(wejscie.plik)await proponujSlad(panel,w,wejscie)
+  }
+  // Tylko to, co One naprawdę policzyło po zapisie. Wątpliwy pomiar rekordu nie daje, dopóki osoba go nie potwierdzi.
+  async function rekordyBiegu(gdzie,w){
+    if(w.grupa!=='bieg'||w.doWyjasnienia)return
+    try{
+      const {rekordy}=await api('analiza'),l=rekordy.filter(r=>{const n=r.wyniki?.[0];return n&&n.dzien===w.dzien&&Math.abs(n.czas-w.czas)<1}).map(r=>r.dystans)
+      if(l.length)el(gdzie,'p','Ten bieg to teraz Twój najlepszy wynik: '+l.join(', ')+'.','uwaga').dataset.nowyRekord=''
+    }catch{}
+  }
+  // Co leży na tym urządzeniu i jak się tego pozbyć. Tylko dzień i rozmiar.
+  async function listaSladow(gdzie){
+    const S=await import('./slad-lokalny.mjs'),k=await mojeKonto(),l=await S.spis(k).catch(()=>[])
+    if(!l.length||!gdzie.isConnected)return
+    const d=el(gdzie,'details'),mb=n=>(n/1e6).toLocaleString('pl-PL',{maximumFractionDigits:1})+' MB'
+    d.dataset.blok='slady-urzadzenia'
+    el(d,'summary','Trasy na tym urządzeniu · '+l.length+' · '+mb(l.reduce((a,x)=>a+x.rozmiar,0)))
+    for(const x of l){const z=el(d,'div','','linia');el(z,'span',dzienPelny(x.dzien)+' · '+mb(x.rozmiar));przycisk(z,'Usuń',async()=>{await S.usun(k,x.wpis);await strona(pozycja.strona??0);return 'Trasa usunięta z tego urządzenia.'})}
+    przycisk(d,'Usuń wszystkie trasy',async()=>{if(!await zapytaj('Usunąć wszystkie trasy z tego urządzenia? Treningi w dzienniku zostają.',{tak:'Usuń wszystkie'}))return;await S.usunWszystkie(k);await strona(pozycja.strona??0);return 'Trasy usunięte z tego urządzenia.'})
   }
   async function jeden(blok,w){
     const [r]=await Promise.all([api('treningi',{...zakres,dostawca:w.dostawca,id:w.id}),wczytajTeczke()])
@@ -330,6 +431,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
     pozycja.strona=od
     if(root.pf&&!cel)root.stronaDziennika=od
+    if(beta&&!cel){
+      slady.clear()
+      try{for(const x of await (await import('./slad-lokalny.mjs')).spis(await mojeKonto()))slady.add(x.wpis)}catch{}
+      if(!spis.isConnected)return
+      if(slady.size&&!od)void listaSladow(skroty)
+    }
     naEkranie=r.wpisy
     const karty=[]
     for(const w of r.wpisy){

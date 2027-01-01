@@ -76,7 +76,7 @@ with TemporaryDirectory() as tymczasowy, Popen(['node', '--no-warnings', 'one/he
                 klik('Dodaj wpis')
                 p.get_by_text('Dodaj zdjęcie', exact=True).first.click()
                 od = time.monotonic()
-                p.get_by_label('Wybierz zdjęcie').first.set_input_files(kat / plik)
+                p.get_by_label('Wybierz zdjęcie', exact=True).first.set_input_files(kat / plik)
                 for _ in range(600):
                     if przycisk('Wyślij do moderacji').first.is_enabled():
                         return round((time.monotonic() - od) * 1000)

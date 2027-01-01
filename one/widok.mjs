@@ -391,7 +391,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     let odswiezFit=()=>{}
     // Przycisk pokazuje się tylko temu, komu serwer zapis przyjmie. Do odpowiedzi serwera uznajemy, że nie przyjmie.
     const zapisPliku=!!historiaFit&&rozszerzony&&(await api('prawoImportu')).zapis
-    if(zapisPliku)samodzielnyGpx(historiaFit,{api,el,przycisk,poZapisie:()=>odswiezFit()})
+    if(zapisPliku)samodzielnyGpx(historiaFit,{api,el,przycisk,lista,poZapisie:()=>odswiezFit()})
     if(historiaFit){
       const strona=async(przed=null)=>{
         wynikiFit.replaceChildren()
@@ -416,7 +416,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(x.dostawca==='gpx'){
             el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+czas(Math.round(x.czasSegmentow)))
             if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
-            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg z pliku do dziennika”.':''))
+            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Wczytaj plik treningu”.':''))
           }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))

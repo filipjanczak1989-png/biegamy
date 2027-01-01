@@ -1,0 +1,27 @@
+--- a/one/widok-przebiegu.mjs
++++ b/one/widok-przebiegu.mjs
+@@ -1 +1,2 @@
++import {szczegoly} from './mapy/widok.mjs'
+ import {czytajPrzebieg,przebieg,miary,kilometry,okrazenia,najlepsze,roznice,czasW,trimp,LIMIT} from './przebieg.mjs'
+@@ -101,3 +102,6 @@
+       obraz.replaceChildren()
+-      if(p.slad)mapa(x,t)
++      if(!cel){
++        const host=el(obraz,'div'),ctrl=new AbortController()
++        szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:ctrl.signal,dostep:()=>host.isConnected})
++      }else if(p.slad)mapa(x,t)
+       for(const [nr,[nazwa,opis,jednostka,pole]] of jest.filter(q=>widoczne.has(q[0])).entries()){
+--- a/one/index.html
++++ b/one/index.html
+@@ -9,2 +9,3 @@
+ <link rel="stylesheet" href="/design3/one.css">
++<link rel="stylesheet" href="/mapy/mapa.css">
+ <script type="module" src="/design3/motyw.mjs"></script>
+--- a/one/serwer.mjs
++++ b/one/serwer.mjs
+@@ -28,2 +28,5 @@
+ podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
++for(const plik of ['analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs']){
++  podstawowe.set('/mapy/'+plik,'mapy/'+plik)
++}
+ for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')

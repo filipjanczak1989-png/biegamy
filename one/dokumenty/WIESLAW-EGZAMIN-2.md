@@ -606,7 +606,7 @@ Tylu biegów w dzienniku jeszcze nie masz.
 
 **293. Jaka była suma przewyższeń?**
 
-Przewyższenia nie mam w dzienniku. One policzy je z pliku z zegarka, jeśli zapisał wysokość, w „Dziennik treningów”, „Analiza treningu z pliku FIT, GPX lub TCX”.
+Przewyższenia nie mam w dzienniku. One policzy je z pliku z zegarka, jeśli zapisał wysokość, w „Dziennik treningów”, „Wczytaj plik treningu”.
 
 **294. Czy padało jak biegałam?**
 
@@ -1198,7 +1198,7 @@ Nie. Wpis z 2026-12-22 dodano ręcznie: bieg, 8 km, 45:00, 5:38/km.
 
 **434. Jak dodać GPX?**
 
-W „Dziennik treningów” masz „Analiza treningu z pliku FIT, GPX lub TCX”, a przy treningu z planu „Importuj okrążenia FIT lub segmenty GPX”. Zostają dystans, czas i międzyczasy, bez trasy GPS.
+W „Dziennik treningów” masz „Wczytaj plik treningu”, a przy treningu z planu „Importuj okrążenia FIT lub segmenty GPX”. Zostają dystans, czas i międzyczasy, bez trasy GPS.
 
 **435. Czy mam podłączony pas piersiowy?**
 
