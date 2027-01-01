@@ -1,0 +1,937 @@
+[
+  {
+    "identical": true,
+    "seconds": 0,
+    "choice": "duplikat",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": true,
+    "seconds": 0,
+    "choice": "duplikat",
+    "stage": "decision",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": true,
+    "seconds": 0,
+    "choice": "duplikat",
+    "stage": "resyncRestart",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 0,
+    "choice": "duplikat",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 0,
+    "choice": "duplikat",
+    "stage": "decision",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 0,
+    "choice": "duplikat",
+    "stage": "resyncRestart",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 0,
+    "choice": "osobny",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 0,
+    "choice": "osobny",
+    "stage": "decision",
+    "distances": [
+      10020,
+      10010,
+      10000
+    ],
+    "credit": 10010,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "20km_tydzien",
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok",
+      "polmaraton_tydz",
+      "tydzien_mocy"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 0,
+    "choice": "osobny",
+    "stage": "resyncRestart",
+    "distances": [
+      10020,
+      10010,
+      10000
+    ],
+    "credit": 10010,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "20km_tydzien",
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok",
+      "polmaraton_tydz",
+      "tydzien_mocy"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 0,
+    "choice": "osobny",
+    "stage": "withdrawn",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 5,
+    "choice": "duplikat",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 5,
+    "choice": "duplikat",
+    "stage": "decision",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 5,
+    "choice": "duplikat",
+    "stage": "resyncRestart",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 60,
+    "choice": "duplikat",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 60,
+    "choice": "duplikat",
+    "stage": "decision",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 60,
+    "choice": "duplikat",
+    "stage": "resyncRestart",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 120,
+    "choice": "duplikat",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 120,
+    "choice": "duplikat",
+    "stage": "decision",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 120,
+    "choice": "duplikat",
+    "stage": "resyncRestart",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 300,
+    "choice": "duplikat",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 300,
+    "choice": "duplikat",
+    "stage": "decision",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 300,
+    "choice": "duplikat",
+    "stage": "resyncRestart",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 600,
+    "choice": "duplikat",
+    "stage": "import",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 2,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 600,
+    "choice": "duplikat",
+    "stage": "decision",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  },
+  {
+    "identical": false,
+    "seconds": 600,
+    "choice": "duplikat",
+    "stage": "resyncRestart",
+    "distances": [
+      10000
+    ],
+    "credit": 10000,
+    "pending": 0,
+    "sport": 200,
+    "badges": [
+      "dwucyfrowy",
+      "pierwsza_5tka",
+      "pierwsze_10km",
+      "pierwszy_krok"
+    ],
+    "analysis": 200,
+    "records": [
+      [
+        "5 km",
+        0
+      ],
+      [
+        "10 km",
+        1
+      ],
+      [
+        "półmaraton",
+        0
+      ],
+      [
+        "maraton",
+        0
+      ]
+    ]
+  }
+]

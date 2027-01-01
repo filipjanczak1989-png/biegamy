@@ -1,0 +1,15 @@
+✔ ponowne sprawdzenie nie przesuwa znacznika, nawet przy COMMIT zewnętrznej transakcji (3.265ms)
+✔ rozjemca nie nadpisuje decyzji ani historii wraz z powrotem do 5 km (7.553734ms)
+✔ granice Warszawy, DST, wycofanie, przeniesienie startu i niepełny czas (1.002942ms)
+✔ para dostawca i id nie traci ukośników, prefiks i pomiar są niezmienne (2.729011ms)
+✔ One, zgoda na zakres, retry, komentarz i wycofanie dostępne przez jedną sesję (33.690395ms)
+✔ decyzja One dotyczy tylko importu, rozjemca ma pierwszeństwo, limit nie dowodzi wpłaty (0.272716ms)
+✔ dziewięć typów skrzynki, różne organizacje, odcięcie widoczności (0.851057ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.239827

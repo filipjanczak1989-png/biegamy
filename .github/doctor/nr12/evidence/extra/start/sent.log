@@ -1,0 +1,18 @@
+{"mode":"short","first":["- Bieg 6.2km"],"atStop":["- Bieg 6.2km"],"after":["- Bieg 2.3km"],"answer":503}
+✔ short (1207.883685ms)
+{"mode":"cancel","first":["- Bieg 6.2km"],"atStop":["- Bieg 6.2km"],"after":[],"answer":503}
+✔ cancel (1003.778493ms)
+{"mode":"rest","first":["- Bieg 6.2km"],"atStop":["- Bieg 6.2km"],"after":[],"answer":503}
+✔ rest (1176.195824ms)
+{"mode":"pain","first":["- Bieg 6.2km"],"atStop":["- Bieg 6.2km"],"after":[],"answer":503}
+✔ pain (842.417044ms)
+{"mode":"control","first":["- Bieg 6.2km"],"atStop":["- Bieg 6.2km"],"after":["- Bieg 6.2km"],"answer":503}
+✔ control (878.369535ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5113.335111

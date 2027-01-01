@@ -1,0 +1,29 @@
+[
+  {
+    "first": "watch",
+    "phone": 42192,
+    "watch": 42195,
+    "dostawca": "intervals",
+    "metry": 42195,
+    "coach": 42195,
+    "marathon": true,
+    "http": [
+      {
+        "skad": "dziennik",
+        "czas": 11242,
+        "dzien": "2026-09-27",
+        "metry": 42195
+      }
+    ]
+  },
+  {
+    "first": "phone",
+    "phone": 42192,
+    "watch": 42195,
+    "dostawca": "telefon",
+    "metry": 42192,
+    "coach": 42192,
+    "marathon": false,
+    "http": []
+  }
+]

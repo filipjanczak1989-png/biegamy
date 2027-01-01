@@ -1,0 +1,25 @@
+{"warsaw":["02:10","02:10"]}
+{"kind":"same","counts":{"ten sam":500}}
+{"kind":"dst","counts":{"moze":500}}
+{"kind":"shift2","counts":{"moze":500}}
+{"kind":"shift3","counts":{"moze":500}}
+{"kind":"edge","counts":{"moze":500}}
+{"kind":"outside","counts":{"inny":500}}
+{"kind":"phone","counts":{"inny":500}}
+{"kind":"separate","counts":{"inny":500}}
+{"j":0,"status":200,"result":{"stan":"zatwierdzona","dziennik":1},"metres":[12000]}
+{"j":1,"status":409,"result":{},"metres":[12000]}
+{"wybor":"duplikat","afterFiveRetries":[12000]}
+✔ two FIT duplikat (834.356538ms)
+{"j":0,"status":200,"result":{"stan":"zatwierdzona","dziennik":1},"metres":[12000]}
+{"j":1,"status":409,"result":{},"metres":[12000]}
+{"wybor":"osobny","afterFiveRetries":[12000,12000]}
+✔ two FIT osobny (366.151025ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1204.694515

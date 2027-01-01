@@ -1,0 +1,50 @@
+✖ F16-PLAN dziennik (870.866074ms)
+✖ F16-PLAN plan (435.84129ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1310.403834
+
+✖ failing tests:
+
+test at ../audit12/plan.mjs:11:32
+✖ F16-PLAN dziennik (870.866074ms)
+  AssertionError [ERR_ASSERTION]: zapiszGpx {"lapy":[[1166947200,1500000,1500000,500000,null,null,null,null,0]],"wersja":0,"zrodlo":"fit","potwierdzam":true,"slad":true} → 400
+  
+  400 !== 200
+  
+      at ok (file:///tmp/one12/one/convergence/srodowisko.mjs:107:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/audit12/plan.mjs:24:8)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../audit12/plan.mjs:11:32
+✖ F16-PLAN plan (435.84129ms)
+  AssertionError [ERR_ASSERTION]: zlecBieg {"cel":"ania","data":"2026-12-23","typ":"Bieg","metry":5000,"odcinki":[{"rodzaj":"Bieg","metry":5000,"powtorzenia":1,"tempo":null,"przerwa":0}],"id":null,"wersja":0} → 400
+  
+  400 !== 200
+  
+      at ok (file:///tmp/one12/one/convergence/srodowisko.mjs:107:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/audit12/plan.mjs:20:3)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

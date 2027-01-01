@@ -1,0 +1,45 @@
+{
+  "overlay": false,
+  "id": "message-tabs",
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "chromium": "159.0.8154.112",
+  "tabs": [
+    {
+      "requests": [
+        [
+          "wiadomosc",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto, a odzyskasz wpisane pola.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "preWrite": [],
+      "offers": [
+        "Odzyskaj szkic"
+      ],
+      "value": "Próba NR5 tempo",
+      "hint": [
+        "Szkic wstawiony. Sprawdź pola, ustaw od nowa zaznaczenia i zapisz. Nie udało się wstawić: Wiadomość."
+      ],
+      "restored": true
+    },
+    {
+      "requests": [
+        [
+          "wiadomosc",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto, a odzyskasz wpisane pola.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "preWrite": [],
+      "offers": [
+        "Odzyskaj szkic"
+      ],
+      "value": "Karta druga",
+      "hint": [
+        "Szkic wstawiony. Sprawdź pola, ustaw od nowa zaznaczenia i zapisz. Nie udało się wstawić: Wiadomość."
+      ],
+      "restored": true
+    }
+  ],
+  "status": "PASS"
+}

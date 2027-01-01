@@ -1,0 +1,11 @@
+product 4a26efa24c374c6832dfd71c248f0777e93240ae v24.12.0
+{"team":["ania","ela"],"receipt":200,"rows":[{"metry":4257,"utc":1797981300000,"czas":1299}],"denied":403,"allowed":200}
+✔ COUNT-COLD (935.446001ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 938.745481

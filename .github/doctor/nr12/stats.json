@@ -1,0 +1,16 @@
+{
+ "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+ "rows": 910,
+ "checks": {
+  "PASS": 473,
+  "NOT TESTED": 361,
+  "FAIL": 36,
+  "INCOMPLETE": 13,
+  "BLOCK": 19,
+  "NOT APPLICABLE": 8
+ },
+ "chromium": {
+  "FAIL": 13,
+  "PASS": 70
+ }
+}

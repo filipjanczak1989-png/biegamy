@@ -1,0 +1,31 @@
+{
+  "overlay": false,
+  "id": "run-expire",
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "chromium": "159.0.8154.112",
+  "tabs": [
+    {
+      "requests": [
+        [
+          "porownaj",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Nie zapisano tego biegu. Po zalogowaniu na to samo konto otwórz „Dodaj bieg ręcznie” i wybierz „Przywróć ten bieg”.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "before": [],
+      "offers": [
+        "Przywróć ten bieg"
+      ],
+      "value": "5.427",
+      "hint": [],
+      "restored": true,
+      "after": [
+        [
+          5427,
+          2160
+        ]
+      ]
+    }
+  ],
+  "status": "PASS"
+}

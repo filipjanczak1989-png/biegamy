@@ -1,0 +1,1 @@
+Error: loading http app module: provision http: loading pki app module: provision pki: provisioning CA 'local': generating root: saving root certificate: mkdir /home/lab/.local/share/caddy: read-only file system

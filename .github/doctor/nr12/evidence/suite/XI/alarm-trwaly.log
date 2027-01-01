@@ -1,0 +1,20 @@
+✔ alarm bez otwartej karty: po restarcie serwera inne urządzenie nadal nie dostaje planu, a zgoda lekarza zamyka sprawę na stałe (1081.440942ms)
+✔ zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, granica trzydziestu dni i cofnięty zegar (12.811415ms)
+✔ awaria zapisu: alarm obowiązuje, przyznaje się do niej i zapisuje przy pierwszej okazji; nieudane zamknięcie nie zdejmuje alarmu (7.625848ms)
+✔ zapis, którego nie da się odczytać, to nie brak alarmu (4.519205ms)
+▶ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany
+  ✔ stoją (24.619866ms)
+  ✔ padają (19.268573ms)
+✔ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany (44.343186ms)
+✔ gdy alarmu nie udało się zapisać, człowiek słyszy to w odpowiedzi (17.870343ms)
+✔ usunięcie rozmowy nie zdejmuje alarmu, a zapis ostrożności znika tylko osobną decyzją (WIE-11) (648.104229ms)
+✔ zajęta baza: usunięcie zapisu ostrożności kończy się błędem, a nie obietnicą (19.774657ms)
+✔ usunięcie i zamknięcie działają po restarcie, a godzina bez alarmu nie mówi, że był (1.286384ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5362.326856

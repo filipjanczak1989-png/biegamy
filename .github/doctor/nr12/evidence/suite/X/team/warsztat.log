@@ -1,0 +1,18 @@
+✔ plan 5000 0 (1154.923217ms)
+✔ plan 5000 2 (990.040324ms)
+✔ plan 12000 0 (739.768237ms)
+✔ plan 12000 2 (740.599923ms)
+✔ plan 8000 0 (955.928374ms)
+✔ plan 5601 0 (808.764171ms)
+✔ plan 10399 0 (800.821608ms)
+✔ zgoda 1 (859.955669ms)
+✔ zgoda 3 (720.384468ms)
+✔ przerwa (590.790275ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8368.840264

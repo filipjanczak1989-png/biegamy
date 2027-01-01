@@ -1,0 +1,19 @@
+(node:38728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ każda strona starej aplikacji ma swoje miejsce: ekran osoby albo strona, która zostaje (1.883796ms)
+✔ zmiana logowania albo zegarków nie gubi tego, co wpisano w konfiguracji ręcznie (1.869495ms)
+✔ przykładowy plik logowania: konta z BiegaMy.run i strona konta, która działa w obu trybach (0.290613ms)
+✔ One nie zna żadnego adresu starej aplikacji, więc nie zasłoni jej stron ani plików (1033.059105ms)
+✔ plik Caddy: bez strony głównej taki jak dotąd, oba tryby przechodzą kontrolę, a nieznany szablon zatrzymuje (153.365976ms)
+✔ adres domeny pytamy u jej własnych serwerów nazw, także gdy www jest tylko inną nazwą (13.342525ms)
+✔ następca service workera: druga prośba o wpuszczenie, sprzątanie dawnych pamięci bez radia i żadnego przechwytywania żądań (1.593964ms)
+✔ stara aplikacja na serwerze składa się z tych samych plików co na GitHub Pages (0.512113ms)
+✔ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (9618.782338ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11619.627227

@@ -1,0 +1,12 @@
+product 4a26efa24c374c6832dfd71c248f0777e93240ae v24.12.0
+✔ MEM-SCOPE (930.583271ms)
+✔ MEM-KEEP (753.144592ms)
+✔ MEM-DELETE (731.32012ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2418.787601

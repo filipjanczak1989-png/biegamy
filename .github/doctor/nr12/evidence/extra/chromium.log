@@ -1,0 +1,1205 @@
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA domyslna           kod 1 · nieoczekiwane brak · inne brak
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --biegi --fit      kod 1 · nieoczekiwane brak · inne brak
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --telefon          kod 1 · nieoczekiwane brak · inne brak
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --wizyta --kolejka kod 1 · nieoczekiwane brak · inne brak
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --cykl             kod 1 · nieoczekiwane brak · inne brak
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --podcast          kod 1 · nieoczekiwane brak · inne brak
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --pokaz            kod 1 · nieoczekiwane brak · inne brak
+file:///tmp/web12/one/proba.mjs:52
+  for(const p of pytania.values())p.blad(Error('Brak Chromium'))
+                                         ^
+
+Error: Brak Chromium
+    at Socket.przerwij (file:///tmp/web12/one/proba.mjs:52:42)
+    at Socket.emit (node:events:508:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+
+Node.js v24.12.0
+PROBA --world            kod 1 · nieoczekiwane brak · inne brak
+OK umowa z silnikiem obrazu w siedmiu sektorach
+OK własna trasa w ulubionych
+OK przerwa zapisana na 153 m, odcinek 1
+OK nagły koniec serwera: wznowienie na 153 m w tym samym odcinku
+OK brama bez zatrzymania, licznik 807 m
+OK meta: jedno trofeum mimo powtórki, gablotka je pokazuje
+OK bez sieci od połowy biegu do mety: gra zostaje, a wynik zapisuje się po jej powrocie
+OK 13 zmian sektora, tekstury 3, bryły 20
+Wyprawa World: wszystko się zgadza
+PROBA world-wyprawa      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · One → 5/5 → One · UHD605 na rendererze testowym · cisza po powrocie
+PROBA world-plan         kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Arena: wspólny pokój, 35 m z World u trenera i u drugiej osoby, doping, odłączony tor i zamknięcie
+PROBA arena              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Kalendarz trenera: konsultacje z dwóch stron, konflikt mimo filtra, zmiana bez duplikatu, odwołanie i telefon
+PROBA kalendarz          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Przegląd 1 wejście
+Przegląd 11 Zawodnik · Sprzęt
+Przegląd 21 Zawodnik · Ból i dyskomfort
+Przegląd 31 Zawodnik · Forma
+Przegląd 41 Zawodnik · Studio OS · Konto
+Przegląd 51 Trener · Studio OS · Arena
+Przegląd 61 Właściciel · Studio OS · Kalendarz
+Przegląd 71 Właściciel · Studio OS · Cennik
+Przegląd 81 Właściciel · Studio OS · Modele abonamentów
+Przegląd 91 Ela · start
+Przegląd 101 Ela · Studio OS · O mnie
+Przegląd 111 Rita · Studio OS · Opieka
+Przegląd 121 strona /dla-klubow
+Przegląd 131 strona /ograniczenia
+Motyw jasny · ekranów 132 · sprawdzonych tekstów 16491 · w układzie Signature 12
+  Zawodnik · Moje wizyty, Zawodnik · Generator planu, Zawodnik · Siła, Zawodnik · Sprzęt, Zawodnik · Historia, Zawodnik · Porównywarka, Zawodnik · Jedzenie, Zawodnik · Pomoc i bezpieczeństwo, Zawodnik · Wiadomości, Zawodnik · Powiadomienia, Zawodnik · Pojedynki, strona /ograniczenia
+PROBA wyglad-jasny       kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Przegląd 1 wejście
+Przegląd 11 Zawodnik · Sprzęt
+Przegląd 21 Zawodnik · Ból i dyskomfort
+Przegląd 31 Zawodnik · Forma
+Przegląd 41 Zawodnik · Studio OS · Konto
+Przegląd 51 Trener · Studio OS · Arena
+Przegląd 61 Właściciel · Studio OS · Kalendarz
+Przegląd 71 Właściciel · Studio OS · Cennik
+Przegląd 81 Właściciel · Studio OS · Modele abonamentów
+Przegląd 91 Ela · start
+Przegląd 101 Ela · Studio OS · O mnie
+Przegląd 111 Rita · Studio OS · Opieka
+Przegląd 121 strona /dla-klubow
+Przegląd 131 strona /ograniczenia
+Motyw ciemny · ekranów 132 · sprawdzonych tekstów 16460 · w układzie Signature 12
+  Zawodnik · Moje wizyty, Zawodnik · Generator planu, Zawodnik · Siła, Zawodnik · Sprzęt, Zawodnik · Historia, Zawodnik · Porównywarka, Zawodnik · Jedzenie, Zawodnik · Pomoc i bezpieczeństwo, Zawodnik · Wiadomości, Zawodnik · Powiadomienia, Zawodnik · Pojedynki, strona /ograniczenia
+PROBA wyglad-ciemny      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+(node:26831) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 156.0.8078.79
+OK · profile, znajomi, wpis, komentarz, cofnięcie, cele, odznaki, stara sesja, wylogowanie
+PROBA heritage           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · Control Center Pro: wejście, rejestracja, nowa organizacja, zaproszenia, członkowie, role, relacje, zgody per zakres, zmiana organizacji, odejście, powiadomienia, telefon
+PROBA control-center     kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik i jego ustawienie, ekrany One, przeładowanie, odnawianie i unieważnienie sesji, moderator, kopia danych, usunięcie. Żądań do One: 1274, poza komputer: 0.
+PROBA konta              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 2), update.googleapis.com (przegladarka 4)
+PROBA zegarek: zgoda, powrót, lista, decyzja, biegi w One, plan na zegarek, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0
+PROBA zegarek            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: puste studio, własne zajęcia i terminy, karnet, wizyta, cel tygodnia i plan po rozstaniu z trenerką
+PROBA studio             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia
+PROBA studio-os          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: droga klientki, arena, kasa, zapytania, serwis, wsparcie, wszystkie role i wdrożenie nowego klubu
+PROBA silownia           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: cały trening przed lustrem, gość, wersja nieruchoma i sam tekst, plan od trenera, grafik Wiesława, kreator i warianty
+PROBA lustro             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), redirector.gvt1.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+wlascicielka 33 ekranów, najwolniejsze: [('Analizy', 713), ('Zapytania', 480), ('Wyposażenie', 459)]
+manager 27 ekranów, najwolniejsze: [('Analizy', 519), ('Serwis', 412), ('Zapytania', 404)]
+administratorka 10 ekranów, najwolniejsze: [('Serwis', 326), ('Wyposażenie', 259), ('Mapa', 193)]
+recepcja 14 ekranów, najwolniejsze: [('Zapytania', 490), ('Recepcja', 438), ('Kasa', 363)]
+technik 6 ekranów, najwolniejsze: [('Wyposażenie', 281), ('Urządzenia', 277), ('Serwis', 222)]
+ksiegowosc 4 ekranów, najwolniejsze: [('Cennik', 209), ('Kasa', 200), ('Analizy', 184)]
+trenerka 8 ekranów, najwolniejsze: [('Plany siłowe', 185), ('Opieka', 178), ('Arena', 170)]
+instruktorka 8 ekranów, najwolniejsze: [('Opieka', 182), ('Mapa', 174), ('Klub', 159)]
+klientka 10 ekranów, najwolniejsze: [('Dziś', 273), ('Siła', 194), ('Mapa', 163)]
+OK flagship
+PROBA flagship           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Przegląd 1 las/wlasciciel/nowa
+Przegląd 21 las/wlasciciel/nowa · Oprowadź gościa · Rozpocznij pokaz
+Przegląd 41 las/administrator/demo · Studio OSKalendarz, recepcja, stanowiska i raporty · Zespół
+Przegląd 61 las/pracownik/demo · WiesławWolne miejsca, stanowiska i sprzęt
+Przegląd 81 las/trener/solo · Wymaga uwagi0nikt nie czeka
+Przegląd 101 las/trener/solo · WiesławKto wymaga uwagi i kto czeka na odpowiedź · Kto dziś trenuje?
+Przegląd 121 las/trener/solo · Kalendarz treningowy · Odwołaj bieg
+Przegląd 141 las/trener/solo · Notatki i bloki · #Strategia
+Przegląd 161 las/trener/solo · Analiza serii · Zaplanuj pojedynczy dzień
+Przegląd 181 gorka/trener/druga · Dziś trenuje0z 0 osób w zespole
+Przegląd 201 platforma/operator/operator · Studio OS · pakiety funkcji · Zapisz · Studio Pro
+OK: ekranów 214 · ról 7 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Przegląd 1 las/zawodnik/b2
+Przegląd 21 las/zawodnik/b2 · Zaplanuj trening · Otwórz wizyty
+Przegląd 41 las/zawodnik/b2 · Moje studiosob., 2 stycznia 17:00 · Joga · Stanowiska
+Przegląd 61 las/zawodnik/b2 · Forma—Zapisz pierwszy trening · Poprzedni okres
+Przegląd 81 las/zawodnik/b2 · Ukryj
+Przegląd 101 las/zawodnik/b2 · Kalendarz · Zapytaj Wiesława
+Przegląd 121 las/zawodnik/b2 · Plan i wykonanie · Skopiuj trening
+Przegląd 141 las/zawodnik/b2 · Profil sportowy
+Przegląd 161 las/zawodnik/b2 · Dziennik żywieniowy · Pokaż dzień
+Przegląd 181 las/zawodnik/b2 · Wiadomości · Wyślij
+Przegląd 201 las/zawodnik/b2 · 
+Przegląd 221 awaria 429
+OK: ekranów 224 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-las-b2      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Przegląd 1 las/zawodnik/f1
+Przegląd 21 las/zawodnik/f1 · Zaplanuj trening · Pokaż raport
+Przegląd 41 las/zawodnik/f1 · Moje studioZajęcia, stanowiska i karnet · Konto
+Przegląd 61 las/zawodnik/f1 · Najbliższy start—wybierz bieg, który Cię kręci
+Przegląd 81 las/zawodnik/f1 · Otwórz dziennik · Zapytaj Wiesława
+Przegląd 101 las/zawodnik/f1 · Kalendarz · Starty i wydarzenia
+Przegląd 121 las/zawodnik/f1 · Cele
+Przegląd 141 las/zawodnik/f1 · Dziennik żywieniowy · Obiad+dodaj
+Przegląd 161 las/zawodnik/f1 · Społeczność
+Przegląd 181 las/zawodnik/f1 · Dodaj przerwę
+OK: ekranów 194 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-las-f1      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Przegląd 1 gorka/zawodnik/b2
+Przegląd 21 gorka/zawodnik/b2 · Zaplanuj trening · Pokaż raport
+Przegląd 41 gorka/zawodnik/b2 · Kilometry tygodnia—bez biegów w tym tygodniu
+Przegląd 61 gorka/zawodnik/b2 · Jedzenie dziś—bez wpisów, a to nie zero · Kolacja+dodaj
+Przegląd 81 gorka/zawodnik/b2 · Mój dzień
+Przegląd 101 gorka/zawodnik/b2 · Starty
+Przegląd 121 gorka/zawodnik/b2 · Jedzenie · Pokaż posiłki
+Przegląd 141 gorka/zawodnik/b2 · Pomoc i bezpieczeństwo · Boli mnie w klatce piersiowej, trudno mi oddychać, zemdlało mnie albo drętwieje mi jedna strona ciała.
+Przegląd 161 gorka/zawodnik/b2 · Profil · Zobacz i uzupełnij
+Przegląd 181 awaria 409
+OK: ekranów 185 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-gorka-b2    kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · trening ze słów: niezrozumiane, sumy, zapis, odczyt i zmiana
+PROBA trening            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+  plan
+  sprzet
+  sila
+  start
+  woda
+  tcx
+  raport
+  cisza
+  uklad
+OK · kalendarz okresu, sprzęt, siła, plan startu, nawodnienie, raporty, TCX, cisza, układ dnia i panel zespołu
+PROBA narzedzia          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+  analiza
+  komentarz
+  odcinek
+OK · analiza treningu z pliku: trasa, wykresy, fragmenty, interwały, multisport, bieżnia i komentarz
+PROBA przebieg           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+  siatka
+  sezon
+  zespol
+  analityka
+  telefon
+  przeglad_bez_zgody
+OK · kalendarz z przenoszeniem, sezon, zespół, trendy i rekordy
+PROBA sezon              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · Signature na 360, 390, 768, 1080, 1920 px
+PROBA signature          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · 16 stron publicznych na 360, 390, 768, 1080, 1920 px · wybór celu i roli, pierwsze wejście trenera i zawodnika, powrót
+PROBA publiczna          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: powrót do aplikacji, wybór pliku, chwilowy i dłuższy brak sieci, dostęp odebrany w tle
+PROBA aplikacja          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Note: switching to '4a26efa24c374c6832dfd71c248f0777e93240ae'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+SERWER 1.0.0 1
+PWA Filip {'installabilityErrors': [{'errorId': 'in-incognito', 'errorArguments': []}]}
+OK Filip 1.0.0 a054509a518afa52622a5130673fe6e24e55f795dac117fd8bcb61255ae0ed22 59 31217 False 
+PWA Kasia {'installabilityErrors': [{'errorId': 'in-incognito', 'errorArguments': []}]}
+OK Kasia 1.0.0 a054509a518afa52622a5130673fe6e24e55f795dac117fd8bcb61255ae0ed22 59 24131 True 
+WYDANIE 1.0.1 2
+PRÓBA Dokończ
+BLOKADA trening
+PRÓBA Dokończ
+BLOKADA glos
+PRÓBA Dokończ
+BLOKADA sync
+PRÓBA Dokończ
+BLOKADA zapis
+PRÓBA Dokończ
+BLOKADA plan
+PRÓBA Dokończ
+BLOKADA notatka
+PRÓBA Dokończ
+PRÓBA API
+PRÓBA niezatwierdzone
+PRÓBA Niepełny
+PRÓBA kolejność
+PRÓBA niedostępny
+PRÓBA połączyć
+PRÓBA Dostępna jest nowa wersja
+PRÓBA różnych wydań
+PRÓBA Brak składnika
+PRÓBA Nieaktualna strona
+PRÓBA zmieniło
+PRÓBA mało miejsca
+PRÓBA Dokończ
+PRÓBA stary klient HTTP 426
+KOMUNIKAT 409
+KOMUNIKAT 401
+KOMUNIKAT 500
+KOMUNIKAT 403
+PRÓBA Dostępna jest nowa wersja
+OK Filip 1.0.1 8a1c8c0f17e98cd414062ee7e851746d0523503d3607b893f05920ca9137112c 59 31217 False Ekran pionowy
+OK Kasia 1.0.1 8a1c8c0f17e98cd414062ee7e851746d0523503d3607b893f05920ca9137112c 59 24131 True Ekran pionowy
+WYDANIE 1.0.2 3
+OK połączyć
+OK Filip 1.0.2 2633c73ccaecd999d7b01892a87085309384977a32b092746f88deedf6c67cf3 59 31217 False 390 × 844 · Przeglądarka
+OK Kasia 1.0.2 2633c73ccaecd999d7b01892a87085309384977a32b092746f88deedf6c67cf3 59 24131 True 412 × 844 · Przeglądarka
+WYDANIE 1.0.1 4
+OK Filip 1.0.1 861b4fb781907eab98032197cc8e9ae0e4858e0c5440fe271b42b0647e05f9e0 59 31217 False Ekran pionowy
+OK Kasia 1.0.1 861b4fb781907eab98032197cc8e9ae0e4858e0c5440fe271b42b0647e05f9e0 59 24131 True Ekran pionowy
+EKRAN 320 640 [320, 320, 301]
+EKRAN 390 844 [390, 390, 367]
+EKRAN 844 390 [844, 844, 793]
+EKRAN 412 600 [412, 412, 387]
+PRÓBA powrót w historii, skala tekstu, orientacja
+PRÓBA strona zapasowa, powrót sieci
+PROBA aktualizacje       kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK formularz czeka po 310 s
+OK formularz czeka po godzinie
+OK pola wróciły w tej samej karcie
+OK inna osoba na tym samym telefonie nie widzi biegu ani informacji o nim
+OK zamknięta aplikacja: bieg dokończony z ekranu Dzisiaj, jeden wpis, kopia usunięta
+OK urządzenie wspólne: bez kopii, limit 5 minut zachowany
+OK sieć zniknęła przed otwarciem formularza, karta zamknięta: bieg czeka na ekranie Dzisiaj
+OK bez sieci od sześciu minut: bieg wpisany i dokończony później
+OK dwie karty: po oznaczeniu urządzenia jako wspólnego żadna karta nie zostawia kopii, także w trakcie zapisu
+OK schowany formularz: krótki limit od chwili oznaczenia urządzenia
+OK odcinki, czas w ruchu i wyliczone tempo wracają po zamknięciu karty i zapisują się z biegiem
+OK dwa formularze naraz: dwie kopie, oba biegi zapisane po jednym razie, wybór odznak zachowany
+OK plan siłowy trenera wraca po pół godzinie bez sieci: 52 pól, kolejność ćwiczeń i zapis
+OK: niedokończony bieg nie ginie, a wspólny telefon nie zdradza cudzego
+PROBA szkic              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 19), clients2.google.com (przegladarka 5), update.googleapis.com (przegladarka 10)
+OK  telefon · w spoczynku 3 pytań na 30 s, a podczas ciszy ekran stoi
+OK   · dotknięcie menu bez sieci nie zabiera ekranu
+OK   · po powrocie sieci komunikat znika sam
+OK   · po pięciu minutach widok się zamyka, a z siecią wraca bez przycisku
+OK  komputer · w spoczynku 3 pytań na 30 s, a podczas ciszy ekran stoi
+OK   · dotknięcie menu bez sieci nie zabiera ekranu
+OK   · po powrocie sieci komunikat znika sam
+OK   · po pięciu minutach widok się zamyka, a z siecią wraca bez przycisku
+OK  trener · cudze dane znikają po dwóch pytaniach bez odpowiedzi, potem widok wraca sam
+OK  urządzenie wspólne · bez wydłużonego czasu
+ŁĄCZE OK
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PROBA lacze              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK po zamknięciu aplikacji wraca dziennik, filtr „Tempo”, wskazany bieg i przewinięcie
+OK inna osoba zaczyna od Dzisiaj, słów osoby nie ma na urządzeniu
+OK urządzenie wspólne nie zachowuje miejsca
+PROBA powrot             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 11), clients2.google.com (przegladarka 4), update.googleapis.com (przegladarka 8)
+OK RC2-12 przekroczony czas przy wejściu w Trening zostawia ekran i menu, druga próba działa
+OK RC3-06 ekran pokazuje różnicę, zmiana dopiero po potwierdzeniu, jeden wpis, zostaje po ponownym wejściu
+OK RC3-07 FIT, TCX i GPX: podgląd, anulowanie, jeden zapis ze źródłem, powtórka bez duplikatu, sama analiza bez zapisu
+PROBA rc3                kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK utrata lustra i błąd zapisu podczas odświeżenia
+OK zmiana konta bez lustra, stare dane nie wracają
+OK trwałe cofnięcie zgody w innej karcie
+OK tryb wspólny i powrót do prywatnego
+PROBA plan-awaria        kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK • PNG → OCR → anulowanie → OCR → formularz → jeden wpis w One
+OK • kalkulator w trzech kierunkach, 7315 m, odcinki w dzienniku
+OK • Heritage po OCR, odcinkach i TCX
+PROBA skaner             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  zawodnik, komputer · 93 pojedynczych błędów odczytu na przejściach Dzisiaj Trening Społeczność Ja
+OK  zmiana tygodnia · czas · poprzedni tydzień zostaje w całości
+OK  zmiana tygodnia · 503 · poprzedni tydzień zostaje w całości
+OK  formularz · pola zostają na ekranie przy pojedynczych błędach
+ODCZYT OK
+PROBA odczyt             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK  zawodnik, telefon · 93 pojedynczych błędów odczytu na przejściach Dzisiaj Trening Społeczność Ja
+OK  wygasła sesja zamyka ekran od razu
+ODCZYT OK
+PROBA odczyt-telefon     kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK  trener · 57 pojedynczych błędów odczytu na przejściach Arena Planowanie Zespół Kalendarz
+OK  trener · bez odpowiedzi serwera treść jest schowana, nawigacja stoi, a potem wraca ten sam ekran w tym samym miejscu
+OK  trener · odebrany dostęp podczas ciszy: schowana treść nie wraca
+ODCZYT OK
+PROBA odczyt-trener      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK   · trzy ekrany w głąb wracają po kolei
+OK   · po powrocie „Wstecz” nie wraca do odwiedzonych szczegółów
+OK   · dziennik po analizie i „Wróć”: ten sam filtr, wpis i miejsce
+OK   · dziennik po analizie i Wstecz: ten sam filtr, wpis i miejsce
+OK   · plan wraca na wybrany dzień
+OK   · z rozmowy o biegu Wstecz prowadzi do tego samego biegu
+OK   · powrót do rozmowy nie zadaje pytania ponownie
+OK   · ekrany społeczności wracają na tablicę
+OK   · Wstecz w trakcie wczytywania zostaje wykonane
+OK   · Wstecz przy otwartym formularzu zamyka formularz i zostawia ekran
+OK   · po odświeżeniu zostaje ten sam ekran i działa „Wróć”
+OK   · nieudane przejście zostawia ekran, a Wstecz prowadzi o jeden krok
+OK   · strona bez błędów
+RAZEM 13/13
+PROBA nawigacja          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK   · z ekranu Dzisiaj: każdy z 23 ekranów ma „Wróć”
+OK   · z ekranu Dzisiaj: „Wróć” prowadzi tam, skąd osoba przyszła
+OK   · z ekranu Dzisiaj: Wstecz przeglądarki prowadzi w to samo miejsce
+OK   · z ekranu Ja: każdy z 23 ekranów ma „Wróć”
+OK   · z ekranu Ja: „Wróć” prowadzi tam, skąd osoba przyszła
+OK   · z ekranu Ja: Wstecz przeglądarki prowadzi w to samo miejsce
+OK   · strona bez błędów
+RAZEM 7/7
+PROBA nawigacja-ekrany   kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK   · zawodnik · Cele · F5
+OK   · zawodnik · Cele · drugie F5 po 150 ms
+OK   · zawodnik · Cele · drugie F5 po 700 ms
+OK   · zawodnik · Cele · drugie F5 po 1400 ms
+OK   · zawodnik · Dziennik treningów · F5
+OK   · zawodnik · Dziennik treningów · drugie F5 po 150 ms
+OK   · zawodnik · Dziennik treningów · drugie F5 po 700 ms
+OK   · zawodnik · Dziennik treningów · drugie F5 po 1400 ms
+OK   · zawodnik · Plan i wykonanie · F5
+OK   · zawodnik · Plan i wykonanie · drugie F5 po 150 ms
+OK   · zawodnik · Plan i wykonanie · drugie F5 po 700 ms
+OK   · zawodnik · Plan i wykonanie · drugie F5 po 1400 ms
+OK   · przed alarmem gotowe pytania są
+OK   · w chwili alarmu nie ma zachęt
+OK   · po F5 nie ma zachęt do planu ani formy
+OK   · po F5 telefon 112 jest na ekranie bez zadawania pytania
+OK   · po F5 nie ma też okna „Plan i pytania”
+OK   · rezygnacja z potwierdzenia nie przywraca zachęt
+role Filipa · trener · ONE / Dane przykładowe / Kontekst / BiegaMy Studio / Trener / BiegaMy Studio / Właściciel / BiegaMy Studio / Zawodnik / Zmień konto / Arena / Moje konto / Pomiń / BIEGAMY / TRENER / 01 — 03 / TWÓJ ZESPÓŁ /  / Zacznij od planu. Dane zawodnika zobaczysz w granicach udzielonych zgód. /  / Dalej / Mój start / Przejdź do planowania / BIEGAMY STUDIO / TRENER / PLANOWANIE /  / Dziś trenuje 7 osób · wczoraj wykonane 5 z 5 · wymaga uwagi 4 osoby ·
+OK   · trener · Zespół · F5
+OK   · trener · Zespół · drugie F5 po 700 ms
+OK   · trener · Zespół · drugie F5 po 1500 ms
+OK   · trener · Poranny przegląd · F5
+OK   · trener · Poranny przegląd · drugie F5 po 700 ms
+OK   · trener · Poranny przegląd · drugie F5 po 1500 ms
+OK   · trener · Kalendarz · F5
+OK   · trener · Kalendarz · drugie F5 po 700 ms
+OK   · trener · Kalendarz · drugie F5 po 1500 ms
+OK   · trener · pulpit wraca do wybranej osoby
+OK   · strona bez błędów
+RAZEM 29/29
+PROBA odswiezenie        kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK   · kopia w karcie jest zaszyfrowana
+OK   · po powrocie na to samo konto czeka szkic
+OK   · szkic nie pokazuje treści, zanim ktoś go odzyska
+OK   · na innym ekranie szkic się nie wstawia
+OK   · nic nie wysłało się samo
+OK   · szkic wraca do pola
+OK   · po ręcznym wysłaniu jest jedna wiadomość
+OK   · po zapisie kopia znika
+OK   · serwer zapisał, a odpowiedź zginęła
+OK   · „Zaloguj się” po utracie sesji nie kasuje szkicu
+OK   · szkic mówi, że zapis mógł dotrzeć
+OK   · ponowienie bez zmian nie tworzy drugiej wiadomości
+OK   · szkic pisany w chwili utraty dostępu wraca w całości
+OK   · razem z ostatnimi literami
+OK   · inne konto nie dostaje szkicu ani jego śladu
+OK   · podłożona cudza kopia też nie otwiera się innej osobie
+OK   · zgłoszenie bólu wraca z miejscem i opisem
+OK   · po zapisie jest jedno zgłoszenie
+OK   · na urządzeniu wspólnym nie ma kopii
+OK   · trener ma szyfrowaną kopię
+OK   · u innej osoby szkic trenera się nie wstawia
+OK   · u właściwej osoby wraca
+OK   · strona bez błędów
+RAZEM 23/23
+PROBA sesja              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), redirector.gvt1.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK   · przed alarmem Dzisiaj pokazuje trening
+OK   · Dzisiaj: treningi wstrzymane, bez nazwy treningu i bez powodu
+OK   · Dzisiaj mieści się na telefonie
+OK   · przycisk prowadzi do pomocy z numerem 112, a nie do rozmowy
+OK   · plan zostaje, a trening ma napis
+OK   · napis o wstrzymaniu stoi nad listą dni
+OK   · plan mieści się na telefonie
+OK   · trener widzi plan bez śladu wstrzymania
+OK   · po wyjaśnieniu Dzisiaj znów pokazuje plan
+OK   · zgłoszony ból stoi nad planem
+OK   · Wiesław mówi o bólu przed planem
+OK   · trener widzi ból nad przyciskiem „Zatwierdź”
+OK   · prywatny opis bólu nie stoi przy planie
+OK   · sprzeczny dzień ma pytanie, a oba wpisy zostają
+OK   · bez błędów strony
+PROBA wstrzymanie: alarm, plan, trener, wyjaśnienie, ból przed zatwierdzeniem, dzień wolny obok własnego biegu
+PROBA wstrzymanie        kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK   · przed alarmem Dzisiaj pokazuje trening
+OK   · 112 jest na ekranie od razu po odpowiedzi
+OK   · człowiek wie, że serwer nie potwierdził zapisu
+OK   · urządzenie pamięta numer sprawy, bez słów o objawie
+OK   · serwer zgubił alarm, a po odświeżeniu trening i tak stoi
+OK   · po potwierdzonym zapisie urządzenie o sprawie zapomina
+OK   · bez odpowiedzi serwera ostrzeżenie z numerem 112 stoi nad każdym ekranem
+OK   · po powrocie serwera ostrzeżenie znika samo
+OK   · kontrpróba: bez pamięci urządzenia plan wraca, więc próba umie wykryć zgubiony alarm
+OK   · 200 %: cały przycisk 112 na pierwszym ekranie po odświeżeniu
+OK   · 200 %: 112 zostaje przy pytaniu o powód
+OK   · 200 %: 112 zostaje przy potwierdzaniu
+OK   · 200 %: rezygnacja wraca do alarmu z numerem
+OK   · po wyjaśnieniu numer znika, a rozmowa wraca do zwykłego układu
+OK   · niepotwierdzony plan: zawodnik wie dlaczego i mieści się to w ekranie
+OK   · bez błędów strony
+PROBA ochrona: 112 przy 200 %, dwa kroki wyjaśnienia, alarm z urządzenia, brak odpowiedzi serwera, kontrpróba
+PROBA ochrona            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK   · strona nie ma znacznika pomocnika
+OK   · Wiesława nie ma w trasach ani w dolnym menu
+OK   · telefon · Dzisiaj: ani słowa o Wiesławie
+OK   · telefon · Dzisiaj: mieści się w szerokości
+OK   · telefon · Plan i wykonanie: ani słowa o Wiesławie
+OK   · telefon · Plan i wykonanie: mieści się w szerokości
+OK   · telefon · Dziennik treningów: ani słowa o Wiesławie
+OK   · telefon · Dziennik treningów: mieści się w szerokości
+OK   · telefon · Forma i analiza: ani słowa o Wiesławie
+OK   · telefon · Forma i analiza: mieści się w szerokości
+OK   · telefon · Kalendarz: ani słowa o Wiesławie
+OK   · telefon · Kalendarz: mieści się w szerokości
+OK   · telefon · Ja: ani słowa o Wiesławie
+OK   · telefon · Ja: mieści się w szerokości
+OK   · telefon · Społeczność: ani słowa o Wiesławie
+OK   · telefon · Społeczność: mieści się w szerokości
+OK   · telefon · Miasto Dobra: ani słowa o Wiesławie
+OK   · telefon · Miasto Dobra: mieści się w szerokości
+OK   · telefon · Odznaki: ani słowa o Wiesławie
+OK   · telefon · Odznaki: mieści się w szerokości
+OK   · telefon · Starty: ani słowa o Wiesławie
+OK   · telefon · Starty: mieści się w szerokości
+OK   · telefon · Powiadomienia: ani słowa o Wiesławie
+OK   · telefon · Powiadomienia: mieści się w szerokości
+OK   · telefon · Ból i dyskomfort: ani słowa o Wiesławie
+OK   · telefon · Ból i dyskomfort: mieści się w szerokości
+OK   · telefon · Pomoc i bezpieczeństwo: ani słowa o Wiesławie
+OK   · telefon · Pomoc i bezpieczeństwo: mieści się w szerokości
+OK   · spokojny ekran pomocy: numery i brak wstrzymania
+OK   · alarm trwa
+OK   · Dzisiaj: treningi są wstrzymane
+OK   · telefon · Dzisiaj w alarmie: ani słowa o Wiesławie
+OK   · przycisk prowadzi do pomocy z numerem 112 i sprawą
+OK   · Plan i wykonanie odsyła do pomocy
+OK   · telefon · Plan i wykonanie w alarmie: ani słowa o Wiesławie
+OK   · Kalendarz odsyła do pomocy
+OK   · telefon · Kalendarz w alarmie: ani słowa o Wiesławie
+OK   · tekst 200 %: przycisk 112 ma wygodny rozmiar i nic nie wystaje
+OK   · „Jeszcze nie” niczego nie zamyka
+OK   · pierwsze dotknięcie powodu jeszcze niczego nie zamyka
+OK   · po potwierdzeniu treningi wracają
+OK   · Dzisiaj znów pokazuje dzień
+OK   · awaria: numery są, a ekran nie twierdzi, że wszystko w porządku
+OK   · po awarii odpowiedź wraca
+OK   · zgłoszenie mieści się w szerokości
+OK   · zgłoszenie wstrzymuje treningi od razu
+OK   · drugi telefon widzi wstrzymanie
+OK   · drugi telefon może je świadomie wyjaśnić
+OK   · bez serwera zgłoszenie zostaje na urządzeniu, a nad ekranem stoi ostrzeżenie z numerem
+OK   · telefon · ostrzeżenie z urządzenia: ani słowa o Wiesławie
+OK   · po powrocie serwera zgłoszenie samo dociera
+OK   · komputer · trener: ani słowa o Wiesławie
+OK   · komputer · Poranny przegląd: ani słowa o Wiesławie
+OK   · komputer · Zespół: ani słowa o Wiesławie
+OK   · komputer · Kalendarz: ani słowa o Wiesławie
+OK   · komputer · Rozmowy: ani słowa o Wiesławie
+OK   · gra ma styl, który chowa jej przewodnika
+OK   · żaden ekran nie zapytał o Wiesława
+OK   · bez błędów strony
+PROBA niezalezne: One bez Wiesława, alarm, wyjaśnienie, awaria, 200 %, telefon i komputer
+PROBA niezalezne         kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK   · ekran mówi, że bieg mierzy osobna aplikacja, i nie ma łączenia kodem
+OK   · bieg z telefonu jest w dzienniku
+OK   · drugi pomiar tego samego biegu: One pyta i niczego nie dopisuje
+OK   · po wyborze zostaje jeden wpis, z pomiarem zegarka
+OK   · ekran mówi, że bieg mierzy osobna aplikacja, i nie ma łączenia kodem
+OK   · wieczorny bieg wchodzi osobno, bez pytania
+OK   · Dziennik treningów: otwiera się i mieści
+OK   · Plan i wykonanie: otwiera się i mieści
+OK   · Forma i analiza: otwiera się i mieści
+OK   · trener widzi oba biegi według zgód zawodniczki
+OK   · trener czyta wiadomość zawodniczki
+OK   · bez internetu: strona mówi, co się dzieje, i ma numer 112
+OK   · bez błędów strony
+PROBA droga: Dzisiaj, aplikacja na telefon, zegarek, dziennik, analiza, trener, brak sieci
+PROBA droga              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Przegląd 1 las/wlasciciel/nowa
+Przegląd 21 las/wlasciciel/nowa · Pokaż terminy
+Przegląd 41 las/pracownik/demo · Studio OSKalendarz, recepcja, stanowiska i raporty · Recepcja
+Przegląd 61 las/trener/solo · Starty w 14 dni0nic w najbliższym czasie · Dodaj zawody
+Przegląd 81 las/trener/solo · Kalendarz treningowy · Kopiuj kilka biegów
+Przegląd 101 las/trener/solo · Plan i wykonanie · Sob 2
+Przegląd 121 las/trener/solo · Dziennik treningów
+Przegląd 141 gorka/trener/druga · Wczoraj wykonane—nikt nie miał treningu
+Przegląd 161 rzeka/klub/f1
+OK: ekranów 170 · ról 7 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA niezalezne-ekrany  kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Przegląd 1 las/zawodnik/b2
+Przegląd 21 las/zawodnik/b2 · Ndz 3
+Przegląd 41 las/zawodnik/b2 · Jezioro ŚwietlikLaboratorium · gra · Pełny ekran
+Przegląd 61 las/zawodnik/b2 · Jedzenie dziś—bez wpisów, a to nie zero · Kolacja+dodaj
+Przegląd 81 las/zawodnik/b2 · Mój dzień · Zobacz ulicę
+Przegląd 101 las/zawodnik/b2 · Plan i wykonanie · Pokaż miesiąc
+Przegląd 121 las/zawodnik/b2 · Historia · Poprzedni miesiąc
+Przegląd 141 las/zawodnik/b2 · Jedzenie · Podsumuj tydzień
+Przegląd 161 las/zawodnik/b2 · Pomoc i bezpieczeństwo · Mam inny ból albo objaw i chcę wstrzymać treningi.
+Przegląd 181 las/zawodnik/b2 · Profil · Zobacz i uzupełnij
+Przegląd 201 awaria 400
+OK: ekranów 209 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA niezalezne-las-b2  kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Przegląd 1 gorka/zawodnik/b2
+Przegląd 21 gorka/zawodnik/b2 · Ustal cel
+Przegląd 41 gorka/zawodnik/b2 · Najbliższy start—wybierz bieg, który Cię kręci · Dodaj start
+Przegląd 61 gorka/zawodnik/b2 · Wypełnij profil
+Przegląd 81 gorka/zawodnik/b2 · Siła
+Przegląd 101 gorka/zawodnik/b2 · Jedzenie · Otwórz dziennik żywieniowy
+Przegląd 121 gorka/zawodnik/b2 · Dziennik żywieniowy · Wcześniejszy tydzień
+Przegląd 141 gorka/zawodnik/b2 · Profil
+Przegląd 161 awaria 400
+OK: ekranów 169 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA niezalezne-gorka-b2 kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Przegląd 1 las/zawodnik/f1
+Przegląd 21 las/zawodnik/f1 · Ustal cel
+Przegląd 41 las/zawodnik/f1 · Forma—Zapisz pierwszy trening · Zapisz rekord
+Przegląd 61 las/zawodnik/f1 · Jedzenie dziś—bez wpisów, a to nie zero · Wcześniejszy tydzień
+Przegląd 81 las/zawodnik/f1 · Kalendarz · Ten tydzień
+Przegląd 101 las/zawodnik/f1 · Profil sportowy
+Przegląd 121 las/zawodnik/f1 · Dziennik żywieniowy · Poprzedni dzień
+Przegląd 141 las/zawodnik/f1 · Powiadomienia
+Przegląd 161 las/zawodnik/f1 · Sprawdź bieg
+OK: ekranów 177 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA niezalezne-las-f1  kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  zły kod: jasna odmowa
+OK  Filip: połączenie, wejście jednym kliknięciem, bez haseł w odpowiedziach
+OK  Kasia: połączenie, wejście jednym kliknięciem, bez haseł w odpowiedziach
+OK  filip: odświeżenie nie wylogowuje
+OK  filip: nowe otwarcie (jak z ikony) wraca do tej samej osoby i roli
+OK  kasia: odświeżenie nie wylogowuje
+OK  kasia: nowe otwarcie (jak z ikony) wraca do tej samej osoby i roli
+OK  Wiesław na telefonie używa adaptera lokalnej mowy: Zablokowany mikrofon. Zezwól tej witrynie na mikrofon w przeglądarce i systemie.
+OK  wylogowanie zostaje wylogowaniem, także po odświeżeniu
+OK  powrót bez kodu, bo telefon nadal jest połączony
+OK  odwołany telefon Filipa wraca do strony łączenia, telefon Kasi działa dalej
+OK  telefon odłącza się też sam
+PAROWANIE: wszystko OK. Obrazy: /tmp/para-widoki-1arr0791
+PROBA telefony           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Kasia · ekranów razem 89
+EKRANY 89 · wady 0 · błędy 0
+PROBA polski             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Filip · Trener · ekranów razem 71
+EKRANY 71 · wady 0 · błędy 0
+PROBA polski-trener      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK  komputer · 25 s bez dotykania: żadnej ciemnej klatki, żadnej podmiany treści
+OK  komputer · chwilowe „okno zasłonięte” niczego nie gasi
+OK  komputer · po dłuższej nieobecności treść wraca dopiero z potwierdzeniem serwera
+OK  telefon · 25 s bez dotykania: żadnej ciemnej klatki, żadnej podmiany treści
+OK  telefon · zasłona od razu, treść wraca po potwierdzeniu
+MIGANIE OK
+Exception in callback Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539
+handle: <Handle Connection.dispatch.<locals>._done_callback(<Task cancell..._page.py:294>>) at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:539>
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 540, in _done_callback
+    exc = future.exception()
+          ^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PROBA miganie            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: przez HTTPS działa logowanie, One, Kalendarz, World, Wiesław Next, instalacja i powrót do konta
+PROBA https              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: strona zapasowa, plan na życzenie, przerwa serwera, wiadomość o nowym wydaniu, wyłącznik i wylogowanie
+PROBA offline            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, bieg GPX bez planu na liście, podobny trening jako pytanie, organizacja bez dopuszczenia
+PROBA fit                kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · tydzień, opis, ręczny bieg, przypisanie, dwie sesje, bez obcych żądań
+PROBA tydzien            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  przeglądarka milczy · pokaz wypełnia okno 
+OK  przeglądarka milczy · osoba wie dlaczego 
+OK  przeglądarka milczy · Stop wraca na stronę 
+OK  przeglądarka milczy · pokaz trwa dalej 
+OK  przeglądarka milczy · Escape wraca na stronę 
+OK  przeglądarka milczy · zamyka też przycisk na ekranie 
+OK  przeglądarka odmawia · pokaz wypełnia okno 
+OK  przeglądarka odmawia · osoba wie dlaczego 
+OK  przeglądarka odmawia · Stop wraca na stronę 
+OK  przeglądarka odmawia · pokaz trwa dalej 
+OK  przeglądarka odmawia · Escape wraca na stronę 
+OK  przeglądarka odmawia · zamyka też przycisk na ekranie 
+OK  przeglądarka nie zna pełnego ekranu · pokaz wypełnia okno 
+OK  przeglądarka nie zna pełnego ekranu · osoba wie dlaczego 
+OK  przeglądarka nie zna pełnego ekranu · Stop wraca na stronę 
+OK  przeglądarka nie zna pełnego ekranu · pokaz trwa dalej 
+OK  przeglądarka nie zna pełnego ekranu · Escape wraca na stronę 
+OK  przeglądarka nie zna pełnego ekranu · zamyka też przycisk na ekranie 
+OK  zgoda się spóźnia · pokaz wypełnia okno 
+OK  spóźniona zgoda przejmuje obraz 
+OK  zamknięcie kończy pełny ekran 
+OK  zgoda po zamknięciu jest odsyłana 
+OK  telefon · pokaz wypełnia okno 
+OK  telefon · nic nie wystaje poza ekran 
+OK  ta przeglądarka · prawdziwy pełny ekran 156.0.8078.79
+OK  ta przeglądarka · Stop wraca na stronę 
+POKAZ 26 z 26
+PROBA pelny-ekran        kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  zdjęcie 12 Mpx z telefonu, bokiem · 5.1 MB · wysłano 1440x1920, 335 KB, przygotowanie 447 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1440, 1920)(230, 20, 21)
+OK  zdjęcie 50 Mpx · 8.8 MB · wysłano 1920x1440, 96 KB, przygotowanie 1325 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1920, 1440)(230, 20, 21)
+OK  panorama · 9.5 MB · wysłano 1920x400, 45 KB, przygotowanie 654 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1920, 400)(230, 20, 21)
+OK  nocne zdjęcie z samym szumem · 12.3 MB · wysłano 1229x922, 464 KB, przygotowanie 940 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK  zrzut ekranu PNG · 6.4 MB · wysłano 886x1920, 36 KB, przygotowanie 220 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (886, 1920)(231, 43, 42)
+OK    przezroczyste tło jest białe, nie czarne 
+OK  obraz WebP z galerii · 0.1 MB · wysłano 1600x1200, 152 KB, przygotowanie 110 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1600, 1200)(230, 20, 21)
+OK  małe zdjęcie · 0.2 MB · wysłano 1600x1200, 181 KB, przygotowanie 113 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1600, 1200)(230, 20, 21)
+OK  zdjęcie 108 Mpx · odmowa ze zrozumiałym powodem · Zdjęcie ma ponad 65 mln pikseli. Wybierz zrobione w zwykłej rozdzielczości aparatu.
+OK  plik 41 MB · odmowa ze zrozumiałym powodem · Plik ma ponad 40 MB. Wybierz mniejsze zdjęcie.
+OK  format nieznany przeglądarce · odmowa ze zrozumiałym powodem · Tego pliku nie da się tu otworzyć jako zdjęcia. Wybierz plik JPEG do 1 MiB.
+OK  bez błędów na stronie []
+ZDJĘCIA 25 z 25
+PROBA zdjecia            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+2026-12-22T12:00:00Z · zwykłe południe · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+2026-12-24T23:30:00Z · po północy, a 60 i 61 dni wcześniej wypada zmiana czasu · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+2026-12-31T23:10:00Z · w Polsce już nowy rok, w UTC jeszcze stary · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+2027-01-31T23:10:00Z · w Polsce już nowy miesiąc, w UTC jeszcze stary · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+PROBA historia           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 16), clients2.google.com (przegladarka 4), update.googleapis.com (przegladarka 8)
+OK  stara aplikacja zainstalowana 
+OK  stara aplikacja działa bez sieci 
+OK  nowy service worker przejmuje otwarty ekran 
+OK  otwarty stary ekran nie znika podczas pisania 
+OK  po przeładowaniu jest One /
+OK  bez hasła, na tym samym koncie 
+OK  sesja odnowiona w dawnym miejscu 
+OK  zostaje tylko pamięć radia ['biegamy-radio-v1']
+OK  ta sama aplikacja na telefonie /
+OK  ikona otwiera One 
+OK  dawny adres /zawodnik.html?wpis=1 prowadzi do One 
+OK  dawny adres /kalendarz.html prowadzi do One 
+OK  dawny adres /trener prowadzi do One 
+OK  link z e-maila o nowym haśle otwiera stronę konta 
+OK  strona akcji działa dalej 
+OK  dokumenty działają dalej 
+OK  bez sieci nie wraca stara strona 
+OK  trener: następca wchodzi także u niego 
+OK  trener: bez kodu rola jest zamknięta 
+OK  trener: kod otwiera rolę bez ponownego logowania 
+OK  trener: widzi swoich zawodników 
+OK  powrót: stara aplikacja i nadal zalogowana 
+OK  powrót: sesja odnawiana przez One działa w starej aplikacji 
+OK  powrót: dawny service worker wraca sam 
+OK  powrót: znowu działa bez sieci 
+OK  powrót: utwór z radia został 
+OK  powrót: adres One prowadzi na początek 
+OK  drugie przejście: następca wchodzi znowu 
+OK  wylogowanie czyści telefon 
+OK  po wylogowaniu One prosi o logowanie 
+OK  Nie pamiętasz hasła? prowadzi na stronę konta 
+OK  Nie masz konta? prowadzi na stronę konta 
+OK  strona konta działa w trybie One 
+OK  obce żądania i błędy strony: brak 
+PRZEJŚCIE NA TELEFONIE 34 z 34
+PROBA przejscie          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+(node:106731) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK · profile, odznaki, obserwowanie, relacje, trening, komentarz, skrzynka, blokada, offline i odświeżenie
+Hosty {'127.0.0.1:44959'}
+PROBA beta-relacje       kod 0 · nieoczekiwane brak · inne brak
+(node:106987) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK · podgląd, błąd formatu, moderacja, prywatność, usunięcie
+Hosty {'127.0.0.1:36933'}
+PROBA beta-foto          kod 0 · nieoczekiwane brak · inne brak
+/tmp/one-odbior-xWH8X8
+✖ FIT i GPX • odczyt, decyzja i restart (36828.175438ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36837.231024
+
+✖ failing tests:
+
+test at one/convergence/real-athlete.mjs:19:1
+✖ FIT i GPX • odczyt, decyzja i restart (36828.175438ms)
+  Error: Target.getTargets
+      at Timeout._onTimeout (file:///tmp/web12/one/convergence/chrome-astra.mjs:28:53)
+      at listOnTimeout (node:internal/timers:605:17)
+      at process.processTimers (node:internal/timers:541:7)
+PROBA atleta-kalendarz   kod 1 · nieoczekiwane brak · inne brak
+/tmp/one-odbior-tUWIYr
+✖ FIT i GPX • odczyt, decyzja i restart (36896.662176ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36901.029263
+
+✖ failing tests:
+
+test at one/convergence/real-athlete.mjs:19:1
+✖ FIT i GPX • odczyt, decyzja i restart (36896.662176ms)
+  Error: Target.getTargets
+      at Timeout._onTimeout (file:///tmp/web12/one/convergence/chrome-astra.mjs:28:53)
+      at listOnTimeout (node:internal/timers:605:17)
+      at process.processTimers (node:internal/timers:541:7)
+PROBA atleta-gpx         kod 1 · nieoczekiwane brak · inne brak
+/tmp/one-odbior-hvxAJR
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (18845.148384ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18848.938755
+
+✖ failing tests:
+
+test at one/convergence/real-athlete.mjs:19:1
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (18845.148384ms)
+  Error: read ECONNRESET
+      at Pipe.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+PROBA atleta-wiadomosci  kod 1 · nieoczekiwane brak · inne brak
+/tmp/one-odbior-hsqwUZ
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (36934.9145ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36947.981789
+
+✖ failing tests:
+
+test at one/convergence/real-athlete.mjs:19:1
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (36934.9145ms)
+  Error: Target.getTargets
+      at Timeout._onTimeout (file:///tmp/web12/one/convergence/chrome-astra.mjs:28:53)
+      at listOnTimeout (node:internal/timers:605:17)
+      at process.processTimers (node:internal/timers:541:7)
+PROBA atleta-generator   kod 1 · nieoczekiwane brak · inne brak
+/tmp/one-odbior-gzZyZh
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (36832.915163ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36841.141689
+
+✖ failing tests:
+
+test at one/convergence/real-athlete.mjs:19:1
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (36832.915163ms)
+  Error: Target.getTargets
+      at Timeout._onTimeout (file:///tmp/web12/one/convergence/chrome-astra.mjs:28:53)
+      at listOnTimeout (node:internal/timers:605:17)
+      at process.processTimers (node:internal/timers:541:7)
+PROBA atleta             kod 1 · nieoczekiwane brak · inne brak
+Dane o zdrowiu: trzy osobne pytania, One bez żadnej zgody, plik bez tętna, bieg bez oceny, zgoda, zapis i cofnięcie. Żądań do One: 853, poza komputer: 0
+PROBA zdrowie            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · jeden plan
+OK · rozmowa pod treningiem
+OK · prawda na ekranie
+OK · pelny dziennik
+OK · tekst nie ginie
+OK · plan i wykonanie
+OK · warsztat trenera
+OK · forma i analiza
+OK · samodzielnosc
+OK · komunikacja
+OK · zawody
+OK · jadlospis
+OK · zywienie
+OK · caly dzien zawodnika
+OK · caly dzien trenera
+OK · miejsce po odswiezeniu
+PROBA dziennik           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · Wiesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć rozmów i jej usunięcie, preferencje za zgodą z poprawką i usunięciem, bez obcych żądań
+PROBA czeslaw            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK rozmowa: powitanie, słuchanie, namysł do odpowiedzi i powrót do spoczynku
+OK wybór osoby: ruchoma, nieruchoma, sam tekst, automat
+OK podpowiedź na ekranie pracy i pytanie w rozmowie
+OK mniej ruchu, brak rysunku i brak portretu: ekran działa dalej
+OK najtrudniejsze słowa: telefon do ludzi także przy następnym pytaniu, plan czeka
+Postać: stany ze zdarzeń, wybór osoby, podpowiedź na ekranie, mniej ruchu i trzy stopnie zastępstwa
+PROBA postac             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK lekka animacja z paczki dostaje kadr, stan i nic więcej
+OK portrety: stan, kadr twarzy, zastępstwo, sam tekst
+OK dwadzieścia wejść i wyjść bez pozostałości, ciche zniknięcia, pauza poza ekranem
+OK ograniczony ruch i wolny komputer dostają portret
+OK bez paczki zostaje ten sam portret i pełna rozmowa
+PROBA postac-paczka      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio zbudowane
+trener sprawdzony
+Wiesław sprawdzony
+bieg zapisany, ulica rośnie · miejsc 5 i 6
+jezioro {'metry': 6.0, 'sekund': 1.5, 'wznowien': 0}
+studio i jezioro sprawdzone
+ekranów z menu 39
+Trasa Dyrektora przeszła: trener, zawodnik, Wiesław, bieg, studio, jezioro i miasto w jednym produkcie
+PROBA trasa              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+studio zbudowane
+tydzień zgodny na wszystkich ekranach {'km': 28.13, 'czas': '2:03:51', 'biegow': 3, 'plan': ('4', '7')} {'km': 23.28, 'czas': '2:00:25', 'biegow': 3, 'plan': ('3', '5')}
+zgoda cofnięta, tydzień Ani bez zmian
+konto Eli usunięte, reszta bez zmian
+Ania opuściła studio i wróciła z zaproszeniem, dziennik ten sam
+Trasa Dyrektora przeszła: jeden tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto
+PROBA trasa-tydzien      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio zbudowane
+1-2. wydanie opisane, One otwarte
+3-6. powitanie, plan dnia i pytanie o trening · Rytmy
+7-8. World, cały odcinek · {'metry': 800.0, 'sekund': 129.0, 'wznowien': 0} · 320 pkt
+9-12. wynik gry wrócił do One, Wiesław mówi te same liczby, dziennik ich nie liczy
+10 i 12. prawdziwy trening zapisany raz mimo zgubionej odpowiedzi · tydzień 29.48 km na każdym ekranie
+13. automatyczna odprawa zgodna z odpowiedzią serwera
+13-15. trener widzi trening, zmiana zatwierdzona i jest w planie Ani: 16000 -> 9500 m
+16-17. jedno miejsce na Interwały z Filipem 2027-01-04 · widzi je recepcja, trener i Ania
+18. po nagłym końcu i nowym starcie wszystko jest takie samo · 8 zestawień
+Trasa Dyrektora przeszła: osiemnaście kroków jednej historii od powitania do restartu serwera
+PROBA jedna-historia     kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Próby z błędem albo nieoczekiwanym ruchem

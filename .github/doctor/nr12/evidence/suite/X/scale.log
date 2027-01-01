@@ -1,0 +1,36 @@
+product 4a26efa24c374c6832dfd71c248f0777e93240ae v24.12.0
+{"n":1,"old":{"total":1,"unique":1,"missing":[],"pain":[]},"fresh":{"total":1,"unique":1,"missing":[],"pain":["ania"]},"reporters":["ania"],"pages":1,"rss":177537024}
+✔ TEAM-1 (1090.440523ms)
+{"n":2,"old":{"total":2,"unique":2,"missing":[],"pain":[]},"fresh":{"total":2,"unique":2,"missing":[],"pain":["ania","ela"]},"reporters":["ania","ela"],"pages":1,"rss":168112128}
+✔ TEAM-2 (654.706697ms)
+{"n":12,"old":{"total":12,"unique":12,"missing":[],"pain":[]},"fresh":{"total":12,"unique":12,"missing":[],"pain":["ania","test0011"]},"reporters":["ania","test0011"],"pages":1,"rss":170590208}
+✔ TEAM-12 (607.134913ms)
+{"n":13,"old":{"total":13,"unique":13,"missing":[],"pain":["test0012"]},"fresh":{"total":13,"unique":13,"missing":[],"pain":["ania","test0012"]},"reporters":["ania","test0012"],"pages":2,"rss":174002176}
+✔ TEAM-13 (939.145056ms)
+{"n":50,"old":{"total":50,"unique":50,"missing":[],"pain":["test0049"]},"fresh":{"total":50,"unique":50,"missing":[],"pain":["ania","test0049"]},"reporters":["ania","test0049"],"pages":5,"rss":208609280}
+✔ TEAM-50 (1584.477399ms)
+{"n":51,"old":{"total":51,"unique":51,"missing":[],"pain":["test0050"]},"fresh":{"total":51,"unique":51,"missing":[],"pain":["ania","test0050"]},"reporters":["ania","test0050"],"pages":5,"rss":210616320}
+✔ TEAM-51 (1720.578508ms)
+{"n":125,"old":{"total":125,"unique":125,"missing":[],"pain":["test0124"]},"fresh":{"total":125,"unique":125,"missing":[],"pain":["ania","test0124"]},"reporters":["ania","test0124"],"pages":11,"rss":231636992}
+✔ TEAM-125 (3831.872466ms)
+seed 200
+{"n":250,"old":{"total":250,"unique":250,"missing":[],"pain":["test0249"]},"fresh":{"total":250,"unique":250,"missing":[],"pain":["ania","test0249"]},"reporters":["ania","test0249"],"pages":21,"rss":265637888}
+✔ TEAM-250 (8070.355856ms)
+seed 200
+seed 400
+{"n":500,"old":{"total":500,"unique":500,"missing":[],"pain":["test0499"]},"fresh":{"total":500,"unique":500,"missing":[],"pain":["ania","test0499"]},"reporters":["ania","test0499"],"pages":42,"rss":425013248}
+✔ TEAM-500 (20149.393897ms)
+seed 200
+seed 400
+seed 600
+seed 800
+{"n":1000,"old":{"total":1000,"unique":1000,"missing":[],"pain":["test0999"]},"fresh":{"total":1000,"unique":1000,"missing":[],"pain":["ania","test0999"]},"reporters":["ania","test0999"],"pages":84,"rss":507469824}
+✔ TEAM-1000 (57027.528762ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95682.911601

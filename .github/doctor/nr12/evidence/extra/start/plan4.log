@@ -1,0 +1,32 @@
+{"plan":false,"sygnal":{"slad":0,"licznik":5000},"liczba":1,"metry":5000,"flaga":true,"rekord":false}
+✔ F16-PLAN dziennik (1088.114678ms)
+{"plan":true,"sygnal":{"slad":0,"licznik":5000},"liczba":1,"metry":5000,"flaga":null,"rekord":true}
+✖ F16-PLAN plan (765.931753ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1859.746965
+
+✖ failing tests:
+
+test at ../audit12/plan.mjs:11:32
+✖ F16-PLAN plan (765.931753ms)
+  AssertionError [ERR_ASSERTION]: sprzeczny ślad nie powinien sam ustanowić rekordu
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///tmp/audit12/plan.mjs:37:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,13 @@
+4a26efa24c374c6832dfd71c248f0777e93240ae
+{"action":"Stadion","before":{"Buty":0,"Bieżnia":0},"automatic":{"Buty":4257,"Bieżnia":0},"explicit":{"Buty":4257,"Bieżnia":0}}
+✔ Domyślne urządzenie w pomieszczeniu a teren Stadion (1147.133834ms)
+{"action":"Ulica","before":{"Rower":0,"Trenażer":0},"automatic":{"Rower":40000,"Trenażer":0},"explicit":{"Rower":40000,"Trenażer":0}}
+✔ Domyślne urządzenie w pomieszczeniu a teren Ulica (416.369879ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1567.328958

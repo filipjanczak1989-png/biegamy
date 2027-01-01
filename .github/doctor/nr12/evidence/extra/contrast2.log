@@ -1,0 +1,179 @@
+cp04-dziennik
+tea-porownanie
+fable-czas
+xii-raport
+xiv-rok
+iron-sezon
+xi-plan
+xi-dzien
+xi-kalendarz
+xi-odwolanie
+xii-kopia
+xii-cofanie
+xiv-odcinki
+iron-cele
+iron-cele-mobilnie
+cp04-warianty
+cp04-import
+fable-kadencja
+cp04-seria
+cp04-wynik
+tea-historia
+fit-zatwierdzony
+cp04-zgoda
+cp04-raport
+cp04-trener
+cp04-odpowiedz
+cp04-biblioteka
+cp04-miesiac
+tea-dwa
+Dwie karty, odrzucony stary plan, dwie osoby i cofnięcie
+Kalendarz biegów, import, stronicowanie i odwołanie z przywróceniem
+PROBA --biegi --fit      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), optimizationguide-pa.googleapis.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+mobile-logowanie
+mobile-odbior
+Logowanie • odmowa, Enter, przycisk, zmiana konta
+x-historia
+Historia • przejście między 31 wpisami w chronionej sesji
+x-import
+mobile-dzien
+mobile-ruch
+android-offline
+Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16
+ix-archiwum
+xi-jedzenie
+mobile-historia
+Kod kontrolny i historia po odświeżeniu zgodne
+x-ocena
+ix-plan
+xii-przepis
+iron-bilans
+xvi-makro
+noc-etykieta-po
+Dwa tygodnie i posiłki • czas polski w dwóch strefach urządzenia
+Oryginalne wejście • rejestracja i powrót do logowania
+PROBA --telefon          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), appassets.androidplatform.net (wirtualny 36), clients2.google.com (przegladarka 1), optimizationguide-pa.googleapis.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+noc-kolejka
+iron-sala
+xii-trening
+xii-pion
+xiii-pion
+iron-paszport
+xii-wizyta
+Trening wizyty · przerwa, wznowienie, 16 ruchów i jedno wejście
+PROBA --wizyta --kolejka kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio-cykl
+studio-cykl-klient
+PROBA --cykl             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Lokalne polskie głosy Chrome 0
+xii-podcast
+xiii-glos
+xix-stop
+iron-zgoda
+Próba napisów, zgoda i jej cofnięcie
+PROBA --podcast          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+noc-studio
+Pełny ekran • NIEPOTWIERDZONY: przeglądarka go nie dała, pokaz wypełnia okno
+noc-pelny
+noc-zaproszenie
+Dwie trasy, brak głosu, pauza, pominięcie, Escape, Stop i powrót
+PROBA --pokaz            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+{
+  etap: 'World',
+  zdarzenie: 'otwarcie',
+  ms: 1621,
+  odlaczona: false,
+  awaria: false
+}
+world
+{
+  etap: 'World',
+  zdarzenie: 'gotowy renderer',
+  ms: 4878,
+  odlaczona: false,
+  awaria: false
+}
+{ dystans: 28, punkty: 10 }
+{"start":3240.600000000093,"klatki":71,"max":416.60000000000036,"ponad150":20,"przerwy":[],"pamiec":21199380,"koniec":13000.600000000093,"pamiecPo":22549275,"utrata":false}
+{ zmiany: 1 }
+world-bieg
+{ przyczyna: 'reczna', raf: 0, m: 31 }
+{ poWznowieniu: [ 500, 32, '', 0 ], wznowien: 0 }
+{ fps: '4 FPS', rysuje: 'procesor', utrata: false, widoczna: true }
+{ przyczyna: 'klatka', raf: 0, m: 38 }
+{
+  klatki: 86,
+  pominiete: 0,
+  ponad150: 30,
+  maxRaf: 666.5999999999985,
+  maxKrok: 666.5999999999985,
+  seria: 0,
+  maxSeria: 0,
+  maxOdstepMs: 659.0999999998603,
+  wzorzec: 'przerwa między wywołaniami',
+  slad: [
+    {
+      m: 35,
+      raf: 466.60000000000036,
+      krok: 466.60000000000036,
+      realnie: 462,
+      zwloka: 14.999999999952706,
+      pominiete: 0,
+      logika: 0.30000000004656613,
+      render: 1.8999999999068677
+    },
+    {
+      m: 36,
+      raf: 283.2999999999993,
+      krok: 283.2999999999993,
+      realnie: 280.10000000009313,
+      zwloka: 11.800000000046566,
+      pominiete: 0,
+      logika: 0.5,
+      render: 4.400000000139698
+    },
+    {
+      m: 37,
+      raf: 283.2999999999993,
+      krok: 283.2999999999993,
+      realnie: 280.39999999990687,
+      zwloka: 8.899999999954161,
+      pominiete: 0,
+      logika: 0.39999999990686774,
+      render: 1.5
+    },
+    {
+      m: 38,
+      raf: 150.10000000000218,
+      krok: 150.10000000000218,
+      realnie: 155.4000000001397,
+      zwloka: 14.200000000091677,
+      pominiete: 0,
+      logika: 0.30000000004656613,
+      render: 2.699999999953434
+    },
+    {
+      m: 38,
+      raf: 666.5999999999985,
+      krok: 666.5999999999985,
+      realnie: 659.0999999998603,
+      zwloka: 6.699999999953434,
+      pominiete: 0,
+      logika: 0.5,
+      render: 0.8999999999068677
+    }
+  ]
+}
+{ czasy: [ 0.5, 0.9 ] }
+iron-pauza
+{ opoznienie: 667, rozszerzenie: true }
+{
+  etap: 'World',
+  zdarzenie: 'zapis',
+  ms: 21932,
+  odlaczona: false,
+  awaria: false
+}
+Tylko World i zapis rozgrywki
+PROBA --world            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), optimizationguide-pa.googleapis.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Wszystkie próby czyste: 7

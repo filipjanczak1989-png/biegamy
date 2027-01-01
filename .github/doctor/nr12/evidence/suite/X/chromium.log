@@ -1,0 +1,52 @@
+Kalendarz trenera: konsultacje z dwóch stron, konflikt mimo filtra, zmiana bez duplikatu, odwołanie i telefon
+PROBA kalendarz          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+PROBA zegarek: zgoda, powrót, lista, decyzja, biegi w One, plan na zegarek, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0
+PROBA zegarek            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia
+PROBA studio-os          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · trening ze słów: niezrozumiane, sumy, zapis, odczyt i zmiana
+PROBA trening            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: strona zapasowa, plan na życzenie, przerwa serwera, wiadomość o nowym wydaniu, wyłącznik i wylogowanie
+PROBA offline            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, bieg GPX bez planu na liście, podobny trening jako pytanie, organizacja bez dopuszczenia
+PROBA fit                kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/tmp/one-odbior-lqD8NA
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (36791.77344ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36807.842738
+
+✖ failing tests:
+
+test at one/convergence/real-athlete.mjs:19:1
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (36791.77344ms)
+  Error: Target.getTargets
+      at Timeout._onTimeout (file:///tmp/one12/one/convergence/chrome-astra.mjs:28:53)
+      at listOnTimeout (node:internal/timers:605:17)
+      at process.processTimers (node:internal/timers:541:7)
+PROBA atleta-wiadomosci  kod 1 · nieoczekiwane brak · inne brak
+Dane o zdrowiu: trzy osobne pytania, One bez żadnej zgody, plik bez tętna, bieg bez oceny, zgoda, zapis i cofnięcie. Żądań do One: 851, poza komputer: 0
+PROBA zdrowie            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · jeden plan
+OK · rozmowa pod treningiem
+OK · prawda na ekranie
+OK · pelny dziennik
+OK · tekst nie ginie
+OK · plan i wykonanie
+OK · warsztat trenera
+OK · forma i analiza
+OK · samodzielnosc
+OK · komunikacja
+OK · zawody
+OK · jadlospis
+OK · zywienie
+OK · caly dzien zawodnika
+OK · caly dzien trenera
+OK · miejsce po odswiezeniu
+PROBA dziennik           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Próby z błędem albo nieoczekiwanym ruchem

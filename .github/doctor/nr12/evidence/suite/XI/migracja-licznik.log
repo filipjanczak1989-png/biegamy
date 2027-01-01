@@ -1,0 +1,13 @@
+✔ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (2596.987811ms)
+✔ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (934.160253ms)
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (1.853839ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.339385ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.545562ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5709.362884

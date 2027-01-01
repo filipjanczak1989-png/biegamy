@@ -1,0 +1,60 @@
+/tmp/one-odbior-pLNuXO
+✔ FIT i GPX • odczyt, decyzja i restart (2978.983229ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3038.319918
+PROBA atleta-kalendarz   kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/tmp/one-odbior-WbkkS0
+✔ FIT i GPX • odczyt, decyzja i restart (4357.265685ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4425.407803
+PROBA atleta-gpx         kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/tmp/one-odbior-rTFL3A
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (5346.52433ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5403.914239
+PROBA atleta-wiadomosci  kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/tmp/one-odbior-ZjU8Tu
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (5240.585959ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5320.952373
+PROBA atleta-generator   kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/tmp/one-odbior-s1znQd
+Jedzenie, profil, komunikacja
+Pierwsza seria 8/16. Przerwa 10 s i pokaz 5 s.
+Mobilność 16/16
+Wizyta 4 → 3
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (44586.28079ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44711.185626
+PROBA atleta             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), optimizationguide-pa.googleapis.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Wszystkie próby czyste: 5

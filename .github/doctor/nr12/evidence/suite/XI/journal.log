@@ -1,0 +1,26 @@
+ONE
+Zamknięta Beta
+ŚRODOWISKO TESTOWE
+WYBIERZ PERSPEKTYWĘ
+Centrum odbioru
+
+Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.
+
+Studio • trzy role
+Zawodnik 02
+Pracownik recepcji
+Trener niezależny
+Zawodnik klubu
+Właściciel siłowni
+Administrator siłowni
+Klient siłowni
+Operator platformy
+['Studio • trzy role', 'Zawodnik 02', 'Pracownik recepcji', 'Trener niezależny', 'Zawodnik klubu', 'Właściciel siłowni', 'Administrator siłowni', 'Klient siłowni', 'Operator platformy']
+relogin after F5
+['Zapytaj o ten bieg']
+Dzień;Grupa;Rodzaj;Dystans (km);Czas (min);W ruchu (min);Tempo (min/km);Tempo liczone z;Źródło
+2026-12-29;bieg;;5,427;36;;6:38;czas całkowity;reczny
+
+4a26efa24c374c6832dfd71c248f0777e93240ae [[5427, 2160]]
+RETURN OK
+Wykorzystanie, bez płatności · zawodnicy 2/100 · trenerzy 1/10 · lokalizacje 2/5 · urzadzenia 3/20 · asystent 0/100

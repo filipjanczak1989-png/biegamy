@@ -1,0 +1,167 @@
+konta
+trener
+zmiana
+telefon
+wspolny
+dzien-nowy
+dzien-nowy-telefon
+dzien-nowy-tablet
+jedzenie
+tablet
+porcja
+odznaki
+medale
+miasto
+tydzien
+mobilnosc
+koniec
+grupa
+wsparcie
+x-trener
+Dwie karty • wycofanie udostępnienia oceny bez cofania relacji
+analiza-serii
+sezon
+skrzynka
+next
+{
+  etap: 'World',
+  zdarzenie: 'otwarcie',
+  ms: 38030,
+  odlaczona: false,
+  awaria: false
+}
+world
+{
+  etap: 'World',
+  zdarzenie: 'gotowy renderer',
+  ms: 41375,
+  odlaczona: false,
+  awaria: false
+}
+{ dystans: 26, punkty: 10 }
+{"start":3229.1999999999534,"klatki":125,"max":183.30000000000018,"ponad150":1,"przerwy":[],"pamiec":26376601,"koniec":12090,"pamiecPo":28839379,"utrata":false}
+{ zmiany: 1 }
+world-bieg
+{ przyczyna: 'reczna', raf: 0, m: 27 }
+{ poWznowieniu: [ 500, 29, '', 0 ], wznowien: 0 }
+{ fps: '7 FPS', rysuje: 'procesor', utrata: false, widoczna: true }
+{ przyczyna: 'klatka', raf: 0, m: 33 }
+{
+  klatki: 145,
+  pominiete: 0,
+  ponad150: 7,
+  maxRaf: 650,
+  maxKrok: 650,
+  seria: 0,
+  maxSeria: 0,
+  maxOdstepMs: 652.1999999999534,
+  wzorzec: 'przerwa między wywołaniami',
+  slad: [
+    {
+      m: 29,
+      raf: 150.10000000000036,
+      krok: 150.10000000000036,
+      realnie: 159.10000000009313,
+      zwloka: 14,
+      pominiete: 0,
+      logika: 0.10000000009313226,
+      render: 1.7999999998137355
+    },
+    {
+      m: 30,
+      raf: 266.60000000000036,
+      krok: 266.60000000000036,
+      realnie: 269.5999999998603,
+      zwloka: 6.4999999999072315,
+      pominiete: 0,
+      logika: 0.30000000004656613,
+      render: 1.0999999998603016
+    },
+    {
+      m: 31,
+      raf: 183.3000000000011,
+      krok: 183.3000000000011,
+      realnie: 185.60000000009313,
+      zwloka: 8.799999999999272,
+      pominiete: 0,
+      logika: 0.30000000004656613,
+      render: 2.699999999953434
+    },
+    {
+      m: 32,
+      raf: 166.60000000000036,
+      krok: 166.60000000000036,
+      realnie: 173.80000000004657,
+      zwloka: 12.900000000092405,
+      pominiete: 0,
+      logika: 0.39999999990686774,
+      render: 3.300000000046566
+    },
+    {
+      m: 33,
+      raf: 650,
+      krok: 650,
+      realnie: 652.1999999999534,
+      zwloka: 13.600000000000364,
+      pominiete: 0,
+      logika: 0.19999999995343387,
+      render: 1.3999999999068677
+    }
+  ]
+}
+{ czasy: [ 0.2, 1.4 ] }
+iron-pauza
+{ opoznienie: 650, rozszerzenie: true }
+{
+  etap: 'World',
+  zdarzenie: 'zapis',
+  ms: 56474,
+  odlaczona: false,
+  awaria: false
+}
+archiwum
+import
+odznaki-proby
+korekta
+historia-serii
+xii-raport
+xiv-rok
+iron-sezon
+xi-plan
+ix-rezygnacja
+wizyta
+ix-wizyta
+studio
+administrator
+operator
+x-wizyta
+Dwie karty • wycofanie zgody w trakcie rozmowy
+Ta przeglądarka nie zasłania kart w tle, sygnał podała próba
+zespol
+zespol-telefon
+Trener • Enter, anulowanie, zamiana, zdarzenia przeciągania, odrzucenie
+plan-mobilny
+mobile-logowanie
+mobile-odbior
+Logowanie • odmowa, Enter, przycisk, zmiana konta
+x-historia
+Historia • przejście między 31 wpisami w chronionej sesji
+x-import
+mobile-dzien
+mobile-ruch
+android-offline
+Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16
+ix-archiwum
+xi-jedzenie
+mobile-historia
+Kod kontrolny i historia po odświeżeniu zgodne
+x-ocena
+ix-plan
+xii-przepis
+iron-bilans
+xvi-makro
+noc-etykieta-po
+Dwa tygodnie i posiłki • czas polski w dwóch strefach urządzenia
+Oryginalne wejście • rejestracja i powrót do logowania
+PROBA domyslna           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), appassets.androidplatform.net (wirtualny 36), clients2.google.com (przegladarka 1), optimizationguide-pa.googleapis.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Wszystkie próby czyste: 1

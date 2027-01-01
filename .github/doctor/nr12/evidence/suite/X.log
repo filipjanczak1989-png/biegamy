@@ -1,0 +1,20 @@
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+{'registry': '4c26fbf6400c8951b1f0af9cd1920b92803732d4', 'nomination': {'sha': '4a26efa24c374c6832dfd71c248f0777e93240ae', 'wersja': '1.4.7', 'sekwencja': 24, 'stan': 'kandydat', 'integrator': 'Klaudiusz I', 'galaz': 'wydanie/one-1.4.7', 'odbior': None, 'uwagi': 'Nominacja podstawowego One z wyłączonym Wiesławem, do niezależnego odbioru. Wiesław nienominowany (J17-01). Dowody autora: regresja 2608 z 2610, zero błędów, 2 pominięte. Próby w Chrome 83 z 83. Linux 53077079512: 33 z 36, powtórka dwóch zadań 53090221324: 2 z 2, zostaje jedna niewykryta usterka testowa w Wiesławie. Windows 53077082390: 9 z 10, jedna powtórka całości 53084225296: 10 z 10. Aktualizacja 1.4.5, 1.4.6, 1.4.7, powrót i ponownie 1.4.7 na dwóch profilach. Alarm przez oba wydania 12 z 12. Instrukcja przeszła z czystej kopii. Niesprawdzone: fizyczne telefony, GPS w kieszeni, dźwięk, prawdziwy zegarek i serwer. Karty: WERDYKT-ONE-1.4.7.md i WERDYKT-WIESLAW-1.4.7.md. Odbiór: ODBIOR-1.4.7.md. Wyniki: ODBIOR.md.'}}
+Kopie porównawcze w /tmp/tmp.kCD4K2XjNx
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+Traceback (most recent call last):
+  File "/tmp/doctor12/.github/doctor/nr10/report.py", line 171, in <module>
+    sys.exit(build(Path(sys.argv[1]).resolve()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/doctor12/.github/doctor/nr10/report.py", line 105, in build
+    repeat(out,sha,read,rows,log,objects,put,obs,summary)
+  File "/tmp/doctor12/.github/doctor/nr10/supplement.py", line 128, in repeat
+    put('S13','FAIL','node.log','Brak parytetu · test portu potwierdza wyłączenie push w Becie')
+  File "/tmp/doctor12/.github/doctor/nr10/report.py", line 29, in put
+    assert k in rows and k not in obs and s in ['PASS','FAIL','INCOMPLETE','BLOCK','NOT TESTED','NOT APPLICABLE']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

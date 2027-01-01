@@ -1,0 +1,12 @@
+Dzisiaj ['Dzień dobry', 'RYTMY', 'Dzisiaj']
+Otwórz trening ['Plan i wykonanie', 'pt., 1 stycznia · dziś', 'Trening'] F5 ['Plan i wykonanie', 'pt., 1 stycznia · dziś', 'Trening']
+Forma i analiza ['Forma i analiza', 'Analiza', 'Forma'] F5 ['Forma i analiza', 'Analiza', 'Forma']
+re.compile('^Jutro') ['Plan i wykonanie', 'sob., 2 stycznia', 'Trening'] F5 ['Plan i wykonanie', 'sob., 2 stycznia', 'Trening']
+re.compile('^Ostatni bieg', re.IGNORECASE) ['Dziennik treningów', 'Historia', 'czw., 31 grudnia 2026'] F5 ['Dziennik treningów', 'Historia', 'czw., 31 grudnia 2026']
+Miasto Dobra ['Miasto Dobra', 'Miasto Dobra', 'ULICA ŚWIETLIKÓW'] F5 ['Miasto Dobra', 'Miasto Dobra', 'ULICA ŚWIETLIKÓW']
+Wiesław ? Locator.click: Timeout 5500ms exceeded.
+Call log:
+  - waiting for get_by_role("button", na
+Społeczność ['Społeczność', 'Aktualności', 'Treningi znajomych'] F5 ['Społeczność', 'Aktualności', 'Treningi znajomych']
+Ja ['Ja', 'Ja'] F5 ['Ja', 'Ja']
+Dodaj aktywność ['Dzień dobry', 'RYTMY', 'Dodaj aktywność'] F5 ['Ja', 'Ja']

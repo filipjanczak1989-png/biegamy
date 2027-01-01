@@ -1,0 +1,32 @@
+{
+ "normal": {
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "clubOnWrite": 1,
+  "restartAndNumber": "PASS",
+  "evidence": "extra/ix/alarms.log"
+ },
+ "trigger": {
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "clubOnWrite": 0,
+  "restartAndNumber": "PASS",
+  "evidence": "extra/ix/alarms.log"
+ },
+ "lock": {
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "clubOnWrite": 0,
+  "restartAndNumber": "PASS",
+  "evidence": "extra/ix/alarms.log"
+ },
+ "uiLock": {
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "clubOnWrite": 0,
+  "restartAndNumber": "PASS",
+  "evidence": "extra/ix/alarms.log"
+ },
+ "short": {
+  "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "clubOnWrite": 0,
+  "restartAndNumber": "PASS",
+  "evidence": "extra/ix/alarms.log"
+ }
+}

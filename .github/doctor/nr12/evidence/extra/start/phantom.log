@@ -1,0 +1,11 @@
+4a26efa24c374c6832dfd71c248f0777e93240ae
+OBS {"id":"phantom","hit":1,"before":{"sent":2,"check":0,"count":0,"error":false,"rows":[],"other":true,"requests":["POST","GET"]},"after":{"sent":0,"check":0,"count":2,"error":false,"rows":[[1004,"2026-01-06T00:00:00","- Bieg 5km"],[1005,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","POST","GET"]}}
+✔ phantom (1201.913444ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1207.016596

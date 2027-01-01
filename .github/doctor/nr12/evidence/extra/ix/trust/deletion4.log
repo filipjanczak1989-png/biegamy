@@ -1,0 +1,27 @@
+4a26efa24c374c6832dfd71c248f0777e93240ae
+{"revoke":false,"refresh":false,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":false,"action":"add"} (1223.372523ms)
+{"revoke":false,"refresh":false,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":false,"action":"withdraw"} (698.760005ms)
+{"revoke":false,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"add"} (844.25591ms)
+{"revoke":false,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"withdraw"} (1050.556018ms)
+{"revoke":true,"refresh":false,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":false,"action":"add"} (839.780213ms)
+{"revoke":true,"refresh":false,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":false,"action":"withdraw"} (788.686321ms)
+{"revoke":true,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"add"} (811.769753ms)
+{"revoke":true,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"withdraw"} (767.254518ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7030.38645
+(node:19339) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

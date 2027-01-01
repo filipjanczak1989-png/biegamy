@@ -1,0 +1,28 @@
+{"version":"9ed3b0cbcf952614b4c6026b0c611b89d56666ab","i":0,"r":{"coach":200,"alarm":null,"credit":4257,"history":[["fd5c8936c07b23f3aaa0f675947414a0b0cdd10828c4c6fa",4257]]}}
+✖ 145-146-145-146 same files (1024.359887ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1037.104462
+
+✖ failing tests:
+
+test at ../doctor12/.github/doctor/nr7/inplace.mjs:13:1
+✖ 145-146-145-146 same files (1024.359887ms)
+  Error: Bazy i świadek decyzji poszły różnymi drogami. Nie wiadomo, które zgody i współprace obowiązują, więc serwer nie wstaje. Sprawdź, czy to bazy tego serwera.
+      at blad (file:///tmp/one12/one/genesis/zdarzenia.mjs:44:46)
+      at wymagaj (file:///tmp/one12/one/genesis/zdarzenia.mjs:46:16)
+      at zaSwiadkiem (file:///tmp/one12/one/genesis/genesis.mjs:1018:5)
+      at genesis (file:///tmp/one12/one/genesis/genesis.mjs:1008:18)
+      at Object.start (file:///tmp/one12/one/convergence/srodowisko.mjs:61:7)
+      at swiat (file:///tmp/one12/one/convergence/swiat-fit.mjs:25:31)
+      at TestContext.<anonymous> (file:///tmp/doctor12/.github/doctor/nr7/inplace.mjs:20:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    kod: 503
+  }

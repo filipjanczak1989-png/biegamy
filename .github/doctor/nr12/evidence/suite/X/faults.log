@@ -1,0 +1,31 @@
+product 4a26efa24c374c6832dfd71c248f0777e93240ae v24.12.0
+{
+  mode: 'FULL',
+  stage: 2,
+  limited: 1,
+  code: 13,
+  message: 'database or disk is full'
+}
+{ errors: [ [ 'run', 13, 'database or disk is full' ] ] }
+FULL 0 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+FULL 1 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+{
+  mode: 'BUSY',
+  stage: 2,
+  limited: 0,
+  code: 5,
+  message: 'database is locked'
+}
+{ errors: [ [ 'exec', 5, 'database is locked' ] ] }
+✔ FULL (5041.890251ms)
+BUSY 0 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+BUSY 1 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+✔ BUSY (8809.744033ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13882.26387

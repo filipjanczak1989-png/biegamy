@@ -1,0 +1,43 @@
+README.md: OK
+bez.mjs: OK
+direct.mjs: OK
+month147.mjs: OK
+pilot.mjs: OK
+pilot2.mjs: OK
+odtworz.sh: OK
+sprawdz.py: OK
+wyniki/bez.log: OK
+wyniki/boundary.log: OK
+wyniki/clock.log: OK
+wyniki/direct.log: OK
+wyniki/expiry.log: OK
+wyniki/guard.log: OK
+wyniki/kopia.csv: OK
+wyniki/lock.log: OK
+wyniki/loop.log: OK
+wyniki/month.log: OK
+wyniki/month147.log: OK
+wyniki/one.log: OK
+wyniki/pilot.log: OK
+wyniki/pilot2.log: OK
+wyniki/restart.csv: OK
+wyniki/results: OK
+wyniki/run.log: OK
+wyniki/safety.log: OK
+wyniki/sent.log: OK
+wyniki/watch.log: OK
+OK restart • 500 kont po identyfikatorze
+OK kopia • 500 kont po identyfikatorze
+OK 500 planów i właściwe osoby pod ochroną
+OK loop • komplet rund
+OK loop • 5 powrotów bez różnic w dystansie i liczbie wpisów
+OK direct • komplet rund
+OK direct • 5 powrotów bez różnic w dystansie i liczbie wpisów
+OK miesiąc po przywróceniu
+OK zachowane historyczne niepowodzenie
+OK lock • eksport
+OK watch • eksport
+OK rozstrzygnięcie 02:10
+OK testy One
+OK granica 30 dni
+OK kody wyjścia, przerwania procesów, oczekiwanie snapshot, zegar i ochrona

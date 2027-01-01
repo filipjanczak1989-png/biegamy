@@ -1,0 +1,18 @@
+{"mode":"kontrola","first":1,"reply":"Dziś w planie: Interwały 8 km.","events":[["2026-07-06T00:00:00","Interwały · BiegaMy","- Bieg 8km"]]}
+✔ kontrola (1117.730359ms)
+{"mode":"alarm","first":0,"alarm":"112","reply":"Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.","events":[]}
+✔ alarm (547.332723ms)
+{"mode":"poEksporcie","first":1,"alarm":"112","reply":"Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.","events":[["2026-07-06T00:00:00","Interwały · BiegaMy","- Bieg 8km"]]}
+✔ poEksporcie (459.176811ms)
+{"mode":"kolano","first":1,"alarm":"dolegliwosc","reply":"To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Dziś w planie: Interwały 8 km.","events":[["2026-07-06T00:00:00","Interwały · BiegaMy","- Bieg 8km"]]}
+✔ kolano (471.033684ms)
+{"mode":"uraz","first":0,"alarm":"112","reply":"Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.","events":[]}
+✔ uraz (405.71567ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3006.712822

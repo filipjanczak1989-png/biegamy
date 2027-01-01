@@ -1,0 +1,42 @@
+[
+ {
+  "fault": "dowód",
+  "caught": "dowód",
+  "control": "OK"
+ },
+ {
+  "fault": "SHA",
+  "caught": "SHA",
+  "control": "OK"
+ },
+ {
+  "fault": "liczba",
+  "caught": "liczba",
+  "control": "OK"
+ },
+ {
+  "fault": "duplikat",
+  "caught": "duplikat",
+  "control": "OK"
+ },
+ {
+  "fault": "oczekiwanie",
+  "caught": "oczekiwanie",
+  "control": "OK"
+ },
+ {
+  "fault": "przerwano",
+  "caught": "przerwano",
+  "control": "OK"
+ },
+ {
+  "fault": "stan",
+  "caught": "stan",
+  "control": "OK"
+ },
+ {
+  "fault": "skrót",
+  "caught": "skrót evidence/suite/X/extra/scan6.log",
+  "control": "OK"
+ }
+]
