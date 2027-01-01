@@ -740,7 +740,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         data.min='2000-01-01'
         data.max='2099-12-31'
         data.required=true
-        data.value=w?.data??(wybranyDzien||dzis())
+        // Nowy bieg zaczyna od dziś. Jednostka z biblioteki czeka na świadomy wybór dnia.
+        data.value=w?.data??(wybranyDzien||(w?'':dzis()))
         if(kopia)data.stepUp(7)
         const rodzaj=lista(r,'Rodzaj biegu',biegi.map(x=>[x,x]),w?.typ)
         const km=el(el(r,'label','Dystans w km'),'input')
