@@ -63,7 +63,7 @@ function start(r){
 function dzial(r,id,nazwa,rysuj,wczytaj){
   const d=el(r,'details','','dzial');d.dataset.dzial=id;d.open=otwarte.has(id);el(d,'summary',nazwa)
   const w=el(d,'div')
-  d.ontoggle=async()=>{if(d.open===otwarte.has(id))return;if(d.open){otwarte.add(id);if(wczytaj){try{dodatki[id]=await wczytaj()}catch(e){wiadomosc={blad:true,tekst:e.message}}rysujWszystko()}}else otwarte.delete(id)}
+  d.ontoggle=async()=>{if(d.open===otwarte.has(id))return;if(d.open){otwarte.add(id);if(wczytaj){try{dodatki[id]=await wczytaj()}catch(e){wiadomosc={blad:true,tekst:e.message}}}rysujWszystko()}else otwarte.delete(id)}
   if(d.open)rysuj(w,dodatki[id])
 }
 const wczytajKopie=async()=>({kopie:await zrob('kopie'),nosniki:await zrob('nosniki')})
