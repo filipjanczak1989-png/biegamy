@@ -223,7 +223,7 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demons
   }
   let PUSTE=null
   const serwer=http.createServer(async(req,res)=>{
-    const adres=new URL(req.url,'http://x'),wyslij=(kod,t)=>{res.writeHead(kod,{'content-type':'application/json;charset=utf-8','cache-control':'no-store'});res.end(t===undefined||t===null?'':JSON.stringify(t))},odmow=(kod,error_code,msg)=>Object.assign(Error(msg),{http:kod,error_code})
+    const adres=new URL(req.url,'http://127.0.0.1'),wyslij=(kod,t)=>{res.writeHead(kod,{'content-type':'application/json;charset=utf-8','cache-control':'no-store'});res.end(t===undefined||t===null?'':JSON.stringify(t))},odmow=(kod,error_code,msg)=>Object.assign(Error(msg),{http:kod,error_code})
     // Obca strona otwarta w tej samej przeglądarce nie porozmawia z tym portem: ani pod własnym adresem, ani udając nazwę, która wskazuje na ten komputer.
     if(req.headers.host!==gospodarz)return wyslij(421)
     const origin=req.headers.origin

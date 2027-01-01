@@ -427,7 +427,7 @@ const lista=[
   ["../hosting/lustro.mjs","stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&","!!stan.swiadek&&",Z],
   ["../hosting/lustro.mjs","headers:{'content-type':'text/plain',title:napis(g)}","headers:{'content-type':'text/plain'}",Z],
   ["../hosting/nadzor.mjs","zdjecia()===false?","false?",Y],
-  ["../hosting/gospodarz.mjs","const zegarDekodera=setInterval(sprawdzDekoder,coKopia)","const zegarDekodera=null",Y],
+  ["../hosting/gospodarz.mjs","const zegarDekodera=prywatny?null:setInterval(sprawdzDekoder,coKopia)","const zegarDekodera=null",Y],
   ["../platforma.mjs","const historiaCelu=a=>a.cele??(a.cel===null?[]:[['2000-01-03',a.cel]])","const historiaCelu=a=>a.cele??[]",C],
   ["../platforma.mjs","wymagaj(Object.keys(q).sort().join()==='metry,wersja'&&Number.isSafeInteger(q.wersja)&&q.wersja>=0&&","wymagaj(Number.isSafeInteger(q.wersja)&&q.wersja>=0&&",C],
   ["../platforma.mjs","q.metry>=1000&&q.metry<=500000","q.metry>0&&q.metry<=500000",C],

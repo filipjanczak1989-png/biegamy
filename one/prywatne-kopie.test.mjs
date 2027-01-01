@@ -101,3 +101,39 @@ test('na nośniku zostaje dziesięć ostatnich kopii',async t=>{
   przerzedz(nosnik);const l=kopieDomu(nosnik)
   assert.deepEqual([l.length,l[0].czas-l.at(-1).czas],[10,9*60000])
 })
+
+// ETAP VIII: pełny spis tego, co ma wrócić. Każda rzecz ma stan sprzed kopii i zmianę po kopii. Dwa odtworzenia: na tym samym komputerze (pewne) i po stracie dysku (niepewne).
+test('spis odzyskanych danych: treningi, poprawki, plan, wiadomości, zgody, odznaki, alarm bieżący i zamknięty, zmiana trenera',async t=>{
+  const {s,f,k,zgoda}=await para(t),nosnik=miejsce(t),dz=s.zegar()-s.zegar()%DZIEN
+  const her=(o,q)=>o.ok('heritage',q),wersja=async o=>(await o.ok('porownaj')).wersja
+  await k.wejdz();await wpis(k,s.zegar()-6*3600000,12000,4000,await wersja(k));await her(k,{typ:'sport'})
+  const moj=(await treningi(k)).find(w=>w.metry===12000);await k.ok('koryguj',{operacja:'dystans',dostawca:'reczny',id:moj.id,wersja:await wersja(k),metry:11500});await her(k,{typ:'sport'})
+  await k.ok('wiadomosc',{klucz:'a'.repeat(32),tekst:'Przed kopią'})
+  s.minelo(31000);await f.wejdz(false,'trener');await f.ok('zlecBieg',{cel:k.id,id:null,wersja:0,data:new Date(dz+DZIEN).toISOString().slice(0,10),typ:'Spokojny bieg',metry:7000})
+  await k.wejdz();const a=await k.ok('ochronaZglos',{poziom:'przerwij'});await k.ok('ochronaWyjasnij',{nr:a.wyjasnienie.nr,powod:a.wyjasnienie.opcje[0].powod,potwierdzam:true})
+  const b=await k.ok('ochronaZglos',{poziom:'112'})
+  const kopia=pelnaKopia(s.dom,nosnik,{obraz:s.s.kopia('przycisk').nazwa})
+  // Po kopii: nowa wiadomość, cofnięta zgoda na plan i zamknięty alarm.
+  await k.ok('wiadomosc',{klucz:'b'.repeat(32),tekst:'Po kopii'});await zgoda('cofnij',['plan']);await k.ok('ochronaWyjasnij',{nr:b.wyjasnienie.nr,powod:b.wyjasnienie.opcje[0].powod,potwierdzam:true});assert.equal((await k.ok('ochrona')).wstrzymane,false)
+  const opis=async(o,x)=>{await o.wejdz();return {
+    metry:(await treningi(o)).map(w=>w.metry).sort((p,q)=>p-q),
+    odznaka:(await her(o,{typ:'sport'})).historia.some(z=>z.id==='dwucyfrowy'&&z.stan==='ważna'),
+    ...(w=>({plan:w.jednostki.map(j=>j.metry),dawne:w.dawne?.map(j=>j.metry)??[]}))(await o.ok('tydzienPlanu',{od:new Date(dz+DZIEN-((new Date(dz+DZIEN).getUTCDay()+6)%7)*DZIEN).toISOString().slice(0,10)})),
+    wiadomosci:JSON.stringify(await o.ok('rozmowy').catch(()=>null)),
+    zgody:Object.entries((await o.gen({typ:'zgody'})).j.trenerzy[0]?.zakresy??{}).filter(([,v])=>v).map(([n])=>n).sort(),
+    trener:(await o.dom({typ:'dom'})).trener?.nazwa??null,alarm:(await o.ok('ochrona')).wstrzymane}}
+  await s.stop()
+  const inny=join(miejsce(t),'inny');mkdirSync(inny);const w2=przywrocDom(inny,kopia.katalog);assert.equal(w2.pewne,false)
+  const w1=przywrocDom(s.dom,kopia.katalog);assert.equal(w1.pewne,true);await s.wstan()
+  const tu=await opis(ponownie(s,k))
+  assert.deepEqual([tu.metry,tu.odznaka,tu.plan,tu.trener,tu.zgody,tu.alarm],[[8000,11500],true,[7000],'Marek',['treningi'],false],'ten sam komputer: alarm zamknięty po kopii zostaje zamknięty, a cofnięta zgoda cofnięta')
+  await s.stop()
+  const s2=await domowy(t,{dom:inny,start:s.zegar()+60000}),k2=ponownie(s2,k),tam=await opis(k2)
+  assert.deepEqual([tam.metry,tam.odznaka,tam.plan,tam.trener,tam.zgody,tam.alarm],[[8000,11500],true,[],'Marek',[],true],'inny komputer: alarm z kopii dalej wstrzymuje plan, a zgód nikt nie zgaduje')
+  // Trening od trenera nie zginął. Widać go, gdy osoba sama zamknie alarm i odpowie, czy po kopii nic się nie działo.
+  for(let i=0,w;i<4&&(w=(await k2.ok('ochrona')).wyjasnienie);i++)await k2.ok('ochronaWyjasnij',{nr:w.nr,powod:w.opcje[0].powod,potwierdzam:true})
+  const po=await opis(k2);assert.deepEqual([po.plan,po.dawne,po.alarm],[[],[7000],false],'zgody się skończyły, więc trening od trenera jest w historii planu, a nie w bieżącym tygodniu')
+  // Wiadomość napisana po kopii wraca tylko tam, gdzie leży świadek, czyli na tym samym komputerze. Bez zgody nie ma otwartej rozmowy z trenerem, więc dawna jest w „Pobierz moje dane”, a nie na ekranie.
+  assert.equal(tu.wiadomosci.match(/Przed kopią|Po kopii/g)?.at(-1),'Po kopii')
+  const moje=await k2.v1('wejscie',{typ:'kopiaDanych',zeton:k2.tozsamosc,konto:k2.id,dostawca:'biegamy',dowod:await k2.zeton()});assert.equal(moje.s,200);assert.deepEqual(['Przed kopią','Po kopii'].map(x=>JSON.stringify(moje.j).includes(x)),[true,false])
+})

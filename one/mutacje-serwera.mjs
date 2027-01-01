@@ -227,6 +227,22 @@ const lista=[
   ["bramka-fit.mjs","{...w,...(watpliwy?{doWyjasnienia:true}:{})},m.wpisy","w,m.wpisy","convergence-bieg-z-telefonu.test.mjs"],
   ["convergence/bieg-z-telefonu.mjs","['słaba','brak'].includes(t.jakosc)","false","convergence-bieg-z-telefonu.test.mjs"],
   ["convergence/bieg-z-telefonu.mjs","{osobny:true,watpliwy:watpliwy(t),","{osobny:true,","convergence-bieg-z-telefonu.test.mjs"],
+  // MOVE IN: dwie zasady do decyzji, konta na jednym komputerze i przyjmowanie wydań.
+  ["platforma.mjs","w&&zasady.przedZgoda==='prywatne'&&sprzedZgody(w,chwilaZgody(id,konto))","false","zasady-do-decyzji.test.mjs"],
+  ["heritage/historia.mjs","m.zmiany.filter(z=>!czeka.has(z.id))","m.zmiany","zasady-do-decyzji.test.mjs"],
+  ["heritage/one.mjs","z.doWyjasnienia&&p.zasady?.niepewnyPomiar==='czeka'","z.doWyjasnienia","zasady-do-decyzji.test.mjs"],
+  ["heritage/ulica-one.mjs",".concat(sprzeczne.map(z=>[z.id,z.metry]))","","zasady-do-decyzji.test.mjs"],
+  ["rozmowa-treningu.mjs","w.doWyjasnienia&&z.pomiarCzeka","false","zasady-do-decyzji.test.mjs"],
+  ["prywatne/konta.mjs","if(p.ile>=5)p.do=","if(p.ile>=5000)p.do=","prywatne.test.mjs"],
+  ["prywatne/konta.mjs","||krok<=(u.ostatni??0)","","prywatne.test.mjs"],
+  ["prywatne/konta.mjs","if(dane.konta.length>=miejsca)throw","if(false)throw","prywatne.test.mjs"],
+  ["prywatne/konta.mjs","if(req.headers.host!==gospodarz)return wyslij(421)","","prywatne.test.mjs"],
+  ["prywatne/konta.mjs","if(zCentrum&&k.czeka.od>zegar())throw","if(false)throw","prywatne.test.mjs"],
+  ["prywatne/konta.mjs","if(k.czeka){delete k.czeka;zdarzenie(k,'kod-z-centrum-skasowany');zapisz()}","","prywatne.test.mjs"],
+  ["prywatne/konta.mjs","zamknijSesje(k,s.id)\n      return osoba(k)","return osoba(k)","prywatne.test.mjs"],
+  ["prywatne/wersje.mjs","if(suma(join(katalog,f))!==s[f])throw","if(false)throw","prywatne-centrum.test.mjs"],
+  ["prywatne/wersje.mjs","if(porownaj(o.numer,czynna)<=0)throw","if(false)throw","prywatne-centrum.test.mjs"],
+  ["prywatne/wersje.mjs","if(['wycofana','odrzucona'].includes(o.stan))throw","if(false)throw","prywatne-centrum.test.mjs"],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
