@@ -1,3 +1,4 @@
+import {zapytaj} from './pytanie.mjs'
 import {polskie} from './glos.mjs'
 import {wymowa} from './wymowa.mjs'
 
@@ -462,7 +463,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   const test=guzik(panel,kompakt?'Sprawdź odczyt':'🔊 POSŁUCHAJ WIESŁAWA',()=>czytaj('No cześć. Wiesław jestem. Jak mnie słyszysz, to znaczy, że wreszcie dali mi dojść do głosu.'))
   const mow=kompakt?.mikrofon??guzik(pasek,'🎙️ MÓW DO WIESŁAWA',()=>sluchaj())
   const instaluj=guzik(panel,'Pobierz polski pakiet offline Chrome',async()=>{
-    if(przeszkoda()||S!==chrome||!widac()||pakiet!=='downloadable'||!confirm('Pobrać przez internet polski pakiet Chrome do rozpoznawania mowy na urządzeniu? To nie włącza mikrofonu.'))return
+    if(przeszkoda()||S!==chrome||!widac()||pakiet!=='downloadable'||!await zapytaj('Pobrać przez internet polski pakiet Chrome do rozpoznawania mowy na urządzeniu? To nie włącza mikrofonu.'))return
     instaluj.disabled=true
     stop('Pobieranie pakietu PL · mikrofon wyłączony')
     try{

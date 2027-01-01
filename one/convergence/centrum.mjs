@@ -1,6 +1,7 @@
 // Genesis Control Center Pro. Panel działa na sesji tożsamości (trasa wejscie): osoba loguje się
 // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
 // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
+import {zapytaj} from '../pytanie.mjs'
 import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
 import {pytanieOPomiar,roznicaZegara,roznicaZeZrodlem} from '/wybor-pomiaru.mjs'
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
@@ -601,7 +602,7 @@ const sekcje={
       return
     }
     el(s,'p','Kod chroni dane innych osób także wtedy, gdy ktoś pozna Twoje hasło. Działa też przy logowaniu do BiegaMy.run.','cichy')
-    const panel=el(s,'div','','mfa'),pytaj=t=>Promise.resolve(confirm(t))
+    const panel=el(s,'div','','mfa'),pytaj=t=>zapytaj(t)
     await M.panelBezpieczenstwa(panel,sb,{potwierdz:pytaj,komunikat:t=>{komunikat.textContent=t}}).odswiez()
   },
   // Trzy osobne decyzje. Nic nie jest zaznaczone z góry, a dalej można iść bez żadnej z nich.
@@ -684,7 +685,9 @@ const sekcje={
     const napis=pole(s,'Wpisz USUŃ KONTO')
     przycisk(s,'Usuń konto na zawsze',async()=>{
       if(napis.value.trim()!=='USUŃ KONTO')throw Error('Wpisz dokładnie: USUŃ KONTO')
+      const profil=(await one('kontekst').catch(()=>null))?.konto
       const w=await potwierdz(q=>wejscie({typ:'usunKonto',konto:m.numer,...q,potwierdzenie:'USUŃ KONTO',klucz:klucz()}))
+      if(profil)await import('/slad-lokalny.mjs').then(m=>m.usunWszystkie(profil)).catch(()=>{})
       wyczysc()
       ostatniEmail=''
       await zamknijKonto()

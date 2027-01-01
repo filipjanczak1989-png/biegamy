@@ -1,3 +1,4 @@
+import {zapytaj} from '../../pytanie.mjs'
 // Kontrakt Voice PL. Nie otwiera mikrofonu, nie pobiera modeli i nie wysyła tekstu.
 // Wspólne przygotowanie tekstu dla głosu (wymowa.mjs).
 let doMowy=t=>t
@@ -64,10 +65,10 @@ export function zamontuj({miejsce,opcje,mikrofon,pole,rozmowa,signal,ustawStan})
     stop.disabled=false
     ustawStan('odpowiadam')
     window.dispatchEvent(new CustomEvent('one-alpha-praca',{detail:{typ:'glos',aktywna:true}}))
-    u.onend=()=>{
+    u.onend=async()=>{
       if(trwa!==u)return
       koniec()
-      if(probny&&!document.hidden&&confirm('Czy słyszysz polski głos?')){
+      if(probny&&!document.hidden&&await zapytaj('Czy słyszysz polski głos?')){
         sprawdzony=g.voiceURI
         czytaj.disabled=false
         opis.textContent='Odczyt po Twoim kliknięciu. Zadbaj o prywatność otoczenia.'

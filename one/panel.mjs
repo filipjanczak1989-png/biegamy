@@ -1,3 +1,4 @@
+import {zapytaj as pytanie} from './pytanie.mjs'
 import {naEkran,zdania} from './polski.mjs'
 import {share} from './design3/share.mjs'
 import {celTygodnia} from '/cele.mjs'
@@ -599,10 +600,12 @@ const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','4
 let schowek=null,edycja=null
 // Zmianą jest wartość inna niż ta, od której zaczęła się edycja. Puste pole rozmowy po wysłaniu i cofnięta zmiana niczego nie wstrzymują.
 const poczatkowe=new WeakMap(),wartosc=f=>['checkbox','radio'].includes(f.type)?String(f.checked):f.value
-root.addEventListener('focusin',e=>{if(e.target.matches('textarea,select,input')&&!poczatkowe.has(e.target))poczatkowe.set(e.target,wartosc(e.target))})
+// Warstwa mapy, szybkość odtwarzania i wybór wykresów niczego nie zapisują, więc nie są szkicem. Karta treningu pod podglądem pliku już tak.
+const samWidok=f=>f.matches('select,[type=range],[type=checkbox],[type=radio]')&&f.closest('[data-tylko-widok],[data-blok=zapis-treningu]')?.hasAttribute('data-tylko-widok')
+root.addEventListener('focusin',e=>{if(e.target.matches('textarea,select,input')&&!samWidok(e.target)&&!poczatkowe.has(e.target))poczatkowe.set(e.target,wartosc(e.target))})
 const zmieniono=()=>edycja&&root.contains(edycja)&&(wartosc(edycja)!==(poczatkowe.get(edycja)??null)||[...root.querySelectorAll('textarea,select,input')].some(f=>f!==edycja&&poczatkowe.has(f)&&wartosc(f)!==poczatkowe.get(f)))
 root.addEventListener('input',e=>{
-  if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])')){
+  if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])')&&!samWidok(e.target)){
     edycja=e.target
     pilnujPol()
     if(root.pf&&edycja.closest('dialog.pf-add,.odczucia')&&navigator.onLine&&stan.textContent!=='Niezapisane zmiany')stan.textContent='Niezapisane zmiany'
@@ -689,7 +692,7 @@ function ukryjSzkic(niepewny=false){
     formularz?.showModal()
     return niepewny?'Formularz odzyskany. Sprawdź zapis przed ponowieniem.':'Formularz odzyskany. Zapisz zmiany przed zamknięciem karty.'
   },'glowny')
-  przycisk(root,'Usuń szkic z karty',()=>{if(confirm('Usunąć niezapisane pola?')){odrzuc();return 'Usunięto szkic z karty.'}})
+  przycisk(root,'Usuń szkic z karty',async()=>{if(await pytanie('Usunąć niezapisane pola?')){odrzuc();return 'Usunięto szkic z karty.'}})
   return true
 }
 function wyczysc(){
@@ -749,7 +752,7 @@ const szkic=lokalny?null:szkicPol({api:typ=>wywolajOne(typ),magazyn:sessionStora
   }
   const u=el(kartaSzkicu,'button','Usuń szkic')
   u.type='button'
-  u.onclick=()=>{if(confirm('Usunąć niezapisany szkic?'))szkic.zapomnij()}
+  u.onclick=async()=>{if(await pytanie('Usunąć niezapisany szkic?'))szkic.zapomnij()}
   kartaSzkicu.append(komunikat)
 }})
 if(szkic)addEventListener('one-wyjscie',()=>szkic.zapomnij())
@@ -1575,12 +1578,12 @@ async function studio(k){
     // Ludzi, role i zaproszenia prowadzi Moje konto. Tu zostają tylko przyciski próby.
     if(beta)el(d,'a','Ludzie i role','centrum-link').href='/genesis#konto'
     for(const konto of beta?[]:s.wstrzymane){
-      przycisk(d,'Przywróć członkostwo · '+nazwy[konto],()=>confirm('Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.')?
+      przycisk(d,'Przywróć członkostwo · '+nazwy[konto],async()=>await pytanie('Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.')?
         zmien('przywrocDemo',{konto},'Przywrócono członkostwo testowe.'):null)
     }
     if(!beta&&s.czlonkowie.length){
       const kto=lista(d,'Członkostwo',s.czlonkowie.map(x=>[x,nazwy[x]]))
-      przycisk(d,'Odbierz dostęp',()=>confirm(s.trwale?'Odebrać dostęp w tym studiu również po restarcie?':'Odebrać dostęp w tym studiu do restartu próby?')?zmien('odwolaj',{konto:kto.value},'Dostęp odwołany.'):null)
+      przycisk(d,'Odbierz dostęp',async()=>await pytanie(s.trwale?'Odebrać dostęp w tym studiu również po restarcie?':'Odebrać dostęp w tym studiu do restartu próby?')?zmien('odwolaj',{konto:kto.value},'Dostęp odwołany.'):null)
     }
   }
 }
@@ -1747,7 +1750,7 @@ async function importy(miejsce=root){
   }
   const r=el(d,'div','','wiersz')
   przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
-  przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
+  przycisk(r,'To dwa treningi',async()=>await pytanie(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
 }
 function dostepTrenera(a,miejsce){
     // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.

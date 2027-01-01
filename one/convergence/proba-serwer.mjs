@@ -5,6 +5,7 @@
 // Z argumentem --bez-plikow operator nie dopuścił zapisu z plików do dziennika. Tak dziś startuje Beta.
 // Z argumentem --regulamin wejście wymaga przyjęcia regulaminu Bety, a dokumenty są na stronach. Są też trzy osobne pytania o dane o zdrowiu.
 // Z argumentem --zegarek działa próbny intervals.icu na tym komputerze, ze zmyślonymi treningami. Trzecia linia to jego adres.
+import {biegZTelefonu} from './bieg-z-telefonu.mjs'
 import {mkdtempSync,rmSync} from 'node:fs'
 import net from 'node:net'
 import {once} from 'node:events'
@@ -72,7 +73,7 @@ if(process.argv.includes('--zegarek')){
   ustawienia={klient:icu.klient,sekret:icu.sekret,powrot:'http://127.0.0.1:'+port+'/zegarek',klucz:randomBytes(32),adresy:icu.adresy()}
 }
 const heritage=new DatabaseSync(pliki.heritage)
-var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(ustawienia?{zegarek:h=>straznik=zegarekIntervals(ustawienia,{laboratorium:true})(h)}:{})}),null,heritage,
+var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub,{...(process.argv.includes('--telefon')?{biegZTelefonu:biegZTelefonu({laczenie:false})}:{}),dopuszczona:k=>decyzjaImportu(g,k).ok,...(ustawienia?{zegarek:h=>straznik=zegarekIntervals(ustawienia,{laboratorium:true})(h)}:{})}),null,heritage,
   tozsamosc(g,dane,{demo:true,beta:process.argv.includes('--beta')?'Zamknięta Beta':null,dokumenty:process.argv.includes('--regulamin')?dokumenty():null,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,dane.katalog),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>ustawienia&&odlozOdwolanie(pliki.klub,ustawienia.klucz,k)}),
     uwierzytelnienie:sesje(g,{dostawcy:[dostawca],laboratorium:!konta,miejsca})}),null,{wieslaw:process.env.BM_BEZ_WIESLAWA!=='1'&&!process.argv.includes('--bez-wieslawa')})
 http.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+http.address().port+'\n'+JSON.stringify(opis)+(icu?'\n'+icu.adresy().zgoda.replace('/oauth/authorize',''):'')))

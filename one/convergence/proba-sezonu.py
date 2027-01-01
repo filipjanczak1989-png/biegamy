@@ -174,7 +174,7 @@ def tydzien_i_bloki(t):
     foto(t, 'blok-po-zmianie-nazwy')
     # Inna liczba kilometrów pyta, zanim zastąpi cele. Odmowa niczego nie zapisuje.
     pytania = []
-    t.once('dialog', lambda okno: (pytania.append(okno.message), okno.dismiss()))
+    t.add_locator_handler(t.locator('dialog.one-pytanie[open]'), lambda okno: (pytania.append(okno.locator('p').inner_text()), okno.get_by_role('button').last.click()))
     d = rozwin(t, 'Zmień blok', t.locator('[data-blok="Po zmianie nazwy"]'))
     d.get_by_label('Kilometry biegu na tydzień (opcjonalnie)').fill('99')
     klik(t, 'Zapisz blok', d)

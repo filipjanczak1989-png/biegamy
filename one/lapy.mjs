@@ -9,7 +9,7 @@ const probki=new Set([probnyHash,
   '69eddfdbbb99396d7142e65e32e39f44941cd3dc5ae1e318a9717edd0534db1c'
 ])
 export const czyProbka=hash=>probki.has(hash)
-export const limitPliku=4*1024*1024
+export const limitPliku=25*1024*1024
 function sprawdz(ok,tekst='Sprawdź dane okrążeń.'){
   if(!ok)throw Object.assign(Error(tekst),{kod:400})
 }
@@ -24,7 +24,7 @@ export function crc(b){
 // slad: dystans i czas całego biegu, które zegarek podał obok okrążeń (podsumowanie sesji i ostatni punkt zapisu). Uszkodzony plik może stracić okrążenie,
 // a wtedy suma okrążeń jest za mała, choć w tym samym pliku stoi pełny dystans.
 export function czytajFit(b,slad={}){
-  sprawdz(b instanceof Uint8Array&&b.length>=14&&b.length<=limitPliku,'Plik FIT musi mieć od 14 bajtów do 4 MiB.')
+  sprawdz(b instanceof Uint8Array&&b.length>=14&&b.length<=limitPliku,'Plik FIT musi mieć od 14 bajtów do 25 MB.')
   const v=new DataView(b.buffer,b.byteOffset,b.byteLength)
   let i=b[0]
   const end=b.length-2

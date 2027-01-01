@@ -63,6 +63,7 @@ def karta(b):
     k.route(re.compile('^(?!' + re.escape(url + '/') + ')'), trasa)
     p = k.new_page()
     p.on('dialog', lambda d: d.dismiss())
+    p.add_locator_handler(p.locator('dialog.one-pytanie[open]'), lambda d: d.get_by_role('button').last.click())
     p.on('console', lambda m: bledy.append(m.location.get('url', '')[len(url):] + ' ' + m.text[:220]) if m.type == 'error' and 'status of 4' not in m.text and not awaria and not zablokowane(m) else None)
     p.on('pageerror', lambda e: bledy.append(str(e)))
     return p

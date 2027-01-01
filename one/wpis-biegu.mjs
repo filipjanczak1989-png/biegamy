@@ -1,3 +1,4 @@
+import {zapytaj} from './pytanie.mjs'
 import {odczucia} from './odczucia.mjs'
 import {BIEGI,WYKONUJE} from './rodzaje.mjs'
 
@@ -83,8 +84,8 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   if(skaner){
     const skan=el(pole,'div','','one-skan')
     pole.insertBefore(skan,r)
-    import(skaner).then(({panel})=>panel(skan,({dzien,start,km,czas,ruch=null})=>{
-      if(([dystans,min].some(x=>x.value)||kalk?.maDane())&&!confirm('Zastąpić wprowadzony bieg danymi z podglądu?'))return false
+    import(skaner).then(({panel})=>panel(skan,async({dzien,start,km,czas,ruch=null})=>{
+      if(([dystans,min].some(x=>x.value)||kalk?.maDane())&&!await zapytaj('Zastąpić wprowadzony bieg danymi z podglądu?'))return false
       data.value=dzien
       godzina.value=start
       dystans.value=km
@@ -406,11 +407,11 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja,szkicuje}){
   }
   for(const [x,k] of [[min,'czas'],[sek,'czas'],[dystans,'metry'],[tempo,'tempo']])x.addEventListener('input',()=>{licz(k);if(k==='tempo')zmiana()})
   wRuchu.addEventListener('input',()=>{decyzja.replaceChildren();zmiana()})
-  akcja(panel,'Użyj sumy odcinków',()=>{
+  akcja(panel,'Użyj sumy odcinków',async()=>{
     try{
       const s=zbierz()
       if(!s?.metry){suma.textContent='Podaj dystans odcinków.';return}
-      if((dystans.value||min.value||tempo.value||Number(sek.value))&&!confirm('Zastąpić dystans, czas i tempo sumą odcinków?'))return
+      if((dystans.value||min.value||tempo.value||Number(sek.value))&&!await zapytaj('Zastąpić dystans, czas i tempo sumą odcinków?'))return
       auto=null
       tempo.value=''
       ustaw('metry',s.metry)

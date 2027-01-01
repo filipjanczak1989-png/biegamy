@@ -64,7 +64,7 @@ def pliki(p, *nazwy):
 
 def otworz(p):
     ekran(p, 'Dziennik treningów')
-    rozwin(p, 'Analiza treningu z pliku')
+    rozwin(p, 'Wczytaj plik treningu')
 
 def analiza(a):
     otworz(a)

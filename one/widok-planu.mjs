@@ -1,3 +1,4 @@
+import {zapytaj} from './pytanie.mjs'
 import {skaluj} from './rodzaje.mjs'
 import {csv,drukuj,pobierz,NAGLOWKI,wierszeTygodni} from './eksport.mjs'
 import {share} from './design3/share.mjs'
@@ -250,7 +251,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     if(!t.sam)kopiuj(b,t,j)
     if(j.autor!=='zawodnik')return
     formularzWlasny(b,t,j)
-    przycisk(b,'Usuń z planu',()=>prosto&&!confirm('Usunąć trening „'+j.typ+'” z dnia '+dzienPl(j.data)+'? Możesz go przywrócić pod tygodniem.')?undefined:zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'odwołano'},'Usunięto własny trening z planu. Możesz go przywrócić pod tygodniem.'))
+    przycisk(b,'Usuń z planu',async()=>prosto&&!await zapytaj('Usunąć trening „'+j.typ+'” z dnia '+dzienPl(j.data)+'? Możesz go przywrócić pod tygodniem.')?undefined:zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'odwołano'},'Usunięto własny trening z planu. Możesz go przywrócić pod tygodniem.'))
   }
   // Co trzeba wiedzieć, zanim spojrzy się na dni: wstrzymanie, ból, treningi sprzed przerwy ze współpracą i dzień, w którym dwa plany się różnią.
   function uwagiPlanu(p,t,cel){

@@ -1,3 +1,12 @@
+// Strona bez sieci nie może sięgać po inne moduły, więc pytanie ma u siebie.
+const zapytaj=tekst=>new Promise(ok=>{
+  const d=document.createElement('dialog'),p=document.createElement('p')
+  d.className='one-pytanie';p.textContent=tekst;d.append(p);document.body.append(d)
+  let w=false
+  for(const [napis,v] of [['Tak, usuń',true],['Anuluj',false]]){const b=document.createElement('button');b.type='button';b.textContent=napis;b.onclick=()=>{w=v;d.close()};d.append(b,' ')}
+  d.onclose=()=>{d.remove();ok(w)}
+  d.showModal()
+})
 // Alfa korzysta z osobnej zgody przy planie i szyfrowanego formatu 3.
 // Format 1 i ustawienie w Moim koncie pozostają dla wersji poza Alfą.
 const KLUCZ='one-plan-bez-internetu',DOBA=86400000,DNI=14,SWIEZY=60000,LIMIT=60000
@@ -355,7 +364,7 @@ export function widokKopii(r,poUsunieciu=()=>{}){
   }
   function usuwanie(){
     przycisk(r,'Usuń kopię',async()=>{
-      if(confirm('Wyłączyć plan bez internetu i usunąć kopię?')){zablokuj();const ok=await usunPlan();zablokuj();if(ok)poUsunieciu();else element(r,'p','Nie potwierdzono usunięcia kopii. Ponów próbę.')}
+      if(await zapytaj('Wyłączyć plan bez internetu i usunąć kopię?')){zablokuj();const ok=await usunPlan();zablokuj();if(ok)poUsunieciu();else element(r,'p','Nie potwierdzono usunięcia kopii. Ponów próbę.')}
     })
   }
   zablokuj()

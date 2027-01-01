@@ -61,6 +61,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
                 p = c.new_page()
                 p.set_default_timeout(15000)
                 p.on('dialog', lambda x: x.accept())
+                p.add_locator_handler(p.locator('dialog.one-pytanie[open]'), lambda d: d.get_by_role('button').first.click())
                 p.on('pageerror', lambda e: bledy.append(str(e)[:160]))
                 p.add_init_script("""const f=window.fetch;window.fetch=(u,o)=>{try{const b=JSON.parse(o?.body??'null');if(b?.sesja&&'rewizja' in b)window.__s={sesja:b.sesja,rewizja:b.rewizja}}catch{}return f(u,o)}""")
                 return p

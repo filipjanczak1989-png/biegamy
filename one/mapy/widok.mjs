@@ -15,7 +15,7 @@ export function szczegoly(host,przebieg,{obraz,x,t,fragment,etapy,recznie,zawody
   const m=przygotuj(przebieg,{etapy,recznie,zawody}),p=m.p,o=odtwarzacz(p)
   const ctl=new AbortController(),on=(n,k,fn)=>n.addEventListener(k,fn,{signal:ctl.signal})
   const box=el(host,'section','',{className:'bm-trasa'})
-  el(box,'h3','Przebieg treningu')
+  el(box,'h3','Trasa i odtwarzanie')
   if(p.slad)box.dataset.blok='mapa'
   const src={urzadzenie:p.natywny?'Silnik telefonu':'Urządzenie',gps:'GPS · znane odcinki',recznie:'Korekta',zawody:'Oficjalny wynik'}
   el(box,'p',Object.entries(m.dystanse).filter(([,v])=>Number.isFinite(v)).map(([k,v])=>src[k]+' '+wart(v,' m')).join(' · '))
@@ -40,9 +40,9 @@ export function szczegoly(host,przebieg,{obraz,x,t,fragment,etapy,recznie,zawody
   const start=btn('Odtwórz',()=>{
     if(!access())return
     if(o.stan().gra){stop();render(true);return}
-    o.graj();played=true;last=performance.now();start.textContent='Pauza';frame=requestAnimationFrame(tick)
+    o.graj();played=true;last=performance.now();start.textContent='Wstrzymaj';frame=requestAnimationFrame(tick)
   })
-  btn('Początek',()=>{stop();played=false;seek(0);start.textContent='Odtwórz'})
+  btn('Od początku',()=>{stop();played=false;seek(0);start.textContent='Odtwórz'})
   const speed=el(el(bar,'label','Szybkość '),'select')
   for(const n of [1,2,5,10,20,50])speed.add(new Option(n+'×',n))
   on(speed,'change',()=>{przesun();o.predkosc(+speed.value)})
@@ -53,7 +53,7 @@ export function szczegoly(host,przebieg,{obraz,x,t,fragment,etapy,recznie,zawody
   const labels=['Czas','Dystans','Tempo','Szybkość','W górę¹','Wysokość','Tętno','Kadencja','Kolejny km','Okrążenie','Tempo odcinka','Stan']
   const values=labels.map(k=>el(el(row,'div',k),'strong'))
   el(box,'small','— brak pomiaru · ¹ suma podejść w znanych próbkach. Tempo z okna pomiarowego.')
-  const notes=[...m.gaps.map(g=>({...g,rola:'Luka GPS'})),...p.przerwy.map(z=>({...z,rola:z.skad==='brak pomiaru'?'Brak pomiaru':'Pauza'})),...m.etapy].sort((a,b)=>a.od-b.od)
+  const notes=[...m.gaps.map(g=>({...g,rola:'Luka GPS'})),...p.przerwy.map(z=>({...z,rola:z.skad==='brak pomiaru'?'Brak pomiaru':'Postój'})),...m.etapy].sort((a,b)=>a.od-b.od)
   if(notes.length){
     const sel=el(el(box,'label','Zdarzenia '),'select')
     sel.add(new Option('Wybierz moment',''))
@@ -71,7 +71,7 @@ export function szczegoly(host,przebieg,{obraz,x,t,fragment,etapy,recznie,zawody
     const u=m.w(o.stan().t)
     pos.value=u.t;pos.setAttribute('aria-valuetext',zegar(u.t))
     mapa?.ustaw({wskaz:u.luka?null:u.probka})
-    const parts=[zegar(u.t),wart(u.metry,' m'),tempo(u.tempo),wart(u.kmh,' km/h'),wart(u.podbieg,' m'),wart(u.wys,' m'),wart(u.tetno,' bpm'),wart(u.kad,'/min'),wart(u.nastepny),wart(u.okraz),tempo(u.tempoOdcinka),
+    const parts=[zegar(u.t),wart(u.metry,' m'),tempo(u.tempo),wart(u.kmh,' km/h'),wart(u.podbieg,' m'),wart(u.wys,' m'),wart(u.tetno,' ud./min'),wart(u.kad,'/min'),wart(u.nastepny),wart(u.okraz),tempo(u.tempoOdcinka),
       [u.rola,u.pauza,u.luka?'Brak pozycji':null].filter(Boolean).join(' · ')||'Pomiar']
     values.forEach((v,i)=>{if(v.textContent!==parts[i])v.textContent=parts[i]})
     if(send&&obraz&&x?.length){

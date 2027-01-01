@@ -135,7 +135,9 @@ def apply(p,powrot=False):
  pytania=[]
  def odpowiedz(d):
   pytania.append(d.message);d.accept()
- if powrot:p.on('dialog',odpowiedz)
+ if powrot:
+  p.on('dialog',odpowiedz)
+  p.add_locator_handler(p.locator('dialog.one-pytanie[open]'),lambda d:(pytania.append(d.locator('p').inner_text()),d.get_by_role('button').first.click()))
  try:
   with p.expect_navigation(timeout=25000):
    p.locator('#one-mobile .glowny').click()

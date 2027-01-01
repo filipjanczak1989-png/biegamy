@@ -1,3 +1,4 @@
+import {zapytaj} from '../../pytanie.mjs'
 // JAN-003 • wpisany bieg nie ginie, gdy znika sieć, karta albo bateria. Ochrona działa sama, bez włączania i bez kluczy do przepisywania.
 // Kopia jest zaszyfrowana kluczem, który zna tylko serwer i który dostaje wyłącznie właściciel konta po zalogowaniu. Na wspólnym telefonie
 // następna osoba nie odczyta więc niczego, a kto chce, wyłącza kopie na tym urządzeniu jednym przyciskiem. Nie serializujemy DOM ani sesji.
@@ -208,16 +209,21 @@ async function porzucone(kopie){
 }
 // Oznaczenie urządzenia jako wspólnego i zapis kopii nie mogą się minąć: zapisy trzymają zamek wspólnie, przełącznik na wyłączność.
 const ZAMEK='one-szkice'
+// Trasy zapamiętane na tym urządzeniu znikają razem ze szkicami. Brak modułu nie wstrzymuje oznaczenia.
+const usunSlady=()=>globalThis.indexedDB?import('/slad-lokalny.mjs').then(m=>m.usunWszystkie()).catch(()=>{}):null
 const usunKopie=store=>{for(const k of Object.keys(store))if(k.startsWith(grupa))store.removeItem(k)}
 export const oznaczWspolne=(wlacz,store=localStorage,zamki=globalThis.navigator?.locks)=>{
   const zrob=()=>{
     if(naDysku(store))return trwale(stan=>{stan.wspolne=wlacz}).then(()=>{
-      if(wlacz)zapamietany=null
+      if(!wlacz)return
+      zapamietany=null
+      return usunSlady()
     })
     if(!wlacz)return store.removeItem(WSPOLNE)
     store.setItem(WSPOLNE,'1')
     usunKopie(store)
     zapamietany=null
+    return usunSlady()
   }
   return zamki?zamki.request(ZAMEK,zrob):zrob()
 }
@@ -229,6 +235,7 @@ globalThis.addEventListener?.('storage',e=>{
   if(wlaczone){
     zapamietany=null
     try{usunKopie(localStorage)}catch{}
+    void usunSlady()
   }
   for(const w of zywe){
     const pole=w.deref()
@@ -410,13 +417,13 @@ export function szkic(pole,pola,api,seria=null){
     info('Bieg przywrócony. Sprawdź pola i zapisz.',true)
   }
   przywroc.onclick=async()=>{
-    if(zmiana&&!confirm('Zastąpić to, co jest teraz w polach, zachowanym biegiem?'))return
+    if(zmiana&&!await zapytaj('Zastąpić to, co jest teraz w polach, zachowanym biegiem?'))return
     przywroc.disabled=true
     try{await wczytaj()}catch(e){info(e.message==='Inna karta'?'Ten bieg jest właśnie otwarty w innej karcie. Dokończ go tam.':'Nie udało się przywrócić biegu. Sprawdź połączenie i spróbuj ponownie. Kopia zostaje.')}
     finally{przywroc.disabled=false}
   }
   usun.onclick=async()=>{
-    if(!czeka||!confirm('Usunąć niedokończony bieg z tego urządzenia?'))return
+    if(!czeka||!await zapytaj('Usunąć niedokończony bieg z tego urządzenia?'))return
     try{
       const {cel}=czeka
       await serial(cel,()=>cel.usun())
@@ -427,7 +434,7 @@ export function szkic(pole,pola,api,seria=null){
   }
   opcja.onclick=async()=>{
     const wlacz=!wspolne()
-    if(wlacz&&!confirm('Oznaczyć urządzenie jako wspólne? Usunę zachowane tu biegi i nie będę zostawiać nowych.'))return
+    if(wlacz&&!await zapytaj('Oznaczyć urządzenie jako wspólne? Usunę zachowane tu biegi i nie będę zostawiać nowych.'))return
     try{
       numer++
       await kolejka

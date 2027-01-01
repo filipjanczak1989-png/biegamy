@@ -67,6 +67,7 @@ with sync_playwright() as pw:
         p.set_default_timeout(30000)
         # Stare wydania pytają o zgodę na przeładowanie po wygaśnięciu sesji. Człowiek ją potwierdza.
         p.on('dialog', lambda d: (pytania.append(imie + ': ' + d.message[:120]), d.accept()))
+        p.add_locator_handler(p.locator('dialog.one-pytanie[open]'), lambda d: (pytania.append(imie + ': ' + d.locator('p').inner_text()[:120]), d.get_by_role('button').first.click()))
         p.on('pageerror', lambda e: bledy.append(imie + ': ' + str(e)[:140]))
         p.on('request', lambda r: setattr(p, 'auth', {k: r.post_data_json[k] for k in ('sesja', 'rewizja')}) if r.url.endswith('/v1') and r.method == 'POST' and (r.post_data_json or {}).get('sesja') and 'rewizja' in r.post_data_json else None)
         return p

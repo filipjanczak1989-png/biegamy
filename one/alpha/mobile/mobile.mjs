@@ -1,3 +1,4 @@
+import {zapytaj} from '../../pytanie.mjs'
 import * as plan from '/bez-internetu.mjs'
 import * as glosTelefon from './glos-telefon.mjs'
 import {sprawdz,zgodne,zweryfikuj,kolejnosc,ostrzezenieSzkicu} from './kontrakt.mjs'
@@ -207,9 +208,9 @@ apply.onclick=async()=>{
   try{
     await gotowe(signal)
     const ostrzezenie=ostrzezenieSzkicu(m)
-    if(ostrzezenie&&!confirm(ostrzezenie+' Czy mimo to przywrócić starszą wersję?'))return
+    if(ostrzezenie&&!await zapytaj(ostrzezenie+' Czy mimo to przywrócić starszą wersję?'))return
     const przed=ryzyko
-    if(przed&&!confirm(przed+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
+    if(przed&&!await zapytaj(przed+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
     info('Sprawdzam pliki wydania '+m.version+'…')
     stop.hidden=pasek.hidden=false
     postep.max=Object.keys(m.files).length

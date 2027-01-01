@@ -1,3 +1,4 @@
+import {zapytaj} from '../pytanie.mjs'
 import {el,btn,wybor,ileTreningow,ileDni,aktywneDni} from './pracownia.mjs'
 import {obraz} from './medal.mjs'
 import {zbierz,licz,km,czas,dzien,motywy,dystanse,wynik} from './album.mjs'
@@ -232,7 +233,7 @@ export async function otworz({scena,pas,api,port,idz}){
   t(b,[x.metry?km(x.metry):'',x.sekundy?czas(x.sekundy):'',x.opis,zrodlo(x)].filter(Boolean).join('  ·  '))
   if(x.id&&d.wpisy.some(w=>w.id===x.id)){
    obrazek(b,x.id)
-   akcja(b,'Usuń wspomnienie',()=>{if(confirm('Usunąć wspomnienie ze zdjęciem?'))return zapisz('id-usun',{id:x.id})})
+   akcja(b,'Usuń wspomnienie',async()=>{if(await zapytaj('Usunąć wspomnienie ze zdjęciem?'))return zapisz('id-usun',{id:x.id})})
   }
  }
  function dodaj(a,medal=false){

@@ -53,6 +53,7 @@ test('F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sa
   await ok('koryguj',{operacja:'opis',dostawca:'gpx',id:r.id,wersja:await wersja(),opis:{nazwa:'Poranny',czas:1200,ruch:null}},s)
   assert.equal(await rekord(),null,'sama nazwa niczego nie wyjaśnia')
   await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:5010},s)
+  assert.deepEqual([w.poprawiono??false,(await ok('treningi',{},s)).wpisy.find(q=>q.id===r.id).poprawiono],[false,true],'ekran wie, skąd różnica między dziennikiem a plikiem')
   assert.ok(await rekord()!==null,'dystans podał człowiek')
   // Kontrola: ten sam plik bez sprzeczności daje rekord od razu.
   await dodaj(dzis-86400000,10000,{})

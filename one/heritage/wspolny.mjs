@@ -1,3 +1,4 @@
+import {zapytaj} from '../pytanie.mjs'
 import {odczytajGablote} from '../miasto/gablota.mjs'
 import {ikona} from '../miasto/medal.mjs'
 import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
@@ -75,8 +76,8 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     return przycisk(p,nazwa,async()=>{
       if(!pola.every(a=>a.reportValidity()))return 'Uzupełnij zaznaczone pole.'
       const ostrzezenia={usun:'Usunąć ten wpis?',usunKomentarz:'Usunąć ten komentarz?',blok:'Zablokować tę osobę?',rozlacz:nazwa+'?',cofnij:'Cofnąć publikację tego wpisu?'}
-      if(typ==='poprawWynik'&&!confirm('Zastąpić widoczny wynik nowym? Odbiorcy i zakres danych pozostaną bez zmian.'))return
-      if(root.pf&&ostrzezenia[typ]&&!confirm(ostrzezenia[typ]))return
+      if(typ==='poprawWynik'&&!await zapytaj('Zastąpić widoczny wynik nowym? Odbiorcy i zakres danych pozostaną bez zmian.'))return
+      if(root.pf&&ostrzezenia[typ]&&!await zapytaj(ostrzezenia[typ]))return
       await api('heritage',{typ,klucz,...(id?{id}:{}),...dane()})
       if(root.pf&&['reakcja','komentarz','usunKomentarz','edytuj','cofnij','poprawWynik','zostawWynik'].includes(typ))root.pf.wpis=id
       await dalej()
@@ -127,7 +128,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
         b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':(profil?'Powiększ awatar':'Powiększ zdjęcie')
       })
       if(moje)przycisk(a,(profil?'Usuń awatar':'Usuń zdjęcie'),async()=>{
-        if(root.pf&&!confirm(profil?'Usunąć awatar?':'Usunąć zdjęcie z wpisu?'))return
+        if(root.pf&&!await zapytaj(profil?'Usunąć awatar?':'Usunąć zdjęcie z wpisu?'))return
         await api('heritage',{typ:'usunFoto',id,foto:w.fotoId})
         await dalej()
       })

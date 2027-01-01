@@ -94,7 +94,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
     wymagaj(!m.wpisy.some(x=>!tenSam(z,x)&&!tenSam(nowy,x)&&start(x)!=='dzien'&&nakladanie({...z,czas:nowy.czas},x)&&!osobne(z,x)&&!osobne(x,z)),409)
     const pomiarZ={dostawca:nowy.dostawca,id:nowy.id,zrodlo:klasa(nowy)},bylo=z
     // Wątpliwość należy do pomiaru, a nie do wpisu: nowy pomiar przynosi własną albo zdejmuje dawną.
-    const watpliwy={doWyjasnienia:nowy.doWyjasnienia,wyjasniono:undefined}
+    const watpliwy={doWyjasnienia:nowy.doWyjasnienia,wyjasniono:undefined,poprawiono:undefined}
     if(nowy.metry!==z.metry)zapisz(k,z={...z,...poKorekcie(z,'dystans',nowy.metry),nazwa:z.nazwa??'',pomiarZ,...watpliwy})
     if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z={...z,...poKorekcie(z,'opis',undefined,{nazwa:z.nazwa??'',czas:nowy.czas,ruch:nowy.ruch}),pomiarZ,...watpliwy})
     return z!==bylo
@@ -397,7 +397,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
       if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
       // Dystans podany przez człowieka to już jego decyzja, a nie sprzeczny odczyt.
-      if(q.operacja==='dystans')delete nowy.doWyjasnienia
+      if(q.operacja==='dystans'){delete nowy.doWyjasnienia;nowy.poprawiono=true}
       if(nowy.odcinkiReczne&&nowy.aktywny){
         try{odcinki(nowy.odcinkiReczne,nowy)}catch{wymagaj(false,409)}
       }

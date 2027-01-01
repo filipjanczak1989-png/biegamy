@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:
       kto=osoba+(' · '+rola if osoba=='Filip' else '')
       c=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,locale='en-US',timezone_id='America/New_York')
       p=c.new_page();p.set_default_timeout(20000)
-      p.on('pageerror',lambda e:bledy.append(str(e)[:200]));p.on('dialog',lambda x:x.dismiss())
+      p.on('pageerror',lambda e:bledy.append(str(e)[:200]));p.on('dialog',lambda x:(wady.setdefault(('okno przeglądarki',x.message[:80]),kto),x.dismiss()));p.add_locator_handler(p.locator('dialog.one-pytanie[open]'),lambda d:d.get_by_role('button').last.click())
       p.goto(url+'/genesis')
       p.locator('.osoby article',has=p.get_by_role('heading',name=osoba,exact=True)).get_by_role('button',name=rola,exact=True).click()
       p.wait_for_selector('main h1')
