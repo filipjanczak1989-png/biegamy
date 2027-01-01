@@ -1,0 +1,81 @@
+# Paczka BiegaMy dla Windows x64: budowa z przypiętego commitu i droga od rozpakowania do zamknięcia na prawdziwym Windows, programem wykonawczym z paczki.
+# Tylko odczyt, bez sekretów, nic nie publikuje poza artefaktem przebiegu. To Windows Server z GitHuba, a nie komputer Dyrektora.
+name: one-paczka
+on:
+  push:
+    branches: ['claude/paczka-windows']
+permissions:
+  contents: read
+concurrency:
+  group: one-paczka-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TZ: Europe/Warsaw
+  PYTHONUTF8: '1'
+  BM_CHROMIUM: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+jobs:
+  paczka:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: znak}
+      - id: sha
+        shell: bash
+        run: echo "sha=$(cat znak/SHA)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: {ref: '${{ steps.sha.outputs.sha }}', path: one, fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24.12.0'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install --quiet playwright tzdata pillow
+      - name: Program wykonawczy z rejestru npm jest tym samym plikiem, który podpisał wydawca Node
+        run: |
+          mkdir wezel | Out-Null; cd wezel; npm pack node-win-x64@24.12.0 --silent; tar xzf node-win-x64-24.12.0.tgz
+          $a=(Get-FileHash package/bin/node.exe).Hash; $b=(Get-FileHash (Get-Command node).Source).Hash; "$a`n$b"
+          $s=Get-AuthenticodeSignature package/bin/node.exe; $s | Format-List Status,SignerCertificate
+          if ($a -ne $b -or $s.Status -ne 'Valid') { exit 1 }
+          Invoke-WebRequest https://raw.githubusercontent.com/nodejs/node/v24.12.0/LICENSE -OutFile LICENSE
+      - name: Budowa obu paczek
+        working-directory: one
+        run: |
+          python one/prywatne/zbuduj-paczke.py ../paczki --runtime ../wezel/package/bin/node.exe --licencja ../wezel/LICENSE --rodzaj prywatna
+          python one/prywatne/zbuduj-paczke.py ../paczki --runtime ../wezel/package/bin/node.exe --licencja ../wezel/LICENSE --rodzaj demonstracja
+      - name: Rozpakowanie do folderu ze spacją i polskimi znakami
+        run: |
+          $c="$env:RUNNER_TEMP\Żółty folder"; mkdir $c | Out-Null
+          foreach ($z in Get-ChildItem paczki/*.zip) { Expand-Archive $z $c }
+          Get-ChildItem $c
+      - name: Ikona BiegaMy, bez Node i Gita w ścieżce systemu
+        run: |
+          $p="$env:RUNNER_TEMP\Żółty folder\BiegaMy demonstracja"
+          $env:BIEGAMY_DANE="$env:RUNNER_TEMP\dane-ikona"; $env:BIEGAMY_BEZ_OKNA='1'; $stara=$env:PATH; $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
+          Start-Process wscript.exe -ArgumentList "`"$p\BiegaMy.vbs`""
+          $ok=$false; for ($i=0;$i -lt 60;$i++) { Start-Sleep -Milliseconds 500; try { $r=Invoke-WebRequest http://127.0.0.1:47310/ -UseBasicParsing; $ok=$true; break } catch {} }
+          if (-not $ok) { Get-Content "$env:TEMP\biegamy-blad.txt" -ErrorAction SilentlyContinue; exit 1 }
+          $r.StatusCode; Get-Process node | Format-Table Id,Path,@{n='MB';e={[int]($_.WorkingSet64/1MB)}}
+          Get-Process node | Stop-Process -Force; $env:PATH=$stara
+      - name: Droga od pierwszego kliknięcia
+        run: |
+          $env:BM_ZRZUTY="$env:RUNNER_TEMP\zrzuty"
+          python znak/nowsza.py (Get-ChildItem paczki/*prywatna*.zip).FullName "$env:RUNNER_TEMP\nowsza.zip"
+          python -u one/one/prywatne/proba-centrum.py "$env:RUNNER_TEMP\Żółty folder\BiegaMy dom" "$env:RUNNER_TEMP\nowsza.zip"
+      - name: Próby trybu prywatnego
+        if: ${{ !cancelled() }}
+        working-directory: one
+        run: node --no-warnings --test --test-timeout=900000 one/prywatne.test.mjs one/prywatne-kopie.test.mjs one/prywatne-centrum.test.mjs
+      - name: Pierwszy dzień dwóch osób w Chrome
+        if: ${{ !cancelled() }}
+        working-directory: one
+        run: |
+          $env:BM_ZRZUTY="$env:RUNNER_TEMP\zrzuty"
+          python -u one/prywatne/proba-domu.py
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: paczka-windows
+          path: |
+            paczki
+            ${{ runner.temp }}/zrzuty
+          retention-days: 14
