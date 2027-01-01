@@ -33,7 +33,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
   const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const beta=document.documentElement.hasAttribute('data-beta')
-  if(beta){
+  if(beta&&cel){
     const d=el(root,'details','','reczny')
     d.dataset.blok='analiza-pliku'
     el(d,'summary','Analiza treningu z pliku FIT, GPX lub TCX')
@@ -50,12 +50,29 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
   if(!cel&&beta){
     const celPliku=el(root,'div')
     root.insertBefore(celPliku,root.firstChild)
-    try{
-      if((await api('prawoImportu')).zapis){
-        const {samodzielnyGpx}=await import('./widok-fit.mjs')
-        samodzielnyGpx(celPliku,{api,el,przycisk,poZapisie:()=>strona(0)})
-      }
-    }catch{celPliku.textContent='Nie potwierdzono uprawnienia do zapisu śladu.'}
+    celPliku.className='samodzielny-gpx'
+    const karta=await import('./jeden.mjs').catch(()=>null)
+    if(!celPliku.isConnected)return
+    const prawo=await api('prawoImportu').catch(()=>null)
+    if(!celPliku.isConnected)return
+    if(!karta){
+      el(celPliku,'p','Nie udało się otworzyć analizy pliku. Odśwież stronę, kiedy wróci połączenie. Dziennik pozostaje dostępny.').setAttribute('role','status')
+    }else{
+      if(!prawo)el(celPliku,'p','Nie udało się sprawdzić, czy możesz zapisywać treningi. Dostępny jest podgląd.')
+      celPliku.wczytaj=karta.jeden(celPliku,{
+        zapis:prawo?.zapis?async(box,wejscie,gotowe,anuluj)=>{
+          const {przygotujZapis}=await import('./widok-fit.mjs')
+          await przygotujZapis(box,null,{api,el,przycisk,anuluj,poZapisie:async()=>{
+            gotowe()
+            if(celPliku.isConnected)await strona(0)
+          }},wejscie)
+        }:null,
+        szczegoly:async(box,wejscie)=>{
+          const {widokPrzebiegu}=await import('./widok-przebiegu.mjs')
+          if(box.isConnected)await widokPrzebiegu(null,{root:box,api,el,przycisk,lista,wejscie})
+        }
+      }).open
+    }
   }
   const wczytajTeczke=async()=>{
     if(!beta)return

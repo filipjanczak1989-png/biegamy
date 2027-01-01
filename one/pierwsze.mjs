@@ -306,25 +306,29 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const wskazowka=el(okno,'p','Wpisz czas i dystans z bieżni. Po zapisie biegu zatwierdź teren w szczegółach.','u-podpowiedz')
    wskazowka.hidden=true
    if(beta){
-     const analiza=inne('Tylko przeanalizuj plik','[data-blok=analiza-pliku]')
-     const pliki=rozwin(okno,'Plik FIT, GPX lub TCX')
-     pliki.classList.add('u-pliki')
-     const importuj=btn(pliki,'Dodaj bieg z pliku do dziennika',async()=>{
-       if(!zamknac())return
+     const pliki=el(okno,'div','','jr-form')
+     const plik=el(pliki,'input')
+     plik.type='file'
+     plik.accept='.fit,.gpx,.tcx'
+     plik.hidden=true
+     plik.oninput=e=>e.stopPropagation()
+     btn(pliki,'Wczytaj trening',()=>plik.click(),'pf-primary')
+     el(pliki,'span','FIT, GPX lub TCX z zegarka albo telefonu.')
+     const wczytaj=async f=>{
+       if(!f||!okno.isConnected||!zamknac())return
        okno.close()
        await idz(HIST)
-       const d=root.querySelector('.samodzielny-gpx')
-       if(d){d.open=true;cel(d)}
-     })
-     importuj.hidden=true
-     api('prawoImportu').then(x=>{
-       if(!okno.isConnected)return
-       if(x.zapis)importuj.hidden=false
-       else el(pliki,'p','Tutaj zapis z pliku nie jest włączony. Analiza działa bez zapisu.')}).catch(()=>{
-       if(okno.isConnected)el(pliki,'p','Nie udało się potwierdzić możliwości zapisu pliku.')
-     })
-     pliki.append(analiza)
-     el(pliki,'p','Dodanie zapisuje bieg po Twoim potwierdzeniu. Analiza pokazuje trasę, tempo i tętno, ale niczego nie zapisuje.','sub')
+       if(signal.aborted)return
+       const host=root.querySelector('.samodzielny-gpx')
+       if(host?.wczytaj)await host.wczytaj(f)
+     }
+     plik.onchange=()=>{const f=plik.files[0];plik.value='';return wczytaj(f)}
+     pliki.ondragover=e=>e.preventDefault()
+     pliki.ondrop=e=>{
+       e.preventDefault()
+       if(e.dataTransfer.files.length===1)return wczytaj(e.dataTransfer.files[0])
+       komunikat.textContent='Przeciągnij jeden trening naraz.'
+     }
    }
    const zakres=rozwin(okno,'Co mogę dodać do biegu?')
    if(document.documentElement.hasAttribute('data-beta'))el(zakres,'p','W analizie pliku sprawdzisz międzyczasy, wysokość i tętno, jeśli zegarek je zarejestrował.')

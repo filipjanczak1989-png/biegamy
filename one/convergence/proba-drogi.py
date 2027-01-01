@@ -75,10 +75,10 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         sprawdz('bieg z telefonu jest w dzienniku', len(ile()) == len(przed) + 1 and 11940 in ile(), ile())
 
         k.get_by_role('button', name='Dodaj aktywność').first.click()
-        k.locator('dialog summary', has_text='Plik FIT').click()
-        k.get_by_role('button', name='Dodaj bieg z pliku do dziennika').click()
+        with k.expect_file_chooser() as wybor:
+            k.locator('dialog').get_by_role('button', name='Wczytaj trening').click()
+        wybor.value.set_files(str(zest / '2-rano-zegarek.fit'))
         gotowe(k, 1500)
-        k.set_input_files('.samodzielny-gpx input[type=file]', str(zest / '2-rano-zegarek.fit'))
         k.get_by_role('button', name='Potwierdzam zapis FIT do dziennika').click()
         k.wait_for_timeout(1500)
         pytanie = k.locator('.samodzielny-gpx').inner_text()

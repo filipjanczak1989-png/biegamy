@@ -16,7 +16,7 @@ const skala=(co,jasny)=>SKALE[jasny?'jasny':'ciemny'][({predkosc:'tempo',kadencj
 const el=(p,t,tekst='',cechy={})=>{const x=document.createElement(t);if(tekst)x.textContent=tekst;for(const [k,v] of Object.entries(cechy))x.setAttribute(k,v);p.append(x);return x}
 export const zegar=s=>{s=Math.round(s);const g=Math.floor(s/3600),m=Math.floor(s%3600/60);return (g?g+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')}
 const ile=(x,n=0)=>x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n})
-export const wartosc=(co,v)=>co==='predkosc'?ile(v,1):co==='kadencja'?ile(v):co==='tempo'?zegar(v)+'/km':co==='nachylenie'?ile(v,1)+'%':ile(v)+(co==='tetno'?'':' m')
+export const wartosc=(co,v)=>co==='predkosc'?ile(v,1):co==='kadencja'?ile(v):co==='tempo'?zegar(v)+' min/km':co==='nachylenie'?ile(v,1)+'%':ile(v)+(co==='tetno'?'':' m')
 const KROKI=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000]
 
 export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednolita',strefy=[],opis='Mapa trasy',pamiec=null,klucz=null}){
@@ -31,7 +31,7 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
   const granice=a.okrazenia.slice(0,-1).map(x=>({nr:x.nr,q:polozenieW(p,x.do,zL)})).filter(x=>x.q).map(x=>({...x,m:merkator(x.q.lat,x.q.lon)}))
   const kmM=km.filter(x=>x.miejsce).map(x=>({...x,m:merkator(x.miejsce.lat,x.miejsce.lon)}))
   const mNaJ=T.n?metrow(T.szerokosc):1,uproszczone=new Map,kafle=new Map
-  plotno.setAttribute('aria-label',opis+(T.n?'. '+ile((p.metry??0)/1000,2)+' km, '+T.odcinki.length+(T.odcinki.length===1?' odcinek ciągły':' odcinki ciągłe')+(zL.length?', luki położenia: '+zL.length:'')+'. Strzałki przesuwają, plus i minus przybliżają, zero pokazuje całość.':'. Ten trening nie ma śladu GPS.'))
+  plotno.setAttribute('aria-label',opis+(T.n?'. '+ile((p.metry??0)/1000,2)+' km, '+T.odcinki.length+({one:' odcinek ciągły',few:' odcinki ciągłe',many:' odcinków ciągłych'}[new Intl.PluralRules('pl').select(T.odcinki.length)])+(zL.length?', luki położenia: '+zL.length:'')+'. Strzałki przesuwają, plus i minus przybliżają, zero pokazuje całość.':'. Ten trening nie ma śladu GPS.'))
 
   const X=x=>(x-s.sx)*s.k+s.W/2,Y=y=>(y-s.sy)*s.k+s.H/2
   const granicaK=()=>T.ramka?[Math.min(s.W/Math.max(T.ramka.x1-T.ramka.x0,1e-9),s.H/Math.max(T.ramka.y1-T.ramka.y0,1e-9))*.12,mNaJ/.15]:[1,1]
@@ -54,6 +54,12 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     }
     requestAnimationFrame(krok)
   }
+  // Zachowaj powiększenie względem całej trasy także po obrocie i powrocie.
+  function skalaTrasy(w,h,r=T.ramka,min=30/mNaJ){
+    if(!r)return 1
+    const zapas=Math.min(56,w*.12,h*.2)
+    return Math.min((w-2*zapas)/Math.max(r.x1-r.x0,min),(h-2*zapas)/Math.max(r.y1-r.y0,min))
+  }
   function dopasuj(zakres,ms=240){
     if(!T.ramka||!s.W)return
     let r=T.ramka
@@ -62,8 +68,8 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
       for(let i=0;i<T.n;i++)if(T.t[i]>=zakres[0]&&T.t[i]<=zakres[1]){x0=Math.min(x0,T.x[i]);x1=Math.max(x1,T.x[i]);y0=Math.min(y0,T.y[i]);y1=Math.max(y1,T.y[i])}
       if(x0<=x1)r={x0,x1,y0,y1}
     }
-    const zapas=Math.min(56,s.W*.12),min=(Array.isArray(zakres)?120:30)/mNaJ
-    lec((r.x0+r.x1)/2,(r.y0+r.y1)/2,Math.min((s.W-2*zapas)/Math.max(r.x1-r.x0,min),(s.H-2*zapas)/Math.max(r.y1-r.y0,min)),ms)
+    const min=(Array.isArray(zakres)?120:30)/mNaJ
+    lec((r.x0+r.x1)/2,(r.y0+r.y1)/2,skalaTrasy(s.W,s.H,r,min),ms)
   }
   function przybliz(razy,px=s.W/2,py=s.H/2,ms=0){
     const b=s.cel??s,[min,max]=granicaK(),k=Math.max(min,Math.min(max,b.k*razy)),mx=b.sx+(px-s.W/2)/b.k,my=b.sy+(py-s.H/2)/b.k
@@ -237,8 +243,8 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     while(a<b){const c=(a+b)>>1;if(q[c].t<t)a=c+1;else b=c}
     const x=q[a>0&&q[a].t>t?a-1:a],w=[zegar(t)+(x.d===undefined?'':' · '+ile(x.d/1000,2)+' km')]
     const reszta=[]
-    if(x.v>.8&&!p.przerwy.some(z=>z.od<=t&&t<z.do))reszta.push(zegar(1000/x.v)+'/km')
-    if(x.tetno!==undefined)reszta.push('tętno '+ile(x.tetno))
+    if(x.v>.8&&!p.przerwy.some(z=>z.od<=t&&t<z.do))reszta.push(zegar(1000/x.v)+' min/km')
+    if(x.tetno!==undefined)reszta.push('tętno '+ile(x.tetno)+' ud./min')
     if(x.wys!==undefined)reszta.push(ile(x.wys)+' m n.p.m.')
     if(reszta.length)w.push(reszta.join(' · '))
     return w
@@ -365,7 +371,8 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     const r=plotno.getBoundingClientRect(),pierwszy=!s.W
     if(!r.width||!r.height)return
     s.dpr=Math.min(3,window.devicePixelRatio||1)
-    const skalaStara=s.W?Math.min(r.width/s.W,r.height/s.H):1
+    const skalaStara=s.W?skalaTrasy(r.width,r.height)/skalaTrasy(s.W,s.H):1
+    if(s.cel){s.ruch++;Object.assign(s,s.cel);s.cel=null}
     s.W=r.width;s.H=r.height;plotno.width=Math.round(r.width*s.dpr);plotno.height=Math.round(r.height*s.dpr)
     s.tlo?.wymiar()
     const dawny=pierwszy&&klucz?pamiec?.get('widok:'+klucz):null

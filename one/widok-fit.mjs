@@ -79,8 +79,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   el(d,'summary',r.plik?'Popraw przypisania '+nazwa:'Importuj okrążenia FIT lub segmenty GPX')
   el(d,'p','Do 4 MiB i 40 okrążeń FIT lub segmentów GPX 1.1 z czasem punktów. Analiza pliku odbywa się w przeglądarce. Zapisujesz międzyczasy bez trasy GPS.'+(document.documentElement.hasAttribute('data-beta')?'':' Korzystaj wyłącznie z danych testowych.'))
   el(d,'p','Po zapisie okrążenia widzisz tylko Ty. Możesz udostępnić je przy ocenie biegu.')
-  const pole=el(el(d,'label','Plik treningu '),'input')
-  pole.type='file'
+  const pole=polePliku(d,el,'Wybierz plik z okrążeniami')
   pole.accept=r.plik?'.'+r.plik.format:'.fit,.gpx'
   pole.style.maxWidth='100%'
   const komunikat=el(d,'p')
@@ -224,14 +223,16 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
   const d=el(root,'details','','samodzielny-gpx')
   el(d,'summary','Dodaj bieg z pliku do dziennika')
   el(d,'p','FIT, TCX albo GPX do 4 MiB. Najpierw zobaczysz podgląd. Bieg zapisze się dopiero po Twoim potwierdzeniu, bez przypisania do planu. Trasa, tętno i moc zostają w tej przeglądarce. Dystans z TCX i GPX liczymy ze śladu, z FIT bierzemy pomiar zegarka.')
-  const plik=el(el(d,'label','Plik do zapisania w dzienniku'),'input')
-  plik.type='file'
+  const plik=polePliku(d,el,'Wczytaj trening')
   plik.accept='.fit,.gpx,.tcx'
+  return przygotujZapis(d,plik,{api,el,przycisk,poZapisie})
+}
+export function przygotujZapis(d,plik,{api,el,przycisk,poZapisie,anuluj=()=>{}},wejscie){
   const panel=el(d,'div')
   panel.setAttribute('aria-live','polite')
   let nr=0
-  plik.onchange=async()=>{
-    const f=plik.files[0],proba=++nr
+  const otworz=async()=>{
+    const f=wejscie?.file??plik.files[0],proba=++nr
     panel.replaceChildren()
     if(!f)return
     const format=/\.(fit|gpx|tcx)$/i.exec(f.name)?.[1].toLowerCase(),znak=format?.toUpperCase()
@@ -239,13 +240,13 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     panel.textContent='Sprawdzam ślad…'
     let lapy,w,wersja,roznica=null,drugi=null,slad={}
     try{
-      const bajty=new Uint8Array(await f.arrayBuffer())
+      const bajty=wejscie?.bytes??new Uint8Array(await f.arrayBuffer())
       lapy=format==='fit'?bezPomiarow(czytajFit(bajty,slad)):format==='tcx'?czytajTcx(bajty):czytajGpx(bajty)
       w=format==='fit'?podsumujFit(lapy):podsumujGpx(lapy)
       if(format==='fit')roznica=rozbieznosc(lapy,slad)
     }catch(e){if(nr===proba)panel.textContent=e.message;return}
     try{wersja=(await api('porownaj')).wersja}
-    catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Wybierz plik ponownie po połączeniu.';return}
+    catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Spróbuj ponownie po odzyskaniu połączenia.';return}
     if(nr!==proba||!panel.isConnected)return
     panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · '+(format==='fit'?'':'około ')+km(w.metry)+' · '+czas(Math.round(w.czas))+' łącznie z postojami. '+(w.ruch?'W ruchu '+czas(w.ruch)+'.':'Czas ruchu nieznany.')
     el(panel,'p','Źródło · plik '+znak+' · średnie tempo '+czas(Math.round((w.ruch||w.czas)*1000/w.metry))+' min/km. To jeszcze nie jest w dzienniku.')
@@ -253,19 +254,19 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     for(const z of zdaniaJakosci(slad.jakosc))el(panel,'p',z,'uwaga')
     const wynik=el(panel,'div')
     const zapisz=async(osobny,wersjaPliku=null,zamiast=false)=>{
-      if(proba!==nr)return
+      if(proba!==nr||!panel.isConnected)return
       if(wersjaPliku){lapy=wersjaPliku;w=podsumujFit(lapy)}
-      plik.disabled=true
+      if(plik)plik.disabled=true
       try{
         const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(zamiast?{zamiast}:{}),...(drugi?{wPlikuCm:drugi}:{}),...(slad.jakosc?.slad?{slad:true}:{})})
         panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':r.zamiast?'Wpis w dzienniku ma teraz pomiar z pliku · '+km(w.metry)+'. Poprzednie liczby są w jego historii.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
-        plik.value=''
+        if(plik)plik.value=''
         await poZapisie()
       }catch(e){
         if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true),()=>zapisz(false,null,true))
         wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
-      }finally{plik.disabled=false}
+      }finally{if(plik)plik.disabled=false}
     }
     if(roznica){
       // Nie zgadujemy, który dystans jest prawdziwy. Człowiek widzi oba i wybiera, a w dzienniku zostaje ślad po różnicy.
@@ -277,6 +278,16 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
       for(const c of calosci)przycisk(panel,'Cały bieg, '+opis(c),()=>{drugi=okrazenia.cm===c.cm?null:okrazenia.cm;return zapisz(false,calyZapis(c,slad))})
       przycisk(panel,'Suma okrążeń, '+opis(okrazenia),()=>{const inna=calosci.find(c=>c.cm!==okrazenia.cm);drugi=inna?.cm??null;return zapisz(false,oryginal)})
     }else przycisk(panel,'Potwierdzam zapis '+znak+' do dziennika',()=>zapisz(false))
-    przycisk(panel,'Anuluj zapis '+znak,()=>{nr++;plik.value='';panel.replaceChildren()})
+    przycisk(panel,'Anuluj zapis '+znak,()=>{nr++;if(plik)plik.value='';panel.replaceChildren();anuluj()})
   }
+  if(wejscie)return otworz()
+  plik.onchange=otworz
+}
+
+function polePliku(root,el,opis){
+  const przycisk=el(root,'button',opis)
+  przycisk.type='button'
+  const pole=Object.assign(el(root,'input'),{type:'file',hidden:true})
+  przycisk.onclick=()=>{if(!pole.disabled)pole.click()}
+  return pole
 }

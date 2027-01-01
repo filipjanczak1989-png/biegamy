@@ -110,34 +110,33 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         assert p.evaluate("document.querySelector('meta[name=one-ocr-lab]')") is None
         if p.locator('dialog[open]').count():
             p.locator('dialog[open]').get_by_role('button', name='Zamknij', exact=True).click()
-        def pliki(wybor):
+        def pliki(format):
             klik(p, 'Dzisiaj')
             p.wait_for_selector('main[aria-busy=false] h1')
             p.wait_for_timeout(600)
             klik(p, 'Dodaj aktywność')
-            p.locator('.u-pliki > summary').filter(visible=True).click()
-            klik(p, wybor)
-            p.wait_for_selector('main[aria-busy=false]')
-            p.wait_for_timeout(800)
+            with p.expect_file_chooser() as wybor:
+                p.locator('dialog[open]').get_by_role('button',name='Wczytaj trening').click()
+            wybor.value.set_files(str(Path(d) / ('bieg.' + format)))
+            p.wait_for_selector('.jr-intro')
         stan = biegi(p)
-        pliki('Tylko przeanalizuj plik')
-        p.get_by_label('Plik z treningiem', exact=True).set_input_files(str(Path(d) / 'bieg.tcx'))
-        expect(p.locator('[data-blok=przebieg-pliku]')).to_contain_text('nic się nie zapisuje w dzienniku')
+        pliki('tcx')
+        expect(p.locator('.jr-status')).to_contain_text('tylko podgląd')
         p.wait_for_timeout(1500)
         assert biegi(p) == stan, 'sama analiza nie zapisuje'
         for format in ('fit', 'tcx', 'gpx'):
             znak = format.upper()
             stan = biegi(p)
-            pliki('Dodaj bieg z pliku do dziennika')
+            pliki(format)
             d1 = p.locator('.samodzielny-gpx').first
-            pole = d1.locator('input[type=file]')
-            pole.set_input_files(str(Path(d) / ('bieg.' + format)))
+            klik(p,'Do dziennika')
             expect(d1).to_contain_text('Źródło · plik ' + znak)
             expect(d1).to_contain_text('To jeszcze nie jest w dzienniku.')
             klik(p, 'Anuluj zapis ' + znak)
             assert biegi(p) == stan, znak + ': anulowanie zostawia dziennik bez zmian'
             for raz in (1, 2):
-                pole.set_input_files(str(Path(d) / ('bieg.' + format)))
+                if raz==2: pliki(format)
+                klik(p,'Do dziennika')
                 klik(p, 'Potwierdzam zapis ' + znak + ' do dziennika')
                 expect(d1).to_contain_text('Bieg ' + znak + ' zapisany w dzienniku' if raz == 1 else 'Ten ślad jest już w dzienniku.')
                 p.wait_for_timeout(700)

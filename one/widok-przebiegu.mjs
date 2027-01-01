@@ -13,11 +13,16 @@ const PARAMETRY=[['tempo','Tempo','/km','v'],['tetno','Tętno','ud./min','tetno'
 const DYSTANSE=[[100,'100 m'],[200,'200 m'],[400,'400 m'],[800,'800 m'],[1000,'1 km'],[1500,'1500 m'],[1609.344,'mila'],[3000,'3 km'],[5000,'5 km'],[10000,'10 km'],[15000,'15 km'],[20000,'20 km'],[21097.5,'półmaraton'],[30000,'30 km'],[42195,'maraton'],[50000,'50 km'],[100000,'100 km']]
 const PUNKTOW=360
 
-export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
+export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api,wejscie}){
   const zakres=cel?{cel}:{},dol=el(root,'section')
   dol.dataset.blok='przebieg-pliku'
-  el(dol,'p','Wybierz plik FIT, GPX albo TCX z zegarka. Policzy go Twoja przeglądarka: trasa i tętno nie wychodzą z tego urządzenia i nic się nie zapisuje w dzienniku.')
-  const wybor=Object.assign(el(el(dol,'label','Plik z treningiem'),'input'),{type:'file',accept:'.fit,.gpx,.tcx',multiple:true}),stan=el(dol,'p'),miejsce=el(dol,'div')
+  if(!wejscie)el(dol,'p','Wybierz plik FIT, GPX albo TCX z zegarka. Policzy go Twoja przeglądarka: trasa i tętno nie wychodzą z tego urządzenia i nic się nie zapisuje w dzienniku.')
+  if(!wejscie){
+    const wczytaj=el(dol,'button','Wczytaj trening')
+    wczytaj.type='button'
+    wczytaj.onclick=()=>wybor.click()
+  }
+  const wybor=wejscie?null:Object.assign(el(dol,'input'),{hidden:true,type:'file',accept:'.fit,.gpx,.tcx',multiple:true}),stan=el(dol,'p'),miejsce=el(dol,'div')
   stan.setAttribute('role','status')
   const pliki=[]
   let nr=0,kontrola
@@ -25,12 +30,12 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
     nr++
     kontrola?.abort()
     pliki.length=0
-    wybor.value=''
+    if(wybor)wybor.value=''
     miejsce.replaceChildren()
     stan.textContent='Wyczyszczono widok. Pliki źródłowe pozostały na urządzeniu.'
   }
   if(!cel){
-    wybor.accept+=',.json'
+    if(wybor)wybor.accept+=',.json'
     el(dol,'p','Możesz też otworzyć prywatny JSON z jednego ukończonego biegu Native Run. Zawiera dokładne położenie. Użyj własnego urządzenia.')
     przycisk(dol,'Usuń otwarte trasy z widoku',usun)
     const obserwator=new MutationObserver(()=>{
@@ -43,16 +48,16 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
     obserwator.observe(document.body,{childList:true,subtree:true})
     window.addEventListener('pagehide',usun)
   }
-  wybor.onchange=async()=>{
+  const zaladuj=async(files)=>{
     const ktory=++nr,zle=[]
     let nowy=-1,byly=0
     stan.textContent='Czytam plik…'
     // Jedna klatka przerwy, żeby napis zdążył się pokazać przed liczeniem dużego pliku.
     await new Promise(r=>setTimeout(r,30))
-    for(const f of [...wybor.files].slice(0,30)){
+    for(const f of [...files].slice(0,30)){
       try{
         if(f.size>LIMIT)throw Object.assign(Error('Plik jest większy niż 25 MB.'),{kod:400})
-        const b=new Uint8Array(await f.arrayBuffer()),skrot=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].join()
+        const b=f.bytes instanceof Uint8Array?f.bytes:new Uint8Array(await f.arrayBuffer()),skrot=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].join()
         const juz=pliki.findIndex(x=>x.skrot===skrot)
         if(juz>=0){byly++;nowy=juz;continue}
         if(!cel&&/\.json$/i.test(f.name)){
@@ -70,9 +75,14 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
       }catch(e){zle.push(f.name+': '+(e.kod===400?e.message:'nie udało się odczytać.'))}
     }
     if(ktory!==nr||!dol.isConnected)return
-    wybor.value=''
+    if(wybor)wybor.value=''
     stan.textContent=[byly?'Ten sam plik jest już otwarty. Nie dodaję go drugi raz.':'',...zle].filter(Boolean).join(' ')
     if(nowy>=0)pokaz(nowy)
+  }
+  if(wybor)wybor.onchange=()=>zaladuj(wybor.files)
+  else {
+    przycisk(dol,'Dodaj źródło do porównania',()=>wejscie.wybierz(zaladuj))
+    await zaladuj(wejscie.files??[wejscie])
   }
   function pokaz(ktory){
     kontrola?.abort()
@@ -148,11 +158,11 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
               szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:ctrl.signal,dostep})
               obraz.querySelector('figure[data-blok=mapa]')?.remove()
             }catch{
-              if(dostep())host.textContent='Nie udało się otworzyć Replay. Analiza pozostaje dostępna. Po zakończeniu pracy odśwież stronę i otwórz plik ponownie.'
+              if(dostep())host.textContent='Nie udało się uruchomić odtwarzania. Analiza pozostaje dostępna. Po zakończeniu pracy odśwież stronę i otwórz plik ponownie.'
             }
           })
         }
-        otworz(p.slad?'Mapa i Replay':'Replay bez GPS')
+        otworz(p.slad?'Mapa i odtwarzanie':'Odtwarzanie bez GPS')
       }
       for(const [nr,[nazwa,opis,jednostka,pole]] of jest.filter(q=>widoczne.has(q[0])).entries()){
         let w=seria(pole)

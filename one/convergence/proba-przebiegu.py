@@ -60,11 +60,22 @@ z('zepsuty.fit',new Uint8Array(500))
 """
 
 def pliki(p, *nazwy):
-    p.get_by_label('Plik z treningiem', exact=True).set_input_files([str(Path(katalog)/n) for n in nazwy])
+    if p.locator('.jr').count():
+        if p.locator('[data-blok=przebieg-pliku]').count():
+            przycisk='Dodaj źródło do porównania'
+        else:
+            d=p.locator('.jr-alt')
+            if not d.evaluate('e=>e.open'): d.locator('summary').click()
+            przycisk='Plik prywatny Native Run lub kilka źródeł'
+        with p.expect_file_chooser() as browser:
+            klik(p,przycisk)
+        browser.value.set_files([str(Path(katalog)/n) for n in nazwy])
+    else:
+        p.get_by_label('Plik z treningiem', exact=True).set_input_files([str(Path(katalog)/n) for n in nazwy])
 
 def otworz(p):
     ekran(p, 'Dziennik treningów')
-    rozwin(p, 'Analiza treningu z pliku')
+    if not p.locator('.jr').count(): rozwin(p, 'Analiza treningu z pliku')
 
 def analiza(a):
     otworz(a)

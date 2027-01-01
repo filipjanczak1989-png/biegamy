@@ -35,11 +35,18 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,Popen(['node','--no-war
         for n in ['Wróć do tygodnia','Całe menu']:
             if p.get_by_role('button',name=n,exact=True).count():click(n)
         click('Dziennik treningów')
-        d=p.locator('details').filter(has=p.locator('> summary',has_text='Analiza treningu z pliku')).first
-        if d.get_attribute('open') is None:d.locator('> summary').click()
+        def otworz_plik(plik):
+            if p.locator('[data-blok=przebieg-pliku]').count():
+                wybor='Dodaj źródło do porównania'
+            else:
+                p.locator('.jr-alt summary').click()
+                wybor='Plik prywatny Native Run lub kilka źródeł'
+            with p.expect_file_chooser() as okno:
+                click(wybor)
+            okno.value.set_files(str(plik))
         for ext in ['fit','gpx','tcx','json','hala.tcx']:
-            p.get_by_label('Plik z treningiem',exact=True).set_input_files(str(Path(tmp)/('b.'+ext)))
-            click('Replay bez GPS' if ext=='hala.tcx' else 'Mapa i Replay')
+            otworz_plik(Path(tmp)/('b.'+ext))
+            click('Odtwarzanie bez GPS' if ext=='hala.tcx' else 'Mapa i odtwarzanie')
             z=p.locator('.bm-trasa')
             expect(z).to_be_visible()
             assert bool(z.locator('canvas').count())==(ext!='hala.tcx')
@@ -48,10 +55,10 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,Popen(['node','--no-war
             assert p.locator('.celownik').count()
             z.get_by_text('Odtwórz',exact=True).click()
             p.wait_for_function("()=>Number(document.querySelector('.bm-trasa input[type=range]').value)>60")
-            z.get_by_text('Pauza',exact=True).click()
+            z.get_by_text('Wstrzymaj',exact=True).click()
             assert z.evaluate('e=>e.scrollWidth<=e.clientWidth')
             if ext=='fit':
-                z.screenshot(path=str(here/f'dowody-II/fit-{w}.png'))
+                z.screenshot(path=str(Path(os.environ.get('BM_ZRZUTY',here/'dowody-II'))/f'fit-{w}.png'))
             p.get_by_label('Początek fragmentu',exact=True).evaluate("e=>{e.value=30;e.dispatchEvent(new Event('input'))}")
             assert '0:30' in p.locator('[data-blok=fragment]').inner_text()
             print('Replay' ,w,ext,flush=True)
@@ -97,11 +104,9 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw,Popen(['node','--no-war
     for n in ['Wróć do tygodnia','Całe menu']:
         if p.get_by_role('button',name=n,exact=True).count():click(n)
     click('Dziennik treningów')
-    d=p.locator('details').filter(has=p.locator('> summary',has_text='Analiza treningu z pliku')).first
-    if d.get_attribute('open') is None:d.locator('> summary').click()
-    p.get_by_label('Plik z treningiem',exact=True).set_input_files(str(Path(tmp)/'b.fit'))
-    click('Mapa i Replay')
-    expect(p.get_by_text('Nie udało się otworzyć Replay',exact=False)).to_be_visible()
+    otworz_plik(Path(tmp)/'b.fit')
+    click('Mapa i odtwarzanie')
+    expect(p.get_by_text('Nie udało się uruchomić odtwarzania',exact=False)).to_be_visible()
     expect(p.locator('[data-blok=mapa] svg').first).to_be_visible()
     assert p.locator('[data-blok=wykresy] svg').count()>1
     print('Brak modułu · analiza zachowana')
