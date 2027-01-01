@@ -1,8 +1,13 @@
-# One 1.4.10: BiegaMy w domu
+# One 1.4.11: BiegaMy w domu
 
-Sekwencja 27, gałąź `codex/claudius-stabilizacja-133`. Następca 1.4.8 (`986074e320be967f803512fb0b6ddd200b6694f2`) i 1.4.9 (`3a9832bba8b545ea536720023eec8ce2033e6e6f`). Dowody starszych numerów należą do nich.
+Sekwencja 28, gałąź `codex/claudius-stabilizacja-133`. Następca 1.4.8 (`986074e320be967f803512fb0b6ddd200b6694f2`), 1.4.9 (`3a9832bba8b545ea536720023eec8ce2033e6e6f`) i 1.4.10 (`ccfc436ae71e17bd2fb5c6301f5dde63c4af9561`). Dowody starszych numerów należą do nich.
 
-1.4.9 zamroziłem i sam odrzuciłem tego samego wieczoru: regresja była zielona, ale na ekranie demonstracji stał przycisk prowadzący donikąd (F-14), a bieg z telefonu podobny do wpisu z ręki nie miał gdzie dostać decyzji (F-15). Wydanie do prób na danych zmyślonych, czeka na niezależny odbiór.
+Dwa numery zamroziłem i sam odrzuciłem. Oba miały zieloną regresję, 2686 testów.
+
+- **1.4.9**: na ekranie demonstracji stał przycisk prowadzący donikąd (F-14), a bieg z telefonu podobny do wpisu z ręki nie miał gdzie dostać decyzji (F-15).
+- **1.4.10**: moja nowa blokada po kwadransie miała tę samą nazwę zdarzenia co utrata sieci, więc brak połączenia wyrzucał z otwartego ekranu. Wykryły to próby `aplikacja`, `szkic` i `lacze`. Próba `konta` pokazała zdublowaną regułę w nagłówku bezpieczeństwa, a `--biegi --fit` domyślny dzień przy jednostce z biblioteki, którą człowiek ma wybrać świadomie.
+
+Wniosek dla mnie: numer zamrażam dopiero po komplecie prób w Chrome, a nie po samej regresji. Wydanie do prób na danych zmyślonych, czeka na niezależny odbiór.
 
 ## Co nowego
 

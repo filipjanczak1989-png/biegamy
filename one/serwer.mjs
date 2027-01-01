@@ -255,7 +255,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const typ={html:'text/html;charset=utf-8',mjs:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8'}[f.split('.').at(-1)]
       const wydawcy=tozsamosc.wydawcy()
       // Kod QR drugiego składnika jest obrazem wpisanym w adres. Bez tego zezwolenia w jego miejscu stało puste pole.
-      if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; img-src 'self' data:; connect-src 'self' "+wydawcy.join(' '))
+      // Kod do aplikacji w telefonie to obraz w danych strony. Reguła o obrazach ma być w nagłówku raz, bo drugą przeglądarka pomija.
+      const zasady=res.getHeader('Content-Security-Policy')
+      if(wydawcy.length)res.setHeader('Content-Security-Policy',zasady+(/img-src/.test(zasady)?'':"; img-src 'self' data:")+"; connect-src 'self' "+wydawcy.join(' '))
       try{
         const tresc=readFileSync(new URL(f,import.meta.url))
         if(telefon&&strona==='/genesis'){
