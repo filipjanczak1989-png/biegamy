@@ -3,17 +3,27 @@
   "opis": "Jedyne miejsce, z którego Centrum, Janusz i ludzie dowiadują się, które wydanie uruchamiać i oceniać. Zmienia je tylko główny integrator, osobnym commitem po zamrożeniu numeru. Zasady: ZASADY.md. Sprawdza: wydanie.mjs.",
   "biezace": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
   "wyjatek": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
-  "kandydat": "4a26efa24c374c6832dfd71c248f0777e93240ae",
+  "kandydat": "c93432821928fc604b80aa902c8b082ca67629ef",
   "wydania": [
+    {
+      "sha": "c93432821928fc604b80aa902c8b082ca67629ef",
+      "wersja": "1.4.11",
+      "sekwencja": 28,
+      "stan": "kandydat",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.4.11",
+      "odbior": null,
+      "uwagi": "Nominacja podstawowego One z trybem domowym dla dwóch osób, z wyłączonym Wiesławem, do niezależnego odbioru. Dowody autora: regresja za pierwszym razem 11 błędów przez brak miejsca na dysku mojej maszyny, po zwolnieniu miejsca 2688 zaliczonych, 0 błędów, 3 pominięte. Windows 53202661208: 10 z 10. Paczki na Windows 53202665805: zielone. Linux 53202657074: 34 z 36, próba z datą, która wygasa 9 stycznia 2027, i niewyjaśniony test urządzeń studia. Native Run 53203260550: 6 z 6. Niesprawdzone: fizyczny komputer z Windows 10 lub 11, telefon, zegarek. Odbiór i czerwone wyniki: ODBIOR-1.4.11.md. Stan zespołów: MOVE-IN.md."
+    },
     {
       "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
       "wersja": "1.4.7",
       "sekwencja": 24,
-      "stan": "kandydat",
+      "stan": "zastąpione",
       "integrator": "Klaudiusz I",
       "galaz": "wydanie/one-1.4.7",
       "odbior": null,
-      "uwagi": "Nominacja podstawowego One z wyłączonym Wiesławem, do niezależnego odbioru. Wiesław nienominowany (J17-01). Dowody autora: regresja 2608 z 2610, zero błędów, 2 pominięte. Próby w Chrome 83 z 83. Linux 53077079512: 33 z 36, powtórka dwóch zadań 53090221324: 2 z 2, zostaje jedna niewykryta usterka testowa w Wiesławie. Windows 53077082390: 9 z 10, jedna powtórka całości 53084225296: 10 z 10. Aktualizacja 1.4.5, 1.4.6, 1.4.7, powrót i ponownie 1.4.7 na dwóch profilach. Alarm przez oba wydania 12 z 12. Instrukcja przeszła z czystej kopii. Niesprawdzone: fizyczne telefony, GPS w kieszeni, dźwięk, prawdziwy zegarek i serwer. Karty: WERDYKT-ONE-1.4.7.md i WERDYKT-WIESLAW-1.4.7.md. Odbiór: ODBIOR-1.4.7.md. Wyniki: ODBIOR.md."
+      "uwagi": "Nominacja podstawowego One z wyłączonym Wiesławem, do niezależnego odbioru. Wiesław nienominowany (J17-01). Dowody autora: regresja 2608 z 2610, zero błędów, 2 pominięte. Próby w Chrome 83 z 83. Linux 53077079512: 33 z 36, powtórka dwóch zadań 53090221324: 2 z 2, zostaje jedna niewykryta usterka testowa w Wiesławie. Windows 53077082390: 9 z 10, jedna powtórka całości 53084225296: 10 z 10. Aktualizacja 1.4.5, 1.4.6, 1.4.7, powrót i ponownie 1.4.7 na dwóch profilach. Alarm przez oba wydania 12 z 12. Instrukcja przeszła z czystej kopii. Niesprawdzone: fizyczne telefony, GPS w kieszeni, dźwięk, prawdziwy zegarek i serwer. Karty: WERDYKT-ONE-1.4.7.md i WERDYKT-WIESLAW-1.4.7.md. Odbiór: ODBIOR-1.4.7.md. Wyniki: ODBIOR.md. Zastąpione nominacją 1.4.11. Wyniki zespołów na 1.4.7 zostają przy tym numerze."
     },
     {
       "sha": "db5785954e252a2d7feb81374f271eba37c54613",
@@ -162,6 +172,6 @@
   ],
   "robocza": {
     "galaz": "codex/claudius-stabilizacja-133",
-    "uwaga": "Praca po 1.4.7. Nie jest wydaniem i nie ma numeru do oceny. Oceniamy tylko pole kandydat."
+    "uwaga": "Praca po 1.4.11 (1.4.12 robocze). Nie jest wydaniem i nie ma numeru do oceny. Oceniamy tylko pole kandydat."
   }
 }

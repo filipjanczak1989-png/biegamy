@@ -2,6 +2,8 @@
 
 Dane w laboratorium są zmyślone. Nie wpisuj tam prawdziwych treningów ani objawów.
 
+**Nowa droga od 2 stycznia 2027: paczka BiegaMy 1.4.11.** Rozpakuj ZIP, otwórz „BiegaMy”, naciśnij „Uruchom BiegaMy”. Opis jest w środku, w pliku „CZYTAJ NAJPIERW”. Prawdziwe konta dopiero po odbiorze, według `ODBIOR-1.4.11.md`. Reszta tej strony dotyczy starszego Centrum i 1.4.7.
+
 ## Gdzie kliknąć
 
 **W poprawionym Centrum:** jeden duży przycisk, najpierw „PRZYGOTUJ I URUCHOM”, potem „URUCHOM BIEGAMY”. Pierwszy raz trwa kilka minut. Karta pod spodem pokazuje numer wydania, stan danych i ostatnią kopię.

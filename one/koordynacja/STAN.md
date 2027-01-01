@@ -5,7 +5,8 @@ Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`
 ## Które wydanie
 
 - **Cały zespół, stan dostaw i decyzje:** `FINAL-ASSEMBLY.md`. Uruchomienie i powrót: `WYDANIE-1.4.7.md`.
-- **Nominowane, do niezależnego odbioru:** 1.4.7, `4a26efa24c374c6832dfd71c248f0777e93240ae`, gałąź `wydanie/one-1.4.7`, podstawowe One bez Wiesława. Odbiór: `ODBIOR-1.4.7.md`. Wiesław: BLOCK (J17-01), nienominowany.
+- **Nominowane, do niezależnego odbioru:** 1.4.11, `c93432821928fc604b80aa902c8b082ca67629ef`, gałąź `wydanie/one-1.4.11`, One w domu dla dwóch osób, Wiesław wyłączony. Dowody i czerwone wyniki: `ODBIOR-1.4.11.md`. Stan wszystkich zespołów: `MOVE-IN.md`. 1.4.8, 1.4.9 i 1.4.10 nie były nominowane.
+- **Nominowane wcześniej, zastąpione przez 1.4.11:** 1.4.7, `4a26efa24c374c6832dfd71c248f0777e93240ae`, gałąź `wydanie/one-1.4.7`, podstawowe One bez Wiesława. Odbiór: `ODBIOR-1.4.7.md`. Wiesław: BLOCK (J17-01), nienominowany.
 - **Wersja robocza:** gałąź `codex/claudius-stabilizacja-133`. Nie jest wydaniem, nie oceniamy jej.
 - **1.4.6, sekwencja 23:** odrzucone, werdykt BLOCK (Janusz XVII, Wicedyrektor, Astra I). Zamrożone `db578595` jako wersja BEFORE.
 - **1.4.5, sekwencja 22, SAFETY & INTEGRITY:** zastąpione przez 1.4.6, zamrożone `9ed3b0cb`, gałąź `wydanie/one-1.4.5`. Regresja bez błędów, Linux 36 z 36, Windows 10 z 10. Alarm oddzielony od rozmowy i zamykany tylko świadomym potwierdzeniem, propozycje sprzed alarmu nieważne, Intervals i FIT bez cichych pomyłek, mile i prędkości. Lista: WIE-11 do WIE-16, XVII, XV-05, INT-04 do INT-07, FIT-01, SER-01 w `KNOWN-ISSUES.md`. Wyniki i instrukcja: `ODBIOR.md`. Wicedyrektor: XVII-01 do XVII-05, 23 z 23 PASS. Astra III: odbiór częściowy. Otwarte: werdykt Janusza, rozpoznawanie objawów bez słów kluczowych (WIE-19, WIE-21) i cztery ustalenia RC XV dla trenera (RC15-02 do RC15-05). Bez werdyktu Janusza nie jest gotowe.
