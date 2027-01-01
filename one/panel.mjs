@@ -432,7 +432,7 @@ async function sciezki(a,datowane){
     for(const b of menu.children)znak(b)
     grupujMenu(menu)
   }
-  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Wiesław Next','World'],t=>pokazModul(t,a,stan,undefined,datowane))
+  if(!lokalny&&!domowe)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Wiesław Next','World'],t=>pokazModul(t,a,stan,undefined,datowane))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
     return
@@ -595,6 +595,8 @@ async function wywolajOne(typ,q){
 const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie')??false
 // Prawdziwe konta: bez próbnych biegów i bez słów o danych testowych.
 const beta=globalThis.document?.documentElement?.hasAttribute('data-beta')??false
+// Dwie osoby na jednym komputerze (prywatne/). Nie ma tu połączenia z zegarkiem, Bety ani niczego, co wymaga innych ludzi.
+const domowe=globalThis.document?.documentElement?.hasAttribute('data-dom')??false
 const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','401':'Sesja wygasła. Zaloguj się ponownie.'}
 // Jedna karta. Bez serializacji pól, ponownego wysyłania i zapisu na dysku.
 let schowek=null,edycja=null
@@ -611,8 +613,9 @@ root.addEventListener('input',e=>{
     if(root.pf&&edycja.closest('dialog.pf-add,.odczucia')&&navigator.onLine&&stan.textContent!=='Niezapisane zmiany')stan.textContent='Niezapisane zmiany'
   }
 })
+let poPrzerwie=false
 globalThis.addEventListener?.('beforeunload',e=>{
-  if(schowek||zmieniono()){e.preventDefault();e.returnValue=true}
+  if(!poPrzerwie&&(schowek||zmieniono())){e.preventDefault();e.returnValue=true}
 })
 const wspolneUrzadzenie=()=>{try{return localStorage.getItem('one-wspolne-urzadzenie')==='1'}catch{return true}}
 function ukryjSzkic(niepewny=false){
@@ -756,6 +759,16 @@ const szkic=lokalny?null:szkicPol({api:typ=>wywolajOne(typ),magazyn:sessionStora
   kartaSzkicu.append(komunikat)
 }})
 if(szkic)addEventListener('one-wyjscie',()=>szkic.zapomnij())
+// Kwadrans bez ruchu na wspólnym komputerze (prywatne/ekran.mjs). Pola zostają zaszyfrowane dla właściciela, a ekran wraca do wyboru osoby.
+if(szkic)addEventListener('one-przerwa',async()=>{
+  poPrzerwie=true
+  clearTimeout(zegarSzkicu)
+  if(!schowek&&sesja)await szkic.pamietaj(rekordPol())
+  pozegnanie()
+  root.replaceChildren()
+  pasek.replaceChildren()
+  location.replace('/genesis#przerwa')
+})
 const pilnujPol=()=>{if(!szkic||schowek)return;clearTimeout(zegarSzkicu);zegarSzkicu=setTimeout(zachowajPola,400)}
 // Teraz, bez czekania. Widok schowany na chwilę to nie jest puste pole: spóźniony zegar kasował wtedy kopię osobie, która właśnie pisała.
 const zachowajPola=()=>{clearTimeout(zegarSzkicu);if(szkic&&!schowek&&!ukryty&&sesja)void szkic.pamietaj(rekordPol())}
@@ -1713,7 +1726,7 @@ async function importy(miejsce=root){
     }
   }
   if(beta){
-    el(d,'p','Nie masz jeszcze biegów w dzienniku. Zegarek połączysz w Moim koncie, a pojedynczy bieg dodasz ręcznie powyżej.')
+    el(d,'p',domowe?'Nie masz jeszcze biegów w dzienniku. Dodaj bieg ręcznie powyżej albo wczytaj plik z zegarka w „Dzienniku treningów”.':'Nie masz jeszcze biegów w dzienniku. Zegarek połączysz w Moim koncie, a pojedynczy bieg dodasz ręcznie powyżej.')
     return
   }
   el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
@@ -1790,6 +1803,8 @@ async function pokaz(widokStartowy){
     return telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzien})
   }
   const k=wstep??await api('kontekst')
+  // Jeden komputer, dwie osoby: nagłówek zawsze mówi, czyj dziennik jest otwarty.
+  if(domowe&&k.nazwa){const z=document.querySelector('header>span');if(z)z.textContent=(z.textContent.startsWith('Demonstracja')?'Demonstracja · ':'')+k.nazwa+(k.rola==='trener'?' · trener':'')}
   rewizja=k.rewizja
   potwierdzony=Date.now()
   void szkic?.wejscie(k)
@@ -1823,7 +1838,7 @@ async function pokaz(widokStartowy){
   przygotujOchrone()
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
-  const director=document.documentElement.matches('[data-director],[data-soul][data-identity]')
+  const director=document.documentElement.matches('[data-director],[data-dom],[data-soul][data-identity]')
   function wejscieAreny(){
     if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
   }
@@ -1949,7 +1964,7 @@ async function pokaz(widokStartowy){
     const {wejscie}=await import('./miasto/soul.mjs')
     await wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,przycisk})
   }
-  if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
+  if(beta&&!domowe&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(pelny&&t==='zawodnik'){
     const pref=root.querySelector('.sig-centrum')?.preferencja
     let prosto=false

@@ -1,5 +1,5 @@
 import {createHash,randomBytes} from 'node:crypto'
-import {closeSync,copyFileSync,existsSync,fsyncSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,rmSync,rmdirSync,statSync,writeFileSync} from 'node:fs'
+import {closeSync,copyFileSync,existsSync,fsyncSync,mkdirSync,openSync,readFileSync,readdirSync,renameSync,rmdirSync,statSync,writeFileSync} from 'node:fs'
 import {basename,dirname,join,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
@@ -9,6 +9,7 @@ import {ZDROWIE,COFNIETE_ZGODY,OBOWIAZUJACE_ZGODY,blad,dziennik,wpisCofniecia,wp
 import {pozostalosci,sladyZdrowia,wyczyscPliki,wyczyscZdrowie} from '../convergence/dane-osobowe.mjs'
 import {WERSJA_MAPY} from '../convergence/mapa-danych.mjs'
 import {dopisz,dzien,glowa,napis,nowszy,obejmuje,odcisk,podpisz,podstawa,poprawnaGlowa,poprawnyRejestr,pusty,rejestrZ,skroc,zgodnyPodpis} from './usuniecia.mjs'
+import {usun} from '../usun.mjs'
 
 // Kopie zapasowe pięciu baz One. Zasady:
 // - wszystkie bazy w jednym, nieprzerwanym kroku procesu serwera, więc kopia jest spójna między plikami;
@@ -104,7 +105,7 @@ export function zrobKopie({pliki,cel,commit='nieznany',powod='plan',zegar=Date.n
     renameSync(tmp,join(cel,nazwa))
     return {nazwa,katalog:join(cel,nazwa),czas}
   }catch(e){
-    rmSync(tmp,{recursive:true,force:true})
+    usun(tmp)
     throw e
   }
 }
@@ -286,10 +287,10 @@ export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=n
       const w=sprawdzKopie(tmp,{klucz})
       wymagaj(w.ok,500,'Oczyszczona kopia nie przeszła sprawdzenia: '+w.powod)
       renameSync(tmp,join(cel,nazwaKopii(czas)))
-      rmSync(k.katalog,{recursive:true,force:true})
+      usun(k.katalog)
       wynik.oczyszczone++
     }catch(e){
-      rmSync(tmp,{recursive:true,force:true})
+      usun(tmp)
       wynik.bledy.push(k.nazwa+': '+e.message)
     }
   }
@@ -350,8 +351,8 @@ export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Da
     if(pewny)przenies(cel,swiadek)
     return {czas:w.manifest.czas,commit:w.manifest.commit,ponowioneUsuniecia:ponowione,kwarantanna:!pewny}
   }catch(e){
-    rmSync(obok,{recursive:true,force:true})
-    for(const p of Object.values(pliki))rmSync(p,{force:true})
+    usun(obok)
+    for(const p of Object.values(pliki))usun(p)
     throw e
   }
 }
@@ -402,7 +403,7 @@ function przenies(katalog,swiadek=null){
   else ochronaPoKopii(plikiW(katalog).klub,{od:opis?.czasKopii??0,poprzednia:opis?.pierwotne?plikiW(opis.pierwotne).klub:null})
   for(const [n,p] of Object.entries(plikiW(k)))if(existsSync(p))renameSync(p,plikiW(katalog)[n])
   naDysk(katalog)
-  rmSync(k,{recursive:true})
+  usun(k)
   naDysk(katalog)
 }
 const zdanie=t=>typeof t==='string'&&t.trim().length>=20
@@ -485,14 +486,14 @@ export function posprzataj({cel,zegar=Date.now,godziny=PELNE_GODZINY,dni=14,kluc
     const wiek=teraz-k.czas,doba=new Date(k.czas).toISOString().slice(0,10)
     if(k.nazwa===ostatnia||wiek<=godziny*3600000)continue
     if(wiek<=dni*86400000&&!dobowe.has(doba)){dobowe.add(doba);continue}
-    rmSync(k.katalog,{recursive:true,force:true})
+    usun(k.katalog)
     usuniete.push(k.nazwa)
   }
   // Resztki po przerwanej pracy i bazy odłożone po wycofanej aktualizacji nie zostają na zawsze.
   if(existsSync(cel))for(const n of readdirSync(cel)){
     // Czyszczenie kopii w osobnym procesie mogło właśnie zmienić nazwę katalogu.
     const wiek=teraz-(statSync(join(cel,n),{throwIfNoEntry:false})?.mtimeMs??teraz)
-    if(/^\.(w-toku|proba)-/.test(n)&&wiek>3600000||n.startsWith('odlozone-')&&wiek>7*86400000)rmSync(join(cel,n),{recursive:true,force:true})
+    if(/^\.(w-toku|proba)-/.test(n)&&wiek>3600000||n.startsWith('odlozone-')&&wiek>7*86400000)usun(join(cel,n))
   }
   return usuniete
 }

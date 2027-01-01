@@ -1,4 +1,5 @@
 import {zapytaj} from './pytanie.mjs'
+import {panelBiegu,trzymanyPrzebieg} from './sport-science/panel-biegu.mjs'
 import {km,opisOdcinka} from './wartosci-treningu.mjs'
 import {share} from './design3/share.mjs'
 import {filtrStrony} from './signature.mjs'
@@ -241,7 +242,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(w.doWyjasnienia){
       const pytanie=el(blok,'div')
       pytanie.dataset.watpliwy=''
-      el(pytanie,'p',(w.doWyjasnienia==='telefon'?'Przez dużą część biegu telefon nie miał dobrego sygnału GPS, więc dystans jest mniej pewny.':'Ślad GPS i licznik zegarka się nie zgadzały.')+' Bieg liczy się w dzienniku, ale sam nie ustanawia rekordu, dopóki '+(cel?'zawodnik nie potwierdzi dystansu.':'nie potwierdzisz dystansu.'),'sub')
+      el(pytanie,'p',(w.doWyjasnienia==='telefon'?'Przez dużą część biegu telefon nie miał dobrego sygnału GPS, więc dystans jest mniej pewny.':'Ślad GPS i licznik zegarka się nie zgadzały.')+' Bieg liczy się w dzienniku, ale '+(w.czekaOdznaka?'rekord, nowa odznaka i wkład do akcji czekają':'sam nie ustanawia rekordu')+', dopóki '+(cel?'zawodnik nie potwierdzi dystansu.':'nie potwierdzisz dystansu.'),'sub')
       // Potwierdza tylko osoba, która biegła. Liczby zostają te same, zmienia się tylko to, że dystans jest pewny.
       if(!cel)przycisk(pytanie,'Dystans '+km(w.metry)+' się zgadza',async()=>zmien('koryguj',{operacja:'potwierdz',dostawca:w.dostawca,id:w.id,wersja:(await api('porownaj')).wersja},'Dystans potwierdzony. Ten bieg może ustanowić rekord.'))
     }
@@ -307,7 +308,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       }
     }
     // Trasa jest na serwerze nieobecna z zasady. Otwiera się z zapamiętanego na tym urządzeniu pliku albo ze wskazanego. Wpis ręczny nie ma z czego jej mieć.
-    if(beta&&w.grupa==='bieg'&&w.dostawca!=='reczny'&&!blok.dataset.zPliku)trasaWpisu(blok,w)
+    // Zaraz po zapisie z pliku przycisk „Co sądzisz o tym biegu?” ma już otwarty plik pod spodem.
+    if(beta&&w.grupa==='bieg'&&!blok.dataset.zPliku){
+      const zPlikiem=w.dostawca!=='reczny',trasa={}
+      if(!cel&&w.metry&&w.czas)trasa.panel=panelBiegu(blok,{el,przycisk,api},{wpis:w,...(zPlikiem?{przebieg:()=>znanyPrzebieg(w),plik:async()=>{await trasa.otworz();trasa.d.scrollIntoView({block:'start'})},pokaz:async(m,gdzie)=>(await trasa.otworz()).pokaz(m,gdzie),odtworz:async t=>(await trasa.otworz()).odtworz(t)}:{})})
+      if(zPlikiem)trasaWpisu(blok,w,trasa)
+    }
     const dodatki=el(blok,'div','','dodatki-wpisu')
     share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[
       ...(w.metry?[['Dystans',km(w.metry)]]:[]),...(w.czas?[['Czas',czas(w.czas)]]:[])
@@ -322,29 +328,38 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
   const mojeKonto=async()=>konto??=(await api('kontekst')).konto
   const numer=w=>w.dostawca+'/'+w.id
   const SAMO={telefon:'Telefon przekazał samo podsumowanie, bez trasy. Jest ona w telefonie: zapisz tam ten trening do pliku „Z trasą” i wskaż go tutaj.',intervals:'Zegarek przekazał samo podsumowanie, bez trasy i wykresów. Wskaż plik tego biegu z zegarka.',biegamy:'Z poprzedniej aplikacji przeszło samo podsumowanie. Jeśli masz plik z zegarka, wskaż go tutaj.'}
-  function trasaWpisu(blok,w){
+  // Plik otwarty w tej karcie przeglądarki albo zapamiętany za zgodą na tym urządzeniu.
+  async function znanyPrzebieg(w){
+    const p=await trzymanyPrzebieg(api,w)
+    if(p||!slady.has(numer(w)))return p
+    const [S,{jedenPlik},{przebieg},{zgodnyZWpisem}]=await Promise.all([import('./slad-lokalny.mjs'),import('./jeden-plik.mjs'),import('./przebieg.mjs'),import('./widok-przebiegu.mjs')]),jest=await S.odczytaj(await mojeKonto(),numer(w)),plik=jest&&jedenPlik(jest.bajty,jest.nazwa).plik
+    return plik?.czesci.map(c=>przebieg(plik,c.nr)).find(p=>zgodnyZWpisem(p,w)==='zgodny')??null
+  }
+  function trasaWpisu(blok,w,trasa={}){
     const d=el(blok,'details'),tytul=el(d,'summary','Trasa, wykresy i odtwarzanie')
     d.dataset.trasaWpisu=''
     if(slady.has(numer(w)))tytul.textContent+=' · na tym urządzeniu'
-    d.ontoggle=()=>{
-      if(!d.open||d.children.length>1)return
-      const r=el(d,'div')
-      przycisk.wykonaj(async()=>{
-        const S=await import('./slad-lokalny.mjs'),k=await mojeKonto(),jest=await S.odczytaj(k,numer(w)).catch(()=>null),{widokPrzebiegu,zgodnyZWpisem}=await import('./widok-przebiegu.mjs')
+    let ekran=null
+    d.ontoggle=()=>{if(d.open&&!ekran)przycisk.wykonaj(async()=>{await trasa.otworz()})}
+    trasa.d=d
+    trasa.otworz=()=>{
+      d.open=true
+      return ekran??=(async()=>{
+        const r=el(d,'div'),S=await import('./slad-lokalny.mjs'),k=await mojeKonto(),jest=await S.odczytaj(k,numer(w)).catch(()=>null),{widokPrzebiegu,zgodnyZWpisem}=await import('./widok-przebiegu.mjs')
         if(jest){
-          await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,zapamietany:jest})
+          const widok=await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,zapamietany:jest,panel:trasa.panel})
           const a=el(r,'div','','wiersz')
           przycisk(a,'Pobierz oryginalny plik',async()=>{const {pobierz}=await import('./eksport.mjs');pobierz(jest.nazwa,jest.bajty,'application/octet-stream');return 'Plik pobrany.'})
           przycisk(a,'Usuń trasę z tego urządzenia',async()=>{
             if(!await zapytaj('Usunąć trasę tego biegu z tego urządzenia? Trening w dzienniku zostaje.',{tak:'Usuń'}))return
             await S.usun(k,numer(w));slady.delete(numer(w));await jeden(blok,w);return 'Trasa usunięta z tego urządzenia.'
           })
-          return
+          return widok
         }
-        el(r,'p',(SAMO[w.dostawca]??'Trasy nie wysyłamy na serwer i nie została zapamiętana na tym urządzeniu. Wskaż jeszcze raz plik tego biegu.')+(w.zegarek&&!SAMO[w.dostawca]?' '+SAMO.intervals:''),'sub')
+        if(!await trzymanyPrzebieg(api,w))el(r,'p',(SAMO[w.dostawca]??'Trasy nie wysyłamy na serwer i nie została zapamiętana na tym urządzeniu. Wskaż jeszcze raz plik tego biegu.')+(w.zegarek&&!SAMO[w.dostawca]?' '+SAMO.intervals:''),'sub')
         const zgoda=el(r,'div')
-        await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,poOdczycie:(wejscie,p)=>{zgoda.replaceChildren();if(p&&zgodnyZWpisem(p,w)!=='start')void proponujSlad(zgoda,w,wejscie)}})
-      })
+        return widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{wpis:w,panel:trasa.panel,poOdczycie:(wejscie,p)=>{zgoda.replaceChildren();if(p&&zgodnyZWpisem(p,w)!=='start')void proponujSlad(zgoda,w,wejscie)}})
+      })().catch(e=>{ekran=null;while(d.children.length>1)d.lastChild.remove();throw e})
     }
   }
   // Osobna zgoda, przy konkretnym treningu i dopiero po zapisie. Odmowa niczego nie zabiera: wszystko działa do zamknięcia strony.
@@ -372,6 +387,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     s.dataset.zPliku='tak'
     karta(s,w)
     await rekordyBiegu(s,w)
+    panel.dispatchEvent(new Event('zapisano',{bubbles:true}))
     if(wejscie.plik)await proponujSlad(panel,w,wejscie)
   }
   // Tylko to, co One naprawdę policzyło po zapisie. Wątpliwy pomiar rekordu nie daje, dopóki osoba go nie potwierdzi.

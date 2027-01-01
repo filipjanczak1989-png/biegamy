@@ -28,6 +28,8 @@ podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
 podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','jeden-plik','slad-lokalny','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
 for(const f of ['analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs'])podstawowe.set('/mapy/'+f,'mapy/'+f)
+// Analiza jednego biegu (Sports Brain). Liczy w przeglądarce, a serwer podaje tylko kod.
+for(const n of ['panel-biegu','calosc-biegu','analiza-biegu','charakter-biegu','fakty-biegu','historia-biegu','kontekst-biegu','odpowiedzi-biegu','plan-biegu','plan-powtorzen','powtorzenia-biegu','pytania-biegu','srodowisko','jednostki','ocena'])podstawowe.set('/sport-science/'+n+'.mjs','sport-science/'+n+'.mjs')
 // Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
 // ulic pozostają za kontrolą zywaUlica i uprawnień bieżącej sesji.
 for(const f of ['identity.mjs','album.mjs','bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','medal.mjs','diorama.mjs','atlas.mjs','pracownia.mjs','gablota.mjs','one.css'])podstawowe.set('/miasto/'+f,'miasto/'+f)
@@ -52,7 +54,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   uslugi.studioOs?.pomocnik(moduly.dziala('czeslaw-rozmowa'))
   uslugi.studioOs?.otworzSilownie(!!tozsamosc&&!moduly.polecenie('studioOs:silownia'))
   if(uslugi.terminy?.okresy)tozsamosc?.podlaczRelacje?.(uslugi.terminy.okresy)
-  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined)
+  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined,uslugi.zasady)
   // Dane usuniętych osób znikają dopiero, gdy ulica potrafi zachować ich wkład, także przy starcie po przerwanym usuwaniu.
   if(ulica&&tozsamosc)tozsamosc.wstrzymajCzyszczenie()
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
@@ -145,7 +147,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     const aktualna=()=>{if(p.kontekst(sesja).rewizja!==uchwyt.rewizja)throw Object.assign(Error(),{kod:409})}
     return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
   }
-  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs'],['/mfa.mjs','../js/mfa.mjs'],['/odnawianie.mjs','convergence/odnawianie.mjs'],['/historia.mjs','convergence/widok-historii.mjs'],['/zegarek','convergence/powrot.html'],['/powrot.mjs','convergence/powrot.mjs']]:[])
+  const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs'],['/mfa.mjs','../js/mfa.mjs'],['/odnawianie.mjs','convergence/odnawianie.mjs'],['/historia.mjs','convergence/widok-historii.mjs'],['/zegarek','convergence/powrot.html'],['/powrot.mjs','convergence/powrot.mjs'],['/komputer.mjs','prywatne/ekran.mjs']]:[])
   // Wygląd Wiesława: sprawdzona paczka z czeslaw/alive/ albo dotychczasowy rysunek. BM_POSTAC to podgląd wyglądu, o którym jeszcze nikt nie zdecydował,
   // i działa wyłącznie w laboratorium. Portret z paczki zastępuje też stały obrazek, żeby na żadnym ekranie nie została druga twarz.
   const wyglad=process.env.BM_POSTAC&&(!tozsamosc||tozsamosc.laboratorium)?paczkaPostaci(process.env.BM_POSTAC,{proba:true}):paczkaPostaci()
@@ -252,7 +254,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const f=strony.get(strona)
       const typ={html:'text/html;charset=utf-8',mjs:'text/javascript;charset=utf-8',css:'text/css;charset=utf-8'}[f.split('.').at(-1)]
       const wydawcy=tozsamosc.wydawcy()
-      if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
+      // Kod QR drugiego składnika jest obrazem wpisanym w adres. Bez tego zezwolenia w jego miejscu stało puste pole.
+      if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; img-src 'self' data:; connect-src 'self' "+wydawcy.join(' '))
       try{
         const tresc=readFileSync(new URL(f,import.meta.url))
         if(telefon&&strona==='/genesis'){
@@ -287,7 +290,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(wyglad.jest&&(f==='index.html'||f.endsWith('/stanowisko.html')))wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-postac="'+wyglad.wydanie+'"'+(wyglad.opis.full?' data-postac-pelna':''))
         if(biegi&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-bieg-telefon')
         if(atlas&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-atlas')
-        if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta')
+        if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta'+(tozsamosc.dom?' data-dom':''))
           .replace(' • Panel testowy</title>','</title>').replace('<span>Dane testowe</span>','<span>'+tozsamosc.beta+'</span>')
         // Przy logowaniu kontem BiegaMy.run (i na połączonym telefonie) otwarta strona One przedłuża sesję osoby, a po przeładowaniu wraca do niej sama.
         // Zgody, zegarek, zaproszenia i usunięcie konta są na stronie konta, więc z każdego ekranu One prowadzi tam link.
@@ -468,7 +471,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         const k=p.kontekst(sesja)
         wynik=wymagany('./alpha/mobile/klucz.mjs').kluczSzkicu(k,rewizja,sekretSzkicow)
       }
-      else if(typ==='kontekst') wynik=p.kontekst(sesja)
+      else if(typ==='kontekst'){wynik=p.kontekst(sesja);if(tozsamosc?.dom)wynik={...wynik,nazwa:tozsamosc.nazwaKonta(wynik.konto)}}
       else if(typ==='wyzwania'){
         p.wykonaj(sesja,'wlasne')
         if(!q||Object.keys(q).length)return res.writeHead(400).end('{}')

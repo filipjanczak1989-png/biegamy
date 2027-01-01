@@ -4,13 +4,15 @@
 const blad=(tekst,dodatek={})=>Object.assign(Error(tekst),dodatek)
 const MAGAZYN='one-konto'
 let ostatni=null
-async function zapytaj({wydawca,klucz},sciezka,tresc,zeton,metoda='POST'){
+async function zapytaj({wydawca,klucz,komputer},sciezka,tresc,zeton,metoda='POST'){
   let r
   try{
     r=await fetch(wydawca+sciezka,{method:metoda,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
       headers:{'content-type':'application/json',...(klucz?{apikey:klucz}:{}),...(zeton?{authorization:'Bearer '+zeton}:{})},...(tresc?{body:JSON.stringify(tresc)}:{})})
-  }catch{throw blad('Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')}
+  }catch{throw blad(komputer?'BiegaMy na tym komputerze nie odpowiada. Otwórz BiegaMy Centrum i uruchom je ponownie.':'Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')}
   const w=r.status===204?null:await r.json().catch(()=>null)
+  // Konta na tym komputerze same mówią po polsku, co się stało, na przykład ile trzeba odczekać.
+  if(!r.ok&&komputer)throw blad(w?.msg||'Nie udało się. Spróbuj ponownie.',{odmowa:[400,401,403].includes(r.status),status:r.status,powod:w?.error_code})
   if(!r.ok)throw blad(w?.error_code==='invalid_credentials'?'Nieprawidłowy e-mail lub hasło.':w?.error_code==='mfa_verification_failed'?'Nieprawidłowy kod z aplikacji.':
     r.status===429?'Za dużo prób. Odczekaj chwilę.':'Logowanie BiegaMy.run odmówiło. Spróbuj ponownie.',{odmowa:[400,401,403].includes(r.status),status:r.status,powod:w?.error_code})
   if(w?.access_token)ostatni={zeton:w.access_token,do:Date.now()+w.expires_in*1000-30000}
@@ -83,7 +85,10 @@ export const pamiec={
   zapisz(odswiezenie,trwale){
     const czyszczenie=pamiec.usun()
     const [karta,urzadzenie]=magazyny()
-    ;(trwale?urzadzenie:karta)?.setItem(MAGAZYN,odswiezenie)
+    const gdzieTeraz=trwale?urzadzenie:karta
+    gdzieTeraz?.setItem(MAGAZYN,odswiezenie)
+    // Chwila wydania dowodu, którym właśnie weszliśmy. Kto w tej samej sekundzie otworzył „Moje konto”, dostawał jednakowy dowód i wracał do logowania.
+    if(ostatni)gdzieTeraz?.setItem(MAGAZYN+'-wydany',String(wydany(ostatni.zeton)))
     return czyszczenie
   },
   usun(){
@@ -143,7 +148,7 @@ export function drugiSkladnik(d,{poKodzie=()=>{}}={}){
     listFactors:wynik(async()=>({all:await urzadzenia()})),
     async enroll({friendlyName}){
       const w=await wynik(()=>pytanie('/factors',{factor_type:'totp',friendly_name:friendlyName}))()
-      if(w.data)w.data.totp.qr_code='data:image/svg+xml;utf-8,'+w.data.totp.qr_code
+      if(w.data)w.data.totp.qr_code='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(w.data.totp.qr_code)
       return w
     },
     challenge:wynik(async()=>({id:null})),

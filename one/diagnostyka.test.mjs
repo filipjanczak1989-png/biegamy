@@ -211,7 +211,7 @@ test('plik jednej doby ma granicę: dalej idą już tylko liczby',t=>{
 // Dysk, który odmawia na zawołanie. Reszta to prawdziwe pliki.
 import * as fs from 'node:fs'
 function dyskZ(usterka){
-  const dysk={appendFileSync:fs.appendFileSync,mkdirSync:fs.mkdirSync,readFileSync:fs.readFileSync,readdirSync:fs.readdirSync,rmSync:fs.rmSync,statSync:fs.statSync,writeFileSync:fs.writeFileSync}
+  const dysk={appendFileSync:fs.appendFileSync,mkdirSync:fs.mkdirSync,readFileSync:fs.readFileSync,readdirSync:fs.readdirSync,unlinkSync:fs.unlinkSync,statSync:fs.statSync,writeFileSync:fs.writeFileSync}
   return Object.fromEntries(Object.entries(dysk).map(([n,fn])=>[n,(...a)=>{usterka(n,a);return fn(...a)}]))
 }
 

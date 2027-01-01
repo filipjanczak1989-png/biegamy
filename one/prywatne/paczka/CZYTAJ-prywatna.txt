@@ -1,0 +1,46 @@
+BiegaMy w domu, wersja {{WERSJA}} ({{DATA}})
+Dla dwóch osób na jednym komputerze z Windows 10 albo 11 (64 bity). Działa bez internetu.
+
+STAN: PACZKA DO ODBIORU
+Ta paczka czeka na niezależne sprawdzenie. Zanim Dyrektor ją dopuści, zakładajcie w niej tylko konta próbne.
+
+PIERWSZE URUCHOMIENIE
+1. Kliknij plik ZIP prawym przyciskiem i wybierz „Wyodrębnij wszystkie”. Wybierz folder, w którym BiegaMy ma zostać, na przykład Dokumenty.
+2. Otwórz rozpakowany folder i kliknij dwa razy BiegaMy.
+   Windows może zapytać, czy na pewno otworzyć plik pobrany z internetu. Paczka nie jest jeszcze podpisana, więc to normalne.
+3. W przeglądarce otworzy się BiegaMy Centrum. Kliknij „Uruchom BiegaMy”.
+4. Pierwsza osoba wpisuje imię i własne hasło, co najmniej 10 znaków.
+5. Na ekranie pojawi się kod odzyskania. Przepisz go na kartkę. Zobaczysz go tylko raz.
+6. Druga osoba wybiera „Konto i rola”, „Zmień konto” i „Załóż konto dla kolejnej osoby”. Hasło i kod wpisuje sama.
+
+NA CO DZIEŃ
+- Start: ikona BiegaMy, potem „Uruchom BiegaMy”.
+- Zmiana osoby: „Moje konto”, „Wyloguj i zmień osobę”. Po kwadransie bez ruchu konto zamyka się samo.
+- Bieg z zegarka: „Dodaj aktywność”, „Wczytaj plik”. Przykładowe pliki są w folderze „przyklady”.
+- Koniec: w Centrum „Zatrzymaj bezpiecznie”. Samo zamknięcie okna też niczego nie psuje.
+
+KOPIA ZAPASOWA
+Centrum, „Kopia i przywracanie”. Podłącz pendrive i kliknij „Zrób kopię”. Kopia od razu się sprawdza.
+Kopia zawiera dane obu osób i nie jest zaszyfrowana. Trzymaj ją tak jak dokumenty.
+Trasy zachowane w przeglądarce nie wchodzą do kopii. Zachowaj pliki z zegarka.
+
+PRZYWRACANIE
+W tym samym miejscu kliknij „Przywróć” przy wybranej kopii. Obecne dane nie znikną, zostaną odłożone obok.
+Nowy komputer: rozpakuj paczkę, podłącz pendrive, otwórz Centrum i wybierz „Przywróć”. Zgody dla trenera trzeba wtedy dać od nowa.
+
+NIE PAMIĘTAM HASŁA
+Na ekranie hasła wybierz „Nie pamiętam hasła” i wpisz kod z kartki.
+Nie masz kartki: Centrum, „Diagnostyka techniczna”. Nowy kod zacznie działać po dobie.
+
+AKTUALIZACJA
+Centrum, „Aktualizacja”, „Wczytaj aktualizację z pliku”. Wskaż nową paczkę ZIP. Poprzednia wersja zostaje i można do niej wrócić.
+
+GDZIE SĄ DANE
+W profilu Windows, w folderze „BiegaMy Dom” (AppData\Local). Usunięcie folderu z programem ich nie kasuje.
+Starsze instalacje BiegaMy zostają nietknięte.
+
+CZEGO TU NIE MA
+- połączenia z zegarkiem przez internet i z telefonem,
+- zdjęć: wymagają osobnego programu,
+- Wiesława,
+- zapisu bólu: czeka na zatwierdzenie zgody. Przycisk „Wstrzymaj treningi” i numer 112 działają.

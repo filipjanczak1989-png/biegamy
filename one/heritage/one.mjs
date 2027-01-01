@@ -127,7 +127,7 @@ export function dziennikOne(db,p,zegar=Date.now,rodzaje=null){
           Number.isSafeInteger(w.czas)&&w.czas>0)
         mapa.delete(para)
         for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
-          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca,etykiety,para),utc:z.utc??w.utc,zrodlo:w.zrodlo,...(start(w)==='dzien'?{bezGodziny:true}:{})}))
+          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca,etykiety,para),utc:z.utc??w.utc,zrodlo:w.zrodlo,...(start(w)==='dzien'?{bezGodziny:true}:{}),...(z.doWyjasnienia&&p.zasady?.niepewnyPomiar==='czeka'?{doWyjasnienia:true}:{})}))
       }
       // Brak pozycji nie jest decyzją o wycofaniu. Kontrola w tym samym SAVEPOINT.
       const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)

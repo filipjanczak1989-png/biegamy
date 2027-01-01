@@ -144,6 +144,16 @@ const wydanie=document.querySelector('meta[name="one-wydanie"]')?.content,planNa
 const zapamietaj=w=>{zeton=w.zeton;pierwsze=null;odnowiono=Date.now()}
 const kontoweLogowanie=()=>srodowisko.dostawcy.find(d=>d.publiczne)
 const wyloguj=async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc();await zamknijKonto()}
+const naKomputerze=()=>!!srodowisko&&kontoweLogowanie()?.publiczne.komputer===true,prywatne=()=>import('/komputer.mjs')
+const narzedzia=()=>({el,pole,przycisk,pewny,kiedy,wejscie,zaloguj,komunikat:t=>{komunikat.textContent=t},zakladka:z=>{aktywna=z},
+  // Po haśle od razu One, nie strona konta. Rola trenera wraca tylko z kodem z aplikacji.
+  async otworz(){
+    ja=await wejscie({typ:'ja'})
+    const r=ja.role.find(r=>r.rola==='zawodnik')??ja.role[0]
+    if(!r)return
+    kontekst={org:r.org,rola:r.rola}
+    await otworzOne()
+  }})
 const zamknijKonto=async()=>{const d=kontoweLogowanie();if(d)await (await import('/logowanie.mjs')).zakonczSesje(d.publiczne)}
 async function zaloguj(d,w){
   try{zapamietaj(await surowe('wejscie',{typ:'zaloguj',dostawca:d.nazwa,dowod:w.dowod}))}
@@ -151,6 +161,14 @@ async function zaloguj(d,w){
     // Logowanie się udało, więc odmowa One oznacza brak profilu.
     if(e.kod!==401)throw e
     if(d.publiczne.parowanie)throw Object.assign(Error('Tego konta już nie ma albo jest zablokowane.'),{kod:403})
+    // Na tym komputerze konto i profil powstają razem. Nie ma drugiego formularza z tym samym imieniem.
+    if(d.publiczne.komputer){
+      zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:d.nazwa,dowod:w.dowod,nazwa:w.nazwa}))
+      // Cele, wyzwania i buty pytają o profil z nazwą. Nazwę już znamy, a widzi go tylko właściciel, dopóki sam tego nie zmieni.
+      kontekst={org:(await wejscie({typ:'ja'})).role[0].org,rola:'zawodnik'}
+      await one('heritage',{typ:'profil',nazwa:w.nazwa,widok:'prywatny',klucz:klucz()}).catch(()=>{})
+      return
+    }
     pierwsze={dostawca:d.nazwa,dowod:w.dowod,nazwa:w.nazwa}
   }
 }
@@ -178,7 +196,7 @@ async function odnow(){
     if(e.kod!==401){odnowiono=poprzednio;return}
     wyczysc()
     await rysuj()
-    komunikat.textContent='Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.'
+    komunikat.textContent=naKomputerze()?'Sesja się skończyła. Zaloguj się ponownie.':'Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.'
   }
 }
 function dokumenty(rodzic,poczatek,lista=[['/regulamin','regulamin Bety',', '],['/prywatnosc','politykę prywatności',' i '],['/ograniczenia','czego One jeszcze nie robi','.']]){
@@ -198,6 +216,12 @@ function akceptacja(s){
 }
 // Pola konta BiegaMy.run. Hasło idzie z przeglądarki wprost do dostawcy logowania, serwer One go nie widzi.
 function polaKonta(s,d){
+  if(d.publiczne.komputer){
+    const h=pole(s,'Twoje hasło'),k=ja?.wzmocnione?pole(s,'Kod z aplikacji'):null
+    Object.assign(h,{type:'password',autocomplete:'current-password'})
+    if(k)Object.assign(k,{inputMode:'numeric',autocomplete:'one-time-code'})
+    return async()=>{const w=await (await prywatne()).dowodHaslem(d,h.value,k?.value);w.haslo=h.value;h.value='';return w}
+  }
   const email=pole(s,'E-mail',ostatniEmail),haslo=pole(s,'Hasło'),kod=pole(s,'Kod z aplikacji (jeśli go używasz)')
   Object.assign(email,{type:'email',autocomplete:'username'})
   Object.assign(haslo,{type:'password',autocomplete:'current-password'})
@@ -256,7 +280,7 @@ function potwierdzenie(s){
     const dowod=probna||polaKonta(s,d)
     return async uzyj=>{
       const w=await dowod()
-      try{return await uzyj({dostawca:d.nazwa,dowod:w.dowod})}finally{await w.zakoncz()}
+      try{return await uzyj({dostawca:d.nazwa,dowod:w.dowod},w.haslo)}finally{await w.zakoncz()}
     }
   }
   const inny=srodowisko.dostawcy.find(x=>!x.laboratoryjny),pole2=pole(s,'Nowy dowód logowania','','textarea')
@@ -464,6 +488,7 @@ async function logowanie(){
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
   const docelowi=srodowisko.dostawcy.filter(d=>!d.laboratoryjny),operator=srodowisko.dostawcy.some(d=>d.nazwa==='operator')
   if(srodowisko.osobyProbne&&!pierwsze)return kimJestes(srodowisko.osobyProbne)
+  if(naKomputerze()){kto.textContent='Na tym komputerze';return (await prywatne()).ekranOsob(narzedzia(),widok,kontoweLogowanie())}
   if(srodowisko.laboratorium)el(widok,'p','Tryb laboratoryjny. Dane syntetyczne, logowanie próbne.','cichy')
   if(wyborStartu())drogaStartu(el(widok,'section'))
   if(pierwsze){
@@ -556,8 +581,10 @@ const sekcje={
     el(s,'h2',ja.nazwa)
     drogaStartu(s)
     if(ja.zdrowie)await pytaniaOZdrowie(s)
-    el(s,'p','Konto '+ja.konto+(ja.laboratoryjna?' · sesja laboratoryjna':''),'cichy')
-    el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
+    if(!naKomputerze()){
+      el(s,'p','Konto '+ja.konto+(ja.laboratoryjna?' · sesja laboratoryjna':''),'cichy')
+      el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
+    }
     if(dawna.get(kontekst?.org)?.czeka)(await import('/historia.mjs')).pytanie(s,{one,el,przycisk})
     if(dawna.get(kontekst?.org)?.pytan){
       el(s,'p',(dawna.get(kontekst.org).pytan===1?'Jeden z Twoich treningów mógł':'Kilka Twoich treningów mogło')+' zapisać się dwa razy. Zajrzyj, bo wiesz to tylko Ty.')
@@ -583,12 +610,15 @@ const sekcje={
       if(kontoweLogowanie())przycisk(s,'Podaj albo ustaw kod',async()=>{aktywna='Kod z aplikacji'})
     }
     if(kontekst)przycisk(s,'Otwórz One',otworzOne)
-    przycisk(s,'Wyloguj',wyloguj,'drugi')
-    await naUrzadzeniu()
+    przycisk(s,naKomputerze()?'Wyloguj i zmień osobę':'Wyloguj',wyloguj,'drugi')
+    if(!naKomputerze())await naUrzadzeniu()
   },
+  async Dom(s){await (await prywatne()).sekcjaDom(narzedzia(),s,ja)},
+  async Hasło(s){await (await prywatne()).sekcjaHaslo(narzedzia(),s,kontoweLogowanie())},
   // Urządzenia obsługuje ten sam moduł co w BiegaMy.run. Tam karta jest tylko u trenerów, a tutaj potrzebuje jej każdy, kto zarządza.
   async 'Kod z aplikacji'(s){
     const d=kontoweLogowanie(),{drugiSkladnik}=await import('/logowanie.mjs')
+    if(naKomputerze())return (await prywatne()).sekcjaKod(narzedzia(),s,drugiSkladnik(d.publiczne,{poKodzie:async dowod=>{await wejscie({typ:'odnow',dostawca:d.nazwa,dowod});odnowiono=Date.now()}}).auth.mfa)
     await import('/mfa.mjs')
     const M=globalThis.BM_MFA,sb=drugiSkladnik(d.publiczne,{poKodzie:async dowod=>{await wejscie({typ:'odnow',dostawca:d.nazwa,dowod});odnowiono=Date.now()}})
     el(s,'h2','Kod z aplikacji')
@@ -601,7 +631,7 @@ const sekcje={
       przycisk(s,'Potwierdź',async()=>{await sb.potwierdz(kod.value);aktywna='Konto';return 'Kod się zgadza. Wybierz rolę.'})
       return
     }
-    el(s,'p','Kod chroni dane innych osób także wtedy, gdy ktoś pozna Twoje hasło. Działa też przy logowaniu do BiegaMy.run.','cichy')
+    el(s,'p','Kod chroni dane innych osób także wtedy, gdy ktoś pozna Twoje hasło.'+' Działa też przy logowaniu do BiegaMy.run.','cichy')
     const panel=el(s,'div','','mfa'),pytaj=t=>zapytaj(t)
     await M.panelBezpieczenstwa(panel,sb,{potwierdz:pytaj,komunikat:t=>{komunikat.textContent=t}}).odswiez()
   },
@@ -680,13 +710,17 @@ const sekcje={
     }
     const lista=el(s,'ul')
     for(const t of ['Od razu tracisz dostęp do One, a trener i organizacje tracą dostęp do Twoich danych.','Znikają: nazwa, treningi, plany, oceny, wiadomości, posiłki, wpisy, komentarze, zdjęcia, znajomi, pojedynki.',
-      'Zostaje historia ról i zgód pod losowym numerem, bez nazwy i bez powiązania z Tobą.','Kopie zapasowe są czyszczone tak samo.','Konto BiegaMy.run działa dalej. Usuniesz je w BiegaMy.run.'])el(lista,'li',t)
+      'Zostaje historia ról i zgód pod losowym numerem, bez nazwy i bez powiązania z Tobą.','Kopie zapasowe są czyszczone tak samo.',naKomputerze()?'Znika też hasło. Kopii na odłączonym pendrivie BiegaMy nie zmieni, więc usuń ją samodzielnie.':'Konto BiegaMy.run działa dalej. Usuniesz je w BiegaMy.run.'])el(lista,'li',t)
     el(s,'p','Tej operacji nie da się cofnąć. Jeśli chcesz zachować dane, najpierw pobierz ich kopię.')
     const napis=pole(s,'Wpisz USUŃ KONTO')
     przycisk(s,'Usuń konto na zawsze',async()=>{
       if(napis.value.trim()!=='USUŃ KONTO')throw Error('Wpisz dokładnie: USUŃ KONTO')
       const profil=(await one('kontekst').catch(()=>null))?.konto
-      const w=await potwierdz(q=>wejscie({typ:'usunKonto',konto:m.numer,...q,potwierdzenie:'USUŃ KONTO',klucz:klucz()}))
+      const w=await potwierdz(async(q,haslo)=>{
+        const wynik=await wejscie({typ:'usunKonto',konto:m.numer,...q,potwierdzenie:'USUŃ KONTO',klucz:klucz()})
+        if(naKomputerze())await (await prywatne()).usunKontoKomputera(kontoweLogowanie(),haslo)
+        return wynik
+      })
       if(profil)await import('/slad-lokalny.mjs').then(m=>m.usunWszystkie(profil)).catch(()=>{})
       wyczysc()
       ostatniEmail=''
@@ -880,7 +914,7 @@ const sekcje={
     else el(s,'p','Zgoda na dane o zdrowiu obejmuje to, co zapiszesz od tej chwili. Wcześniejszych danych trener nie zobaczy, także gdy zgodę cofniesz i dasz ponownie. Ocenę, notatkę albo zgłoszenie bólu pokażesz mu, zapisując je jeszcze raz.','cichy')
     for(const t of z.trenerzy){
       el(s,'h3',t.nazwa)
-      for(const zakres of z.zakresy){
+      for(const zakres of naKomputerze()?z.zakresy.filter(x=>x!=='wizyty'):z.zakresy){
         const w=el(s,'div','','wiersz'),tak=t.zakresy[zakres],bezDanych=(z.zdrowie?.[zakres]??'udzielona')!=='udzielona'
         el(w,'span',nazwyZakresow[zakres])
         el(w,'span',bezDanych&&tak?'wstrzymana':tak?'udzielona':'brak','znak '+(tak&&!bezDanych?'tak':'nie'))
@@ -1054,6 +1088,11 @@ const sekcje={
   }
 }
 function dostepne(){
+  if(naKomputerze()){
+    // Dom zamiast organizacji: nie ma kogo zapraszać ani czym zarządzać, a telefon i zegarek łączą się inną drogą.
+    const l=['Konto','Dom',...(kontekst?.rola==='zawodnik'?['Zgody']:[]),...(ja.zdrowie?['Dane o zdrowiu']:[]),'Hasło',...(ja.wzmocnione||rolaZKodem()?['Kod z aplikacji']:[]),'Moje dane']
+    return kontekst?[...l,'Historia','Powiadomienia']:l
+  }
   const lista=['Konto','Zaproszenia','Nowa organizacja',...(ja.zdrowie?['Dane o zdrowiu']:[]),'Moje dane',...(kontoweLogowanie()&&!kontoweLogowanie().publiczne.parowanie&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
   if(!kontekst)return lista
   lista.push('Organizacja')
@@ -1138,16 +1177,21 @@ async function rysuj(){
 async function start(){
   // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli. Link „Moje konto” też zachowuje rolę.
   // Z ekranu One, który potrzebuje zgody na dane o zdrowiu, link prowadzi od razu do tych pytań.
-  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',oTelefon=location.hash==='#telefon',zOne=doOne||oZdrowie||oZgody||oZegarek||oTelefon||location.hash==='#konto'
+  const poPrzerwie=location.hash==='#przerwa'
+  if(poPrzerwie)history.replaceState(null,'',location.pathname)
+  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',oTelefon=location.hash==='#telefon',oDom=location.hash==='#dom',zOne=oDom||doOne||oZdrowie||oZgody||oZegarek||oTelefon||location.hash==='#konto'
   if(zapamietajStart(location.hash)||zOne)history.replaceState(null,'',location.pathname)
   if(oZdrowie)aktywna='Dane o zdrowiu'
   if(oZgody)aktywna='Zgody'
   if(oZegarek)aktywna='Zegarek'
   if(oTelefon)aktywna='Telefon'
+  if(oDom)aktywna='Dom'
   await wznow()
   if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola')??localStorage.getItem(ROLA_TELEFONU))}catch{}
   await rysuj()
   if(doOne&&zeton&&kontekst)await otworzOne()
+  if(poPrzerwie)komunikat.textContent='Kwadrans bez ruchu, więc konto się zamknęło. Wpisane pola czekają na swojego właściciela.'
+  if(naKomputerze())(await prywatne()).pilnujPrzerwy(async()=>{if(zeton){await wyloguj();await rysuj();komunikat.textContent='Kwadrans bez ruchu, więc konto się zamknęło.'}},{raz:false})
 }
 widok.setAttribute('aria-busy','true')
 start().catch(async e=>{if(!widok.childElementCount)await rysuj().catch(()=>{});komunikat.textContent=e.message}).finally(()=>widok.setAttribute('aria-busy','false'))

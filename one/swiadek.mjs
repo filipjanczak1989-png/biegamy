@@ -14,8 +14,9 @@
 // nie wstają. O tym, co się wtedy stało, rozstrzyga człowiek, nie program. Świadek nie chroni przed cofnięciem całej maszyny razem z nim: do tego jest druga
 // lokalizacja (hosting) i alarm zapamiętany na urządzeniu osoby.
 import {DatabaseSync} from 'node:sqlite'
-import {copyFileSync,existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {copyFileSync,existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {basename,dirname,join,resolve} from 'node:path'
+import {usun} from './usun.mjs'
 const DOBA=86400000,CZEKANIE=200
 export const PAMIEC_SWIADKA=90
 const ZNACZNIK='swiadek.json'
@@ -32,7 +33,7 @@ export function zaznaczSwiadka(plik,id,katalog){
   const gdzie=resolve(katalog),bylo=z[basename(plik)]
   if(bylo?.id!==id||bylo.katalog!==gdzie)writeFileSync(znacznik(plik),JSON.stringify({...z,[basename(plik)]:{id,katalog:gdzie}}),{mode:0o600,flush:true})
 }
-export const zapomnijSwiadka=plik=>rmSync(znacznik(plik),{force:true})
+export const zapomnijSwiadka=plik=>usun(znacznik(plik))
 
 export function swiadek(katalog,id,{zegar=Date.now}={}){
   mkdirSync(katalog,{recursive:true,mode:0o700})
@@ -102,7 +103,7 @@ export function przejmij(skad,dokad,id,pliki=['-ochrona.sqlite','-plany.sqlite',
   for(const n of pliki){
     const z=join(skad,id+n),na=join(dokad,id+n)
     if(!existsSync(z))continue
-    rmSync(na,{force:true})
+    usun(na)
     const db=new DatabaseSync(z,{timeout:5000})
     try{db.prepare('VACUUM INTO ?').run(na)}finally{db.close()}
   }

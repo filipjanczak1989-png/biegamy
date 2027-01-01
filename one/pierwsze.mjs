@@ -604,6 +604,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      const trener=start.querySelector('.sig-dostep')
      const pomoc=rozwin(start,'Mam trenera')
      if(trener)pomoc.append(trener)
+     else if(document.documentElement.hasAttribute('data-dom')){
+      el(pomoc,'p','Możesz poprosić drugą osobę z tego komputera, żeby układała Twoje treningi. Zobaczy tylko to, na co pozwolisz.')
+      el(pomoc,'a','Otwórz zakładkę Dom','centrum-link').href='/genesis#dom'
+     }
      else el(pomoc,'p','Nie masz jeszcze połączenia z trenerem. Poproś klub o przypisanie do grupy. Do tego czasu możesz prowadzić własny dziennik.')
    }
 

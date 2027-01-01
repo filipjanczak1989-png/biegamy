@@ -46,9 +46,10 @@ export function zgody(tekst){
   wymagaj(PODSTAWOWE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj danych o zdrowiu')
   return {wspolne:bloki(wspolna).flatMap(b=>lista(b)?punkty(b):[czysty(b.split('\n').join(' '))]),kategorie}
 }
-export function dokumenty(katalog=fileURLToPath(new URL('../dokumenty/',import.meta.url))){
+// bez: dokumenty, których ta odmiana One nie ma. Tryb prywatny na jednym komputerze nie ma regulaminu, bo nikt tu nikomu nie świadczy usługi.
+export function dokumenty(katalog=fileURLToPath(new URL('../dokumenty/',import.meta.url)),{bez=[]}={}){
   const strony=new Map(),wynik={braki:[]}
-  for(const [nazwa,[adres,plik]] of Object.entries(PLIKI)){
+  for(const [nazwa,[adres,plik]] of Object.entries(PLIKI).filter(([n])=>!bez.includes(n))){
     const tekst=readFileSync(join(katalog,plik),'utf8').replaceAll('\r\n','\n'),tytul=/^# (.+)$/m.exec(tekst)[1]
     wynik[nazwa]={adres,tytul,wersja:skrot(tekst),...(nazwa==='zdrowie'?zgody(tekst):{})}
     wynik.braki.push(...braki(tekst).map(b=>tytul+': '+b))

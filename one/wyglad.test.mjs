@@ -13,6 +13,7 @@ const BETA='Zamknięta Beta',ARKUSZ='<link rel="stylesheet" href="/design3/one.c
 // Dokumenty z własnym wyglądem, każdy z powodem. Nowy dokument bez wspólnego arkusza zatrzyma tę próbę.
 const WLASNE={
   'zywe/para.html':'parowanie przed zalogowaniem, samodzielny formularz telefonu z wbudowanym stylem',
+  'prywatne/centrum.html':'Centrum trybu prywatnego: działa także wtedy, gdy One nie wstaje, więc ma własny mały arkusz i własny serwer',
   'centrum.html':'Centrum odbioru na komputerze Dyrektora, nie ekran produktu',
   'convergence/bez-internetu.html':'strona zapasowa działa bez żadnego dodatkowego pliku',
   'heritage/index.html':'samodzielna gablota Heritage, poza One',

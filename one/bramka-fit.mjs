@@ -151,7 +151,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {powtorzenie:false}
       }
       const decyzja=osobnyTrening(m,w,osobny)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...(watpliwy?{doWyjasnienia:true}:{}),...decyzja})
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto,w),wersja:1,typ:'import',aktywny:true,...(watpliwy?{doWyjasnienia:true}:{}),...decyzja})
       zanotuj()
       return {powtorzenie:false}
     })
@@ -165,7 +165,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
   function zrodlo(p,s,dostawca,partia,zanotuj=()=>{}){
     wymagaj(ZEWNETRZNE.includes(dostawca)&&Array.isArray(partia)&&partia.length>0&&partia.length<=500)
     return transakcja(p,s,(k,m)=>{
-      const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
+      const aktywne=m.wpisy.slice()
       const znane=wpisyZrodla(m,dostawca)
       const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisPodobnego(w))
       const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,prywatny=false,...pomiar})=>{
@@ -186,7 +186,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
             return wynik('duplikat',{kolizje:inne})
           }
           if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})
-          const nowy={...w,odbiorca:prywatny?null:odbiorca,wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
+          const nowy={...w,odbiorca:prywatny?null:p.odbiorcaOceny(s,k.konto,w),wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
           zapisz(k,nowy)
           znane.set(w.id,{id:w.id,n:1,ostatni:1,aktywny:true,wersje:[nowy]})
           aktywne.push(w)
@@ -243,7 +243,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         const {zrodlo:rodzaj,urzadzenie=null,...liczbyZrodla}=pomiar,d=dziennik().otworz(k.org,k.konto),dawny=z,reczne=poprawiony(jest.wersje),nowyId=id+'__'+(jest.ostatni+1)
         wymagaj(nowyId.length<=48,409)
         d.port(rodzaj,dostawca)({...liczbyZrodla,id:nowyId})
-        const [w]=d.wpisy(),odbiorca=p.odbiorcaOceny(s,k.konto)
+        const [w]=d.wpisy(),odbiorca=p.odbiorcaOceny(s,k.konto,w)
         wymagaj(w)
         wolne(reczne?{...w,czas:z.czas}:w)
         rewizja('wycofaj')
@@ -293,7 +293,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         przejmij(k,m,{...w,lukaMs,...(slad?{doWyjasnienia:true}:{}),...(zrodlo?{zrodloImportu:zrodlo}:{})},m.wpisy.filter(x=>pokrycie(w,x)).map(opisWpisu))
         return {id,powtorzenie:false,zamiast:true}
       }
-      zapisz(k,{...w,...(zrodlo?{zrodloImportu:zrodlo}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
+      zapisz(k,{...w,...(zrodlo?{zrodloImportu:zrodlo}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto,w),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
         pochodzenie:zrodlo==='fit'?'FIT · zapis zegarka potwierdzony ręcznie':zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length,...(wPlikuCm!==undefined&&wPlikuCm!==cm?{wPlikuCm}:{}),...(slad?{doWyjasnienia:true}:{})})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
@@ -327,7 +327,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true,...(rodzaj&&oznaczenie?.rodzaj!==rodzaj?{roznica:{rodzaj:{jest:oznaczenie?.rodzaj??null,podany:rodzaj,wersja:oznaczenie?.wersja??0}}}:{})}
       }
       wymagaj(wersja===m.wersja,409)
-      zapisz(k,{...w,...(zrodlo==='ocr'?{zrodloImportu:'ocr'}:{}),...(seria?{odcinkiReczne:seria}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
+      zapisz(k,{...w,...(zrodlo==='ocr'?{zrodloImportu:'ocr'}:{}),...(seria?{odcinkiReczne:seria}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto,w),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       // Brak odpowiedzi HTTP nie może rozdzielić wpisu od jego rodzaju.
       if(rodzaj)db.prepare(`INSERT INTO rodzaje_biegow(org,konto,dostawca,wpis,wersja,rodzaj,zapisano)
@@ -453,7 +453,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const duplikat=['duplikat','nowy'].includes(wybor?.wybor)
       wymagaj(!duplikat||!stary?.aktywny,409)
       if(!duplikat){
-        const odbiorca=p.odbiorcaOceny(s,k.konto)
+        const odbiorca=p.odbiorcaOceny(s,k.konto,w)
         // Ten sam dystans, który osoba już potwierdziła. Inne przypisanie odcinków nie pyta drugi raz.
         if(w.doWyjasnienia&&stary?.wyjasniono&&stary.metry===w.metry){delete w.doWyjasnienia;w.wyjasniono=true}
         zapisz(k,{...w,nazwa:'',odbiorca:stary&&stary.odbiorca!==odbiorca?null:odbiorca,wersja:(stary?.wersja??0)+1,aktywny:true,

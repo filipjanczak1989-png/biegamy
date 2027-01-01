@@ -53,6 +53,10 @@ function pilnuj(){
     if(d)await zakonczSesje(d)
   }
   setInterval(odnow,30000)
+  if(t?.dostawca?.publiczne?.komputer)void import('/komputer.mjs').then(m=>m.pilnujPrzerwy(async()=>{
+    dispatchEvent(new Event('one-przerwa'))
+    await wyjdz()
+  }))
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void odnow()})
   addEventListener('one-wyjscie',()=>void wyjdz())
   // Po ponownym starcie serwera sesja One znika, a zapamiętane logowanie zostaje. Wracamy sami do tej samej roli, najwyżej raz na minutę.
