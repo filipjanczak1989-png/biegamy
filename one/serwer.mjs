@@ -471,7 +471,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         const k=p.kontekst(sesja)
         wynik=wymagany('./alpha/mobile/klucz.mjs').kluczSzkicu(k,rewizja,sekretSzkicow)
       }
-      else if(typ==='kontekst') wynik=p.kontekst(sesja)
+      else if(typ==='kontekst'){wynik=p.kontekst(sesja);if(tozsamosc?.dom)wynik={...wynik,nazwa:tozsamosc.nazwaKonta(wynik.konto)}}
       else if(typ==='wyzwania'){
         p.wykonaj(sesja,'wlasne')
         if(!q||Object.keys(q).length)return res.writeHead(400).end('{}')

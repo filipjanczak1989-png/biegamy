@@ -1803,6 +1803,8 @@ async function pokaz(widokStartowy){
     return telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzien})
   }
   const k=wstep??await api('kontekst')
+  // Jeden komputer, dwie osoby: nagłówek zawsze mówi, czyj dziennik jest otwarty.
+  if(domowe&&k.nazwa){const z=document.querySelector('header>span');if(z)z.textContent=(z.textContent.startsWith('Demonstracja')?'Demonstracja · ':'')+k.nazwa+(k.rola==='trener'?' · trener':'')}
   rewizja=k.rewizja
   potwierdzony=Date.now()
   void szkic?.wejscie(k)

@@ -99,7 +99,7 @@ def zPliku(o,nazwa,km):
 def dzienFilipa(b,s):
   o=Okno(b,s);p=o.p
   p.goto(s.url);expect(p.get_by_role('heading',name='Załóż pierwsze konto')).to_be_visible();o.foto('f01-pierwsze-konto')
-  kod=o.zaloz(*FILIP);krok('Marek: pierwsze uruchomienie, własne hasło, kod odzyskania, od razu „Mój tydzień”');o.foto('f02-moj-tydzien')
+  kod=o.zaloz(*FILIP);zawiera(o,'Marek',p.locator('header>span'));krok('Marek: pierwsze uruchomienie, własne hasło, kod odzyskania, od razu „Mój tydzień”');o.foto('f02-moj-tydzien')
   o.ekran('Profil sportowy');f=o.rozwin('Wypełnij profil')
   f.locator('select').nth(0).select_option('Poprawa wyniku');f.locator('select').nth(1).select_option('10 km');f.get_by_label('Cel własnymi słowami').fill('10 km poniżej 50 minut')
   for dz in ['Wt','Czw','Ndz']:f.get_by_label(dz,exact=True).check()
@@ -123,7 +123,7 @@ def dzienFilipa(b,s):
   # Notatka to dane o zdrowiu: One mówi to przy polu i prowadzi do zgody.
   f=o.rozwin('Jak poszło?',wpis(o,'plik FIT'));f.get_by_text('Moim koncie').click();p.wait_for_selector('#zakladki button');o.spokoj();o.konto('Dane o zdrowiu');o.klik('Zgadzam się: Odczucia');o.konto('Konto');o.klik('Otwórz One');p.wait_for_selector('main h1');o.spokoj();o.ekran('Dziennik')
   f=o.rozwin('Jak poszło?',wpis(o,'plik FIT'));f.locator('select').first.select_option(label='Dobrze');f.locator('textarea').fill('Druga połowa poszła lżej.');o.klik('Zapisz ocenę',f);zawiera(o,'Druga połowa poszła lżej.',wpis(o,'plik FIT'));krok('Marek: notatka przy biegu')
-  o.ekran('Plan');zawiera(o,'trening poza planem');o.klik('Więcej');o.rozwin('Kalendarz miesięczny');o.klik('Pokaż miesiąc');zawiera(o,'5,8 km');o.foto('f06-miesiac');krok('Marek: tydzień i miesiąc')
+  o.ekran('Plan');zawiera(o,'trening poza planem');o.klik('Więcej');o.rozwin('Kalendarz miesięczny');o.klik('Pokaż miesiąc');expect(p.locator('.ds-miesiac input').first).to_have_value(re.compile('^'+s.teraz().strftime('%Y-%m')+'|'+'(styczeń|luty|marzec|kwiecień|maj|czerwiec|lipiec|sierpień|wrzesień|październik|listopad|grudzień) '+str(s.teraz().year)));zawiera(o,'5,8 km');o.foto('f06-miesiac');krok('Marek: tydzień i miesiąc')
   # Karta zamknięta i otwarta od nowa. Logowanie obejmuje jedną kartę, więc One pyta o osobę i hasło, a dane i trasa czekają.
   p.close();o.nowaKarta();o.p.goto(s.url);o.p.wait_for_selector('.osoba');o.wejdz(*FILIP);p=o.p;o.ekran('Dziennik');zawiera(o,'5,8 km');h=o.rozwin('Trasa, wykresy i odtwarzanie',wpis(o,'plik FIT'));expect(h.locator('[data-blok=mapa] canvas').first).to_be_visible(timeout=20000);krok('Marek: zamknięta karta, ponowne wejście, trening i trasa na miejscu')
   # Inne urządzenie: wpis jest, trasy nie ma i One mówi dlaczego. Cudzy plik dostaje ostrzeżenie, właściwy przywraca mapę.
@@ -143,13 +143,14 @@ def jakoTrener(o,s,sekret):
   s.minelo(31000);o.wejdz(*FILIP,s('kod',sekret=sekret)['kod']);o.konto();o.klik('Przełącz');o.klik('Otwórz One');o.p.wait_for_selector('main h1');o.spokoj()
   # Trener wraca na ekran, na którym skończył.
   if o.p.get_by_role('button',name='Wróć do planowania',exact=True).filter(visible=True).count():o.klik('Wróć do planowania')
-  zawiera(o,'Planowanie')
+  zawiera(o,'Planowanie');zawiera(o,'Marek · trener',o.p.locator('header>span'))
 def menu(o,n):o.klik(n,o.p.locator('nav').last)
 def naSekcji(o,n):o.p.locator('main button').filter(has_text=re.compile('^'+n+'$')).filter(visible=True).first.click();o.spokoj()
 def dzienKasi(o,s):
   p=o.p
   # Nowa rzecz na ekranie osoby A nie może zostać dla osoby B.
   o.wyjdz();kodK=o.zaloz(*KASIA);zawiera(o,'Nie masz jeszcze treningów');t=o.tekst()
+  zawiera(o,'Julia',p.locator('header>span'))
   for cudze in ['8,5 km','Marek','Buty szare']:assert cudze not in t,'na koncie Julii widać: '+cudze
   krok('Julia: własne konto, pusty dziennik, nic z konta Marka');o.foto('k01-pierwszy-ekran')
   o.ekran('Profil sportowy');f=o.rozwin('Wypełnij profil');f.locator('select').nth(0).select_option(index=1);o.klik('Zapisz profil sportowy');krok('Julia: własny profil')

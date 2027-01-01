@@ -1,5 +1,5 @@
 import {granice} from './okres.mjs'
-import {dzienPl,dodaj} from './widok-planu.mjs'
+import {dzienPl,dodaj,dzis} from './widok-planu.mjs'
 
 // Jeden miesiąc dla zawodnika i dla trenera: te same wpisy mojKalendarz, liczone po dniach. Miesiąc czyta się dopiero na prośbę.
 // od i k: tydzień, który ekran już ma. opisz(w): zdanie o wpisie. widac(w): filtr ekranu, po jego zmianie ekran woła zwróconą funkcję.
@@ -9,7 +9,9 @@ export function miesiac(p,{od,k,siatka,opisz,widac=()=>true,doTygodnia},{el,przy
   el(m,'summary','Kalendarz miesięczny')
   const wybor=el(m,'div','','wiersz'),pole=el(el(wybor,'label','Miesiąc'),'input')
   pole.type='month'
-  pole.value=dodaj(od,3).slice(0,7)
+  // Tydzień na styku miesięcy: w bieżącym tygodniu liczy się dzisiejszy dzień, w innym czwartek, czyli większa część tygodnia.
+  const d=dzis()
+  pole.value=(d>=od&&d<=dodaj(od,6)?d:dodaj(od,3)).slice(0,7)
   const stan=el(m,'p'),dni=el(m,'div','','ds-siatka'),opisDnia=el(m,'div')
   stan.setAttribute('role','status')
   opisDnia.setAttribute('aria-live','polite')
