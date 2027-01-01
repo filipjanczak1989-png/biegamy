@@ -26,6 +26,8 @@ const RODZAJ={'s/km':['tempo','roznica-tempa'],s:['czas'],m:['dystans'],mKrotko:
 const PARY=[[/\bpierwsz\w* polow/,/\bdrug\w* polow/,'tempo-polowa-1','tempo-polowa-2'],[/\bpierwsz\w* cwiart|\bpoczat/,/\bostatni\w* cwiart|\bkoncow/,'tempo-cwiartka-1','tempo-cwiartka-4'],[/\bprzed\b/,/\bpotem\b|\bpozniej\b|\bpo zwoln/,'tempo-przed-zwolnieniem','tempo-po-zwolnieniu'],
   [/\bsredni\w*/,/\bnajwyzsz\w*|\bmaksymaln\w*/,'tetno-srednie','tetno-maks'],[/\bw gore\b|\bpodejs/,/\bw dol\b|\bzejs/,'w-gore','w-dol'],[/\bw tamta strone\b|\btam\b/,/\bpowr/,'tempo-tam','tempo-powrot'],[/\bteraz\b|\bostatnie 28 dni\b/,/\brok temu\b/,'teraz-tempo','rok-temu-tempo'],
   [/\bplan(u|ie|em)?\b/,/\bzrobion|\bwykona|\bprzebieg/,'plan-dystans','dystans'],[/\bz postoj/,/\bbez (nich|postoj)|\bw ruchu/,'tempo-calkowite','tempo'],[/\bruch/,/\bcalkowit|\bod startu/,'ruch','czas'],[/\bnajkrotsz|\bod\b/,/\bnajdluzsz|\bdo\b/,'przerwa-min','przerwa-maks']]
+// Okresy historii: liczba z jednego okna nie może stać przy nazwie drugiego.
+const OKRESY=[['7',/\b7 dni|\btydzien\b|\btygodniu\b/],['28',/\b28 dni/],['90',/\b90 dni/],['miesiac',/\bten miesiac|\btym miesiacu/],['miesiacTemu',/\bpoprzedni\w* miesia/],['rok',/\bten rok|\btym roku/],['rokTemu',/\bpoprzedni\w* rok/]]
 const SZYBCIEJ=/\bszybs?z?\w*|\bszybc\w*|\bwczesniej o|\bkrocej|\bkrotsz/,WOLNIEJ=/\bwolni\w*|\bdluzej|\bdluzsz|\bslabs/,WYZEJ=/\bwyzs\w*|\bwyzej|\bwzros|\burosl|\bwiecej/,NIZEJ=/\bnizs\w*|\bnizej|\bspadl|\bmniej/
 export function liczbyZTekstu(tekst){
   let t=czytelny(tekst).replace(/−/g,'-');const w=[],zajete=[]
@@ -36,7 +38,7 @@ export function liczbyZTekstu(tekst){
   return {t,liczby:w.sort((a,b)=>a.od-b.od)}
 }
 // Zdanie albo człon, w którym stoi liczba. Przecinek dzieli człony, kropka między cyframi nie.
-function czlon(t,a,b){const g=/(?<!\d)[.,;:]|[.,;](?!\d)|\ba\b(?= )|\bi\b(?= )|\bzamiast\b/g;let od=0,ko=t.length;for(const m of t.matchAll(g)){if(m.index<a&&m.index+m[0].length<=a)od=m.index+m[0].length;if(m.index>=b){ko=m.index;break}}return t.slice(od,ko)}
+function czlon(t,a,b){const g=/(?<!\d)[.,;]|[.,;](?!\d)|\ba\b(?= )|\bi\b(?= )|\bzamiast\b/g;let od=0,ko=t.length;for(const m of t.matchAll(g)){if(m.index<a&&m.index+m[0].length<=a)od=m.index+m[0].length;if(m.index>=b){ko=m.index;break}}return t.slice(od,ko)}
 const zdanie=(t,a,b)=>{let od=0,ko=t.length;for(const m of t.matchAll(/[.](?=\s|$)/g)){if(m.index<a)od=m.index+1;if(m.index>=b){ko=m.index;break}}return t.slice(od,ko)}
 export function sprawdzOdpowiedz(tekst,fakty,{dozwolone=[]}={}){
   // Opis sposobu i powód braku są częścią faktu. Cytat z nich nie jest twierdzeniem o biegu.
@@ -60,10 +62,13 @@ export function sprawdzOdpowiedz(tekst,fakty,{dozwolone=[]}={}){
       const k=f.id.match(/^tempo-odcinek-(\d+)$/),q=f.id.match(/^powt-(?:tempo|czas|metry|tetno)-(\d+)$/)
       if(k&&nr&&+k[1]!==+(nr[1]??nr[2]))return false
       if(q&&pw&&+q[1]!==+pw[1])return false
+      const o=f.id.match(/^okres-(\w+)-/);if(o){const w=OKRESY.filter(([,re])=>re.test(c)),s=w.length?w:OKRESY.filter(([,re])=>re.test(z));if(s.length&&!s.some(([i])=>o[1]===i||o[1]==='28rokTemu'))return false}
       for(const [a,b,ia,ib] of PARY){if(f.id===ia&&b.test(c)&&!a.test(c))return false;if(f.id===ib&&a.test(c)&&!b.test(c))return false}
       return true})
     if(!zKontekstem.length){bledy.push({typ:'liczba w złym kontekście',zapis:x.zapis,fakt:dobre[0].id});continue}
     slady.push({zapis:x.zapis,fakty:zKontekstem.map(f=>f.id)})
   }
+  // „Zrobione 7 z 8” to dwie różne liczby. Każda ma swoje miejsce.
+  const war=i=>jest.find(f=>f.id===i)?.wartosc,zz=t.match(/\bzrobion\w*:? (\d+) z (\d+)/);if(zz&&war('plan-zrobione')!==undefined&&(+zz[1]!==war('plan-zrobione')||war('plan-powtorzen')!==undefined&&+zz[2]!==war('plan-powtorzen')))bledy.push({typ:'liczba w złym kontekście',zapis:zz[0],fakt:'plan-zrobione'})
   return {zgodne:!bledy.length,bledy,slady}
 }

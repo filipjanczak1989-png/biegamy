@@ -28,6 +28,9 @@ export function jakoscBiegu(p){
   // Kadencję nie do wybiegania One usuwa już przy czytaniu pliku i mówi o tym w uwagach.
   const przerwyZapisu=[];for(let i=1;i<l.length;i++)if(l[i].t-l[i-1].t>10&&!p.przerwy.some(q=>q.od<=l[i-1].t+1&&q.do>=l[i].t-1))przerwyZapisu.push({od:l[i-1].t,do:l[i].t})
   if(przerwyZapisu.length)u.push({co:'zapis',waga:'uwaga',liczby:[[suma(przerwyZapisu,x=>x.do-x.od),'s']],opis:'W pliku brakuje '+zegar(suma(przerwyZapisu,x=>x.do-x.od))+' zapisu. To nie jest postój.'})
+  // Zatrzymany stoper, a licznik biegnie dalej: plik zgubił chwilę wznowienia. Taki „postój” zjada czas ruchu i robi tempo, którego nikt nie pobiegł.
+  const zgubione=p.przerwy.filter(q=>q.skad==='stoper'&&p.metry!==null&&dystansW(p,q.do)-dystansW(p,q.od)>100)
+  if(zgubione.length)u.push({co:'postoje',waga:'do wyjaśnienia',liczby:[[suma(zgubione,q=>dystansW(p,q.do)-dystansW(p,q.od)),'m']],opis:'W pliku stoper stoi, a licznik dolicza '+dystansu(suma(zgubione,q=>dystansW(p,q.do)-dystansW(p,q.od)))+'. Brakuje chwili wznowienia, więc czasu ruchu i tempa odcinków nie podaję jako pewnych.'})
   const wys=l.filter(x=>x.wys!==undefined);let pion=0
   for(let i=1;i<wys.length;i++)if(Math.abs(wys[i].wys-wys[i-1].wys)>3*Math.max(1,wys[i].t-wys[i-1].t))pion++
   const wysokosc=!wys.length?'brak':wys.length<l.length*.8||pion>Math.max(2,wys.length*.005)?'niepewna':'dobra'
@@ -35,7 +38,7 @@ export function jakoscBiegu(p){
   const zT=l.filter(x=>x.tetno!==undefined).length/l.length
   for(const x of p.uwagi)if(/[Kk]adencja|cofn|strefy/.test(x))u.push({co:/adencja/.test(x)?'kadencja':/strefy/.test(x)?'start':'licznik',waga:'uwaga',liczby:/adencja/.test(x)?[[+(x.match(/około (\d+)/)?.[1]??0),'kroki/min']]:[],opis:x})
   return {dystans:p.metry===null?'brak':obok?'do wyjaśnienia':p.dystans==='ślad GPS'&&(luki.length||skoki)?'niepewna':'dobra',slad:!slad.length?'brak':luki.length||skoki||obok?'niepewna':'dobra',wysokosc,
-    tetno:!zT?'brak':zT<UMOWY.pokrycieTetna?'niepewna':'dobra',kadencja:p.ma.kadencja&&p.probki.some(x=>x.kad>0)?'dobra':'brak',luki,przerwyZapisu,metrySladu:slad.length>=2?gps:null,obok,uwagi:u}
+    czasRuchu:zgubione.length?'do wyjaśnienia':'dobra',tetno:!zT?'brak':zT<UMOWY.pokrycieTetna?'niepewna':'dobra',kadencja:p.ma.kadencja&&p.probki.some(x=>x.kad>0)?'dobra':'brak',luki,przerwyZapisu,metrySladu:slad.length>=2?gps:null,obok,uwagi:u}
 }
 
 // ── Odcinki do porównań ──
@@ -192,7 +195,7 @@ export function analizaBiegu({bieg,przebieg:p=null,plan=null,strefyTetna=null,hi
   }
   const jakosc=jakoscBiegu(p),m=miary(p),tempo=tempoBiegu(p),powt=powtorzeniaBiegu(p),trasa=trasaBiegu(p,jakosc),charakter=charakterBiegu({sporny:jakosc.dystans==='do wyjaśnienia',bieg,plan:plan0,historia,p,tempo,powtorzenia:powt,trasa,jakosc})
   const ciagly=!powt.wiarygodne&&!charakter.zarejestrowane.includes('marsz i bieg na zmianę'),tetno=tetnoBiegu(p,{tempo,strefy:strefyTetna,ciagly,jakosc}),kadencja=kadencjaBiegu(p,tempo)
-  const J=jakosc.dystans,cale=zakresF(p,0,p.czas)
+  const J=jakosc.dystans==='dobra'&&jakosc.czasRuchu!=='dobra'?jakosc.czasRuchu:jakosc.dystans,cale=zakresF(p,0,p.czas)
   F('dystans-urzadzenia','dystans z urządzenia',p.dystans==='urządzenie'?p.metry:null,'m',{metoda:'licznik urządzenia',kategoria:'pomiar',jakosc:J,zakres:cale,powod:'urządzenie nie podało dystansu'})
   F('dystans-gps','dystans ze śladu GPS',jakosc.metrySladu,'m',{metoda:'suma odległości między punktami, bez przerw i przeskoków',jakosc:jakosc.slad,zakres:cale,powod:'brak śladu GPS'})
   F('czas-pliku','czas od startu do mety w pliku',p.czas,'s',{metoda:'ostatnia próbka minus pierwsza',kategoria:'pomiar',zakres:cale})
@@ -205,7 +208,7 @@ export function analizaBiegu({bieg,przebieg:p=null,plan=null,strefyTetna=null,hi
     T('polowa-1','pierwsza połowa',tempo.polowy.pierwsza,['pierwsza połowa']);T('polowa-2','druga połowa',tempo.polowy.druga,['druga połowa']);R('polowy','druga połowa wobec pierwszej',tempo.polowy.roznica,['druga połowa'])
     T('cwiartka-1','pierwsza ćwiartka',tempo.cwiartki.pierwsza,['pierwsza ćwiartka','początek']);T('cwiartka-4','ostatnia ćwiartka',tempo.cwiartki.ostatnia,['ostatnia ćwiartka','końcówka']);R('cwiartki','ostatnia ćwiartka wobec pierwszej',tempo.cwiartki.roznica,['ostatnia ćwiartka'])
     }
-    for(const x of tempo.odcinki.lista)F('tempo-odcinek-'+x.nr,(x.niepelny?'niepełny ':'')+(tempo.odcinki.krok===1000?'kilometr ':'odcinek ')+x.nr,x.tempo,'s/km',{metoda:'czas ruchu odcinka podzielony przez jego dystans',zakres:zakresF(p,x.od,x.do),jakosc:J,slowa:['kilometr '+x.nr]})
+    for(const x of tempo.odcinki.lista)F('tempo-odcinek-'+x.nr,(x.niepelny?'niepełny ':'')+(tempo.odcinki.krok===1000?'kilometr ':'odcinek ')+x.nr,x.tempo,'s/km',{metoda:'czas ruchu odcinka podzielony przez jego dystans',zakres:zakresF(p,x.od,x.do),jakosc:J,slowa:['kilometr '+x.nr],powod:'według pliku cały ten odcinek minął przy zatrzymanym stoperze'})
     F('najszybszy-nr','numer najszybszego pełnego odcinka',tempo.najszybszy.nr,'szt.',{metoda:'najniższe tempo wśród pełnych odcinków',slowa:['najszybszy']});F('najwolniejszy-nr','numer najwolniejszego pełnego odcinka',tempo.najwolniejszy.nr,'szt.',{metoda:'najwyższe tempo wśród pełnych odcinków',slowa:['najwolniejszy']})
     F('zmiennosc-tempa','zmienność tempa',tempo.zmiennosc,'%',{metoda:'odchylenie standardowe temp pełnych odcinków przez ich średnią',jakosc:J,powod:'mniej niż trzy pełne odcinki'})
     F('rozrzut-tempa','różnica między najszybszym i najwolniejszym odcinkiem',tempo.rozrzut,'s/km',{metoda:'najwolniejszy minus najszybszy pełny odcinek',jakosc:J})

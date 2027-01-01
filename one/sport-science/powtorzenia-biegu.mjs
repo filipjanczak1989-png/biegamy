@@ -23,10 +23,12 @@ export function powtorzeniaBiegu(p){
     // Szybciej, bo z górki. Na zbiegach samo tempo udaje powtórzenia.
     if(sr(stopnie)<=GRANICE_SERII.zbieg)return nie('szybsze odcinki wypadają na zbiegach, więc to profil trasy, a nie seria')
     if(!rowne&&!nazwane&&(stoi>marsz+przerwy.filter(x=>x==='trucht').length))return nie('zatrzymania dzielą bieg na odcinki różnej długości, więc to postoje, a nie przerwy treningowe')
+    // Różne długości i to samo tempo, a między nimi tylko krótkie chwile: bieg ciągły, który ktoś kilka razy przerwał.
+    if(!rowne&&!nazwane&&(spokojnie.s<GRANICE_SERII.spokojnieS||praca<spokojnie.v*GRANICE_SERII.kontrast))return nie('odcinki mają różną długość i to samo tempo, więc to bieg z postojami, a nie seria')
     // Same zatrzymania i ani chwili spokojniejszego biegu obok: z pliku nie da się odróżnić serii od biegu z regularnymi postojami.
     if(stoi===przerwy.length&&(spokojnie.s<GRANICE_SERII.spokojnieS||praca<spokojnie.v*GRANICE_SERII.kontrast))return {...nie('bieg ma równe odcinki i zatrzymania między nimi, ale nic w pliku nie mówi, czy to była seria, czy postoje'),mozliwe:l.length}
   }
-  const pewnosc=kroki?'pewne':(rowne||nazwane)&&spokojnie.s>=GRANICE_SERII.spokojnieS?'prawdopodobne':'niepewne'
+  const pewnosc=kroki?'pewne':(l.length>=3?rowne||nazwane:nazwane)&&spokojnie.s>=GRANICE_SERII.spokojnieS?'prawdopodobne':'niepewne'
   return opisz(p,{...d,pewnosc,rowne:rowne??(nazwane?'zmienna '+nazwane:null),przerwy,podbiegi:sr(stopnie)>=3,marsz:marsz===przerwy.length&&spokojnie.s<GRANICE_SERII.spokojnieS})
 }
 // Opis potwierdzonej serii. Tempo porównujemy tylko między powtórzeniami podobnej długości: 400 m i 2 km nie mają jednego „najlepszego”.
