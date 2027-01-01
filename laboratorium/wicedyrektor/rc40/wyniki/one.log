@@ -1,0 +1,43 @@
+✔ jesień i wiosna: chwile z prób naprawdę leżą na zmianie czasu (1.72389ms)
+✔ każda para dróg importu, na zmianie czasu i poza nią: drugi zapis czeka na odpowiedź, a w dzienniku jest jeden bieg (9738.944157ms)
+▶ dwa pliki FIT do planu na 02:10: jeden bieg do decyzji, a decyzja powtórzona pięć razy niczego nie zmienia
+  ✔ duplikat (1211.209755ms)
+  ✔ osobny (683.410118ms)
+✔ dwa pliki FIT do planu na 02:10: jeden bieg do decyzji, a decyzja powtórzona pięć razy niczego nie zmienia (1896.28841ms)
+✔ nierozstrzygnięty bieg nie zmienia niczego poza pytaniem: statystyki, rekordy, odznaki, społeczność i oczy trenera, także po restarcie (1037.148217ms)
+✔ telefon kończy pierwszy, zegarek synchronizuje później, a na końcu plik FIT: trzy pomiary jednego biegu to jeden wpis, a drugi bieg tego dnia wchodzi osobno (471.498208ms)
+✔ Wiesław jest opcjonalny: bez „wieslaw: true” nie ma jego poleceń, stron ani znacznika, a reszta One działa w każdej roli (1102.627129ms)
+✔ alarm powstały przy włączonym Wiesławie trwa po jego wyłączeniu i restarcie, wstrzymuje plan, a osoba wyjaśnia go sama w „Pomoc i bezpieczeństwo” (924.428081ms)
+✔ sprawa zapamiętana na urządzeniu wraca na serwer bez Wiesława i może tylko podnieść ostrożność (543.152085ms)
+✔ zgłoszenie z przycisku bez Wiesława: wstrzymuje plan i wysyłkę od razu, przeżywa restart, inny telefon i starszą kopię bazy, a zamyka je tylko osoba (838.867061ms)
+▶ RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu
+  ✔ wraca (643.098272ms)
+  ✔ potwierdz (565.925623ms)
+✔ RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu (1211.027552ms)
+▶ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One
+  ✔ silnik nie wstaje (806.724891ms)
+  ✔ każda czynność rzuca wyjątek (551.458271ms)
+  ✔ sprzątanie rzuca wyjątek od drugiego razu (604.877999ms)
+  ✔ odpowiedź nie nadchodzi nigdy (1025.364111ms)
+  ✔ zepsute tabele rozmów i pamięci (661.058065ms)
+✔ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One (3650.928738ms)
+▶ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic
+  ✔ bez modelu (766.407959ms)
+  ✔ budżet zero (754.374594ms)
+✔ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic (1521.75557ms)
+✔ numery pomocy są też na stronie bez internetu, a ekran pomocy ma je na stałe, zanim o cokolwiek zapyta serwer (0.473739ms)
+✔ retencja po Wiesławie działa także bez niego: te same terminy, treść znika z bazy, a świeże wpisy zostają (1.00262ms)
+✔ proces One bez Wiesława nie ładuje żadnego jego pliku z logiką, a bez tych plików na dysku działa tak samo (2369.68032ms)
+✔ po cofnięciu bazy plan jest bieżący: skrócenie, odwołanie, dzień wolny, inny rodzaj, trening na jutro i własny trening zawodnika (1916.330304ms)
+✔ po cofnięciu bazy na zegarek wychodzi bieżący plan, a odwołany nie wychodzi wcale (918.810579ms)
+✔ planu nie da się potwierdzić: stoi tylko ta osoba, na wszystkich drogach, do nowego zapisu trenera. Druga trenuje dalej (1108.594375ms)
+✔ świadek planów zaginął: dotychczasowe plany czekają na potwierdzenie, a nowa osoba trenuje normalnie (636.170617ms)
+✔ zgłoszenie bólu po kopii: świadek zna tylko godzinę, więc osoba potwierdza raz. Usunięte konto i cofnięta zgoda znikają także u świadka (958.235634ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13415.794331

@@ -1,0 +1,27 @@
+base 5
+✖ 500 kont bez Wiesława, stara kopia i kolejny restart (9062.083501ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9064.994377
+
+✖ failing tests:
+
+test at pilot2.mjs:9:1
+✖ 500 kont bez Wiesława, stara kopia i kolejny restart (9062.083501ms)
+  AssertionError [ERR_ASSERTION]: 503
+      at TestContext.<anonymous> (file:///workspace/XL147/laboratorium/wicedyrektor/rc40/pilot2.mjs:48:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

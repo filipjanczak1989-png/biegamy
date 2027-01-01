@@ -1,0 +1,33 @@
+base 5
+✖ 500 kont bez Wiesława, stara kopia i kolejny restart (9070.585346ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9073.492906
+
+✖ failing tests:
+
+test at pilot.mjs:9:1
+✖ 500 kont bez Wiesława, stara kopia i kolejny restart (9070.585346ms)
+  AssertionError [ERR_ASSERTION]: zlecBieg {"cel":"ania","id":1,"data":"2026-07-06","typ":"Interwały","metry":2300,"wersja":1,"minuty":null} → 400
+  
+  400 !== 200
+  
+      at ok (file:///workspace/XL147/one/convergence/srodowisko.mjs:107:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async file:///workspace/XL147/laboratorium/wicedyrektor/rc40/pilot.mjs:31:8
+      at async batch (file:///workspace/XL147/laboratorium/wicedyrektor/rc40/pilot.mjs:18:37)
+      at async TestContext.<anonymous> (file:///workspace/XL147/laboratorium/wicedyrektor/rc40/pilot.mjs:25:2)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

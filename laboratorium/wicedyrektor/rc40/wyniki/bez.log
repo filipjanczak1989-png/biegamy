@@ -1,0 +1,12 @@
+base 500
+{"phase":"restore","plans":500,"protected":100,"clear":400,"chatOff":500}
+{"phase":"restart","plans":500,"protected":100,"clear":400,"chatOff":500}
+✔ 500 kont bez Wiesława, stara kopia i kolejny restart (36172.425661ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36176.446796

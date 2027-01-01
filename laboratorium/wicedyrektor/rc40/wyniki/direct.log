@@ -1,0 +1,18 @@
+FIT 500
+manual 0
+manual 1
+{"round":0,"runs":1500,"metres":11749500,"badges":4500,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0}}
+{"round":1,"index":2,"before":1500,"refilled":0,"fitHTTP":{},"fitRepeat":0,"confirmed":0,"runs":1500,"metres":11749500,"badges":4500,"oldDenied":200,"newAllowed":100,"plans":300,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":0,"coach":0}}
+{"round":2,"index":1,"before":1500,"refilled":0,"fitHTTP":{},"fitRepeat":0,"confirmed":0,"runs":1500,"metres":11749500,"badges":4500,"oldDenied":200,"newAllowed":100,"plans":300,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":0,"coach":0}}
+{"round":3,"index":0,"before":1500,"refilled":0,"fitHTTP":{},"fitRepeat":0,"confirmed":0,"runs":1500,"metres":11749500,"badges":4500,"oldDenied":200,"newAllowed":100,"plans":300,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":0,"coach":0}}
+{"round":4,"index":1,"before":1500,"refilled":0,"fitHTTP":{},"fitRepeat":0,"confirmed":0,"runs":1500,"metres":11749500,"badges":4500,"oldDenied":200,"newAllowed":100,"plans":300,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":0,"coach":0}}
+{"round":5,"index":0,"before":1500,"refilled":0,"fitHTTP":{},"fitRepeat":0,"confirmed":0,"runs":1500,"metres":11749500,"badges":4500,"oldDenied":200,"newAllowed":100,"plans":300,"issues":{"journal":0,"sport":0,"badge":0,"badgeDrift":0,"snapshot":0,"coach":0}}
+✔ XL bez ponowień (141912.069711ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141917.947925

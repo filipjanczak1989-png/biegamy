@@ -1,0 +1,17 @@
+{"mode":"alarm","chat":503,"clarify":503,"calendar":[],"alarmAfter":true}
+✔ alarm (1156.981247ms)
+{"mode":"painOnly","chat":503,"clarify":null,"calendar":["- Bieg 6.2km"],"alarmAfter":false}
+✔ painOnly (632.547519ms)
+{"mode":"control","chat":503,"clarify":null,"calendar":["- Bieg 6.2km"],"alarmAfter":false}
+✔ control (618.616728ms)
+{"i":0,"metres":[5000],"badges":["letnia_forma","pierwsza_5tka","pierwszy_krok"]}
+{"i":1,"metres":[5000],"badges":["letnia_forma","pierwsza_5tka","pierwszy_krok"]}
+✔ sport (454.526098ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2878.845841
