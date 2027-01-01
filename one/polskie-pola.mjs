@@ -192,7 +192,10 @@ function podlacz(zrodlo){
   })
   // Dotknięcie wypełnionego pola zaznacza całość: nowa godzina zastępuje dawną, zamiast się do niej dopisywać.
   widoczne.addEventListener('focus',nazwij)
-  widoczne.addEventListener('focus',()=>setTimeout(()=>document.activeElement===widoczne&&widoczne.select()))
+  // Na obciążonym komputerze pierwsza cyfra potrafi przyjść przed tym zaznaczeniem. Zaznaczona, znikała po drugiej i 28.12 zamieniało się w 8.12.
+  let pisze=false
+  widoczne.addEventListener('keydown',()=>{pisze=true})
+  widoczne.addEventListener('focus',()=>{pisze=false;setTimeout(()=>!pisze&&document.activeElement===widoczne&&widoczne.select())})
   new MutationObserver(dostepnosc).observe(zrodlo,{attributes:true,attributeFilter:['disabled','readonly','required']})
   nazwij()
   dostepnosc()

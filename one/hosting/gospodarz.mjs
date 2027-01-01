@@ -28,6 +28,7 @@ import {odcisk} from './usuniecia.mjs'
 import {zachowajPrzyUsunieciu} from '../heritage/akcje.mjs'
 import {oczyscKopie,czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,swiadekPrzyKopiach,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
 import {zalozKlucz} from '../alpha/mobile/klucz.mjs'
+import {dom} from '../prywatne/dom.mjs'
 import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA,trybFit} from './decyzje.mjs'
 import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
 import {kluczKopii as odczytajKlucz} from './usuniecia.mjs'
@@ -36,6 +37,7 @@ import {nadzor} from './nadzor.mjs'
 // Gospodarz One poza laboratorium: tryb docelowy, bez person próbnych, kodów operatora i dostawcy testowego.
 //   proba  wyłącznie wydawca na tym komputerze
 //   test   pusty projekt testowy BiegaMy One z osobami syntetycznymi. Projektu produkcyjnego nie przyjmie.
+//   prywatny  dwie osoby na jednym komputerze, z hasłami (one/prywatne). Wydawca na tym komputerze, bez zmyślonych danych. Nie łączy się z niczym.
 //   beta   zamknięty w kodzie, nie w konfiguracji: jego otwarcie wymaga osobnej zgody dyrektora i osobnego commita
 // Rejestracja bez zaproszenia istnieje wyłącznie w trybie proba.
 export {BETA_DOZWOLONA}
@@ -50,20 +52,21 @@ const H=3600000
 // dziennikBledow: katalog dziennika błędów (DIAGNOSTYKA.md). Leży obok kopii zapasowych, a nie w nich, więc nie wchodzi do kopii ani do drugiej lokalizacji, a powrót do poprzedniego wydania go nie rusza.
 // akcjeOsoby: port organizatora wydarzeń, który przed usunięciem konta zachowuje jego wkład. Tylko próba, bo trwałego rejestru uczestników jeszcze nie ma (moduly.mjs).
 // Regulamin, politykę i zgody na dane o zdrowiu widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
-export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],wieslaw=false,poTerminieOchrony='wraca',domena=null,strona={},dziennikBledow=join(dirname(kopie),'diagnostyka'),commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
-  wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
+export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':tryb==='prywatny'?'Na tym komputerze':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=['proba','prywatny'].includes(tryb)?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],wieslaw=false,poTerminieOchrony='wraca',domena=null,strona={},dziennikBledow=join(dirname(kopie),'diagnostyka'),commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+  wymagaj(['proba','test','beta','prywatny'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   // Literówka w wyłączniku modułu zatrzymuje start, zanim otworzą się bazy.
   dopuszczenia(wylaczone)
   wymagaj(typeof wieslaw==='boolean',503,'Pole wieslaw to true albo false')
   wymagaj(strona.indeksuj!==true||tryb==='beta',503,'Wyszukiwarki wolno wpuścić tylko do Bety')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
-  const laboratorium=tryb==='proba',log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
+  // naKomputerze: wydawca logowania stoi na tym samym komputerze i nikt z zewnątrz tu nie wchodzi.
+  const prywatny=tryb==='prywatny',laboratorium=tryb==='proba'||prywatny,log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
   wymagaj(tryb!=='test'||!String(logowanie?.wydawca).toLowerCase().includes(PRODUKCJA),503,'Środowisko testowe nie łączy się z produkcyjnym projektem BiegaMy.run')
   wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')
   wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miejsca<=MIEJSCA,503,'Zamknięta Beta ma od 1 do '+MIEJSCA+' miejsc')
   const bledy=diagnostyka({katalog:dziennikBledow,wydanie:commit,zegar,pisz:log})
-  const dokumenty=laboratorium&&!zDokumentami?null:dokumentyOne()
+  const dokumenty=prywatny?dokumentyOne(fileURLToPath(new URL('../prywatne/dokumenty/',import.meta.url)),{bez:['regulamin']}):laboratorium&&!zDokumentami?null:dokumentyOne()
   wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,'Beta czeka na zatwierdzony regulamin, politykę prywatności i zgody na dane o zdrowiu. Miejsc do uzupełnienia: '+dokumenty?.braki.length)
   const klucz=kluczKopii===null?null:odczytajKlucz(kluczKopii)
   mkdirSync(katalog,{recursive:true,mode:0o700})
@@ -75,7 +78,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const pytaj=sprawdzanie==='wydawca'?pytanieWydawcy(wydawca,{kluczPubliczny,laboratorium,zegar}):null
   const zrodlo=pytaj?null:zrodloKluczy({pobierz:pobieranieKluczy(wydawca,{laboratorium}),zegar,zglos:powod=>log('klucze-niedostepne',{powod})})
   // Trwałość kopii i rejestru usunięć opiera się na tym, co daje Linux: zapis katalogu na dysk, numer uruchomienia maszyny, dowiązania wydań.
-  wymagaj(tryb==='proba'||process.platform==='linux',503,'Poza próbą One działa tylko na Linuksie')
+  wymagaj(laboratorium||process.platform==='linux',503,'Poza próbą i trybem prywatnym One działa tylko na Linuksie')
   wymagaj(pytaj?await pytaj.zdrowie():await zrodlo.odswiez(),503,pytaj?'Logowanie nie odpowiada':'Brak kluczy logowania')
   // Zanim otworzymy bazy: kwarantanna i brak rejestru zatrzymują start, a usunięcia nieznane bazom są ponawiane. Gdy jest druga
   // lokalizacja, musi ona potwierdzić rejestr po każdym uruchomieniu maszyny. Cały serwer mógł wrócić ze starego obrazu.
@@ -144,11 +147,12 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   // Gdy inny program czyta plik, zapis poczeka na niego, zamiast od razu odmówić.
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
-  const wspolna=tozsamosc(g,dane,{demo:false,beta,trybFit:fit,dokumenty,offline,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
-    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla,noweKonto})]})})
+  const pakiety=pakietyOrganizacji(heritage,dane.katalog)
+  const wspolna=tozsamosc(g,dane,{demo:false,dom:prywatny?dom(g,{katalog,zegar,fit,pakiet:org=>pakiety.przydziel(org,'trener')}):null,beta,trybFit:fit,dokumenty,offline,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
+    pakiety,uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla,noweKonto,komputer:prywatny})]})})
   // Brak katalogu z treścią nie zatrzymuje One: strony pokazują wtedy treść z wydania, a powód jest w dzienniku.
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
-  wspolna.publiczne=publiczne({podglad:laboratorium,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
+  wspolna.publiczne=publiczne({podglad:laboratorium&&!prywatny,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
   const uslugi=klub(pliki.klub,{swiadek:g.swiadek,poTerminieOchrony,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})})
   const wpisy=uslugi.wrociloWpisow

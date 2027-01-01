@@ -194,7 +194,7 @@ const lista=[
   ["../serwer.mjs","\n            .replace('</nav></header>','</nav><a href=\"/genesis#konto\">Moje konto</a></header>')","",Y],
   ["../platforma.mjs",",maTrenera:Boolean(a.trener),",",",C],
   // Instalacja na telefonie.
-  ["aplikacja.mjs","srodowisko==='Zamknięta Beta'?'BiegaMy One':'One · test'","'BiegaMy One'",A],
+  ["aplikacja.mjs","srodowisko==='Zamknięta Beta'?'BiegaMy One':srodowisko==='Na tym komputerze'?'BiegaMy':'One · test'","'BiegaMy One'",A],
   ["aplikacja.mjs","ikona('/ikona-512.png',512,'any')","ikona('/ikona-192.png',512,'any')",A],
   ["../serwer.mjs","    if(zPwa)return res.writeHead(200,{'Content-Type':zPwa.typ}).end(zPwa.tresc)\n","",Y],
   ["../serwer.mjs","?tozsamosc.aplikacja.strona(tresc):tresc)","?tresc:tresc)",Y],
@@ -548,7 +548,7 @@ const lista=[
   ["logowanie.mjs","    await navigator.locks.request(MAGAZYN,()=>gdzie(d)?.zapisz(s))\n","",N],
   ["logowanie.mjs","    await poKodzie((await swiezyDowod(d))?.dowod??s.access_token)\n","",N],
   ["logowanie.mjs","(await swiezyDowod(d))?.dowod??s.access_token","s.access_token",N],
-  ["logowanie.mjs","w.data.totp.qr_code='data:image/svg+xml;utf-8,'+w.data.totp.qr_code","void 0",N],
+  ["logowanie.mjs","w.data.totp.qr_code='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(w.data.totp.qr_code)","void 0",N],
   ["logowanie.mjs","code:e.powod,message:e.message","message:e.message",N],
   ["logowanie.mjs","currentLevel:poziom(await biezacy())","currentLevel:'aal1'",N],
   ["logowanie.mjs","null,'DELETE'","null,'GET'",N],
@@ -570,7 +570,7 @@ const lista=[
   ["dokumenty.mjs","const wiersz=t=>bezpieczny(t)","const wiersz=t=>t",E],
   ["dokumenty.mjs","/\\bPROJEKT\\b/.test(tekst)?['oznaczenie PROJEKT']:[]","[]",E],
   ["../hosting/gospodarz.mjs","  wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,","  wymagaj(true,503,",Y],
-  ["../hosting/gospodarz.mjs","  wymagaj(tryb==='proba'||process.platform==='linux',503,","  wymagaj(true,503,",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(laboratorium||process.platform==='linux',503,","  wymagaj(true,503,",Y],
   // Kopia danych nie myli autorów, a trener dostaje swoje słowa.
   ["mapa-danych.mjs","return rola==='trener'&&trener?m(trener,'trener'):","return ",U],
   ["mapa-danych.mjs"," OR autor='trener:'||:k\",","\",",U],

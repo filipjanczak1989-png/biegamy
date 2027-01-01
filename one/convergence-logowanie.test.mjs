@@ -39,7 +39,7 @@ test('drugi składnik: moduł z BiegaMy.run włącza go w One, sesja dostaje wy�
   await assert.rejects(sb.potwierdz('123456'),{message:'To konto nie ma jeszcze aplikacji z kodami.'})
   const z=await M.rozpocznijZapis(sb,'')
   assert.ok(z.ok,z.blad)
-  assert.match(z.qr,/^data:image\/svg\+xml;utf-8,<svg/)
+  assert.match(z.qr,/^data:image\/svg\+xml;charset=utf-8,%3Csvg/)
   assert.deepEqual(await M.zweryfikuj(sb,z.id,'000000'),{ok:false,blad:'Zły kod. Sprawdź, czy godzina w telefonie ustawia się automatycznie, i wpisz najnowszy kod.'})
   // Porzucone, niepotwierdzone urządzenie nie zamyka drogi osobie, która go nie dokończyła.
   const bezKodu=await dowodBiegaMy(d,{email:'ola@example.test',haslo:'haslo-oli'})

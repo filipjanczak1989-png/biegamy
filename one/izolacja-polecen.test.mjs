@@ -14,7 +14,7 @@ const wszystkie=n=>[...n.one.map(x=>'one:'+x),...n.genesis.map(x=>'genesis:'+x),
 // są w przeglądzie niepowołanych sesji, ale bez podłożonych danych. Treść zgłoszeń bólu ma własną próbę ze znacznikiem (odbiór 14b).
 // 25.12.2026 obniżone do 106: trzy wpisy były wiadomościami z ramki modułu, a nie poleceniami serwera.
 const LIMIT_BEZ_ZNACZNIKA=106
-const SWIATY=['beta','pelny','bol','alpha'],POWODY=['zmienia','bez-znacznika']
+const SWIATY=['beta','pelny','bol','alpha','prywatny'],POWODY=['zmienia','bez-znacznika']
 
 export function sprawdz(nazwy,r){
   const bledy=[],ze=Object.keys(r.zeZnacznikiem),bez=Object.keys(r.bezZnacznika),znane=new Set([...ze,...bez])
