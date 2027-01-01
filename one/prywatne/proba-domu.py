@@ -28,10 +28,13 @@ t0=time.time()
 def krok(t):kroki.append(t);print('%5.1f s  %s'%(time.time()-t0,t),flush=True)
 class Okno:
   def __init__(s,b,serwer,szer=1280,wys=900):
-    s.c=b.new_context(viewport={'width':szer,'height':wys},locale='en-US',timezone_id='Europe/Warsaw',accept_downloads=True);s.p=s.c.new_page();s.s=serwer;s.p.set_default_timeout(10000);s.nr=0
+    s.c=b.new_context(viewport={'width':szer,'height':wys},locale='en-US',timezone_id='Europe/Warsaw',accept_downloads=True);s.p=s.c.new_page();s.s=serwer;s.p.set_default_timeout(10000);s.nr=0;s.nasluchuj()
+  def nasluchuj(s):
     s.p.on('pageerror',lambda e:bledy.append('wyjątek: '+str(e)[:200]))
     s.p.on('response',lambda r:bledy.append('serwer %d %s'%(r.status,(r.request.post_data or r.url)[:120])) if r.status>=500 or r.status==404 else None)
     s.p.on('request',lambda r:bledy.append('ruch poza komputer: '+r.url[:120]) if not re.match(r'(http://127\.0\.0\.1:|data:|blob:)',r.url) else None)
+  def nowaKarta(s):
+    s.p=s.c.new_page();s.p.set_default_timeout(10000);s.nasluchuj()
   def spokoj(s):
     expect(s.p.locator('main [inert]')).to_have_count(0);s.p.wait_for_function("()=>document.querySelector('main')?.getAttribute('aria-busy')!=='true'");s.p.wait_for_timeout(150)
   def foto(s,n):
@@ -99,16 +102,32 @@ def dzienFilipa(b,s):
   for dz in ['Wt','Czw','Ndz']:f.get_by_label(dz,exact=True).check()
   o.klik('Zapisz profil sportowy');zawiera(o,'Dni na trening · Wt, Czw, Ndz');krok('Marek: profil sportowy i preferencje')
   o.ekran('Sprzęt');f=o.rozwin('Dodaj buty');f.get_by_label('Marka i model').fill('Buty szare');f.locator('select').last.select_option(label='Wszystkich pasujących treningów');o.klik('Dodaj sprzęt');zawiera(o,'Buty szare');krok('Marek: buty, domyślne dla biegów')
-  t=s.teraz();reczny(o,'6,4','35',t-timedelta(days=4,hours=2),'Spokojny');zawiera(o,(t-timedelta(days=4)).strftime('%-d.%-m.%Y')+' · 6,4 km');krok('Marek: bieg wpisany ręcznie, z przecinkiem')
+  t=s.teraz();reczny(o,'6,4','35',t-timedelta(days=4,hours=2),'Spokojny');zawiera(o,(lambda d:f'{d.day}.{d.month}.{d.year}')(t-timedelta(days=4))+' · 6,4 km');krok('Marek: bieg wpisany ręcznie, z przecinkiem')
   o.ekran('Dzisiaj');o.rozwin('Ustal cel tygodnia');wpisz(o,o.pole('Cel tygodnia (km)'),'25');o.klik('Zapisz cel');zawiera(o,'25 km');krok('Marek: cel tygodnia')
   o.klik('Zaplanuj trening') if p.get_by_role('button',name='Zaplanuj trening',exact=True).filter(visible=True).count() else o.ekran('Plan');f=o.rozwin('Zaplanuj własny trening')
   wpisz(o,f.get_by_label('Dystans w km'),'8,5');o.klik('Dodaj do planu',f);zawiera(o,'8,5 km');o.ekran('Dzisiaj');zawiera(o,'8,5 km');krok('Marek: trening w planie na dziś');o.foto('f03-plan-na-dzis')
   f=zPliku(o,'zegarek.fit','5,759');krok('Marek: plik FIT, mapa i zapis');o.foto('f04-karta-po-zapisie')
-  expect(f.locator('figure[data-wykres]').first).to_be_visible();zawiera(o,'5 km5:',f) if 0 else None;f.locator('.bm-pasek label').filter(has_text='Szybkość').locator('select').select_option('50');o.klik('Odtwórz',f);p.wait_for_timeout(900);o.klik('Wstrzymaj',f)
+  expect(f.locator('figure[data-wykres]').first).to_be_visible();f.locator('.bm-pasek label').filter(has_text='Szybkość').locator('select').select_option('50');o.klik('Odtwórz',f);p.wait_for_timeout(900);o.klik('Wstrzymaj',f)
   o.klik('Zapamiętaj trasę na tym urządzeniu',f);zawiera(o,'Trasa zapamiętana',f);krok('Marek: wykresy, międzyczasy, odtwarzanie i trasa zachowana na tym komputerze')
+  o.klik('Co sądzisz o tym biegu?',f);x=f.locator('[data-blok=co-sadzisz]');zawiera(o,'Druga połowa była szybsza',x);o.klik('Który kilometr był najszybszy?',x);o.klik('Pokaż na wykresie',x);zawiera(o,'km',x)
+  for zle in ['Wiesław','model','API']:assert zle not in x.inner_text(),zle
+  krok('Marek: „Co sądzisz o tym biegu?” liczy bez Wiesława i pokazuje fragment na wykresie');o.foto('f05-co-sadzisz')
   for n,k in [('las.gpx','km'),('tor.tcx','3,9')]:zPliku(o,n,k)
   krok('Marek: pliki GPX i TCX')
   o.ekran('Dziennik');k=wpis(o,'plik FIT');d=o.rozwin('Popraw dystans',k);wpisz(o,o.pole('Dystans biegu (km)',d),'5,8');o.klik('Zapisz dystans',d);zawiera(o,'Dystans poprawiony na 5,8 km',p.locator('body'));expect(wpis(o,'plik FIT')).to_contain_text('5,8 km');krok('Marek: poprawiony dystans')
+  # Notatka to dane o zdrowiu: One mówi to przy polu i prowadzi do zgody.
+  f=o.rozwin('Jak poszło?',wpis(o,'plik FIT'));f.get_by_text('Moim koncie').click();p.wait_for_selector('#zakladki button');o.spokoj();o.konto('Dane o zdrowiu');o.klik('Zgadzam się: Odczucia');o.konto('Konto');o.klik('Otwórz One');p.wait_for_selector('main h1');o.spokoj();o.ekran('Dziennik')
+  f=o.rozwin('Jak poszło?',wpis(o,'plik FIT'));f.locator('select').first.select_option(label='Dobrze');f.locator('textarea').fill('Druga połowa poszła lżej.');o.klik('Zapisz ocenę',f);zawiera(o,'Druga połowa poszła lżej.',wpis(o,'plik FIT'));krok('Marek: notatka przy biegu')
+  o.ekran('Plan');zawiera(o,'trening poza planem');o.klik('Więcej');o.rozwin('Kalendarz miesięczny');o.klik('Pokaż miesiąc');zawiera(o,'5,8 km');o.foto('f06-miesiac');krok('Marek: tydzień i miesiąc')
+  # Karta zamknięta i otwarta od nowa. Logowanie obejmuje jedną kartę, więc One pyta o osobę i hasło, a dane i trasa czekają.
+  p.close();o.nowaKarta();o.p.goto(s.url);o.p.wait_for_selector('.osoba');o.wejdz(*FILIP);p=o.p;o.ekran('Dziennik');zawiera(o,'5,8 km');h=o.rozwin('Trasa, wykresy i odtwarzanie',wpis(o,'plik FIT'));expect(h.locator('[data-blok=mapa] canvas').first).to_be_visible(timeout=20000);krok('Marek: zamknięta karta, ponowne wejście, trening i trasa na miejscu')
+  # Inne urządzenie: wpis jest, trasy nie ma i One mówi dlaczego. Cudzy plik dostaje ostrzeżenie, właściwy przywraca mapę.
+  r=Okno(b,s);r.wejdz(*FILIP);r.ekran('Dziennik');h=r.rozwin('Trasa, wykresy i odtwarzanie',wpis(r,'plik FIT'));zawiera(r,'nie została zapamiętana na tym urządzeniu',h)
+  for plik,tekst in [('las.gpx','To może być inny bieg'),('zegarek.fit','Wrócić do trasy później?')]:
+    with r.p.expect_file_chooser() as okno:h.get_by_role('button',name='Wybierz pliki').click()
+    okno.value.set_files(str(KAT/plik));zawiera(r,tekst,h)
+  expect(h.locator('[data-blok=mapa] canvas').first).to_be_visible(timeout=20000);r.c.close();krok('Marek na drugim urządzeniu: trening jest, trasa wraca po wskazaniu pliku')
+  h=wpis(o,'plik FIT');h.get_by_role('button',name='Usuń trasę z tego urządzenia',exact=True).click();o.klik('Usuń',p.locator('dialog[open]'));zawiera(o,'Trasa usunięta z tego urządzenia',p.locator('body'));zawiera(o,'5,8 km',wpis(o,'plik FIT'));krok('Marek: usunięta trasa nie zabiera treningu')
   return o,kod
 def dodajTelefon(o,s):
   o.klik('Dodaj telefon');sekret=o.p.locator('.mfa-klucz').inner_text().strip()

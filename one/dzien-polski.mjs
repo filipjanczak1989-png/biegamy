@@ -13,3 +13,5 @@ export function dzienW(ms){
   return d
 }
 export const dzis=()=>dzienW(new Date().getTime())
+// Trening zaczął się przed chwilą zgody. Gdy znamy tylko dzień, rozstrzyga dzień: bieg z dnia zgody nie jest sprzed niej.
+export const sprzedZgody=(w,od)=>od>0&&(w.start==='dzien'?w.dzien<dzienW(od):w.utc<od)

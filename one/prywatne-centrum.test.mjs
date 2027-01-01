@@ -99,7 +99,7 @@ test('aktualizacja: dobra wchodzi, a zepsuta, niepełna, starsza, wycofana i nie
   const x=await pulpit(t);await x.pytaj('uruchom')
   const zle=[[paczka(t,'2.0.0','dobrze',{},{psuj:b=>b.subarray(0,b.length-40)}),'paczka'],[paczka(t,'2.0.0','dobrze',{},{psuj:b=>{b[120]^=255;return b}}),'paczka'],[paczka(t,'0.9.0'),'nie-nowsza'],[paczka(t,'2.0.0','dobrze',{stan:'wycofana'}),'paczka'],[paczka(t,'2.0.0','dobrze',{wezel:'99.0.0'}),'paczka'],[paczka(t,'2.0.1','pada'),'aktualizacja']]
   writeFileSync(join(x.baza,'tekst.zip'),'to nie zip');zle.push([join(x.baza,'tekst.zip'),'paczka'])
-  for(const [p,powod] of zle){const r=await x.aktualizuj(p);assert.deepEqual([r.s,r.powod],[409,powod],r.blad);assert.equal(await x.wersja(),'1.0.0',powod)}
+  for(const [p,powod] of zle){const r=await x.aktualizuj(p);assert.deepEqual([r.s,r.powod],[409,powod],r.blad+' · '+x.c.log.slice(-4).join(' | '));assert.equal(await x.wersja(),'1.0.0',powod)}
   assert.ok(!readdirSync(x.baza).some(n=>/^\.(paczka|proba)/.test(n)),'po nieudanych nie zostały pliki robocze')
   const r=await x.aktualizuj(paczka(t,'2.0.0'));assert.equal(r.s,200,r.blad);assert.equal(await x.wersja(),'2.0.0')
   const s=(await x.pytaj('stan')).wynik;assert.deepEqual([s.wersja,s.poprzednia],['2.0.0','1.0.0'])

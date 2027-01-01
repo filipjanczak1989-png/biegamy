@@ -66,7 +66,9 @@ export function historia(db,{org,konto}){
   async function ocenMigawke(m,teraz,fakty,rowery=[]){
     wymagaj(m.org===org&&m.konto===konto&&m.zakres==='sport')
     const p=odczyt()
-    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,rowery,sprawdz:m.sprawdzAktualnosc,
+    // Pomiar do wyjaśnienia nie daje odznaki, bo odznaka zostaje na zawsze. Po wyjaśnieniu ten sam bieg liczy się od razu, z datą treningu tam, gdzie reguła ją zna.
+    const czeka=new Set([...new Map(m.zmiany.map(z=>[z.id,z])).values()].filter(z=>z.doWyjasnienia).map(z=>z.id))
+    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.filter(z=>!czeka.has(z.id)).map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,rowery,sprawdz:m.sprawdzAktualnosc,
       bezPowtorzen:true})
   }
   // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.

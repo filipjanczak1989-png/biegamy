@@ -5,6 +5,7 @@ import {kafel,plytki,rysuj,wykres,KOLORY} from './signature.mjs'
 import {csv,pobierz} from './eksport.mjs'
 import {klucz,dzienPl,dzienZRokiem,dodaj} from './widok-planu.mjs'
 import {pole} from './widok-okresu.mjs'
+import {panelBiegu,trzymajPrzebieg,trzymanyPrzebieg} from './sport-science/panel-biegu.mjs'
 
 // Analiza treningu z pliku. Liczy przebieg.mjs w przeglądarce, plik nigdzie nie wychodzi. Wykresy, kafle i tabele to wspólne komponenty Astry II.
 const ile=(n,m=0)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m,minimumFractionDigits:0}),dwa=n=>String(n).padStart(2,'0')
@@ -28,7 +29,7 @@ export function zgodnyZWpisem(p,w){
 
 // Jeden wybór pliku na całą drogę: podsumowanie, zapis do dziennika, trasa, wykresy, odtwarzanie i odcinki. zapis(miejsce,plik,nr): panel zapisu od gospodarza.
 // zapamietany: {bajty,nazwa} ze śladu trzymanego na tym urządzeniu. poOdczycie: gospodarz dowiaduje się, co właśnie otwarto.
-export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null,zapis=null,zapamietany=null,poOdczycie=()=>{}}={}){
+export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null,zapis=null,zapamietany=null,poOdczycie=()=>{},panel:wspolny=null}={}){
   const zakres=cel?{cel}:{},dol=el(root,'section')
   dol.dataset.blok='przebieg-pliku'
   dol.dataset.tylkoWidok=''
@@ -37,7 +38,8 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
   stan.setAttribute('role','status')
   const pliki=[]
   let nr=0
-  let szczegoly=null
+  let szczegoly=null,powtorka=null,ocen=null
+  const sterowanie={pokaz(){},odtworz(){}}
   const wczytaj=async podane=>{
     const ktory=++nr,zle=[]
     let nowy=-1,byly=0
@@ -70,6 +72,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
   const klatka=()=>new Promise(r=>document.hidden?setTimeout(r,0):requestAnimationFrame(()=>setTimeout(r,0)))
   const znacznik=co=>{miejsce.dataset.gotowe=co;performance.mark('one-plik-'+co)}
   async function pokaz(ktory){
+    ocen=null
     const moja=++odslona,{p,wejscie,nr:czesc}=pliki[ktory],aktualna=()=>moja===odslona&&miejsce.isConnected
     miejsce.replaceChildren()
     if(pliki.length>1){
@@ -88,7 +91,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
     if(m.tempo)kafel(k,{nazwa:p.dyscyplina==='rower'?'Prędkość':'Tempo',wartosc:p.dyscyplina==='rower'?ile(m.predkosc,1):zegar(m.tempo),jednostka:p.dyscyplina==='rower'?'km/h':'/km',opis:p.dyscyplina==='rower'?'':(p.przerwy.length?'z postojami '+tempo(m.tempoCalkowite)+' · ':'')+ile(m.predkosc,1)+' km/h'})
     if(m.tetno)kafel(k,{nazwa:'Tętno',wartosc:ile(m.tetno.srednia),jednostka:'ud./min',opis:'najwyższe '+m.tetno.max+(m.tetno.pokrycie<.95?' · pomiar z '+Math.round(m.tetno.pokrycie*100)+'% czasu':'')})
     if(m.wGore!==null)kafel(k,{nazwa:'W górę',wartosc:ile(m.wGore),jednostka:'m',opis:'w dół '+ile(m.wDol)+' m'})
-    if(m.kadencja)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
+    if(m.kadencja&&Math.round(m.kadencja.srednia)>0)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
     if(m.moc)kafel(k,{nazwa:'Moc',wartosc:ile(m.moc.srednia),jednostka:'W'})
     for(const u of p.uwagi)el(miejsce,'p',u,'sub')
     if(!p.slad)el(miejsce,'p','W tym pliku nie ma trasy, tak jest na przykład po bieżni albo hali. Mapy nie pokazujemy, a wykresy i odcinki są niżej.','sub')
@@ -114,6 +117,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
       z.onchange=()=>{widoczne[z.checked?'add':'delete'](n);wykresy()}
     }
     let trasa=null
+    const rozmowa=cel||wspolny?null:el(miejsce,'div')
     const obraz=el(miejsce,'div'),suwaki=el(miejsce,'div','','wiersz'),frag=el(miejsce,'div')
     obraz.dataset.blok='wykresy';frag.dataset.blok='fragment'
     frag.setAttribute('aria-live','polite')
@@ -142,13 +146,13 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
       const etykieta=i=>zegar(t(i))+(p.metry?' · '+km(kubly[i].at(-1)?.d??0):'')
       obraz.replaceChildren()
       trasa?.abort()
-      trasa=null
+      trasa=powtorka=null
       let pelna=false
       if(szczegoly){
         const host=el(obraz,'div')
         trasa=new AbortController()
-        try{szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:trasa.signal,dostep:()=>host.isConnected});pelna=true}
-        catch{trasa.abort();trasa=null;host.remove()}
+        try{powtorka=szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:trasa.signal,dostep:()=>host.isConnected});pelna=true}
+        catch{trasa.abort();trasa=powtorka=null;host.remove()}
       }
       if(!pelna&&p.slad){
         if(!cel)el(obraz,'p','Odtwarzanie teraz się nie wczytało. Wykresy i kształt trasy działają.','sub')
@@ -214,10 +218,26 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
     tabele(p,dzien)
     if(p.ma.tetno)obciazenieTetna(p)
     if(!cel&&dzien)komentarz(dzien,()=>[zOd,zDo],p)
+    const przewin=gdzie=>(obraz.querySelector(gdzie==='mapa'?'[data-blok="mapa"]':'.sig-wykres')??obraz).scrollIntoView({block:'center'})
+    Object.assign(sterowanie,{pokaz(m,gdzie){zaznacz(m.odS,Math.max(m.doS,m.odS+5));przewin(gdzie)},odtworz(t){powtorka?.seek(t);przewin('mapa')}})
+    if(!cel&&dzien&&p.dyscyplina==='bieg'){ocen=()=>ocena(rozmowa,p,dzien,zgodnosc,aktualna);await ocen()}
     znacznik('calosc')
   }
+  // „Co sądzisz o tym biegu?”. Otwarty plik szuka swojego wpisu w dzienniku. Bez wpisu analiza dotyczy samego pliku.
+  async function ocena(gdzie,p,dzien,zgodnosc,aktualna){
+    let w=wpis&&zgodnosc==='zgodny'?wpis:null
+    if(!wpis&&p.utc!==null)w=(await api('treningi').catch(()=>null))?.wpisy.find(x=>x.grupa==='bieg'&&x.utc&&zgodnyZWpisem(p,x)==='zgodny')??null
+    if(w)await trzymajPrzebieg(api,w,p)
+    if(!aktualna())return
+    if(wspolny)return w&&wspolny.ustawPrzebieg(p)
+    const m=miary(p)
+    gdzie.replaceChildren()
+    panelBiegu(gdzie,{el,przycisk,api,zakres},{wpis:w??{dostawca:'plik',id:String(p.utc),dzien,utc:p.utc,grupa:'bieg',metry:p.metry===null?null:Math.round(p.metry),czas:Math.round(p.czas),ruch:Math.round(m.ruch),rodzaj:null},przebieg:p,pokaz:sterowanie.pokaz,odtworz:p.slad&&powtorka?sterowanie.odtworz:null,zDziennika:!!w})
+  }
+  // Ten sam bieg właśnie trafił do dziennika: panel zna od teraz jego plan i historię.
+  miejsce.addEventListener('zapisano',()=>void ocen?.())
   // Rezygnacja z zapisu: podgląd znika, a ten sam plik można potem wczytać od nowa.
-  function zamknij(ktory){odslona++;delete wybor.dataset.wczytany;wybor.value='';const {skrot}=pliki[ktory];for(let i=pliki.length-1;i>=0;i--)if(pliki[i].skrot===skrot)pliki.splice(i,1);miejsce.replaceChildren();stan.textContent='Podgląd zamknięty. Nic nie zapisano.'}
+  function zamknij(ktory){odslona++;ocen=null;delete wybor.dataset.wczytany;wybor.value='';const {skrot}=pliki[ktory];for(let i=pliki.length-1;i>=0;i--)if(pliki[i].skrot===skrot)pliki.splice(i,1);miejsce.replaceChildren();stan.textContent='Podgląd zamknięty. Nic nie zapisano.'}
   // Plik bez próbek, na przykład podsumowanie z telefonu bez trasy.
   function samoPodsumowanie(wejscie,ktory){
     const t=wejscie.telefon??wejscie.podsumowanie,dzien=new Date(t.utc).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),h=el(miejsce,'h3',dzienZRokiem(dzien)+' · bieg · '+km(t.metry)),k=plytki(miejsce)
@@ -376,7 +396,12 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
   if(zapamietany){
     wstep.hidden=wybor.closest('label').hidden=true
     await wczytaj([{name:zapamietany.nazwa,size:zapamietany.bajty.length,bajty:zapamietany.bajty}])
+  }else if(wpis&&!cel){
+    // Ten bieg był już otwarty w tej karcie przeglądarki: pokazujemy go bez ponownego wskazywania pliku.
+    const p=await trzymanyPrzebieg(api,wpis)
+    if(p&&dol.isConnected&&!pliki.length){pliki.push({skrot:null,p,nazwa:'wczytany wcześniej',wejscie:null,nr:0});await pokaz(0)}
   }
+  return sterowanie
 }
 export function komentarzeFragmentow(blok,w,fragmenty,{el,przycisk,api},odswiez,cel){
   for(const x of fragmenty.filter(f=>f.wpis===w.dostawca+'/'+w.id).sort((a,b)=>a.od-b.od)){

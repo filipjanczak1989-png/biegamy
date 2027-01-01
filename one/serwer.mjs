@@ -28,6 +28,8 @@ podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
 podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','jeden-plik','slad-lokalny','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
 for(const f of ['analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs'])podstawowe.set('/mapy/'+f,'mapy/'+f)
+// Analiza jednego biegu (Sports Brain). Liczy w przeglądarce, a serwer podaje tylko kod.
+for(const n of ['panel-biegu','calosc-biegu','analiza-biegu','charakter-biegu','fakty-biegu','historia-biegu','kontekst-biegu','odpowiedzi-biegu','plan-biegu','plan-powtorzen','powtorzenia-biegu','pytania-biegu','srodowisko','jednostki','ocena'])podstawowe.set('/sport-science/'+n+'.mjs','sport-science/'+n+'.mjs')
 // Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
 // ulic pozostają za kontrolą zywaUlica i uprawnień bieżącej sesji.
 for(const f of ['identity.mjs','album.mjs','bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','medal.mjs','diorama.mjs','atlas.mjs','pracownia.mjs','gablota.mjs','one.css'])podstawowe.set('/miasto/'+f,'miasto/'+f)
@@ -52,7 +54,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   uslugi.studioOs?.pomocnik(moduly.dziala('czeslaw-rozmowa'))
   uslugi.studioOs?.otworzSilownie(!!tozsamosc&&!moduly.polecenie('studioOs:silownia'))
   if(uslugi.terminy?.okresy)tozsamosc?.podlaczRelacje?.(uslugi.terminy.okresy)
-  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined)
+  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined,uslugi.zasady)
   // Dane usuniętych osób znikają dopiero, gdy ulica potrafi zachować ich wkład, także przy starcie po przerwanym usuwaniu.
   if(ulica&&tozsamosc)tozsamosc.wstrzymajCzyszczenie()
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa

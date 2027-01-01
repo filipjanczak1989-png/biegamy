@@ -64,9 +64,10 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now,zglos=()=
   // nie ma godziny, więc z niczym się nie nakłada.
   function jedenNaCzas(zmiany,{czeka=false}={}){
     const ostatnie=new Map(zmiany.map(z=>[z.id,z])),teraz=zegar()
-    const biegi=[...ostatnie.values()].filter(z=>!z.bezGodziny&&z.sekundy>0&&rozlicz({...u.okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,ext:z.ext??null,wersja:1}],teraz).metry)
+    const sprzeczne=[...ostatnie.values()].filter(z=>z.aktywna&&z.doWyjasnienia&&rozlicz({...u.okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,ext:z.ext??null,wersja:1}],teraz).metry)
+    const biegi=[...ostatnie.values()].filter(z=>!z.bezGodziny&&!z.doWyjasnienia&&z.sekundy>0&&rozlicz({...u.okno,limitM:Number.MAX_SAFE_INTEGER},[{...z,ext:z.ext??null,wersja:1}],teraz).metry)
       .map(z=>({id:z.id,utc:z.utc,czas:z.sekundy,metry:z.metry,zrodlo:z.zrodlo}))
-    const odpada=new Map(podzielNaWysilki(biegi).filter(w=>w.length>1).flatMap(w=>{const z=zostaja(w);return w.filter(b=>!z.includes(b)).map(b=>[b.id,b.metry])}))
+    const odpada=new Map(podzielNaWysilki(biegi).filter(w=>w.length>1).flatMap(w=>{const z=zostaja(w);return w.filter(b=>!z.includes(b)).map(b=>[b.id,b.metry])}).concat(sprzeczne.map(z=>[z.id,z.metry])))
     return czeka?[...odpada.values()].reduce((n,m)=>n+m,0):zmiany.filter(z=>!odpada.has(z.id))
   }
   // Ten sam zestaw pól dla obecnych i odchodzących, żeby obie sumy powstawały z tych samych danych.

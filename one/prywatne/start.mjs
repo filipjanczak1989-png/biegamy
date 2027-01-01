@@ -10,13 +10,13 @@ export const PORT=47311,PORT_LOGOWANIA=47312,MIEJSC=2
 // W domu nie ma studia, areny ani miejskich akcji. Ich ekrany bez ludzi byłyby pustymi drzwiami.
 export const WYLACZONE=['world','czeslaw-next','czeslaw-prowadzenie','czeslaw-rozmowa','wieslaw-rekomendacje','studio-os','studio-os-silownia','arena','miasto-ulica']
 export const uklad=dom=>({dane:join(dom,'dane'),kopie:join(dom,'kopie'),konta:join(dom,'dane','konta.json')})
-export async function uruchom(dom,{port=PORT,portLogowania=PORT_LOGOWANIA,miejsca=MIEJSC,commit='nieznany',zegar=Date.now,pisz=()=>{},wieslaw=false,poTerminieOchrony='potwierdz',demonstracja=false,...reszta}={}){
+export async function uruchom(dom,{port=PORT,portLogowania=PORT_LOGOWANIA,miejsca=MIEJSC,commit='nieznany',zegar=Date.now,pisz=()=>{},wieslaw=false,poTerminieOchrony='potwierdz',przedZgoda='prywatne',niepewnyPomiar='czeka',demonstracja=false,...reszta}={}){
   const u=uklad(dom)
   mkdirSync(u.dane,{recursive:true,mode:0o700})
   let adres=null
   const w=wydawcaPrywatny(u.konta,{zegar,miejsca,demonstracja,dozwolone:o=>o===adres}),wydawca=await w.start(portLogowania)
   try{
-    const s=await gospodarz({tryb:'prywatny',katalog:u.dane,kopie:u.kopie,kluczKopii:kluczKopii(dom),port,logowanie:{wydawca,klucz:w.kluczPubliczny},commit,zegar,pisz,wieslaw,poTerminieOchrony,offline:false,...(demonstracja?{beta:'Demonstracja'}:{}),
+    const s=await gospodarz({tryb:'prywatny',katalog:u.dane,kopie:u.kopie,kluczKopii:kluczKopii(dom),port,logowanie:{wydawca,klucz:w.kluczPubliczny},commit,zegar,pisz,wieslaw,poTerminieOchrony,przedZgoda,niepewnyPomiar,offline:false,...(demonstracja?{beta:'Demonstracja'}:{}),
       wylaczone:wieslaw?WYLACZONE.filter(x=>!/wieslaw|czeslaw/.test(x)):WYLACZONE,...reszta})
     adres='http://127.0.0.1:'+s.port
     return {...s,adres,adresLogowania:wydawca,wydawca:w,async stop(){await s.stop();await w.zamknij()}}
