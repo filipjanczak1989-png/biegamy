@@ -1,0 +1,1410 @@
+diff --git a/one/serwer.mjs b/one/serwer.mjs
+index 79c0e12b..bc628c0b 100644
+--- a/one/serwer.mjs
++++ b/one/serwer.mjs
+@@ -28,6 +28,8 @@ podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
+ podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
+ for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
+ for(const f of ['analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs'])podstawowe.set('/mapy/'+f,'mapy/'+f)
++// Analiza jednego biegu (Sports Brain). Liczy w przeglądarce, a serwer podaje tylko kod.
++for(const n of ['panel-biegu','calosc-biegu','analiza-biegu','charakter-biegu','fakty-biegu','historia-biegu','kontekst-biegu','odpowiedzi-biegu','plan-biegu','plan-powtorzen','powtorzenia-biegu','pytania-biegu','srodowisko','jednostki','ocena'])podstawowe.set('/sport-science/'+n+'.mjs','sport-science/'+n+'.mjs')
+ // Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
+ // ulic pozostają za kontrolą zywaUlica i uprawnień bieżącej sesji.
+ for(const f of ['identity.mjs','album.mjs','bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','medal.mjs','diorama.mjs','atlas.mjs','pracownia.mjs','gablota.mjs','one.css'])podstawowe.set('/miasto/'+f,'miasto/'+f)
+diff --git a/one/sport-science/analiza-biegu.mjs b/one/sport-science/analiza-biegu.mjs
+new file mode 100644
+index 00000000..1d679e19
+--- /dev/null
++++ b/one/sport-science/analiza-biegu.mjs
+@@ -0,0 +1,251 @@
++// Analiza jednego treningu (Sports Brain X). Z próbek pliku albo z samego wpisu buduje raport: fakty, rozkład tempa, tętno, kadencja, profil trasy, momenty,
++// charakter i powtórzenia. Działa w przeglądarce i w Node, bez sieci, modelu i zapisu. Miary fragmentów, kilometry, strefy i powtórzenia liczy One
++// (przebieg.mjs, interwaly.mjs, nauka-biegu.mjs). Ten plik wybiera, co wolno porównać, i mówi, czego nie wiadomo.
++// Raport nie zawiera współrzędnych. Moment ma czas, dystans i numery próbek, a miejsce na mapie znajduje mapa z pliku, który ma przed sobą osoba.
++import {miary,kilometry,czasW,dystansW,okrazenia,najlepsze,czasWStrefach} from '../przebieg.mjs'
++import {dryf as dryfOne} from '../nauka-biegu.mjs'
++import {sladObokLicznika} from '../lapy.mjs'
++import {odleglosc} from '../przebieg.mjs'
++import {UMOWY,KATEGORIE,ZAPISY,suma,sr,mediana,pl,zegar,zapisz,fakt,punktZmiany,dystansu} from './fakty-biegu.mjs'
++import {charakterBiegu} from './charakter-biegu.mjs'
++import {powtorzeniaBiegu} from './powtorzenia-biegu.mjs'
++export {UMOWY,KATEGORIE,ZAPISY,zapisz,zegar,fakt,punktZmiany}
++export const KONTRAKT_ANALIZY='biegamy-analiza-biegu-v1'
++const zakresF=(p,od,ko)=>({odS:od,doS:ko,...(p.metry!==null?{odM:dystansW(p,od),doM:dystansW(p,ko)}:{})})
++
++// ── Wiarygodność zapisu ──
++export function jakoscBiegu(p){
++  const u=[],l=p.probki,slad=l.filter(x=>x.lat!==undefined),luki=[]
++  let a=null,gps=0,skoki=0
++  for(const x of slad){if(a){const m=odleglosc(a,x),dt=x.t-a.t;if(dt>10&&!p.przerwy.some(q=>q.od<=a.t+1&&q.do>=x.t-1))luki.push({od:a.t,do:x.t});else if(m/Math.max(1,dt)>15)skoki++;else gps+=m}a=x}
++  if(slad.length&&slad[0].t>10)luki.unshift({od:0,do:slad[0].t})
++  if(slad.length&&p.czas-slad.at(-1).t>10)luki.push({od:slad.at(-1).t,do:p.czas})
++  // Licznik urządzenia i ślad liczone są osobno. Porównanie robi One (lapy.mjs), więc próg jest jeden.
++  const obok=p.dystans==='urządzenie'&&slad.length>=2?sladObokLicznika(l.map(x=>({t:x.t,...(x.d===undefined?{}:{cm:Math.round(x.d*100)}),...(x.lat===undefined?{}:{sz:x.lat,dl:x.lon})}))):null
++  if(obok)u.push({co:'dystans',waga:'do wyjaśnienia',liczby:[[obok.licznik,'m'],[obok.slad,'m']],opis:'Zegarek zapisał '+dystansu(obok.licznik)+', a ślad GPS ma '+dystansu(obok.slad)+'. Nie potrafię potwierdzić tego dystansu, więc nie nadaje się na rekord bez wyjaśnienia.'})
++  if(luki.length)u.push({co:'ślad',waga:'uwaga',liczby:[[luki.length,'szt.'],[suma(luki,x=>x.do-x.od),'s']],opis:'Ślad GPS ma '+luki.length+(luki.length===1?' przerwę':' przerwy')+', razem '+zegar(suma(luki,x=>x.do-x.od))+'. Nie wiadomo, którędy biegła trasa w tym czasie.'})
++  if(skoki)u.push({co:'ślad',waga:'uwaga',liczby:[[skoki,'szt.']],opis:'Pozycja przeskoczyła '+skoki+(skoki===1?' raz':' razy')+' szybciej, niż da się biec.'})
++  // Kadencję nie do wybiegania One usuwa już przy czytaniu pliku i mówi o tym w uwagach.
++  const przerwyZapisu=[];for(let i=1;i<l.length;i++)if(l[i].t-l[i-1].t>10&&!p.przerwy.some(q=>q.od<=l[i-1].t+1&&q.do>=l[i].t-1))przerwyZapisu.push({od:l[i-1].t,do:l[i].t})
++  if(przerwyZapisu.length)u.push({co:'zapis',waga:'uwaga',liczby:[[suma(przerwyZapisu,x=>x.do-x.od),'s']],opis:'W pliku brakuje '+zegar(suma(przerwyZapisu,x=>x.do-x.od))+' zapisu. To nie jest postój.'})
++  // Zatrzymany stoper, a licznik biegnie dalej: plik zgubił chwilę wznowienia. Taki „postój” zjada czas ruchu i robi tempo, którego nikt nie pobiegł.
++  const zgubione=p.przerwy.filter(q=>q.skad==='stoper'&&p.metry!==null&&dystansW(p,q.do)-dystansW(p,q.od)>100)
++  if(zgubione.length)u.push({co:'postoje',waga:'do wyjaśnienia',liczby:[[suma(zgubione,q=>dystansW(p,q.do)-dystansW(p,q.od)),'m']],opis:'W pliku stoper stoi, a licznik dolicza '+dystansu(suma(zgubione,q=>dystansW(p,q.do)-dystansW(p,q.od)))+'. Brakuje chwili wznowienia, więc czasu ruchu i tempa odcinków nie podaję jako pewnych.'})
++  const wys=l.filter(x=>x.wys!==undefined);let pion=0
++  for(let i=1;i<wys.length;i++)if(Math.abs(wys[i].wys-wys[i-1].wys)>3*Math.max(1,wys[i].t-wys[i-1].t))pion++
++  const wysokosc=!wys.length?'brak':wys.length<l.length*.8||pion>Math.max(2,wys.length*.005)?'niepewna':'dobra'
++  if(wysokosc==='niepewna')u.push({co:'wysokość',waga:'uwaga',opis:'Pomiar wysokości skacze albo ma dziury, więc podbiegów nie oceniam.'})
++  const zT=l.filter(x=>x.tetno!==undefined).length/l.length
++  for(const x of p.uwagi)if(/[Kk]adencja|cofn|strefy/.test(x))u.push({co:/adencja/.test(x)?'kadencja':/strefy/.test(x)?'start':'licznik',waga:'uwaga',liczby:/adencja/.test(x)?[[+(x.match(/około (\d+)/)?.[1]??0),'kroki/min']]:[],opis:x})
++  return {dystans:p.metry===null?'brak':obok?'do wyjaśnienia':p.dystans==='ślad GPS'&&(luki.length||skoki)?'niepewna':'dobra',slad:!slad.length?'brak':luki.length||skoki||obok?'niepewna':'dobra',wysokosc,
++    czasRuchu:zgubione.length?'do wyjaśnienia':'dobra',tetno:!zT?'brak':zT<UMOWY.pokrycieTetna?'niepewna':'dobra',kadencja:kadencjaZmierzona(p)?'dobra':'brak',luki,przerwyZapisu,metrySladu:slad.length>=2?gps:null,obok,uwagi:u}
++}
++
++// ── Odcinki do porównań ──
++export function odcinkiBiegu(p){
++  if(!(p.metry>0))return {krok:null,lista:[],pelne:[]}
++  const krok=p.metry>=4500?1000:p.metry>=1500?500:200,nach=p.ma.wysokosc&&p.metry?(o,k)=>{const a=dystansW(p,o),b=dystansW(p,k),w=t=>{const l=p.probki.filter(x=>x.wys!==undefined&&Math.abs(x.t-t)<=6);return l.length?sr(l.map(x=>x.wys)):null},x=w(o),y=w(k);return b-a>50&&x!==null&&y!==null?(y-x)/(b-a)*100:null}:()=>null
++  const lista=kilometry(p,krok).map(x=>({nr:x.nr,od:x.od,do:x.do,metry:x.metry,czas:x.czas,ruch:x.ruch,postoj:x.czas-x.ruch,tempo:x.tempo,tempoCalkowite:x.tempoCalkowite,tetno:x.tetno&&x.tetno.pokrycie>=.8?x.tetno.srednia:null,
++    kadencja:x.kadencja?.srednia||null,wGore:x.wGore,wDol:x.wDol,nachylenie:nach(x.od,x.do),niepelny:!!x.niepelny}))
++  return {krok,lista,pelne:lista.filter(x=>x.tempo&&(!x.niepelny||x.metry>=krok*UMOWY.minCzesc))}
++}
++const czesc=(p,a,b)=>p.metry>0?miary(p,czasW(p,p.metry*a),b===1?p.czas:czasW(p,p.metry*b)):null
++export function tempoBiegu(p,o=odcinkiBiegu(p)){
++  const l=o.pelne,cale=l.filter(x=>!x.niepelny)
++  if(l.length<2)return {stan:'za krótki bieg',odcinki:o,powod:'do porównania tempa potrzeba co najmniej dwóch równych odcinków'}
++  const [h1,h2]=[czesc(p,0,.5),czesc(p,.5,1)],[q1,q4]=[czesc(p,0,.25),czesc(p,.75,1)],rp=(h2.tempo-h1.tempo)/h1.tempo,t=cale.map(x=>x.tempo),m=mediana(t),s=sr(t)
++  const przed=cale.slice(0,-1),ost=cale.at(-1),konc=przed.length>=2?(ost.tempo-sr(przed.map(x=>x.tempo)))/sr(przed.map(x=>x.tempo)):null,z=punktZmiany(cale)
++  const gwaltowne=[];for(let i=1;i<cale.length;i++){const r=(cale[i].tempo-cale[i-1].tempo)/cale[i-1].tempo;if(Math.abs(r)>=UMOWY.odstaje*1.5)gwaltowne.push({miedzy:[cale[i-1].nr,cale[i].nr],roznica:cale[i].tempo-cale[i-1].tempo,udzial:r})}
++  return {stan:'policzone',odcinki:o,polowy:{pierwsza:h1,druga:h2,roznica:h2.tempo-h1.tempo,rodzaj:rp<=-UMOWY.polowy?'negative split':rp>=UMOWY.polowy?'positive split':'równe połowy'},cwiartki:{pierwsza:q1,ostatnia:q4,roznica:q4.tempo-q1.tempo},
++    pierwszy:cale[0],ostatni:ost,najszybszy:cale.reduce((a,b)=>b.tempo<a.tempo?b:a),najwolniejszy:cale.reduce((a,b)=>b.tempo>a.tempo?b:a),
++    // Równość: odchylenie standardowe temp pełnych odcinków w procentach średniej. Mniejsza liczba to równiejszy bieg.
++    zmiennosc:cale.length>=3?Math.sqrt(sr(t.map(x=>(x-s)**2)))/s*100:null,rozrzut:Math.max(...t)-Math.min(...t),mediana:m,
++    koncowka:konc===null?null:{roznica:ost.tempo-sr(przed.map(x=>x.tempo)),rodzaj:konc<=-UMOWY.koncowka?'przyspieszenie':konc>=UMOWY.koncowka?'zwolnienie':'bez zmiany'},zwolnienie:z&&{odNr:cale[z.k].nr,od:cale[z.k].od,przed:z.a,po:z.b,roznica:z.roznica},
++    odstajace:cale.filter(x=>Math.abs(x.tempo-m)/m>=UMOWY.odstaje).map(x=>({nr:x.nr,roznica:x.tempo-m})),gwaltowne}
++}
++// Najrówniejszy i najmocniejszy fragment: okno trzech pełnych odcinków.
++function okna(l){
++  if(l.length<5)return {rowne:null,mocne:null}
++  const w=l.slice(0,-2).map((_,i)=>{const x=l.slice(i,i+3),t=x.map(y=>y.tempo),s=sr(t);return {od:x[0].od,do:x[2].do,nr:[x[0].nr,x[2].nr],tempo:suma(x,y=>y.ruch)/suma(x,y=>y.metry)*1000,cv:Math.sqrt(sr(t.map(y=>(y-s)**2)))/s*100}})
++  return {rowne:w.reduce((a,b)=>b.cv<a.cv?b:a),mocne:w.reduce((a,b)=>b.tempo<a.tempo?b:a)}
++}
++
++// ── Tętno ──
++// Zera w kadencji podczas biegu to brak czujnika, a nie bieg bez kroków. Wymagamy kroków przez co najmniej połowę próbek w ruchu.
++const kadencjaZmierzona=p=>{if(!p.ma.kadencja)return false;let w=0,k=0;for(const x of p.probki)if(x.v===undefined||x.v>.8){w++;if(x.kad>0)k++}return w>0&&k>=w/2}
++const kawalki=(p,od,ko,dt=60)=>{const w=[];for(let t=od;t<ko-dt/2;t+=dt){const m=miary(p,t,Math.min(ko,t+dt));if(m.metry>0&&m.ruch>0)w.push(m)}return w}
++export function tetnoBiegu(p,{tempo,strefy=null,ciagly=true,jakosc}){
++  const m=miary(p)
++  if(!m.tetno)return {stan:'brak pomiaru',powod:'plik nie ma tętna'}
++  const pokrycie=m.tetno.pokrycie,w={stan:'policzone',srednie:m.tetno.srednia,maks:m.tetno.max,pokrycie}
++  w.strefy=!strefy?{stan:'brak stref',powod:'Nie znam Twoich stref tętna, a cudzych nie zakładam.'}:pokrycie<UMOWY.pokrycieTetna?{stan:'niepełny pomiar',powod:'tętno jest tylko z części biegu'}:
++    (()=>{const c=czasWStrefach(p,'tetno',strefy.granice);const l=c.strefy;return {stan:'policzone',granice:strefy.granice,skad:strefy.skad??'strefy podane przez osobę',sekundy:l,udzial:l.map(x=>x/suma(l)*100)}})()
++  // Dryf: tylko bieg ciągły, dość długi, równy, prawie bez postojów i bez dużych podejść. Rozgrzewkę odcinamy. Wzór jest w One.
++  const od=UMOWY.dryfRozgrzewkaS,nie=[]
++  if(!ciagly)nie.push('to nie był bieg ciągły')
++  if(pokrycie<UMOWY.pokrycieTetna)nie.push('tętno jest tylko z '+Math.round(pokrycie*100)+'% czasu')
++  if(m.ruch-od<UMOWY.dryfS)nie.push('bieg po rozgrzewce trwał krócej niż 40 minut')
++  if((m.czas-m.ruch)/m.czas>UMOWY.dryfPostoje)nie.push('postoje zajęły zbyt dużo czasu')
++  if(jakosc.dystans!=='dobra')nie.push('dystans jest niepewny')
++  if(p.czas>od+120&&p.metry>0){
++    const sro=(od+p.czas)/2,a=miary(p,od,sro),b=miary(p,sro,p.czas)
++    if(a.tempo&&b.tempo&&Math.abs(b.tempo-a.tempo)/a.tempo>UMOWY.dryfTempo)nie.push('tempo obu części za bardzo się różni')
++    if(jakosc.wysokosc!=='dobra')nie.push('nie znam profilu trasy')
++    else if(Math.max(a.wGore/a.metry,b.wGore/b.metry)*1000>UMOWY.dryfPodejscia)nie.push('trasa miała za dużo podbiegów')
++    if(!nie.length){const d=dryfOne(kawalki(p,od,p.czas).map(x=>({metry:x.metry,sekundy:x.ruch,tetno:x.tetno?.srednia??0})));w.dryf=d.stan==='policzone'?{stan:'policzone',procent:d.dryf,tetno:d.tetno,od,do:p.czas}:{stan:'nie nadaje się',powod:'za mało odcinków z tętnem'}}
++  }
++  w.dryf??={stan:'nie nadaje się',powod:nie.join(', ')||'za krótki bieg'}
++  // Podobne tempo na początku i na końcu: odcinki z pierwszej i ostatniej trzeciej części, różnica tempa do 2%, podobne nachylenie.
++  const l=tempo.odcinki?.pelne.filter(x=>x.tetno!==null)??[],n=Math.floor(l.length/3),pary=[]
++  if(n)for(const a of l.slice(0,n))for(const b of l.slice(-n))if(Math.abs(a.tempo-b.tempo)/a.tempo<=.02&&(a.nachylenie===null||b.nachylenie===null||Math.abs(a.nachylenie-b.nachylenie)<1))pary.push({a:a.nr,b:b.nr,roznica:b.tetno-a.tetno})
++  w.przyTymSamymTempie=pary.length?{par:pary.length,roznica:sr(pary.map(x=>x.roznica)),pary:pary.slice(0,5)}:null
++  const r=(x,y)=>{const a=sr(x),b=sr(y),g=suma(x,(v)=>(v-a)**2)*suma(y,v=>(v-b)**2);return g>0?suma(x.map((v,i)=>(v-a)*(y[i]-b)))/Math.sqrt(g):null}
++  w.zaleznosc=l.length>=6?{r:r(l.map(x=>1000/x.tempo),l.map(x=>x.tetno)),odcinkow:l.length}:null
++  return w
++}
++
++// ── Kadencja i krok ──
++export function kadencjaBiegu(p,tempo){
++  const m=miary(p)
++  if(!(m.kadencja?.srednia>0)||!kadencjaZmierzona(p)||!['bieg','marsz'].includes(p.dyscyplina))return {stan:'brak pomiaru',powod:p.uwagi.find(x=>/adencja/.test(x))??'plik nie ma kadencji'}
++  const v=p.probki.filter(x=>x.kad>=UMOWY.kadencjaMin&&x.v>1.5).map(x=>x.kad).sort((a,b)=>a-b),q=u=>v.length?v[Math.min(v.length-1,Math.floor(u*v.length))]:null,s=sr(v),l=tempo.odcinki?.pelne.filter(x=>x.kadencja&&!x.niepelny)??[]
++  const n=Math.max(1,Math.floor(l.length/4)),a=l.slice(0,-n),b=l.slice(-n),zm=l.length>=4?sr(b.map(x=>x.kadencja))-sr(a.map(x=>x.kadencja)):null
++  return {stan:'policzone',srednia:m.kadencja.srednia,maks:v.length?q(.99):null,odchylenie:v.length?Math.sqrt(sr(v.map(x=>(x-s)**2))):null,rozklad:v.length?{p10:q(.1),p50:q(.5),p90:q(.9)}:null,
++    koniec:zm===null?null:{roznica:zm,roznicaTempa:sr(b.map(x=>x.tempo))-sr(a.map(x=>x.tempo))},krok:m.krok?{srednia:m.krok.srednia*100,liczony:!!p.krokLiczony}:null,oscylacja:m.oscylacja?.srednia??null,kontakt:m.kontakt?.srednia??null}
++}
++
++// ── Profil trasy ──
++export function trasaBiegu(p,jakosc){
++  const m=miary(p)
++  if(jakosc.wysokosc!=='dobra'||!(p.metry>300))return {stan:jakosc.wysokosc==='dobra'?'za krótki bieg':'brak wiarygodnej wysokości',wGore:jakosc.wysokosc==='dobra'?m.wGore:null,wDol:jakosc.wysokosc==='dobra'?m.wDol:null,podbiegi:[],zbiegi:[]}
++  // Wysokość co 50 m, wygładzona oknem 150 m. Krótsze odcinki pokazują szum barometru, a nie górkę.
++  const K=50,n=Math.floor(p.metry/K),h=[],ws=p.probki.filter(x=>x.wys!==undefined);let j=0
++  for(let i=0;i<=n;i++){let s=0,c=0;while(j<ws.length&&ws[j].d<i*K-75)j++;for(let k=j;k<ws.length&&ws[k].d<=i*K+75;k++){s+=ws[k].wys;c++}h.push(c?s/c:h.at(-1)??ws[0].wys)}
++  const znak=h.slice(1).map((x,i)=>{const g=(x-h[i])/K*100;return g>=UMOWY.nachylenie?1:g<=-UMOWY.nachylenie?-1:0}),seg=[]
++  znak.forEach((z,i)=>{const o=seg.at(-1);if(o&&o.z===z)o.b=i+1;else seg.push({z,a:i,b:i+1})})
++  // Krótkie wypłaszczenie do 100 m w środku podbiegu go nie dzieli.
++  for(let i=1;i<seg.length-1;i++)if(seg[i].z===0&&(seg[i].b-seg[i].a)*K<=100&&seg[i-1].z===seg[i+1].z&&seg[i-1].z!==0){seg[i-1].b=seg[i+1].b;seg.splice(i,2);i--}
++  const opis=x=>{const od=czasW(p,x.a*K),ko=czasW(p,Math.min(p.metry,x.b*K)),q=miary(p,od,ko),zm=h[x.b]-h[x.a];return {od,do:ko,odM:x.a*K,doM:Math.min(p.metry,x.b*K),metry:(x.b-x.a)*K,zmiana:zm,nachylenie:zm/((x.b-x.a)*K)*100,tempo:q.tempo,tetno:q.tetno?.pokrycie>=.8?q.tetno.srednia:null}}
++  const dosc=x=>(x.b-x.a)*K>=UMOWY.podbiegM&&Math.abs(h[x.b]-h[x.a])>=UMOWY.podbiegWGore,pod=seg.filter(x=>x.z===1&&dosc(x)).map(opis),zb=seg.filter(x=>x.z===-1&&dosc(x)).map(opis)
++  const plaskie=seg.filter(x=>x.z===0&&(x.b-x.a)*K>=200).map(opis).filter(x=>x.tempo),razem=l=>l.length&&suma(l,x=>x.metry)>=300?suma(l,x=>x.tempo*x.metry)/suma(l,x=>x.metry):null,tet=l=>{const z=l.filter(x=>x.tetno);return z.length?suma(z,x=>x.tetno*(x.do-x.od))/suma(z,x=>x.do-x.od):null}
++  const podT=pod.filter(x=>x.tempo),zbT=zb.filter(x=>x.tempo)
++  return {stan:'policzone',wGore:m.wGore,wDol:m.wDol,naKm:m.wGore/p.metry*1000,podbiegi:pod,zbiegi:zb,najwiekszy:pod.length?pod.reduce((a,b)=>b.zmiana>a.zmiana?b:a):null,
++    tempo:{podbiegi:razem(podT),zbiegi:razem(zbT),plasko:razem(plaskie)},tetno:{podbiegi:tet(pod),zbiegi:tet(zb),plasko:tet(plaskie)},udzial:{podbiegi:suma(pod,x=>x.metry)/p.metry*100,zbiegi:suma(zb,x=>x.metry)/p.metry*100}}
++}
++
++// Trasa tam i z powrotem: najdalszy punkt leży blisko połowy dystansu, a droga powrotna biegnie śladem pierwszej. Wynik to czas i dystans nawrotu, bez miejsca.
++export function nawrotBiegu(p,jakosc){
++  const l=p.probki.filter(x=>x.lat!==undefined)
++  if(jakosc.slad!=='dobra'||l.length<60||!(p.metry>=1000))return null
++  const s=l[0],n=l.reduce((a,b)=>odleglosc(s,b)>odleglosc(s,a)?b:a)
++  if(Math.abs(n.d/p.metry-.5)>.08||odleglosc(s,l.at(-1))>Math.max(60,p.metry*.05))return null
++  const tam=l.filter(x=>x.t<=n.t),z=l.filter(x=>x.t>n.t),probka=z.filter((_,i)=>i%Math.max(1,Math.floor(z.length/25))===0),blisko=probka.filter(x=>tam.some(y=>odleglosc(x,y)<30)).length
++  return blisko/probka.length>=.85?{t:n.t,d:n.d}:null
++}
++
++// ── Momenty ──
++// Indeks próbki, od której zaczyna się moment. Mapa i wykres znajdują miejsce po nim albo po sekundzie.
++const indeks=(p,t)=>{let a=0,b=p.probki.length-1;while(a<b){const s=a+b>>1;if(p.probki[s].t<t)a=s+1;else b=s}return a}
++export function momentyBiegu(p,{klucz,tempo,tetno,kadencja,trasa,jakosc,powtorzenia}){
++  const w=[],licz={},slad=(od,ko)=>{const a=indeks(p,od),b=indeks(p,ko);for(let i=a;i<=b;i++)if(p.probki[i].lat!==undefined&&!jakosc.luki.some(q=>p.probki[i].t>q.od&&p.probki[i].t<q.do))return true;return false}
++  const dodaj=(typ,od,ko,opis,{zrodlo=p.dystans??'plik treningu',pole='tempo',jak='dobra',kategoria='obliczenie',liczby=[],nr=null}={})=>{
++    if(!(ko>=od))return;const i=licz[typ]=(licz[typ]??0)+1,mapa=slad(od,ko)
++    w.push({id:klucz+'#'+typ+'-'+(nr??i),bieg:klucz,typ,...(nr!==null?{nr}:{}),odS:od,doS:ko,odM:p.metry===null?null:dystansW(p,od),doM:p.metry===null?null:dystansW(p,ko),odProbki:indeks(p,od),doProbki:indeks(p,ko),zrodlo,jakosc:jak,kategoria,opis,liczby,
++      zgoda:['tetno'].includes(pole)?'zdrowie':'sport',dzialania:{wykres:pole==='tempo'&&p.metry===null?null:{pole,od,do:ko},mapa:mapa?{od,do:ko}:null,powtorka:mapa?{od}:null}})
++  }
++  const km=x=>tempo.odcinki.krok===1000?x+'. kilometr':'odcinek '+x+' ('+tempo.odcinki.krok+' m)'
++  for(const x of tempo.odcinki?.lista??[])dodaj('odcinek',x.od,x.do,(x.niepelny?'Niepełny '+km(x.nr)+', '+zapisz(x.metry,'mKrotko'):km(x.nr))+(x.tempo?': '+zapisz(x.tempo,'s/km'):'')+'.',{nr:x.nr,liczby:[[x.nr,'szt.'],...(x.niepelny?[[x.metry,'m']]:[]),...(tempo.odcinki.krok===1000?[]:[[tempo.odcinki.krok,'m']]),...(x.tempo?[[x.tempo,'s/km']]:[])]})
++  if(tempo.stan==='policzone'){
++    if(tempo.zwolnienie){const z=tempo.zwolnienie;dodaj('zwolnienie',z.od,p.czas,'Od '+z.odNr+'. '+(tempo.odcinki.krok===1000?'kilometra':'odcinka')+' tempo jest trwale wolniejsze: '+zapisz(z.przed,'s/km')+' przed i '+zapisz(z.po,'s/km')+' potem.',{liczby:[[z.odNr,'szt.'],[z.przed,'s/km'],[z.po,'s/km']]})}
++    const o=tempo.porownywalne===false?{}:okna(tempo.odcinki.pelne.filter(x=>!x.niepelny))
++    if(o.rowne)dodaj('najrowniejszy',o.rowne.od,o.rowne.do,'Najrówniejsze trzy odcinki z rzędu: od '+o.rowne.nr[0]+'. do '+o.rowne.nr[1]+'.',{liczby:o.rowne.nr.map(x=>[x,'szt.'])})
++    if(o.mocne)dodaj('najmocniejszy',o.mocne.od,o.mocne.do,'Najszybsze trzy odcinki z rzędu: od '+o.mocne.nr[0]+'. do '+o.mocne.nr[1]+'., '+zapisz(o.mocne.tempo,'s/km')+'.',{liczby:[...o.mocne.nr.map(x=>[x,'szt.']),[o.mocne.tempo,'s/km']]})
++  }
++  for(const x of p.przerwy)if(x.do-x.od>=UMOWY.postojS)dodaj('postoj',x.od,x.do,'Zatrzymanie na '+zegar(x.do-x.od)+(x.skad==='stoper'?', stoper był zatrzymany.':', rozpoznane po braku ruchu.'),{kategoria:x.skad==='stoper'?'pomiar':'obliczenie',liczby:[[x.do-x.od,'s']]})
++  for(const x of jakosc.luki)dodaj('utrata-gps',x.od,x.do,'Przez '+zegar(x.do-x.od)+' nie ma położenia.',{jak:'niepewna',kategoria:'pomiar',zrodlo:'ślad GPS',liczby:[[x.do-x.od,'s']]})
++  for(const x of jakosc.przerwyZapisu)dodaj('brak-zapisu',x.od,x.do,'Przez '+zegar(x.do-x.od)+' w pliku nie ma żadnego pomiaru.',{jak:'niepewna',kategoria:'pomiar',liczby:[[x.do-x.od,'s']]})
++  for(const x of p.probki)if(x.skok&&(licz['niepewny-pomiar']??0)<5)dodaj('niepewny-pomiar',Math.max(0,x.t-2),x.t,'Pomiar skoczył tu szybciej, niż da się biec.',{jak:'niepewna',kategoria:'pomiar'})
++  if(trasa.najwiekszy){const x=trasa.najwiekszy;dodaj('najwiekszy-podbieg',x.od,x.do,'Największy podbieg: '+zapisz(x.metry,'mKrotko')+', '+pl(x.zmiana)+' m w górę, średnio '+pl(x.nachylenie,1)+'%.',{pole:'wysokosc',liczby:[[x.metry,'m'],[x.zmiana,'m'],[x.nachylenie,'%']]})}
++  trasa.podbiegi.forEach((x,i)=>dodaj('podbieg',x.od,x.do,'Podbieg '+(i+1)+': '+zapisz(x.metry,'mKrotko')+', średnio '+pl(x.nachylenie,1)+'%.',{pole:'wysokosc',nr:i+1,liczby:[[i+1,'szt.'],[x.metry,'m'],[x.nachylenie,'%']]}))
++  // Nietypowy wzrost tętna: w ciągu minuty, przy tempie, które nie wzrosło, i bez podbiegu. Opis, nie diagnoza.
++  if(tetno.stan==='policzone'&&p.metry>0){const k=kawalki(p,180,p.czas,30).filter(x=>x.tetno&&x.tempo);let ost=-1e9;for(let i=2;i<k.length;i++){const a=k[i-2],b=k[i];if(b.tetno.srednia-a.tetno.srednia>=UMOWY.skokTetna&&b.tempo>=a.tempo*.98&&b.ruch>=b.czas*.9&&a.ruch>=a.czas*.9&&!trasa.podbiegi.some(x=>x.od<b.do&&x.do>a.od)&&b.od-ost>120&&!p.przerwy.some(x=>x.do>a.od-180&&x.od<b.do)&&!(powtorzenia?.lista??[]).some(x=>x.od<b.do&&x.do>a.od)){ost=b.od;dodaj('wzrost-tetna',a.od,b.do,'Tętno wzrosło o '+zapisz(b.tetno.srednia-a.tetno.srednia,'ud./min')+' w około minutę, chociaż tempo nie wzrosło.',{pole:'tetno',zrodlo:'czujnik tętna',liczby:[[b.tetno.srednia-a.tetno.srednia,'ud./min']]})}}}
++  if(kadencja.stan==='policzone'&&kadencja.koniec&&Math.abs(kadencja.koniec.roznica)/kadencja.srednia>=UMOWY.zmianaKadencji){const l=tempo.odcinki.pelne.filter(x=>x.kadencja&&!x.niepelny),n=Math.max(1,Math.floor(l.length/4)),x=l.at(-n);dodaj('zmiana-kadencji',x.od,p.czas,'Kadencja na końcu była '+(kadencja.koniec.roznica<0?'niższa':'wyższa')+' o '+zapisz(Math.abs(kadencja.koniec.roznica),'kroki/min')+'.',{pole:'kadencja',liczby:[[Math.abs(kadencja.koniec.roznica),'kroki/min']]})}
++  for(const x of powtorzenia?.lista??[])dodaj('powtorzenie',x.od,x.do,'Powtórzenie '+x.nr+': '+(x.metry?zapisz(x.metry,x.metry<1000?'mKrotko':'m')+', ':'')+zegar(x.czas)+(x.tempo?', '+zapisz(x.tempo,'s/km'):'')+'.',{nr:x.nr,liczby:[[x.nr,'szt.'],...(x.metry?[[x.metry,'m']]:[]),[x.czas,'s'],...(x.tempo?[[x.tempo,'s/km']]:[])]})
++  return w.sort((a,b)=>a.odS-b.odS||a.id.localeCompare(b.id))
++}
++
++// ── Raport ──
++// bieg: {klucz:'dostawca/id', wersja, dzien, utc, metry, czas, ruch, rodzaj, doWyjasnienia, poprawiony, urzadzenie, srodowisko}. przebieg: wynik przebieg() z One albo null.
++// plan: patrz plan-biegu.mjs. strefyTetna: {granice:[…], skad}. Bez pliku powstaje raport z samego wpisu: krótszy, ale prawdziwy.
++export function analizaBiegu({bieg,przebieg:p=null,plan=null,strefyTetna=null,historia=null}){
++  if(!bieg?.klucz||!Number.isSafeInteger(bieg.wersja))throw TypeError('Analiza potrzebuje klucza i wersji biegu.')
++  const zr='wpis w dzienniku',zW=(v,j)=>({zrodlo:zr,metoda:'liczba z dziennika, bez przeliczeń',kategoria:'pomiar',jakosc:bieg.doWyjasnienia?'do wyjaśnienia':'dobra'})
++  const baza={kontrakt:KONTRAKT_ANALIZY,bieg:{klucz:bieg.klucz,wersja:bieg.wersja,dzien:bieg.dzien,utc:bieg.utc??null,rodzaj:bieg.rodzaj??null,poprawiony:!!bieg.poprawiony},zPliku:!!p}
++  const f=[],F=(...a)=>f.push(fakt(...a)),metryW=bieg.metry>0?bieg.metry:null,czasW_=bieg.czas>0?bieg.czas:null,ruchW=bieg.ruch>0&&!(czasW_&&bieg.ruch>czasW_)?bieg.ruch:null
++  // Dystans i czas wyniku bierzemy z dziennika, bo to on decyduje o statystykach. Plik opisuje przebieg.
++  F('dystans','dystans przyjęty do statystyk',metryW,'m',{...zW(),powod:'wpis nie ma dystansu'});F('czas','czas całkowity',czasW_,'s',{...zW(),powod:'wpis nie ma czasu'})
++  F('ruch','czas ruchu',ruchW??(p?miary(p).ruch:null),'s',ruchW?zW():{metoda:'czas bez zatrzymanego stopera i bez postojów od 10 s',powod:'wpis nie podaje czasu ruchu'})
++  const mR=f.find(x=>x.id==='ruch').wartosc,tp=metryW&&(mR??czasW_)?(mR??czasW_)/metryW*1000:null
++  F('tempo','średnie tempo',tp,'s/km',{zrodlo:zr,metoda:(mR?'czas ruchu':'czas całkowity')+' podzielony przez dystans',jakosc:bieg.doWyjasnienia?'do wyjaśnienia':'dobra',powod:'brak dystansu albo czasu'})
++  F('tempo-calkowite','tempo z postojami',metryW&&czasW_?czasW_/metryW*1000:null,'s/km',{zrodlo:zr,metoda:'czas całkowity podzielony przez dystans',powod:'brak dystansu albo czasu'})
++  F('predkosc','średnia prędkość',tp?3600/tp:null,'km/h',{zrodlo:zr,metoda:'odwrotność średniego tempa',powod:'brak tempa'})
++  const plan0=plan??null
++  if(!p){
++    F('postoje','czas postojów',ruchW&&czasW_?czasW_-ruchW:null,'s',{zrodlo:zr,metoda:'czas całkowity minus czas ruchu',powod:'nie znam czasu ruchu'})
++    const ch=charakterBiegu({sporny:!!bieg.doWyjasnienia,bieg,plan:plan0,historia});return zamknij({...baza,fakty:f,jakosc:{dystans:bieg.doWyjasnienia?'do wyjaśnienia':metryW?'dobra':'brak',uwagi:bieg.doWyjasnienia?[{co:'dystans',waga:'do wyjaśnienia',opis:'Dystans tego biegu czeka na potwierdzenie, więc nie nadaje się jeszcze na rekord.'}]:[]},
++      tempo:{stan:'brak pliku',powod:'wpis nie ma przebiegu'},tetno:{stan:'brak pomiaru',powod:'wpis nie ma przebiegu'},kadencja:{stan:'brak pomiaru',powod:'wpis nie ma przebiegu'},trasa:{stan:'brak pomiaru',podbiegi:[],zbiegi:[]},charakter:ch,powtorzenia:null,momenty:[],najlepsze:[]})
++  }
++  const jakosc=jakoscBiegu(p),m=miary(p),tempo=tempoBiegu(p),powt=powtorzeniaBiegu(p),trasa=trasaBiegu(p,jakosc),charakter=charakterBiegu({sporny:jakosc.dystans==='do wyjaśnienia',bieg,plan:plan0,historia,p,tempo,powtorzenia:powt,trasa,jakosc})
++  const ciagly=!powt.wiarygodne&&!charakter.zarejestrowane.includes('marsz i bieg na zmianę'),tetno=tetnoBiegu(p,{tempo,strefy:strefyTetna,ciagly,jakosc}),kadencja=kadencjaBiegu(p,tempo)
++  const J=jakosc.dystans==='dobra'&&jakosc.czasRuchu!=='dobra'?jakosc.czasRuchu:jakosc.dystans,cale=zakresF(p,0,p.czas)
++  F('dystans-urzadzenia','dystans z urządzenia',p.dystans==='urządzenie'?p.metry:null,'m',{metoda:'licznik urządzenia',kategoria:'pomiar',jakosc:J,zakres:cale,powod:'urządzenie nie podało dystansu'})
++  F('dystans-gps','dystans ze śladu GPS',jakosc.metrySladu,'m',{metoda:'suma odległości między punktami, bez przerw i przeskoków',jakosc:jakosc.slad,zakres:cale,powod:'brak śladu GPS'})
++  F('czas-pliku','czas od startu do mety w pliku',p.czas,'s',{metoda:'ostatnia próbka minus pierwsza',kategoria:'pomiar',zakres:cale})
++  F('postoje','czas postojów',m.czas-m.ruch,'s',{metoda:'zatrzymany stoper i postoje od 10 s',zakres:cale});F('postoje-ile','liczba postojów',p.przerwy.length,'szt.',{metoda:'zatrzymany stoper albo co najmniej 10 s prawie bez ruchu',zakres:cale})
++  // W serii połowy, końcówka i „zwolnienie” pokazują układ treningu, a nie wykonanie. Zostają kilometry, resztę mówią powtórzenia.
++  if(powt.wiarygodne&&tempo.stan==='policzone'){tempo.porownywalne=false;tempo.zwolnienie=null;tempo.koncowka=null}
++  if(tempo.stan==='policzone'){
++    const T=(id,n,x,slowa)=>F('tempo-'+id,'tempo: '+n,x.tempo,'s/km',{metoda:'czas ruchu odcinka podzielony przez jego dystans',zakres:zakresF(p,x.od,x.do),jakosc:J,slowa}),R=(id,n,v,slowa,z=['wolniej','szybciej'])=>F('roznica-'+id,n,v,'s/km',{metoda:'różnica temp, druga wartość minus pierwsza',jakosc:J,slowa,naRozniceZnak:z})
++    if(!powt.wiarygodne){
++    T('polowa-1','pierwsza połowa',tempo.polowy.pierwsza,['pierwsza połowa']);T('polowa-2','druga połowa',tempo.polowy.druga,['druga połowa']);R('polowy','druga połowa wobec pierwszej',tempo.polowy.roznica,['druga połowa'])
++    T('cwiartka-1','pierwsza ćwiartka',tempo.cwiartki.pierwsza,['pierwsza ćwiartka','początek']);T('cwiartka-4','ostatnia ćwiartka',tempo.cwiartki.ostatnia,['ostatnia ćwiartka','końcówka']);R('cwiartki','ostatnia ćwiartka wobec pierwszej',tempo.cwiartki.roznica,['ostatnia ćwiartka'])
++    }
++    for(const x of tempo.odcinki.lista)F('tempo-odcinek-'+x.nr,(x.niepelny?'niepełny ':'')+(tempo.odcinki.krok===1000?'kilometr ':'odcinek ')+x.nr,x.tempo,'s/km',{metoda:'czas ruchu odcinka podzielony przez jego dystans',zakres:zakresF(p,x.od,x.do),jakosc:J,slowa:['kilometr '+x.nr],powod:'według pliku cały ten odcinek minął przy zatrzymanym stoperze'})
++    F('najszybszy-nr','numer najszybszego pełnego odcinka',tempo.najszybszy.nr,'szt.',{metoda:'najniższe tempo wśród pełnych odcinków',slowa:['najszybszy']});F('najwolniejszy-nr','numer najwolniejszego pełnego odcinka',tempo.najwolniejszy.nr,'szt.',{metoda:'najwyższe tempo wśród pełnych odcinków',slowa:['najwolniejszy']})
++    F('zmiennosc-tempa','zmienność tempa',tempo.zmiennosc,'%',{metoda:'odchylenie standardowe temp pełnych odcinków przez ich średnią',jakosc:J,powod:'mniej niż trzy pełne odcinki'})
++    F('rozrzut-tempa','różnica między najszybszym i najwolniejszym odcinkiem',tempo.rozrzut,'s/km',{metoda:'najwolniejszy minus najszybszy pełny odcinek',jakosc:J})
++    if(tempo.koncowka)R('koncowka','ostatni pełny odcinek wobec średniej wcześniejszych',tempo.koncowka.roznica,['końcówka','ostatni'])
++    if(tempo.zwolnienie){const z=tempo.zwolnienie;F('zwolnienie-nr','odcinek, od którego bieg jest wolniejszy',z.odNr,'szt.',{metoda:'podział na dwie średnie z najmniejszym błędem; zmiana trwała i co najmniej 3%',slowa:['zwolnienie']});R('zwolnienie','tempo po zwolnieniu wobec wcześniejszego',z.roznica,['zwolnienie'])
++      F('tempo-przed-zwolnieniem','tempo przed zwolnieniem',z.przed,'s/km',{metoda:'średnia pełnych odcinków przed zmianą',jakosc:J,slowa:['przed zwolnieniem']});F('tempo-po-zwolnieniu','tempo po zwolnieniu',z.po,'s/km',{metoda:'średnia pełnych odcinków po zmianie',jakosc:J,slowa:['po zwolnieniu']})}
++  }
++  F('tetno-srednie','średnie tętno',tetno.srednie,'ud./min',{zrodlo:'czujnik tętna w pliku',metoda:'średnia ważona czasem',jakosc:jakosc.tetno,kategoria:'pomiar',powod:tetno.powod});F('tetno-maks','najwyższe tętno',tetno.maks,'ud./min',{zrodlo:'czujnik tętna w pliku',metoda:'największa próbka',jakosc:jakosc.tetno,kategoria:'pomiar',powod:tetno.powod})
++  if(tetno.stan==='policzone'){
++    F('dryf','dryf tętna',tetno.dryf.stan==='policzone'?tetno.dryf.procent:null,'%',{metoda:'spadek stosunku prędkości do tętna między połowami biegu po 10 minutach rozgrzewki',powod:'nie liczę dryfu: '+tetno.dryf.powod})
++    if(tetno.strefy.stan==='policzone')tetno.strefy.sekundy.forEach((s,i)=>F('strefa-'+(i+1),'czas w strefie '+(i+1),s,'s',{metoda:'czas między granicami stref osoby',slowa:['strefa '+(i+1)]}));else F('strefy','czas w strefach',null,'s',{metoda:'czas między granicami stref osoby',powod:tetno.strefy.powod})
++    if(tetno.przyTymSamymTempie)F('roznica-tetna','tętno pod koniec przy tym samym tempie co na początku',tetno.przyTymSamymTempie.roznica,'ud./min',{metoda:'pary odcinków z tempem różnym najwyżej o 2% i podobnym nachyleniem',naRozniceZnak:['wyżej','niżej']})
++  }
++  F('kadencja','średnia kadencja',kadencja.srednia,'kroki/min',{metoda:'średnia ważona czasem biegu, obie nogi',kategoria:'pomiar',powod:kadencja.powod});F('kadencja-maks','wysoka kadencja',kadencja.maks,'kroki/min',{metoda:'99. percentyl próbek w biegu, żeby jedna błędna próbka nie była wynikiem',powod:kadencja.powod})
++  if(kadencja.koniec)F('roznica-kadencji','kadencja w ostatniej ćwiartce wobec wcześniejszej',kadencja.koniec.roznica,'kroki/min',{metoda:'różnica średnich odcinków',naRozniceZnak:['wyżej','niżej']})
++  if(kadencja.krok)F('krok','długość kroku',kadencja.krok.srednia,'cm',{metoda:kadencja.krok.liczony?'prędkość podzielona przez kadencję':'pomiar urządzenia',kategoria:kadencja.krok.liczony?'obliczenie':'pomiar'})
++  if(kadencja.oscylacja)F('oscylacja','ruch góra-dół',kadencja.oscylacja,'mm',{metoda:'pomiar urządzenia',kategoria:'pomiar'});if(kadencja.kontakt)F('kontakt','czas kontaktu z podłożem',kadencja.kontakt,'ms',{metoda:'pomiar urządzenia',kategoria:'pomiar'})
++  F('w-gore','suma podejść',trasa.wGore,'mKrotko',{metoda:'zmiany wysokości od 2 m',jakosc:jakosc.wysokosc,powod:jakosc.wysokosc==='brak'?'plik nie ma wysokości':'pomiar wysokości jest niepewny'});F('w-dol','suma zejść',trasa.wDol,'mKrotko',{metoda:'zmiany wysokości od 2 m',jakosc:jakosc.wysokosc,powod:'brak wiarygodnej wysokości'})
++  if(trasa.stan==='policzone'){F('podbiegi-ile','liczba podbiegów',trasa.podbiegi.length,'szt.',{metoda:'co najmniej 150 m, 5 m w górę i średnio 2%'});for(const [k,n] of [['podbiegi','na podbiegach'],['zbiegi','na zbiegach'],['plasko','na płaskim']])if(trasa.tempo[k])F('tempo-'+k,'tempo '+n,trasa.tempo[k],'s/km',{metoda:'średnia ważona dystansem',slowa:[n]})
++    for(const [k,n] of [['podbiegi','na podbiegach'],['plasko','na płaskim']])if(trasa.tetno[k])F('tetno-'+k,'tętno '+n,trasa.tetno[k],'ud./min',{metoda:'średnia ważona czasem',slowa:[n]})}
++  const nawrot=nawrotBiegu(p,jakosc);trasa.nawrot=nawrot
++  if(nawrot&&!powt.wiarygodne){const a=miary(p,0,nawrot.t),b=miary(p,nawrot.t,p.czas);F('tempo-tam','tempo w stronę nawrotu',a.tempo,'s/km',{metoda:'czas ruchu do nawrotu przez dystans',zakres:zakresF(p,0,nawrot.t),slowa:['tam']});F('tempo-powrot','tempo na powrocie',b.tempo,'s/km',{metoda:'czas ruchu od nawrotu przez dystans',zakres:zakresF(p,nawrot.t,p.czas),slowa:['powrót']});F('roznica-powrot','powrót wobec drogi tam',b.tempo-a.tempo,'s/km',{metoda:'różnica temp',naRozniceZnak:['wolniej','szybciej'],slowa:['powrót']})}
++  if(m.moc)F('moc','średnia moc',m.moc.srednia,'W',{metoda:'średnia ważona czasem; moc liczy urządzenie własnym modelem',kategoria:'pomiar'});if(m.temperatura)F('temperatura','temperatura z czujnika',m.temperatura.srednia,'°C',{metoda:'średnia; czujnik na ręce bywa cieplejszy od powietrza',kategoria:'pomiar',jakosc:'niepewna'})
++  for(const x of powt.fakty)F(...x)
++  const momenty=momentyBiegu(p,{klucz:bieg.klucz,tempo,tetno,kadencja,trasa,jakosc,powtorzenia:powt.wiarygodne?powt:null})
++  // Plik i wpis muszą mówić o tym samym biegu. Różnicę pokazujemy, niczego nie poprawiamy.
++  if(metryW&&p.metry&&Math.abs(p.metry-metryW)>Math.max(50,metryW*.01))jakosc.uwagi.push({co:'dystans',waga:'uwaga',liczby:[[metryW,'m'],[p.metry,'m']],opis:'W dzienniku jest '+zapisz(metryW,'m')+', a w pliku '+zapisz(p.metry,'m')+'. '+(bieg.poprawiony?'Obowiązuje Twoja poprawka. Odcinki liczę z pliku.':'Statystyki biorą liczbę z dziennika. Odcinki liczę z pliku.')})
++  return zamknij({...baza,fakty:f,jakosc,tempo,tetno,kadencja,trasa,charakter,powtorzenia:powt.wiarygodne?powt:null,odrzuconePowtorzenia:!powt.wiarygodne&&powt.powod?powt.powod:null,momenty,
++    najlepsze:J==='do wyjaśnienia'?[]:najlepsze(p,[400,1000,5000,10000,21097.5,42195]).map(x=>({metry:x.metry,czas:x.czas,od:x.od,do:x.do})),okrazenia:okrazenia(p).slice(0,200).map(x=>({nr:x.nr,rodzaj:x.rodzaj,metry:x.metry,czas:x.czas,tempo:x.tempo}))})
++}
++// Dystans ma kilka znaczeń. Każde stoi osobno i ma powiedziane, do czego wolno go użyć.
++export function dystanse(r,{oficjalny=null}={}){
++  const w=id=>r.fakty.find(f=>f.id===id)?.wartosc??null,sporny=r.jakosc.dystans==='do wyjaśnienia'
++  return {urzadzenie:w('dystans-urzadzenia'),gps:w('dystans-gps'),osoba:r.bieg.poprawiony?w('dystans'):null,zawody:oficjalny,statystyki:w('dystans'),rekord:sporny?null:w('dystans'),klasyfikacja:oficjalny??(sporny?null:w('dystans')),
++    opis:{statystyki:'liczba z dziennika',rekord:sporny?'czeka na potwierdzenie osoby':'liczba z dziennika; pełny dystans sprawdza One (rekordy.mjs)',klasyfikacja:oficjalny!==null?'dystans organizatora':sporny?'czeka na potwierdzenie osoby':'liczba z dziennika; zasady akcji sprawdza One'}}
++}
++function zamknij(r){r.braki=r.fakty.filter(f=>f.wartosc===null).map(f=>({id:f.id,nazwa:f.nazwa,powod:f.powod}));return r}
++export const zRaportu=(r,id)=>r.fakty.find(f=>f.id===id)??null
+diff --git a/one/sport-science/calosc-biegu.mjs b/one/sport-science/calosc-biegu.mjs
+new file mode 100644
+index 00000000..e377d296
+--- /dev/null
++++ b/one/sport-science/calosc-biegu.mjs
+@@ -0,0 +1,14 @@
++// Jedno wejście do pełnej analizy: wpis z dziennika, przebieg z pliku, plan i wcześniejsze biegi. Ta sama droga w One, w demonstratorze i w próbach.
++import {analizaBiegu} from './analiza-biegu.mjs'
++import {planWChwili,planAWykonanie} from './plan-biegu.mjs'
++import {historiaBiegu,odniesienie} from './historia-biegu.mjs'
++import {srodowisko} from './srodowisko.mjs'
++export const kluczBiegu=w=>w.dostawca+'/'+w.id
++export function calaAnaliza({wpis,przebieg=null,dziennik=null,dziennikOd=null,wersjePlanu=[],wskazana=null,strefyTetna=null,skroty={}}){
++  const klucz=kluczBiegu(wpis),bieg={...wpis,klucz,srodowisko:srodowisko(wpis)},w=planWChwili(wersjePlanu,wpis.utc,wskazana)
++  const raport=analizaBiegu({bieg,przebieg,plan:w.plan,strefyTetna,historia:dziennik?odniesienie(bieg,dziennik):null})
++  const moje=raport.tetno.stan==='policzone'&&raport.jakosc.tetno==='dobra'?{[klucz]:{tetno:raport.tetno.srednie}}:{}
++  // Porównujemy z biegami tego samego rodzaju. Rodzaj bierzemy z planu albo słów osoby, a przypuszczenie tylko wtedy, gdy jest mocne.
++  const ch=raport.charakter,tlo={...bieg,rodzaj:ch.rodzaj&&ch.pewnosc!=='niepewne'?ch.rodzaj:null}
++  return {raport,plan:planAWykonanie({r:raport,plan:w}),historia:dziennik?historiaBiegu(tlo,dziennik,{skroty:{...skroty,...moje},od:dziennikOd}):null}
++}
+diff --git a/one/sport-science/charakter-biegu.mjs b/one/sport-science/charakter-biegu.mjs
+new file mode 100644
+index 00000000..c0714a5e
+--- /dev/null
++++ b/one/sport-science/charakter-biegu.mjs
+@@ -0,0 +1,47 @@
++// Charakter treningu. Cztery rzeczy osobno: co było w planie, co napisała osoba, co widać w pliku i co przypuszcza silnik.
++// Plan i słowa osoby mają pierwszeństwo. Z samego pliku nie zgadujemy intensywności: „spokojny” i „tempowy” wymagają planu, słów osoby albo jej własnego punktu odniesienia.
++import {zPlanu} from '../rodzaje.mjs'
++import {suma,sr,mediana} from './fakty-biegu.mjs'
++export const NIE_WIEM='Nie mam wystarczających danych, żeby jednoznacznie określić charakter tego biegu.'
++export const ROZSADZA=Object.freeze({dlugi:1.5,biegow:5,progresja:.05,przebiezkaS:35,spokojnie:.97,szybko:.92})
++const SERIE=new Set(['Interwały','Rytmy','Podbiegi','Fartlek'])
++export function charakterBiegu({sporny=false,bieg,plan=null,historia=null,p=null,tempo=null,powtorzenia=null,trasa=null}){
++  const zaplanowane=plan?.typ?zPlanu(plan.typ):null,zadeklarowane=bieg.rodzaj?zPlanu(bieg.rodzaj):null,widac=[],w=powtorzenia?.wiarygodne?powtorzenia:null,bieznia=!!p?.wewnatrz||bieg.srodowisko==='bieżnia'
++  let stopien=0
++  if(bieznia)widac.push('bieżnia')
++  if(bieg.srodowisko==='zawody')widac.push('zawody')
++  if(p){
++    if(w)widac.push(w.marsz?'marsz i bieg na zmianę':'powtarzane szybsze odcinki');else if(tempo?.stan==='policzone')widac.push('bieg ciągły')
++    if(p.przerwy.some(x=>x.do-x.od>=10))widac.push('postoje')
++    const k=tempo?.stan==='policzone'?tempo.odcinki.pelne.filter(x=>!x.niepelny):[]
++    if(!w&&k.length>=6){const n=Math.floor(k.length/3),t=[k.slice(0,n),k.slice(n,-n),k.slice(-n)].map(x=>sr(x.map(y=>y.tempo)));if(t[1]<t[0]*.985&&t[2]<t[1]*.985&&(t[0]-t[2])/t[0]>=ROZSADZA.progresja){widac.push('coraz szybciej');stopien=(t[0]-t[2])/t[0]}}
++    if(trasa?.stan==='policzone'&&trasa.naKm>=15)widac.push('dużo podbiegów')
++  }
++  // Przypuszczenie powstaje tylko z tego, co rozstrzyga. Każde ma powód.
++  let g=null
++  const daj=(rodzaj,pewnosc,powod)=>{g??={rodzaj,pewnosc,powod}}
++  if(bieg.srodowisko==='zawody')daj('Start','pewne','osoba oznaczyła zawody')
++  if(w?.marsz)daj('Marszobieg','prawdopodobne','odcinki biegu i marszu na zmianę, bez osobnej rozgrzewki biegiem')
++  if(w&&!w.marsz){
++    const s=w.lista.map(x=>x.czas),kr=mediana(s)
++    if(w.podbiegi)daj('Podbiegi',w.pewnosc,'powtórzenia wypadają pod górę')
++    else if(kr<=ROZSADZA.przebiezkaS&&suma(s)<p.czas*.2)daj('Rytmy',w.pewnosc,'krótkie szybkie odcinki w spokojnym biegu')
++    else if(!w.rowne)daj('Fartlek','niepewne','szybsze odcinki mają różną długość')
++    else daj('Interwały',w.pewnosc,w.skad==='kroki zegarka'?'zegarek prowadził trening po krokach':'powtórzenia mają równą albo typową długość, a między nimi są przerwy')
++  }
++  if(!w&&p&&widac.includes('coraz szybciej'))daj('Progresja',stopien>=.08?'prawdopodobne':'niepewne','każda trzecia część biegu była szybsza od poprzedniej')
++  if(!w&&historia&&!sporny){
++    const m=bieg.metry,d=historia.dystanse??[],t=historia.spokojneTempo,x=(bieg.ruch||bieg.czas)/bieg.metry*1000
++    if(m>0&&d.length>=ROZSADZA.biegow&&m>=mediana(d)*ROZSADZA.dlugi&&m>=Math.max(...d)*.9)daj('Długi','prawdopodobne','bieg jest dużo dłuższy od Twoich zwykłych z ostatnich tygodni')
++    else if(m>0&&t>0&&x>=t*ROZSADZA.spokojnie&&x<=t*1.15)daj('Spokojny','prawdopodobne','tempo jest takie jak w Twoich biegach oznaczonych jako spokojne')
++    else if(m>0&&t>0&&x<=t*ROZSADZA.szybko&&!bieznia)daj('Tempo','niepewne','bieg ciągły był wyraźnie szybszy od Twoich spokojnych')
++  }
++  const rodzaj=zaplanowane??zadeklarowane??g?.rodzaj??null,skad=zaplanowane?'plan':zadeklarowane?'słowa osoby':g?'przypuszczenie':'brak'
++  const niezgodnosci=[]
++  if(zaplanowane&&zadeklarowane&&zaplanowane!==zadeklarowane)niezgodnosci.push('W planie był trening „'+zaplanowane+'”, a we wpisie jest „'+zadeklarowane+'”.')
++  if(p&&rodzaj&&SERIE.has(rodzaj)&&skad!=='przypuszczenie'&&!w)niezgodnosci.push('W pliku nie widzę powtórzeń'+(powtorzenia?.powod?': '+powtorzenia.powod:'')+'.')
++  if(w&&!w.marsz&&rodzaj&&['Spokojny','Regeneracja','Długi'].includes(rodzaj)&&skad!=='przypuszczenie')niezgodnosci.push('W pliku widać powtarzane szybsze odcinki, choć trening jest oznaczony jako „'+rodzaj+'”.')
++  return {zaplanowane,zadeklarowane,zarejestrowane:widac,przypuszczenie:g,rodzaj,skad,pewnosc:skad==='plan'||skad==='słowa osoby'?'pewne':g?.pewnosc??'brak',niezgodnosci,
++    zdanie:skad==='plan'?'W planie był trening „'+rodzaj+'”.':skad==='słowa osoby'?'Ten bieg jest oznaczony jako „'+rodzaj+'”.':g?(g.pewnosc==='pewne'?'To był trening „':g.pewnosc==='prawdopodobne'?'To wygląda na „':'Możliwe, że to „')+g.rodzaj+'”: '+g.powod+'.':
++      NIE_WIEM+(widac.includes('bieg ciągły')?' Widzę bieg ciągły.':'')+(powtorzenia?.mozliwe?' '+powtorzenia.powod[0].toUpperCase()+powtorzenia.powod.slice(1)+'.':'')}
++}
+diff --git a/one/sport-science/fakty-biegu.mjs b/one/sport-science/fakty-biegu.mjs
+new file mode 100644
+index 00000000..370b6ba1
+--- /dev/null
++++ b/one/sport-science/fakty-biegu.mjs
+@@ -0,0 +1,44 @@
++// Wspólne części analizy biegu: kategorie twierdzeń, umowne progi, zapis liczb i fakt z pochodzeniem.
++export const KATEGORIE=Object.freeze({pomiar:'fakt z pomiaru',obliczenie:'wynik obliczenia',porownanie:'porównanie historyczne',hipoteza:'hipoteza interpretacyjna',brak:'brak wystarczających danych'})
++// Umowy tego modułu. To progi produktowe, a nie wyniki badań: mają oddzielić widoczną różnicę od szumu pomiaru (WERYFIKACJA-NAUKOWA.md).
++export const UMOWY=Object.freeze({
++  polowy:.01,           // od tej różnicy połów mówimy o szybszej albo wolniejszej połowie
++  zwolnienie:.03,       // trwała utrata tempa: średnia po punkcie zmiany wolniejsza o tyle
++  koncowka:.03,         // przyspieszenie na końcu
++  odstaje:.06,          // odcinek inny od mediany
++  minCzesc:.5,          // niepełny kilometr krótszy niż pół nie staje do porównań
++  postojS:10,           // od tylu sekund zatrzymanie jest momentem
++  dryfS:2400,           // dryf liczymy od 40 minut biegu po rozgrzewce
++  dryfRozgrzewkaS:600,dryfPostoje:.03,dryfTempo:.05,dryfPodejscia:12,
++  pokrycieTetna:.9,nachylenie:2,podbiegM:150,podbiegWGore:5,skokTetna:12,kadencjaMin:120,zmianaKadencji:.04})
++export const suma=(l,f=x=>x)=>l.reduce((n,x)=>n+f(x),0),sr=l=>l.length?suma(l)/l.length:null
++export const mediana=l=>{const s=[...l].sort((a,b)=>a-b),n=s.length;return n?n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2:null}
++// ── Zapis liczb. Jedno miejsce zaokrągleń, jawna reguła przy każdym fakcie. ──
++export const pl=(n,m=0)=>n.toLocaleString('pl-PL',{minimumFractionDigits:0,maximumFractionDigits:m,useGrouping:false}),dwa=n=>String(n).padStart(2,'0')
++export const zegar=s=>{const x=Math.round(s);return x>=3600?Math.floor(x/3600)+':'+dwa(Math.floor(x%3600/60))+':'+dwa(x%60):Math.floor(x/60)+':'+dwa(x%60)}
++export const ZAPISY=Object.freeze({
++  m:[v=>pl(Math.round(v)/1000,2)+' km','do 10 m, zapis w kilometrach'],mKrotko:[v=>pl(Math.round(v))+' m','do 1 m'],s:[v=>zegar(v),'do 1 s'],'s/km':[v=>zegar(v)+' min/km','do 1 s na kilometr'],
++  'Δs/km':[v=>pl(v)+' s/km','do 1 s na kilometr'],'km/h':[v=>pl(v,1)+' km/h','do 0,1 km/h'],'ud./min':[v=>pl(v)+' ud./min','do 1 uderzenia'],'kroki/min':[v=>pl(v)+' '+(x=>x===1?'krok':x%10>=2&&x%10<=4&&(x%100<12||x%100>14)?'kroki':'kroków')(Math.round(v))+'/min','do 1 kroku'],'%':[v=>pl(v,1)+'%','do 0,1 punktu'],
++  W:[v=>pl(v)+' W','do 1 W'],'°C':[v=>pl(v)+'°C','do 1 stopnia'],cm:[v=>pl(v)+' cm','do 1 cm'],mm:[v=>pl(v,1)+' mm','do 0,1 mm'],ms:[v=>pl(v)+' ms','do 1 ms'],'szt.':[v=>pl(v),'liczba całkowita'],'r':[v=>pl(v,2),'do 0,01']})
++export const zapisz=(v,jednostka)=>v===null?null:(ZAPISY[jednostka]??ZAPISY['szt.'])[0](v)
++// Dane o zdrowiu: tętno i wszystko, co z niego wynika. Reszta to dane sportowe.
++const ZDROWIE=/tetn|stref|dryf/
++export function fakt(id,nazwa,wartosc,jednostka,{zrodlo='plik treningu',metoda,zakres=null,jakosc='dobra',kategoria='obliczenie',powod=null,slowa=[],naRozniceZnak=null}={}){
++  const jest=typeof wartosc==='number'&&Number.isFinite(wartosc),klucz=jednostka==='m'&&Math.abs(wartosc)<1000?'mKrotko':naRozniceZnak&&jednostka==='s/km'?'Δs/km':jednostka,zero=jest&&!/[1-9]/.test(zapisz(Math.abs(wartosc),klucz))
++  return {id,nazwa,wartosc:jest?wartosc:null,jednostka,zapis:jest?(naRozniceZnak?zero?'bez różnicy':zapisz(Math.abs(wartosc),klucz)+' '+(wartosc>0?naRozniceZnak[0]:naRozniceZnak[1]):zapisz(wartosc,klucz)):null,zaokraglenie:(ZAPISY[klucz]??['','liczba całkowita'])[1],
++    zrodlo,metoda,zakres,jakosc:jest?jakosc:'brak',kategoria:jest?kategoria:'brak',zgoda:ZDROWIE.test(id)?'zdrowie':'sport',...(slowa.length?{slowa}:{}),...(naRozniceZnak?{znak:zero?0:Math.sign(wartosc)||0,kierunek:zero||!jest?null:wartosc>0?naRozniceZnak[0]:naRozniceZnak[1]}:{}),...(jest?{}:{powod:powod??'brak danych'})}
++}
++// Punkt, od którego bieg jest trwale wolniejszy: najlepszy podział na dwie średnie, po co najmniej dwa odcinki z każdej strony.
++// Warunek trwałości: żaden późniejszy odcinek nie wraca do średniej sprzed zmiany, a różnica przekracza umowę. Inaczej punktu nie ma.
++// Przy trzech i czterech powtórzeniach po jednej stronie wystarcza jedno.
++export function punktZmiany(l,{prog=UMOWY.zwolnienie,min=2}={}){
++  if(l.length<2*min+1)return null
++  let naj=null
++  for(let k=min;k<=l.length-min;k++){
++    const a=sr(l.slice(0,k).map(x=>x.tempo)),b=sr(l.slice(k).map(x=>x.tempo)),s=suma(l.slice(0,k),x=>(x.tempo-a)**2)+suma(l.slice(k),x=>(x.tempo-b)**2)
++    if(!naj||s<naj.s)naj={k,a,b,s}
++  }
++  const r=(naj.b-naj.a)/naj.a
++  return r>=prog&&l.slice(naj.k).every(x=>x.tempo>naj.a*(1+prog/3))?{...naj,roznica:naj.b-naj.a,udzial:r}:null
++}
++export const dystansu=m=>zapisz(m,Math.abs(m)<1000?'mKrotko':'m')
+diff --git a/one/sport-science/historia-biegu.mjs b/one/sport-science/historia-biegu.mjs
+new file mode 100644
+index 00000000..16f3c447
+--- /dev/null
++++ b/one/sport-science/historia-biegu.mjs
+@@ -0,0 +1,86 @@
++// Jeden bieg na tle wcześniejszych biegów tej samej osoby. Wybór podobnych jest jawny: każdy kandydat ma powód, a niesprawiedliwe porównanie ma ostrzeżenie.
++// Zmiana liczby to fakt. To, czy jest z niej „forma”, pozostaje hipotezą i nigdy nie powstaje z jednej pary biegów.
++import {metryTreningu,czasTreningu,ruchTreningu,tempoOkresu,zPlanu} from '../rodzaje.mjs'
++import {naDystansie,sezon} from '../rekordy.mjs'
++import {srodowisko} from './srodowisko.mjs'
++import {fakt,zapisz,mediana,sr} from './fakty-biegu.mjs'
++// dystans i czas: jak bardzo mogą się różnić biegi, które nazywamy podobnymi. tyle: różnica tempa, której nie nazywamy zmianą (s/km). To umowy.
++export const PODOBIENSTWO=Object.freeze({dystans:.15,bardzo:.05,podejsciaNaKm:5,tyle:3,najwyzej:5,tetnoTempo:.03,biegowDoTrendu:4})
++const dodaj=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),klucz=w=>w.klucz??w.dostawca+'/'+w.id
++const LATWE=new Set(['Spokojny','Regeneracja','Długi']),MOCNE=new Set(['Start','Tempo','Interwały','Rytmy','Podbiegi','Progresja','Fartlek'])
++const tempoW=(w,podstawa)=>(podstawa==='ruch'?ruchTreningu(w):czasTreningu(w))/metryTreningu(w)*1000
++// Czy wolno porównać tempo dwóch biegów. Zwraca listę przeszkód; pusta znaczy: wolno.
++export function przeszkody(a,b){
++  const w=[],sa=srodowisko(a),sb=srodowisko(b),ra=a.rodzaj?zPlanu(a.rodzaj):null,rb=b.rodzaj?zPlanu(b.rodzaj):null
++  if(a.grupa!==b.grupa)w.push('to różne sporty')
++  if((sa==='bieżnia')!==(sb==='bieżnia'))w.push('jeden bieg był na bieżni, a drugi nie')
++  if(ra&&rb&&(LATWE.has(ra)&&MOCNE.has(rb)||MOCNE.has(ra)&&LATWE.has(rb)))w.push('jeden był spokojny, a drugi mocny')
++  if(a.doWyjasnienia||b.doWyjasnienia)w.push('dystans jednego z nich czeka na potwierdzenie')
++  const pa=a.pomiary?.podejscia,pb=b.pomiary?.podejscia
++  if(Number.isFinite(pa)&&Number.isFinite(pb)&&Math.abs(pa/a.metry-pb/b.metry)*1000>PODOBIENSTWO.podejsciaNaKm)w.push('trasy mają różne podbiegi')
++  return w
++}
++// Trasę rozpoznaje prywatny indeks mapy na urządzeniu osoby. Tu przychodzi tylko jej znak. Bez niego mówimy, że nie wiemy.
++export function podobneBiegi(bieg,wpisy,{trasa=false}={}){
++  const m=metryTreningu(bieg),l=[]
++  if(m===null||czasTreningu(bieg)===null)return []
++  for(const w of wpisy){
++    if(klucz(w)===klucz(bieg)||w.grupa!==bieg.grupa||!(w.utc<bieg.utc))continue
++    const x=metryTreningu(w);if(x===null||czasTreningu(w)===null)continue
++    const r=Math.abs(x-m)/m;if(r>PODOBIENSTWO.dystans)continue
++    if(trasa&&(!bieg.trasa||w.trasa!==bieg.trasa))continue
++    const ten=bieg.rodzaj&&w.rodzaj&&zPlanu(w.rodzaj)===zPlanu(bieg.rodzaj),powody=[(r<=PODOBIENSTWO.bardzo?'prawie ten sam':'zbliżony')+' dystans',...(ten?['ten sam rodzaj']:[]),...(bieg.trasa&&w.trasa===bieg.trasa?['ta sama trasa']:[])]
++    l.push({wpis:w,powody,przeszkody:przeszkody(bieg,w),ocena:(1-r/PODOBIENSTWO.dystans)*2+(ten?2:bieg.rodzaj&&w.rodzaj?-1:0)+(bieg.trasa&&w.trasa===bieg.trasa?2:0)-przeszkody(bieg,w).length*3-(bieg.utc-w.utc)/864e5/365})
++  }
++  return l.sort((a,b)=>b.ocena-a.ocena||b.wpis.utc-a.wpis.utc)
++}
++const OKNA=d=>{const r=+d.slice(0,4),m=d.slice(0,7),pm=dodaj(m+'-01',-1).slice(0,7),rokTemu=(x,o)=>{const y=(+x.slice(0,4)-o)+x.slice(4);return y.endsWith('02-29')&&Number.isNaN(Date.parse(y))||new Date(y+'T00:00:00Z').toISOString().slice(0,10)!==y?y.slice(0,4)+'-02-28':y}
++  return {'7':['ostatnie 7 dni',dodaj(d,-6),d],'28':['ostatnie 28 dni',dodaj(d,-27),d],'90':['ostatnie 90 dni',dodaj(d,-89),d],miesiac:['ten miesiąc',m+'-01',d],miesiacTemu:['poprzedni miesiąc do tego samego dnia',pm+'-01',[pm+d.slice(7),dodaj(m+'-01',-1)].sort()[0]],
++    rok:['ten rok',r+'-01-01',d],rokTemu:['poprzedni rok do tego samego dnia',(r-1)+'-01-01',rokTemu(d,1)],'28rokTemu':['te same 28 dni rok temu',rokTemu(dodaj(d,-27),1),rokTemu(d,1)]}}
++export {OKNA as oknaHistorii}
++export function historiaBiegu(bieg,wpisy,{skroty={},od:zasieg=null}={}){
++  // zasieg: od którego dnia wczytano dziennik. Okresu, który zaczyna się wcześniej, nie liczymy z części wpisów.
++  const moje=wpisy.filter(w=>w.grupa==='bieg'&&srodowisko(w)!=='world'&&w.utc<=bieg.utc),f=[],F=(...a)=>f.push(fakt(...a)),zr='dziennik osoby',okresy={}
++  for(const [k,[nazwa,od,ko]] of Object.entries(OKNA(bieg.dzien))){
++    if(zasieg!==null&&od<zasieg){F('okres-'+k+'-dystans','kilometry: '+nazwa,null,'m',{zrodlo:zr,metoda:'suma dystansów biegów od '+od+' do '+ko,kategoria:'porownanie',powod:'dziennik wczytano tylko od '+zasieg});okresy[k]={nazwa,od,do:ko,biegow:null,metry:null,tempo:null,podstawa:null};continue}
++    const l=moje.filter(w=>w.dzien>=od&&w.dzien<=ko),t=tempoOkresu(l),ruch=t.wRuchu.biegow===t.biegow&&t.biegow>0,metry=l.reduce((n,w)=>n+(metryTreningu(w)??0),0)
++    okresy[k]={nazwa,od,do:ko,biegow:l.length,metry,tempo:t.metry>0?(ruch?t.wRuchu.sekundy/t.wRuchu.metry:t.czas/t.metry)*1000:null,podstawa:ruch?'ruch':'czas'}
++    F('okres-'+k+'-dystans','kilometry: '+nazwa,l.length?metry:null,'m',{zrodlo:zr,metoda:'suma dystansów biegów od '+od+' do '+ko,kategoria:'porownanie',slowa:[nazwa],powod:'brak biegów w tym okresie'});F('okres-'+k+'-biegow','liczba biegów: '+nazwa,l.length,'szt.',{zrodlo:zr,metoda:'biegi w dzienniku',kategoria:'porownanie',slowa:[nazwa]})
++  }
++  // Podobne biegi: tempo tylko z tych, które nie mają przeszkód i mają tę samą podstawę czasu.
++  const pod=podobneBiegi(bieg,wpisy),czyste=pod.filter(x=>!x.przeszkody.length&&(!bieg.rodzaj||!x.wpis.rodzaj||zPlanu(x.wpis.rodzaj)===zPlanu(bieg.rodzaj))).slice(0,PODOBIENSTWO.najwyzej),podst=ruchTreningu(bieg)!==null&&czyste.every(x=>ruchTreningu(x.wpis)!==null)?'ruch':'czas'
++  let porownanie=null
++  if(czyste.length){
++    const t=tempoW(bieg,podst),l=czyste.map(x=>({klucz:klucz(x.wpis),dzien:x.wpis.dzien,metry:x.wpis.metry,tempo:tempoW(x.wpis,podst),powody:x.powody})),s=l.reduce((n,x)=>n+x.tempo*x.metry,0)/l.reduce((n,x)=>n+x.metry,0),ost=[...l].sort((a,b)=>a.dzien<b.dzien?1:-1)[0]
++    porownanie={podstawa:podst,tempo:t,srednie:s,roznica:t-s,biegi:l,ostatni:ost}
++    const o={zrodlo:zr,metoda:'podobne biegi: '+l.map(x=>x.dzien).join(', ')+'; '+(podst==='ruch'?'czas ruchu':'czas całkowity'),kategoria:'porownanie',naRozniceZnak:['wolniej','szybciej']}
++    F('roznica-podobne','tempo wobec podobnych biegów',t-s,'s/km',{...o,slowa:['podobne biegi']});F('podobne-tempo','tempo podobnych biegów',s,'s/km',{...o,naRozniceZnak:null,slowa:['podobne biegi']});F('podobne-ile','podobne biegi',l.length,'szt.',{zrodlo:zr,metoda:o.metoda,kategoria:'porownanie'})
++    F('roznica-ostatni-podobny','tempo wobec ostatniego podobnego biegu',t-ost.tempo,'s/km',{...o,slowa:['ostatni podobny']});F('ostatni-podobny-tempo','tempo ostatniego podobnego biegu',ost.tempo,'s/km',{...o,naRozniceZnak:null,slowa:['ostatni podobny']})
++    // Niższe tętno przy tym samym tempie. Skróty wcześniejszych analiz są tylko u osoby i tylko ze zgodą na zdrowie.
++    const hr=skroty[klucz(bieg)]?.tetno,zT=l.filter(x=>skroty[x.klucz]?.tetno&&Math.abs(x.tempo-t)/t<=PODOBIENSTWO.tetnoTempo)
++    if(hr&&zT.length)F('roznica-tetna-historia','tętno przy podobnym tempie wobec wcześniejszych biegów',hr-sr(zT.map(x=>skroty[x.klucz].tetno)),'ud./min',{zrodlo:zr,metoda:'średnie tętno podobnych biegów z tempem różnym najwyżej o 3%: '+zT.length,kategoria:'porownanie',naRozniceZnak:['wyżej','niżej']})
++  }
++  // Ranga w roku: ten sam nazwany dystans, bez bieżni i bez dystansów do wyjaśnienia. Liczy się czas całkowity, jak w rekordach.
++  const D=[[1000,'1 km'],[5000,'5 km'],[10000,'10 km'],[21097.5,'półmaraton'],[42195,'maraton']].find(([m])=>naDystansie(bieg.metry,m))
++  let ranga=null
++  if(D&&(zasieg===null||zasieg<=bieg.dzien.slice(0,4)+'-01-01')&&czasTreningu(bieg)!==null&&!bieg.doWyjasnienia&&srodowisko(bieg)!=='bieżnia'){
++    const ok=w=>naDystansie(w.metry,D[0])&&czasTreningu(w)!==null&&!w.doWyjasnienia&&srodowisko(w)!=='bieżnia',rok=moje.filter(w=>w.dzien.slice(0,4)===bieg.dzien.slice(0,4)&&ok(w)&&klucz(w)!==klucz(bieg)),wsz=moje.filter(w=>ok(w)&&klucz(w)!==klucz(bieg)),n=l=>1+l.filter(w=>w.czas<bieg.czas).length,naj=l=>l.length?Math.min(...l.map(w=>w.czas)):null
++    ranga={dystans:D[1],rok:{miejsce:n(rok),z:rok.length+1,najlepszyInny:naj(rok)},zawsze:zasieg===null?{miejsce:n(wsz),z:wsz.length+1,najlepszyInny:naj(wsz)}:null}
++    F('ranga-rok','miejsce w tym roku na dystansie '+D[1],ranga.rok.miejsce,'szt.',{zrodlo:zr,metoda:'kolejność czasów całkowitych w roku '+bieg.dzien.slice(0,4),kategoria:'porownanie'});F('ranga-rok-z','biegi na '+D[1]+' w tym roku',ranga.rok.z,'szt.',{zrodlo:zr,metoda:'biegi na tym dystansie',kategoria:'porownanie'})
++    if(ranga.rok.najlepszyInny!==null){F('rok-najlepszy','najlepszy inny czas w tym roku',ranga.rok.najlepszyInny,'s',{zrodlo:zr,metoda:'najkrótszy czas całkowity',kategoria:'porownanie',slowa:['wcześniej']});F('roznica-rok','czas wobec najlepszego innego w tym roku',bieg.czas-ranga.rok.najlepszyInny,'s',{zrodlo:zr,metoda:'różnica czasów całkowitych',kategoria:'porownanie',naRozniceZnak:['dłużej','krócej']})}
++    if(ranga.zawsze)F('ranga-zawsze','miejsce w całym dzienniku na dystansie '+D[1],ranga.zawsze.miejsce,'szt.',{zrodlo:zr,metoda:'kolejność czasów całkowitych',kategoria:'porownanie'})
++  }
++  // Rok temu o tej porze: tylko biegi podobnego rodzaju z tych samych 28 dni. Wniosek wymaga kilku biegów po obu stronach.
++  const okno=k=>okresy[k].biegow===null?[]:moje.filter(w=>w.dzien>=okresy[k].od&&w.dzien<=okresy[k].do&&metryTreningu(w)!==null&&czasTreningu(w)!==null&&!w.doWyjasnienia&&srodowisko(w)!=='bieżnia'&&w.rodzaj&&LATWE.has(zPlanu(w.rodzaj))),a=okno('28'),b=okno('28rokTemu')
++  let rokTemu={stan:'za mało danych',teraz:a.length,wtedy:b.length,trzeba:PODOBIENSTWO.biegowDoTrendu}
++  if(a.length>=PODOBIENSTWO.biegowDoTrendu&&b.length>=PODOBIENSTWO.biegowDoTrendu){const p=[...a,...b].every(w=>ruchTreningu(w)!==null)?'ruch':'czas',s=l=>l.reduce((n,w)=>n+tempoW(w,p)*w.metry,0)/l.reduce((n,w)=>n+w.metry,0);rokTemu={stan:'policzone',teraz:s(a),wtedy:s(b),podstawa:p};F('rok-temu-tempo','tempo spokojnych biegów rok temu o tej porze',s(b),'s/km',{zrodlo:zr,metoda:'te same 28 dni rok temu',kategoria:'porownanie',slowa:['rok temu']});F('teraz-tempo','tempo spokojnych biegów z ostatnich 28 dni',s(a),'s/km',{zrodlo:zr,metoda:'ostatnie 28 dni',kategoria:'porownanie',slowa:['ostatnie 28 dni']});F('roznica-rok-temu','spokojne biegi teraz wobec tych sprzed roku',s(a)-s(b),'s/km',{zrodlo:zr,metoda:'różnica temp',kategoria:'porownanie',naRozniceZnak:['wolniej','szybciej'],slowa:['rok temu']})}
++  const spok=(od,ko)=>zasieg!==null&&od<zasieg?[]:moje.filter(w=>w.dzien>=od&&w.dzien<=ko&&w.rodzaj&&LATWE.has(zPlanu(w.rodzaj))&&metryTreningu(w)!==null&&czasTreningu(w)!==null&&!w.doWyjasnienia&&srodowisko(w)!=='bieżnia'),m1=spok(dodaj(bieg.dzien,-27),bieg.dzien),m2=spok(dodaj(bieg.dzien,-55),dodaj(bieg.dzien,-28))
++  if(m1.length>=PODOBIENSTWO.biegowDoTrendu&&m2.length>=PODOBIENSTWO.biegowDoTrendu){const p=[...m1,...m2].every(w=>ruchTreningu(w)!==null)?'ruch':'czas',s=l=>l.reduce((n,w)=>n+tempoW(w,p)*w.metry,0)/l.reduce((n,w)=>n+w.metry,0),o={zrodlo:zr,metoda:'spokojne i długie biegi, średnia ważona dystansem',kategoria:'porownanie'};F('miesiac-teraz','tempo spokojnych biegów, ostatnie 28 dni',s(m1),'s/km',o);F('miesiac-wtedy','tempo spokojnych biegów, wcześniejsze 28 dni',s(m2),'s/km',o);F('roznica-miesiac','spokojne biegi wobec wcześniejszych 28 dni',s(m1)-s(m2),'s/km',{...o,naRozniceZnak:['wolniej','szybciej']})}
++  const tras=bieg.trasa?podobneBiegi(bieg,wpisy,{trasa:true}).sort((x,y)=>y.wpis.utc-x.wpis.utc)[0]??null:null
++  return {rodzaj:bieg.rodzaj??null,okresy,porownanie,odrzucone:pod.filter(x=>x.przeszkody.length).slice(0,5).map(x=>({klucz:klucz(x.wpis),dzien:x.wpis.dzien,przeszkody:x.przeszkody})),ranga,rokTemu,trasa:!bieg.trasa?{stan:'nie znam trasy'}:tras?{stan:'jest',dzien:tras.wpis.dzien,klucz:klucz(tras.wpis)}:{stan:'pierwszy raz'},sezon:sezon(bieg.dzien),fakty:f}
++}
++// Punkt odniesienia dla charakteru biegu: dystanse z 28 dni i tempo biegów, które osoba sama nazwała spokojnymi.
++export function odniesienie(bieg,wpisy){
++  const od=dodaj(bieg.dzien,-42),l=wpisy.filter(w=>w.grupa==='bieg'&&w.utc<bieg.utc&&w.dzien>=od&&srodowisko(w)!=='world'&&metryTreningu(w)!==null),s=l.filter(w=>w.rodzaj&&zPlanu(w.rodzaj)==='Spokojny'&&czasTreningu(w)!==null&&!w.doWyjasnienia)
++  return {dystanse:l.map(w=>w.metry),spokojneTempo:s.length>=3?mediana(s.map(w=>(ruchTreningu(w)??w.czas)/w.metry*1000)):null}
++}
+diff --git a/one/sport-science/kontekst-biegu.mjs b/one/sport-science/kontekst-biegu.mjs
+new file mode 100644
+index 00000000..61488944
+--- /dev/null
++++ b/one/sport-science/kontekst-biegu.mjs
+@@ -0,0 +1,35 @@
++// O którym biegu jest rozmowa. Kontekst ma konto, bieg i wersję. Sprawdza się go przed każdą odpowiedzią, bo bieg mógł się zmienić w innej karcie.
++// Nigdy nie wybieramy „ostatniego treningu”, gdy człowiek patrzy na wskazany. Gdy nie wiadomo, pytamy.
++export const KONTRAKT_KONTEKSTU='biegamy-kontekst-biegu-v1'
++export const nowyKontekst=({osoba,widz=osoba,relacja=null,wpis,zgody={}})=>{if(!osoba||!wpis)throw TypeError('Kontekst wymaga osoby i biegu.');return Object.freeze({kontrakt:KONTRAKT_KONTEKSTU,osoba,widz,relacja,klucz:wpis.dostawca+'/'+wpis.id,wersja:wpis.wersja??wpis.rewizja??1,zgody:odcisk(zgody)})}
++const odcisk=z=>['model','sport','zdrowie','historia'].map(k=>z[k]===true?1:0).join('')
++// stan: to, co widać teraz. {osoba, widz, relacja, zgody, wpis|null, usuniety?, prywatny?, poprawiaDuplikat?: klucz}
++export function sprawdzKontekst(k,stan){
++  const nie=(powod,zdanie)=>({wazny:false,powod,zdanie})
++  if(!k)return nie('brak','Otwórz bieg, o który pytasz.')
++  if(stan.widz!==k.widz||stan.osoba!==k.osoba)return nie('konto','To był bieg z innego konta. Otwórz swój.')
++  if((stan.relacja??null)!==k.relacja)return nie('relacja','Zmienił się trener albo klub, więc zaczynamy od nowa.')
++  if(stan.usuniety||!stan.wpis)return nie('usunięty','Tego biegu nie ma już w dzienniku.')
++  const w=stan.wpis,klucz=w.dostawca+'/'+w.id
++  if(klucz!==k.klucz)return nie('inny bieg','Patrzysz teraz na inny bieg. Zaczynam od niego.')
++  if(stan.prywatny&&k.widz!==k.osoba)return nie('prywatny','Ten bieg jest prywatny.')
++  if((w.wersja??w.rewizja??1)!==k.wersja)return nie('wersja','Ten bieg został poprawiony. Liczę go od nowa.')
++  if(odcisk(stan.zgody??{})!==k.zgody)return nie('zgody','Zmieniły się Twoje zgody. Zaczynam od nowa bez wcześniejszych wyników.')
++  return {wazny:true}
++}
++// Pamięć analiz: jedna na kartę. Klucz ma wszystko, od czego zależy wynik. Cofnięcie zgody, wylogowanie i poprawka usuwają wpisy, a nie tylko je omijają.
++export function pamiecAnaliz({limit=20}={}){
++  const m=new Map,licznik={trafienia:0,liczenia:0,usuniete:0},kl=k=>[k.osoba,k.widz,k.relacja??'',k.klucz,k.wersja,k.zgody].join('\u0001'),usun=f=>{let n=0;for(const [a,x] of m)if(f(x.k)){m.delete(a);n++}licznik.usuniete+=n;return n}
++  return {licznik,wez(k,licz){const a=kl(k);if(m.has(a)){licznik.trafienia++;const x=m.get(a);m.delete(a);m.set(a,x);return x.w}usun(x=>x.osoba===k.osoba&&x.klucz===k.klucz&&(x.wersja!==k.wersja||x.zgody!==k.zgody));licznik.liczenia++;const w=licz();m.set(a,{k,w});if(m.size>limit)m.delete(m.keys().next().value);return w},
++    poprawiono:(osoba,klucz)=>usun(x=>x.osoba===osoba&&x.klucz===klucz),cofnietoZgode:osoba=>usun(x=>x.osoba===osoba),wylogowano:()=>usun(()=>true),zakonczonoRelacje:(osoba,relacja)=>usun(x=>x.osoba===osoba&&x.relacja===relacja),rozmiar:()=>m.size}
++}
++// Po cofnięciu zgody na zdrowie znika wszystko, co z tętna policzono, także w skrótach, porównaniach i wątku rozmowy.
++export function bezZdrowia({raport,plan=null,historia=null,watek=null}){
++  const zdr=new Set(raport.fakty.filter(f=>f.zgoda==='zdrowie').map(f=>f.id)),brak={stan:'brak zgody',powod:'nie masz zgody na dane o tętnie'},czysc=l=>l.filter(f=>f.zgoda!=='zdrowie')
++  const r={...raport,fakty:czysc(raport.fakty),braki:raport.braki.filter(b=>!zdr.has(b.id)),tetno:brak,jakosc:{...raport.jakosc,tetno:'brak'},momenty:raport.momenty.filter(m=>m.zgoda!=='zdrowie'),
++    tempo:raport.tempo.odcinki?JSON.parse(JSON.stringify(raport.tempo,(k,v)=>k==='tetno'?null:v)):raport.tempo,trasa:{...raport.trasa,tetno:undefined,podbiegi:raport.trasa.podbiegi.map(x=>({...x,tetno:null})),zbiegi:raport.trasa.zbiegi.map(x=>({...x,tetno:null})),najwiekszy:raport.trasa.najwiekszy?{...raport.trasa.najwiekszy,tetno:null}:raport.trasa.najwiekszy},
++    powtorzenia:raport.powtorzenia?JSON.parse(JSON.stringify({...raport.powtorzenia,fakty:[],pytania:[]},(k,v)=>['tetno','tetnoKonca','spadek','spadekMinuta'].includes(k)?null:v)):null}
++  return {raport:r,plan,historia:historia?{...historia,fakty:czysc(historia.fakty)}:null,watek:watek?{...watek,ostatni:watek.ostatni?{...watek.ostatni,fakty:watek.ostatni.fakty.filter(id=>!/tetn|stref|dryf/.test(id)),momenty:watek.ostatni.momenty.filter(id=>!/tetn/.test(id))}:null}:null}
++}
++// Skrót analizy do dziennika osoby na tym urządzeniu. Bez współrzędnych i bez próbek, więc ekran wraca bez ponownego wczytywania pliku.
++export const skrotAnalizy=(raport,{zdrowie=false}={})=>{const r=zdrowie?raport:bezZdrowia({raport}).raport;return JSON.parse(JSON.stringify(r,(k,v)=>['lat','lon','probki'].includes(k)?undefined:v))}
+diff --git a/one/sport-science/odpowiedzi-biegu.mjs b/one/sport-science/odpowiedzi-biegu.mjs
+new file mode 100644
+index 00000000..3adfc17c
+--- /dev/null
++++ b/one/sport-science/odpowiedzi-biegu.mjs
+@@ -0,0 +1,138 @@
++// Odpowiedź na pytanie o jeden bieg, złożona na miejscu, bez modelu. Każda liczba w zdaniu jest zapisem faktu z raportu albo nowym wyliczeniem z własnym numerem.
++// Części mają kategorie z kontraktu Wiesława (fakt, hipoteza, brak, rekomendacja, uwaga, granica). Persona i żart należą do Cloud III.
++import {miary} from '../przebieg.mjs'
++import {rozpoznajPytanie} from './pytania-biegu.mjs'
++import {fakt,zapisz,zegar,sr} from './fakty-biegu.mjs'
++import {czytelny} from './jednostki.mjs'
++const plur=(n,a,b,c)=>n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c,NAZWY_D=[[5000,'5 km'],[10000,'10 km'],[21097.5,'półmaraton'],[42195,'maraton']]
++export const KONTRAKT_ODPOWIEDZI_BIEGU='biegamy-odpowiedz-biegu-v1'
++// raport: analizaBiegu. plan: planAWykonanie. historia: historiaBiegu. p: przebieg (tylko w przeglądarce; bez niego nie policzymy nowego zakresu).
++// watek: {bieg:{klucz,wersja},ostatni:{temat,fakty,momenty}}. inne: [{klucz,opis}] inne biegi tego dnia. zgody: {zdrowie}.
++// Zwykły rozrzut tętna przy tym samym wysiłku: około 3% (Buchheit 2014, tabela 1). Mniejszej różnicy nie nazywamy zmianą.
++const ROZRZUT_TETNA=.03
++export function odpowiedzBiegu({raport:r,plan=null,historia=null,pytanie,watek=null,inne=[],zgody={zdrowie:true}}){
++  // Stara odpowiedź nie służy za podstawę nowej, gdy bieg się zmienił albo ma nową wersję.
++  const wazny=watek?.bieg?.klucz===r.bieg.klucz&&watek?.bieg?.wersja===r.bieg.wersja?watek:null,q=rozpoznajPytanie(pytanie,wazny)
++  const wszystkie=[...r.fakty,...(plan?.fakty??[]),...(historia?.fakty??[])].filter(f=>zgody.zdrowie||f.zgoda!=='zdrowie'),uzyte=[],momenty=[],nowe=[],czesci=[]
++  const F=id=>nowe.find(f=>f.id===id)??wszystkie.find(f=>f.id===id)??null,jest=id=>F(id)?.wartosc!==null&&F(id)!==null,v=id=>F(id)?.wartosc??null
++  const Z=id=>{const f=F(id);if(!f||f.wartosc===null)throw Error('Brak liczby '+id);if(!uzyte.includes(id))uzyte.push(id);return f.zapis}
++  const licz=(id,nazwa,w,j,o)=>{nowe.push(fakt(id,nazwa,w,j,{zrodlo:'wyliczenie z tego biegu',...o}));return id}
++  // Liczby z umów i z pytania też mają pochodzenie: nie są pomiarem, ale nie biorą się znikąd.
++  const umowa=(id,n,j,nazwa)=>{if(!nowe.some(f=>f.id===id))licz(id,nazwa,n,j,{zrodlo:'umowa albo pytanie',metoda:'liczba stała'});if(!uzyte.includes(id))uzyte.push(id)}
++  const dodaj=(rodzaj,tekst)=>{if(tekst)czesci.push({rodzaj,tekst})},mom=(...t)=>{for(const typ of t){const m=typeof typ==='string'?r.momenty.find(x=>x.typ===typ):typ;if(m&&!momenty.includes(m.id)&&(zgody.zdrowie||m.zgoda!=='zdrowie'))momenty.push(m.id)}}
++  // Krótszy bieg dzielimy na odcinki po 500 m. Raz w odpowiedzi mówimy, jak długi jest odcinek.
++  let powiedziano=false
++  const dlugosc=()=>{if(powiedziano)return '';powiedziano=true;umowa('odcinek-krok',krok,'m','długość odcinka');return ' (po '+krok+' m)'}
++  const T=r.tempo,P=r.powtorzenia,krok=T.odcinki?.krok,kmN=(n,f=0)=>krok===1000?n+(f?'. kilometrze':'. kilometr'):(f?'odcinku ':'odcinek ')+n+dlugosc(),bezPliku=()=>dodaj('brak','Mam tu tylko dystans i czas całego biegu, bez przebiegu z pliku. Nie wiem, co działo się po drodze.')
++  const sporny=()=>{if(r.jakosc.dystans==='do wyjaśnienia')cytat(r.jakosc.uwagi.find(x=>x.co==='dystans'))}
++  function cytat(x){if(!x)return;(x.liczby??[]).forEach(([w,j],i)=>umowa('uwaga-'+x.co+'-'+i,w,j,'liczba z uwagi o jakości: '+x.co));dodaj('uwaga',x.opis)}
++  const podbiegW=(od,ko)=>r.trasa.podbiegi?.find(x=>x.od<ko&&x.do>od&&(Math.min(x.do,ko)-Math.max(x.od,od))/(ko-od)>=.3)
++  const potrzebaTempa=()=>{if(T.stan==='policzone'&&!P)return true;if(P)dodaj('fakt','To była seria powtórzeń, więc połowy i końcówka całego biegu niczego nie mówią. Patrzę na powtórzenia.');else if(!r.zPliku)bezPliku();else dodaj('brak','Ten bieg jest za krótki, żeby porównywać jego części.');return false}
++  const potrzebaSerii=()=>{if(P)return true;if(!r.zPliku)bezPliku();else dodaj('brak','W tym biegu nie widzę powtórzeń'+(r.odrzuconePowtorzenia?': '+r.odrzuconePowtorzenia:'')+'.');return false}
++  const TEMATY={
++    ogolne(){
++      const wst=[jest('dystans')?Z('dystans'):null,jest('ruch')?Z('ruch'):jest('czas')?Z('czas'):null,jest('tempo')?'średnio '+Z('tempo'):null].filter(Boolean);dodaj('fakt',wst.length?wst.join(', ')+'.':'Ten wpis nie ma dystansu ani czasu.')
++      dodaj(r.charakter.skad==='brak'?'brak':r.charakter.skad==='przypuszczenie'?'hipoteza':'fakt',r.charakter.zdanie);sporny()
++      if(plan&&plan.fakty.length)dodaj('fakt',planZdanie())
++      if(P)TEMATY.powt(true);else if(T.stan==='policzone'){
++        if(T.zwolnienie)TEMATY.zwolnienie({});else dodaj('fakt',T.polowy.rodzaj==='równe połowy'?'Obie połowy były w prawie tym samym tempie.':'Druga połowa była '+(v('roznica-polowy')<0?'szybsza':'wolniejsza')+' od pierwszej o '+bezKierunku('roznica-polowy')+'.')
++        if(T.koncowka?.rodzaj==='przyspieszenie')dodaj('fakt','Na końcu było przyspieszenie: ostatni pełny odcinek szybszy od średniej wcześniejszych o '+bezKierunku('roznica-koncowka')+'.')
++      }
++      if(!r.zPliku)bezPliku()
++      if(v('postoje')>=60&&!P)dodaj('fakt','Postoje zajęły '+Z('postoje')+'.')
++      if(historia?.porownanie)TEMATY.historia({krotko:true})
++    },
++    najszybszy(){if(!T.odcinki?.pelne.length)return potrzebaTempa();const x=T.najszybszy;dodaj('fakt','Najszybszy był '+kmN(x.nr)+': '+Z('tempo-odcinek-'+x.nr)+'.');uzyte.push('najszybszy-nr');if(x.nachylenie!==null&&x.nachylenie<=-1)dodaj('uwaga','Ten odcinek prowadził w dół, więc część tempa dała trasa.');mom(r.momenty.find(m=>m.typ==='odcinek'&&m.nr===x.nr))},
++    najwolniejszy(){if(!T.odcinki?.pelne.length)return potrzebaTempa();const x=T.najwolniejszy;dodaj('fakt','Najwolniejszy był '+kmN(x.nr)+': '+Z('tempo-odcinek-'+x.nr)+'.');uzyte.push('najwolniejszy-nr');if(x.nachylenie!==null&&x.nachylenie>=1)dodaj('uwaga','Ten odcinek prowadził pod górę, więc wolniejsze tempo nie musi oznaczać słabszego wysiłku.');mom(r.momenty.find(m=>m.typ==='odcinek'&&m.nr===x.nr))},
++    poczatek(){
++      if(P){const d=v('roznica-powt-start');if(d===null)return dodaj('brak','Powtórzenia mają różną długość, więc nie porównuję ich tempa.');dodaj('fakt',Math.abs(d)<P.tempo*.02?'Nie. Pierwsze powtórzenie było w podobnym tempie co pozostałe.':d<0?'Pierwsze powtórzenie było szybsze od średniej pozostałych o '+bezKierunku('roznica-powt-start')+'.':'Nie. Pierwsze powtórzenie było wolniejsze od średniej pozostałych o '+bezKierunku('roznica-powt-start')+'.');if(d<=-P.tempo*.02&&P.zwolnienie)dodaj('hipoteza','Szybki początek mógł się przyczynić do wolniejszej końcówki, ale same liczby tego nie dowodzą.');return}
++      if(!potrzebaTempa())return
++      const d=v('roznica-cwiartki'),s=T.cwiartki.pierwsza.tempo;dodaj('fakt','Pierwsza ćwiartka: '+Z('tempo-cwiartka-1')+', ostatnia: '+Z('tempo-cwiartka-4')+'.')
++      if(d/s>=.03){const g=podbiegW(T.cwiartki.ostatnia.od,T.cwiartki.ostatnia.do);g?dodaj('uwaga','Ostatnia część miała podbieg, więc nie przypisuję różnicy samemu początkowi.'):dodaj('hipoteza','Początek mógł być za szybki jak na ten dystans. Tak samo działa wiatr, upał albo zmęczenie z poprzednich dni, a tego nie widzę.')}
++      else dodaj('fakt',d/s<=-.01?'Początek nie był za szybki: końcówka wyszła szybciej.':'Nie widać, żeby początek był za szybki: końcówka trzyma tempo.')
++    },
++    koncowka(){
++      if(P)return TEMATY['powt-koniec']({})
++      if(!potrzebaTempa())return
++      dodaj('fakt','Ostatnia ćwiartka: '+Z('tempo-cwiartka-4')+', pierwsza: '+Z('tempo-cwiartka-1')+'.');if(T.koncowka)dodaj('fakt',T.koncowka.rodzaj==='bez zmiany'?'Ostatni pełny odcinek był w tempie całego biegu.':'Ostatni pełny odcinek był '+(v('roznica-koncowka')<0?'szybszy':'wolniejszy')+' od średniej wcześniejszych o '+bezKierunku('roznica-koncowka')+'.');const x=T.ostatni;mom(r.momenty.find(m=>m.typ==='odcinek'&&m.nr===x.nr))
++    },
++    zwolnienie(k){
++      if(P)return TEMATY['powt-zwolnienie'](k)
++      if(!potrzebaTempa())return
++      if(!T.zwolnienie){dodaj('fakt','Nie widzę miejsca, od którego tempo trwale spadło.'+(T.koncowka?.rodzaj==='zwolnienie'?' Wolniejszy był dopiero ostatni odcinek, o '+bezKierunku('roznica-koncowka')+'.':''));if(k.dlaczego)TEMATY.najwolniejszy();return}
++      const z=T.zwolnienie;uzyte.push('zwolnienie-nr');dodaj('fakt','Od '+z.odNr+'. '+(krok===1000?'kilometra':'odcinka'+dlugosc())+' tempo spadło: '+Z('tempo-przed-zwolnieniem')+' przed i '+Z('tempo-po-zwolnieniu')+' potem.');mom('zwolnienie')
++      const g=(r.trasa.podbiegi??[]).filter(x=>x.do>z.od),metryG=g.reduce((n,x)=>n+x.metry,0),reszta=(r.bieg&&T.odcinki.lista.filter(x=>x.od>=z.od).reduce((n,x)=>n+x.metry,0))||1
++      if(metryG/reszta>=.25)dodaj('uwaga','Na tym odcinku trasa szła pod górę, więc wolniejsze tempo nie musi oznaczać zmęczenia.')
++      else if(k.dlaczego||k.temat==='zwolnienie'){const d=v('roznica-cwiartki')/T.cwiartki.pierwsza.tempo;if(d>=.05)dodaj('hipoteza','Mógł zaszkodzić szybki początek. Przyczyny nie widać w pliku: równie dobrze mogły to być pogoda, sen albo wcześniejsze treningi.');else dodaj('brak','Plik pokazuje, kiedy tempo spadło, ale nie dlaczego.');if(r.trasa.stan!=='policzone')dodaj('brak','Nie znam profilu trasy, więc nie wykluczę podbiegu.')}
++    },
++    rowno(){if(P)return TEMATY.powt(true);if(!potrzebaTempa())return;dodaj('fakt','Pierwsza połowa: '+Z('tempo-polowa-1')+', druga połowa: '+Z('tempo-polowa-2')+' ('+T.polowy.rodzaj+').');if(jest('zmiennosc-tempa'))dodaj('fakt','Odcinki różniły się od średniej typowo o '+Z('zmiennosc-tempa')+', a najszybszy od najwolniejszego o '+bezKierunku('rozrzut-tempa')+'.');mom('najrowniejszy')},
++    postoje(){if(!jest('postoje'))return dodaj('brak','Nie wiem, ile trwały postoje: wpis nie podaje czasu ruchu.');if(!(v('postoje')>=1))return dodaj('fakt','W tym biegu nie ma postojów.');dodaj('fakt','Postoje zajęły razem '+Z('postoje')+(jest('postoje-ile')?' ('+Z('postoje-ile')+' '+plur(v('postoje-ile'),'zatrzymanie','zatrzymania','zatrzymań')+')':'')+'. Tempo z postojami: '+Z('tempo-calkowite')+', bez nich: '+Z('tempo')+'.');if(r.zPliku)mom(...r.momenty.filter(m=>m.typ==='postoj').slice(0,3))},
++    kilometr(k){
++      if(!T.odcinki?.lista?.length)return r.zPliku?potrzebaTempa():bezPliku()
++      const x=krok===1000?T.odcinki.lista.find(y=>y.nr===k.nr):null;if(!x)return umowa('pytany-nr',k.nr,'szt.','numer z pytania'),umowa('odcinek-krok',krok,'m','długość odcinka'),dodaj('brak',krok===1000?'Ten bieg nie ma kilometra o numerze '+k.nr+'.':'Ten bieg jest krótszy, więc dzielę go na odcinki po '+krok+' m, a nie na kilometry.')
++      const id='tempo-odcinek-'+x.nr;if(!jest(id))return dodaj('brak','Na tym kilometrze nie mam wiarygodnego tempa.')
++      licz('odcinek-mediana','typowe tempo pełnych kilometrów',T.mediana,'s/km',{metoda:'mediana pełnych kilometrów'});const d=x.tempo-T.mediana;dodaj('fakt',(x.niepelny?'To niepełny kilometr ('+zapisz(x.metry,'mKrotko')+'). ':'')+x.nr+'. kilometr: '+Z(id)+'. Typowy kilometr tego biegu: '+Z('odcinek-mediana')+'.');if(x.niepelny)licz('odcinek-metry','długość niepełnego kilometra',x.metry,'m',{metoda:'pomiar'}),uzyte.push('odcinek-metry')
++      const pw=[];if(x.postoj>=10){licz('odcinek-postoj','postój na tym kilometrze',x.postoj,'s',{metoda:'czas bez ruchu'});pw.push('był postój '+Z('odcinek-postoj'))}
++      if(podbiegW(x.od,x.do))pw.push('był podbieg');else if(x.nachylenie!==null&&x.nachylenie<=-1.5)pw.push('trasa szła w dół')
++      if(pw.length)dodaj('fakt','Na nim '+pw.join(' i ')+'.');else if(Math.abs(d)/T.mediana>=.04)dodaj('brak','W pliku nie widzę powodu tej różnicy.')
++      if(zgody.zdrowie&&x.tetno){licz('odcinek-tetno','średnie tętno na tym kilometrze',x.tetno,'ud./min',{metoda:'średnia ważona czasem'});dodaj('fakt','Średnie tętno: '+Z('odcinek-tetno')+'.')}
++      mom(r.momenty.find(m=>m.typ==='odcinek'&&m.nr===x.nr))
++    },
++    powtorzenie(k){if(!potrzebaSerii())return;const x=P.lista.find(y=>y.nr===k.nr);if(!x)return umowa('pytany-nr',k.nr,'szt.','numer z pytania'),dodaj('brak','Ta seria ma '+Z('powtorzenia-ile')+' '+plur(P.lista.length,'powtórzenie','powtórzenia','powtórzeń')+', nie ma numeru '+k.nr+'.');dodaj('fakt','Powtórzenie '+x.nr+': '+[jest('powt-metry-'+x.nr)?Z('powt-metry-'+x.nr):null,Z('powt-czas-'+x.nr),jest('powt-tempo-'+x.nr)?Z('powt-tempo-'+x.nr):null].filter(Boolean).join(', ')+'.');if(jest('powt-tetno-'+x.nr))dodaj('fakt','Średnie tętno: '+Z('powt-tetno-'+x.nr)+'.');mom(r.momenty.find(m=>m.typ==='powtorzenie'&&m.nr===x.nr))},
++    powt(){if(!potrzebaSerii())return;dodaj('fakt','W pliku jest '+Z('powtorzenia-ile')+' '+plur(P.lista.length,'powtórzenie','powtórzenia','powtórzeń')+(jest('powt-tempo')?', średnio '+Z('powt-tempo'):'')+'.');if(jest('powt-rozrzut'))dodaj('fakt','Najszybsze było '+Z('powt-najlepsze')+'., najwolniejsze '+Z('powt-najslabsze')+'. Rozrzut: '+Z('powt-rozrzut')+(v('powt-rozrzut')<1?', czyli były praktycznie równe.':'.'));else dodaj('uwaga','Powtórzenia mają różną długość, więc nie porównuję ich tempa wprost.');if(P.zwolnienie)TEMATY['powt-zwolnienie']({})},
++    'powt-najlepsze'(k){if(!P&&r.zPliku&&T.stan==='policzone')return k.slabe?TEMATY.najwolniejszy():TEMATY.najszybszy();if(!potrzebaSerii())return;if(!P.porownywalne)return dodaj('brak','Powtórzenia mają różną długość. Krótsze są zwykle szybsze, więc nie wskażę jednego najlepszego.');const id=k.slabe?'powt-najslabsze':'powt-najlepsze',n=v(id);Z(id);dodaj('fakt',(k.slabe?'Najwolniejsze':'Najszybsze')+' było powtórzenie '+n+': czas '+Z('powt-czas-'+n)+', tempo '+Z('powt-tempo-'+n)+'.');if(jest('powt-rozrzut')&&v('powt-rozrzut')<1)dodaj('uwaga','Różnica między najszybszym a najwolniejszym nie ma nawet jednego procenta, więc traktuj je jak równe.');mom(r.momenty.find(m=>m.typ==='powtorzenie'&&m.nr===n))},
++    'powt-zwolnienie'(){if(!potrzebaSerii())return;if(!P.porownywalne)return dodaj('brak','Powtórzenia mają różną długość, więc nie wskażę, od którego tempo spadło.');if(!P.zwolnienie)return dodaj('fakt','Tempo nie spadło trwale na żadnym powtórzeniu.');const n=v('powt-zwolnienie-nr');Z('powt-zwolnienie-nr');dodaj('fakt','Od powtórzenia '+n+' tempo jest trwale wolniejsze. Samo to powtórzenie: '+Z('powt-tempo-'+n)+'.');mom(r.momenty.find(m=>m.typ==='powtorzenie'&&m.nr===n))},
++    'powt-koniec'(){if(!potrzebaSerii())return;const id=jest('roznica-powt-dwa')?'roznica-powt-dwa':jest('roznica-powt')?'roznica-powt':null;if(!id)return dodaj('brak','Powtórzenia mają różną długość, więc nie porównuję końcówki z początkiem.');if(id==='roznica-powt-dwa')umowa('ile-ostatnich',2,'szt.','ile powtórzeń porównuję');const d=v(id),kto=id==='roznica-powt-dwa'?'Dwa ostatnie powtórzenia były':'Ostatnie powtórzenie było';dodaj('fakt',F(id).znak===0?kto+' w tym samym tempie co wcześniejsze.':kto+' '+(d>0?'wolniejsze':'szybsze')+' od '+(id==='roznica-powt-dwa'?'średniej wcześniejszych':'pierwszego')+' o '+bezKierunku(id)+'.');if(Math.abs(d)/P.tempo<.03&&F(id).znak)dodaj('uwaga','To mała różnica, poniżej progu, od którego mówię o zwolnieniu.');mom(r.momenty.filter(m=>m.typ==='powtorzenie').at(-1))},
++    'powt-przerwy'(){if(!potrzebaSerii())return;if(!jest('przerwa'))return dodaj('brak','W pliku nie ma przerw między powtórzeniami.');dodaj('fakt','Przerwy trwały średnio '+Z('przerwa')+', od '+Z('przerwa-min')+' do '+Z('przerwa-maks')+'.');const ro=P.lista.map(x=>x.przerwa?.rodzaj).filter(Boolean),n=k=>ro.filter(x=>x===k).length,g=['stanie','marsz','trucht'].filter(n);if(g.length)dodaj('fakt',g.length===1?'We wszystkich był '+({stanie:'postój',marsz:'marsz',trucht:'trucht'})[g[0]]+'.':'Przerwy były różne: '+g.map(x=>({stanie:'postój',marsz:'marsz',trucht:'trucht'})[x]).join(', ')+'.');if(jest('tetno-spadek'))dodaj('fakt','Tętno spadało w nich średnio o '+Z('tetno-spadek')+'.');if(P.przedluzonaPrzerwa)dodaj('uwaga','Wyraźnie dłuższa była przerwa po powtórzeniu '+P.przedluzonaPrzerwa.po+'.'),licz('przerwa-dluga-po','powtórzenie przed najdłuższą przerwą',P.przedluzonaPrzerwa.po,'szt.',{metoda:'przerwa co najmniej o połowę dłuższa od pozostałych'}),uzyte.push('przerwa-dluga-po')},
++    plan(){if(!plan)return dodaj('brak','Nie mam planu dla tego biegu, więc nie ocenię wykonania.');dodaj(plan.fakty.length?'fakt':'brak',plan.fakty.length?planZdanie():plan.zdanie);if(plan.fakty.length){if(!plan.serie&&jest('roznica-plan-tempo'))TEMATY['plan-tempo']({});for(const x of plan.roznice)if(x.co==='dzień')dodaj('uwaga','Trening był zaplanowany na inny dzień.');else if(x.stan==='nie widać')dodaj('brak','Nie widzę w pliku: '+({rozgrzewka:'rozgrzewki',schlodzenie:'schłodzenia'})[x.co]+'.');if(plan.pozniejszeZmiany)dodaj('uwaga','Plan zmieniono po biegu. Oceniam według wersji, która obowiązywała w chwili startu.');for(const x of plan.pominieto)dodaj('brak','Nie sprawdzam: '+x+'.')}},
++    'plan-tempo'(){if(!plan?.fakty.length)return TEMATY.plan();if(plan.serie?.tempo){const s=plan.serie.tempo;licz('seria-w-tempie-z','powtórzenia z tempem',s.z,'szt.',{metoda:'liczba powtórzeń'});return dodaj('fakt','W zadanym tempie '+plur(s.w,'było','były','było')+' '+Z('plan-w-tempie')+' z '+Z('seria-w-tempie-z')+' powtórzeń'+(s.szybciej||s.wolniej?'. '+[s.szybciej?'Szybciej: '+s.szybciej:null,s.wolniej?'Wolniej: '+s.wolniej:null].filter(Boolean).join(', '):'')+'.'),licz('seria-szybciej','powtórzenia szybsze od planu',s.szybciej,'szt.',{metoda:'tempo poniżej zakresu'}),licz('seria-wolniej','powtórzenia wolniejsze od planu',s.wolniej,'szt.',{metoda:'tempo powyżej zakresu'}),uzyte.push('seria-szybciej','seria-wolniej'),undefined}
++      if(!jest('roznica-plan-tempo'))return dodaj('brak','Plan nie podaje tempa dla tego biegu.');const d=v('roznica-plan-tempo');dodaj('fakt','Plan: od '+Z('plan-tempo-od')+' do '+Z('plan-tempo-do')+'. Ty: '+Z('tempo')+(F('roznica-plan-tempo').znak===0?', czyli w zakresie.':', czyli '+(d<0?'szybciej':'wolniej')+' od granicy zakresu o '+bezKierunku('roznica-plan-tempo')+'.'))},
++    'plan-seria'(){if(!plan?.serie)return TEMATY.plan();const s=plan.serie;if(s.jest===null)return dodaj('brak',plan.zdanie);dodaj('fakt','Z planu zrobione: '+Z('plan-zrobione')+' z '+Z('plan-powtorzen')+' powtórzeń.'+(s.brakuje?' Zabrakło: '+Z('plan-brakuje')+'.':''));if(s.skrocone.length)dodaj('fakt','Krótsze niż w planie: powtórzenie '+s.skrocone.join(', ')+'.')},
++    tetno(k){if(!zgody.zdrowie)return dodaj('brak','Nie mam zgody na dane o tętnie, więc o nim nie mówię.');if(r.tetno.stan!=='policzone')return dodaj('brak','W tym biegu nie ma pomiaru tętna.');dodaj('fakt','Średnie tętno: '+Z('tetno-srednie')+', najwyższe: '+Z('tetno-maks')+'.');if(r.jakosc.tetno==='niepewna')dodaj('uwaga','Pomiar jest tylko z części biegu.');if(jest('roznica-tetna')&&F('roznica-tetna').znak&&!P)dodaj('fakt','Przy tym samym tempie co na początku tętno pod koniec było '+(v('roznica-tetna')>0?'wyższe':'niższe')+' o '+bezKierunku('roznica-tetna')+'.');mom('wzrost-tetna');if(k.dlaczego)dodaj('granica','Powodu z samego pliku nie podam. Na tętno działają tempo, podbiegi, ciepło, sen, kawa i sam czujnik.')},
++    dryf(){if(!zgody.zdrowie||r.tetno.stan!=='policzone')return TEMATY.tetno({});if(jest('dryf'))dodaj('fakt','Dryf tętna: '+Z('dryf')+'. To spadek tempa przypadającego na uderzenie serca między połowami biegu.');else uzyte.push('dryf'),dodaj('brak','Nie liczę dryfu: '+r.tetno.dryf.powod+'.')},
++    strefy(){if(!zgody.zdrowie||r.tetno.stan!=='policzone')return TEMATY.tetno({});if(r.tetno.strefy.stan!=='policzone')return dodaj('brak',r.tetno.strefy.powod[0].toUpperCase()+r.tetno.strefy.powod.slice(1));dodaj('fakt','Czas w strefach: '+r.tetno.strefy.sekundy.map((s,i)=>'strefa '+(i+1)+': '+Z('strefa-'+(i+1))).join(', ')+'.')},
++    kadencja(){if(r.kadencja.stan!=='policzone')return dodaj('brak','Nie mam wiarygodnej kadencji z tego biegu.'+(/Kadencja w pliku/.test(r.kadencja.powod)?' Zegarek zapisał liczbę, której nie da się wybiegać.':''));dodaj('fakt','Średnia kadencja: '+Z('kadencja')+(jest('krok')?', krok około '+Z('krok'):'')+'.');if(jest('roznica-kadencji'))dodaj('fakt',Math.abs(v('roznica-kadencji'))<2?'Pod koniec prawie się nie zmieniła.':'Pod koniec była '+(v('roznica-kadencji')<0?'niższa':'wyższa')+' o '+bezKierunku('roznica-kadencji')+'.');dodaj('granica','Nie ma jednej dobrej kadencji dla wszystkich. Z samej tej liczby nie oceniam techniki.');mom('zmiana-kadencji')},
++    gory(){if(r.trasa.stan!=='policzone')return r.zPliku?dodaj('brak','Nie mam wiarygodnej wysokości, więc nie ocenię podbiegów.'):bezPliku();dodaj('fakt','W górę '+Z('w-gore')+', w dół '+Z('w-dol')+'. Podbiegi: '+Z('podbiegi-ile')+'.');const a=['plasko','podbiegi','zbiegi'].filter(x=>jest('tempo-'+x));if(a.length>1&&r.trasa.podbiegi.length)dodaj('fakt','Tempo '+a.map(x=>({plasko:'na płaskim',podbiegi:'na podbiegach',zbiegi:'na zbiegach'})[x]+': '+Z('tempo-'+x)).join(', ')+'.');mom('najwiekszy-podbieg')},
++    powrot(){if(!jest('tempo-powrot'))return dodaj('brak',r.zPliku?'Ta trasa nie wygląda na bieg tam i z powrotem tą samą drogą, więc nie wiem, gdzie zaczął się powrót.':'Nie znam trasy tego biegu.');dodaj('fakt','W tamtą stronę: '+Z('tempo-tam')+', powrót: '+Z('tempo-powrot')+(F('roznica-powrot').znak===0?', czyli tak samo.':', czyli '+(v('roznica-powrot')<0?'szybciej':'wolniej')+' o '+bezKierunku('roznica-powrot')+'.'))},
++    historia(k={}){if(!historia)return dodaj('brak','Nie mam dostępu do wcześniejszych biegów.');if(/miesi\w* temu|poprzedni\w* miesi/.test(k.t??'')&&jest('roznica-miesiac')){dodaj('fakt','Spokojne biegi: ostatnie 28 dni '+Z('miesiac-teraz')+', wcześniejsze 28 dni '+Z('miesiac-wtedy')+(F('roznica-miesiac').znak===0?'. Bez różnicy.':', czyli teraz '+(v('roznica-miesiac')<0?'szybciej':'wolniej')+' o '+bezKierunku('roznica-miesiac')+'.'));umowa('okno-dni',28,'szt.','długość okresu w dniach');return dodaj('granica','To zmiana tempa, a nie dowód formy. Trasa i pogoda też się liczą.')}const h=historia.porownanie;if(!h){dodaj('brak','Nie mam podobnego biegu, z którym uczciwie porównam ten.');if(historia.odrzucone[0]&&!k.krotko)dodaj('uwaga','Najbliższy, z '+dzienSlowem(historia.odrzucone[0].dzien)+', odpada: '+historia.odrzucone[0].przeszkody[0]+'.');return}
++      const d=h.roznica;dodaj('fakt','Wobec '+Z('podobne-ile')+' '+plur(h.biegi.length,'podobnego biegu','podobnych biegów','podobnych biegów')+' tempo jest '+(Math.abs(d)<3?'takie samo w granicach kilku sekund.':(d<0?'szybsze':'wolniejsze')+' o '+bezKierunku('roznica-podobne')+'.'));if(!historia.rodzaj)dodaj('uwaga','Ten bieg nie ma podanego rodzaju, więc to porównanie może być niesprawiedliwe.');if(k.krotko)return
++      dodaj('fakt','Ostatni podobny, '+dzienSlowem(h.ostatni.dzien)+': '+Z('ostatni-podobny-tempo')+', teraz: '+Z('tempo')+'.');dodaj('fakt','Ostatnie 28 dni: '+Z('okres-28-dystans')+'.');dodaj('granica',h.biegi.length<4?'To za mało biegów, żeby mówić o formie.':'To zmiana tempa. Czy to forma, zależy też od trasy, pogody i zmęczenia.')},
++    'tetno-historia'(){if(!zgody.zdrowie)return TEMATY.tetno({});if(!historia||!jest('roznica-tetna-historia'))return dodaj('brak','Nie mam tętna z wcześniejszych biegów w podobnym tempie, więc tego nie porównam.');const d=v('roznica-tetna-historia');dodaj('fakt',Math.abs(d)<2?'Przy podobnym tempie tętno jest takie jak wcześniej.':'Przy podobnym tempie tętno jest '+(d<0?'niższe':'wyższe')+' niż wcześniej o '+bezKierunku('roznica-tetna-historia')+'.');dodaj('granica',Math.abs(d)>=2&&Math.abs(d)<(v('tetno-srednie')??0)*ROZRZUT_TETNA?'To mała różnica. Tętno w biegu potrafi tak zmieniać się samo, z dnia na dzień.':'Ciepło, sen i czujnik też zmieniają tętno, więc to jeszcze nie dowód formy.')},
++    'rok-temu'(){const x=historia?.rokTemu;if(!x||x.stan!=='policzone')return dodaj('brak','Za mało spokojnych biegów, żeby porównać z tą samą porą rok temu'+(x?': teraz '+x.teraz+', wtedy '+x.wtedy+', a potrzeba po '+x.trzeba:'')+'.'),x&&['teraz','wtedy','trzeba'].forEach(n=>{licz('rt-'+n,'biegi do porównania: '+n,x[n],'szt.',{metoda:'biegi spokojne z 28 dni'});uzyte.push('rt-'+n)}),undefined;dodaj('fakt','Spokojne biegi: ostatnie 28 dni '+Z('teraz-tempo')+', rok temu o tej porze '+Z('rok-temu-tempo')+'.');dodaj('granica','To porównanie tempa. O formie decydują też trasa, pogoda i to, jak spokojnie biegasz.')},
++    rekord(k){const x=historia?.ranga;sporny();const D=x&&NAZWY_D.find(y=>y[1]===x.dystans);if(D)umowa('dystans-nazwany',D[0],'m','pełny dystans');if(!x)return dodaj('brak',r.jakosc.dystans==='do wyjaśnienia'?'Najpierw trzeba potwierdzić dystans.':'Ten bieg nie ma pełnego dystansu, dla którego prowadzę porównanie: kilometr, piątka, dycha, półmaraton albo maraton.');if(k.metry&&NAZWY_D.find(([m])=>m===k.metry)&&NAZWY_D.find(([m])=>m===k.metry)[1]!==x.dystans)return dodaj('brak','Ten bieg to '+x.dystans+', więc nie porównam go z innym dystansem.');if(x.rok.z===1)dodaj('fakt','To jedyny bieg na '+x.dystans+' w tym roku.');else dodaj('fakt',(x.rok.miejsce===1?'Tak, to najlepszy czas na '+x.dystans+' w tym roku':'Nie. To '+Z('ranga-rok')+'. czas na '+x.dystans+' w tym roku')+' ('+Z('ranga-rok-z')+' '+plur(x.rok.z,'bieg','biegi','biegów')+'). Różnica do najlepszego innego: '+bezKierunku('roznica-rok')+'.');if(x.rok.miejsce===1)uzyte.push('ranga-rok');dodaj('uwaga','Rekordy oficjalnie liczy One według swoich zasad. To tylko kolejność czasów w dzienniku.')},
++    'trasa-kiedy'(){const x=historia?.trasa;if(!x||x.stan==='nie znam trasy')return dodaj('brak','Nie wiem, czy to ta sama trasa. Rozpoznaje ją tylko mapa na Twoim urządzeniu, z plików, które ma.');dodaj('fakt',x.stan==='jest'?'Ostatnio ta trasa jest w dzienniku: '+dzienSlowem(x.dzien)+'.':'Wcześniej tej trasy nie ma w dzienniku.')},
++    'hip-poczatek'(){if(!potrzebaTempa())return;const m=v('dystans')??v('dystans-urzadzenia');licz('hip-czas','czas przy tempie z pierwszej ćwiartki',T.cwiartki.pierwsza.tempo*m/1000,'s',{metoda:'tempo pierwszej ćwiartki razy dystans'});licz('hip-zysk','różnica do czasu ruchu',Math.abs(v('ruch')-v('hip-czas')),'s',{metoda:'różnica czasów'});dodaj('fakt','W tempie pierwszej ćwiartki ('+Z('tempo-cwiartka-1')+') cały bieg trwałby '+Z('hip-czas')+', a trwał '+Z('ruch')+' ruchu.');dodaj('granica','To rachunek, a nie prognoza. Nie wiem, czy dało się to tempo utrzymać.')},
++    'hip-dystans'(k){if(!jest('tempo'))return dodaj('brak','Ten wpis nie ma tempa.');const m=k.metry??21097.5,n=NAZWY_D.find(([x])=>x===m)?.[1]??zapisz(m,'m');licz('hip-metry','dystans z pytania',m,'m',{zrodlo:'pytanie osoby',metoda:'liczba z pytania'});licz('hip-czas','czas na dystansie z pytania',v('tempo')*m/1000,'s',{metoda:'średnie tempo razy dystans'});dodaj('fakt','W tempie tego biegu ('+Z('tempo')+') '+n+' zająłby '+Z('hip-czas')+'.');uzyte.push('hip-metry');dodaj('granica','To rachunek, a nie prognoza wyniku na zawodach.')},
++    'hip-bez-postojow'(){if(!jest('ruch')||!jest('postoje'))return TEMATY.postoje();if(!(v('postoje')>=1))return dodaj('fakt','W tym biegu nie było postojów, więc nic by się nie zmieniło.');dodaj('fakt','Bez postojów czas wyniósłby '+Z('ruch')+' zamiast '+Z('czas')+', przy tym samym tempie biegu.');dodaj('granica','To rachunek. Postój to też odpoczynek, więc bez niego tempo mogłoby być inne.')},
++    'hip-zlamac'(k){if(!k.sekundy)return dodaj('brak','Podaj czas, który chcesz złamać, na przykład 50 minut.');if(!jest('tempo'))return dodaj('brak','Ten wpis nie ma tempa.');const b=v('dystans'),D=k.metry??(NAZWY_D.find(([m])=>b>=m*.99&&b<=m*1.05)?.[0]??b),cel=k.sekundy/D*1000,d=v('tempo')-cel,n=NAZWY_D.find(([x])=>x===D)?.[1]??zapisz(D,'m');licz('hip-metry','dystans celu',D,'m',{metoda:k.metry?'dystans z pytania':'dystans tego biegu'});licz('hip-cel','czas z pytania',k.sekundy,'s',{zrodlo:'pytanie osoby',metoda:'liczba z pytania'});licz('hip-tempo','tempo potrzebne',cel,'s/km',{metoda:'czas z pytania przez dystans'});licz('hip-roznica','ile szybciej od tego biegu',d,'s/km',{metoda:'tempo biegu minus tempo potrzebne',naRozniceZnak:['szybciej','wolniej']});uzyte.push('hip-metry');if(cel<120||cel>1200)return dodaj('brak','Ten czas nie pasuje do dystansu '+n+'. Sprawdź, o jaki cel chodzi.');dodaj('fakt',n+' w '+Z('hip-cel')+' to '+Z('hip-tempo')+'. '+(d>0?'Ten bieg był w '+Z('tempo')+', więc brakuje '+bezKierunku('hip-roznica')+'.':'W tym biegu tempo już było wystarczające: '+Z('tempo')+'.'));uzyte.includes('hip-roznica')||uzyte.push('hip-roznica');if(v('postoje')>=10)dodaj('uwaga','To tempo samego ruchu. Na zawodach postoje też się liczą.');dodaj('granica','To rachunek, a nie obietnica wyniku.')},
++    zakres(k){
++      const s=P&&(k.seria||!/kilom/.test(k.t))?P.lista.filter(x=>x.tempo):null,l=s??T.odcinki?.pelne?.filter(x=>!x.niepelny);if(!l?.length)return r.zPliku?potrzebaTempa():bezPliku();if(k.ile<1||k.ile>l.length)return dodaj('brak','Ten bieg ma '+l.length+' '+(s?plur(l.length,'powtórzenie','powtórzenia','powtórzeń'):plur(l.length,'pełny odcinek','pełne odcinki','pełnych odcinków'))+'.'),licz('zakres-jest','liczba odcinków',l.length,'szt.',{metoda:'pełne odcinki'}),uzyte.push('zakres-jest'),undefined
++      if(s&&!P.porownywalne)dodaj('uwaga','Powtórzenia mają różną długość, więc to średnia z różnych odcinków.')
++      const w=k.co==='ostatnie'?l.slice(-k.ile):l.slice(0,k.ile),in_=l.filter(x=>!w.includes(x)),t=x=>x.reduce((n,y)=>n+(y.ruch??y.czas),0)/x.reduce((n,y)=>n+y.metry,0)*1000,nz=s?plur(k.ile,'powtórzenie','powtórzenia','powtórzeń'):krok===1000?plur(k.ile,'pełny kilometr','pełne kilometry','pełnych kilometrów'):'odcinków';licz('zakres-ile','liczba odcinków z pytania',k.ile,'szt.',{zrodlo:'pytanie osoby',metoda:'liczba z pytania'});uzyte.push('zakres-ile')
++      licz('zakres-tempo','tempo: '+k.co+' '+k.ile,t(w),'s/km',{metoda:'suma czasów ruchu przez sumę dystansów',zakres:{odS:w[0].od,doS:w.at(-1).do},slowa:[k.co]});dodaj('fakt',(k.co==='ostatnie'?'Ostatnie ':'Pierwsze ')+k.ile+' '+nz+': '+Z('zakres-tempo')+'.');if(in_.length){licz('zakres-reszta','tempo pozostałych',t(in_),'s/km',{metoda:'suma czasów ruchu przez sumę dystansów',slowa:['pozostałe']});dodaj('fakt','Pozostałe: '+Z('zakres-reszta')+'.')}
++      momenty.push(...r.momenty.filter(m=>m.typ===(s?'powtorzenie':'odcinek')&&w.some(x=>x.nr===m.nr)).slice(0,3).map(m=>m.id))
++    },
++    'bez-rozgrzewki'(){if(!P?.rozgrzewka)return dodaj('brak','Nie widzę w pliku osobnej rozgrzewki.'+(P?'':' Nie zgaduję, gdzie się skończyła.'));const m=(v('dystans-urzadzenia')??v('dystans'))-P.rozgrzewka.metry,t=v('ruch')-P.rozgrzewka.ruch;licz('bez-rozgrzewki-metry','dystans bez rozgrzewki',m,'m',{metoda:'dystans minus rozgrzewka'});licz('bez-rozgrzewki-tempo','tempo bez rozgrzewki',t/m*1000,'s/km',{metoda:'czas ruchu i dystans bez rozgrzewki',slowa:['bez rozgrzewki']});dodaj('fakt','Bez rozgrzewki: '+Z('bez-rozgrzewki-metry')+', średnio '+Z('bez-rozgrzewki-tempo')+'. Same powtórzenia: '+Z('powt-tempo')+'.')},
++    pokaz(){const id=wazny?.ostatni?.momenty??[],l=r.momenty.filter(m=>id.includes(m.id));if(!l.length)return dodaj('brak','Powiedz, który moment pokazać, na przykład najszybszy kilometr albo największy podbieg.');momenty.push(...l.map(m=>m.id));l[0].liczby.forEach(([w,j],i)=>umowa('moment-'+i,w,j,'liczba z momentu: '+l[0].typ));dodaj('fakt',l[0].opis);if(!l.some(m=>m.dzialania.mapa))dodaj('brak','Nie ma tu położenia, więc pokażę to tylko na wykresie.')},
++    'dlaczego-tak'(){const id=(wazny?.ostatni?.fakty??[]).filter(x=>F(x)).slice(0,4);if(!id.length)return dodaj('brak','Zapytaj najpierw o coś w tym biegu, a pokażę, skąd są liczby.');for(const x of id)dodaj('fakt',F(x).nazwa[0].toUpperCase()+F(x).nazwa.slice(1)+': '+Z(x)+'. Źródło: '+F(x).zrodlo+'. Sposób: '+F(x).metoda+'.')},
++    'inny-bieg'(){if(inne.length===1)dodaj('brak','Patrzysz na inny bieg. Otworzyć ten: '+inne[0].opis+'?');else dodaj('brak',inne.length?'O który bieg chodzi? '+inne.map(x=>x.opis).join('; ')+'.':'Nie wiem, o który bieg chodzi. Otwórz go i zapytaj jeszcze raz.')},
++    charakter(){dodaj(r.charakter.skad==='brak'?'brak':r.charakter.skad==='przypuszczenie'?'hipoteza':'fakt',r.charakter.zdanie);for(const x of r.charakter.niezgodnosci)dodaj('uwaga',x);if(r.charakter.zarejestrowane.length)dodaj('fakt','W zapisie widać: '+r.charakter.zarejestrowane.join(', ')+'.')},
++    wiarygodnosc(){if(!r.zPliku)return dodaj('brak','To sama suma z dziennika, bez zapisu trasy. Nie mam jak jej sprawdzić.');const u=r.jakosc.uwagi;if(!u.length)dodaj('fakt','Nie widzę sprzeczności w tym zapisie. Dystans: '+Z('dystans')+(jest('dystans-gps')?', ślad GPS: '+Z('dystans-gps'):'')+'.');for(const x of u)cytat(x);mom('utrata-gps','niepewny-pomiar','brak-zapisu')},
++    warunki(){if(jest('temperatura'))dodaj('fakt','Czujnik w zegarku pokazał średnio '+Z('temperatura')+'. Na ręce bywa cieplej niż w powietrzu.');dodaj('brak','Nie znam pogody z tego biegu, więc nie powiem, jak na niego wpłynęła.')},
++    moc(){if(!jest('moc'))return dodaj('brak','W tym biegu nie ma pomiaru mocy.');dodaj('fakt','Średnia moc: '+Z('moc')+'. Liczy ją urządzenie, więc porównuj tylko biegi z tego samego.')},
++    zdrowie(){dodaj('granica','Z jednego biegu nie ocenię zdrowia, przetrenowania ani kontuzji. Gdy coś boli albo niepokoi, przerwij trening i porozmawiaj z lekarzem.')},
++    czas(){dodaj(jest('czas')?'fakt':'brak',jest('czas')?'Czas całkowity: '+Z('czas')+(jest('ruch')&&v('czas')-v('ruch')>=1?', w ruchu: '+Z('ruch'):'')+'.':'Ten wpis nie ma czasu.')},
++    dystans(){dodaj(jest('dystans')?'fakt':'brak',jest('dystans')?'Dystans: '+Z('dystans')+'.':'Ten wpis nie ma dystansu.');sporny()},
++    tempo(){if(!jest('tempo'))return dodaj('brak','Ten wpis nie ma dystansu i czasu naraz, więc nie ma tempa.');dodaj('fakt','Średnie tempo: '+Z('tempo')+'.'+(v('tempo-calkowite')-v('tempo')>=1?' Z postojami: '+Z('tempo-calkowite')+'.':''));sporny()}
++  }
++  function bezKierunku(id){const f=F(id);Z(id);return f.znak===0?'mniej niż 1 '+(f.jednostka==='s/km'?'s/km':f.jednostka):f.kierunek?f.zapis.slice(0,-f.kierunek.length-1):f.zapis}
++  function planZdanie(){if(plan.serie){if(plan.serie.jest===null)return plan.zdanie;Z('plan-powtorzen');return 'Plan miał '+Z('plan-powtorzen')+' powtórzeń, zrobione: '+Z('plan-zrobione')+(plan.serie.ponadPlan?', a w pliku jest ich '+Z('powtorzenia-ile'):'')+'.'};const d=jest('plan-dystans'),a=d?'plan-dystans':'plan-czas',b=d?'dystans':jest('ruch')?'ruch':'czas';if(!jest(a)||!jest(b))return plan.zdanie;return 'Plan: '+Z(a)+', zrobione: '+Z(b)+' ('+Z('plan-procent')+').'}
++  if(!q)return {kontrakt:KONTRAKT_ODPOWIEDZI_BIEGU,bieg:{klucz:r.bieg.klucz,wersja:r.bieg.wersja},temat:null,czesci:[],fakty:[],momenty:[],zdrowie:false,watek:wazny}
++  TEMATY[q.temat](q)
++  const fakty=[...new Set(uzyte)].map(F).filter(Boolean),zdrowie=fakty.some(f=>f.zgoda==='zdrowie')
++  const akcje=[...new Set(momenty)].map(id=>r.momenty.find(m=>m.id===id)).filter(Boolean)
++  return {kontrakt:KONTRAKT_ODPOWIEDZI_BIEGU,bieg:{klucz:r.bieg.klucz,wersja:r.bieg.wersja},temat:q.temat,czesci,tresc:czesci.map(x=>x.tekst).join(' '),fakty,momenty:akcje,zdrowie,
++    watek:{bieg:{klucz:r.bieg.klucz,wersja:r.bieg.wersja},ostatni:['pokaz','dlaczego-tak','inny-bieg'].includes(q.temat)&&wazny?.ostatni?wazny.ostatni:{temat:q.temat,fakty:fakty.map(f=>f.id),momenty:akcje.map(m=>m.id)}}}
++}
++const MIES=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia']
++export const dzienSlowem=d=>+d.slice(8)+' '+MIES[+d.slice(5,7)-1]+' '+d.slice(0,4)
+diff --git a/one/sport-science/pakiet-biegu.mjs b/one/sport-science/pakiet-biegu.mjs
+new file mode 100644
+index 00000000..929a03c1
+--- /dev/null
++++ b/one/sport-science/pakiet-biegu.mjs
+@@ -0,0 +1,24 @@
++// Co z analizy jednego biegu może dostać model, na trzech poziomach. Bez zgody modelu nic nie wychodzi, a rozmowa działa na miejscu.
++// Nigdy nie wychodzą: współrzędne, próbki, plik, trasa, numer biegu i cały dziennik. Zgody są te same co w pakiet.mjs; nowych nie ma.
++import {odpowiedzBiegu} from './odpowiedzi-biegu.mjs'
++// Szacunek jak w pakiet.mjs: polski tekst to około 2,2 znaku na token. Powtórzony tu, żeby ekran nie wczytywał całego silnika sezonu.
++const rozmiar=x=>{const znaki=(typeof x==='string'?x:JSON.stringify(x)).length;return {znaki,tokeny:Math.round(znaki/2.2)}}
++export const KONTRAKT_PAKIETU_BIEGU='biegamy-pakiet-biegu-v1'
++const PODSTAWA=['dystans','czas','ruch','tempo'],DODATKI={szybki:0,standardowy:10,poglebiony:60}
++// Standardowy poziom: liczby, po które sięga większość pytań. Kolejność jest ważnością.
++const WAZNE=['tempo-calkowite','postoje','tempo-polowa-1','tempo-polowa-2','roznica-polowy','zwolnienie-nr','tempo-przed-zwolnieniem','tempo-po-zwolnieniu','powtorzenia-ile','powt-tempo','powt-rozrzut','roznica-powt','przerwa','plan-dystans','plan-procent','plan-zrobione','plan-powtorzen','plan-w-tempie','tetno-srednie','tetno-maks','w-gore','kadencja','roznica-podobne','podobne-ile']
++const NIGDY=/\b(lat|lon|probki|slad|wspolrzedne)\b/
++export function pakietBiegu({raport:r,plan=null,historia=null},{poziom='szybki',zgody={},pytanie=null,watek=null}={}){
++  if(zgody.model!==true)return {pakiet:null,powod:'brak zgody na model'}
++  if(zgody.sport!==true)return {pakiet:null,powod:'brak zgody na przekazanie danych sportowych'}
++  const wolno=f=>f.wartosc!==null&&(f.zgoda!=='zdrowie'||zgody.zdrowie===true)&&(f.kategoria!=='porownanie'||zgody.historia!==false)
++  const wszystkie=[...r.fakty,...(plan?.fakty??[]),...(historia?.fakty??[])].filter(wolno),q=pytanie?odpowiedzBiegu({raport:r,plan,historia,pytanie,watek,zgody:{zdrowie:zgody.zdrowie===true}}):null,zQ=(q?.fakty??[]).filter(wolno)
++  const po=new Map;for(const f of [...PODSTAWA.map(i=>wszystkie.find(x=>x.id===i)),...zQ,...WAZNE.slice(0,poziom==='szybki'?0:99).map(i=>wszystkie.find(x=>x.id===i)),...(poziom==='poglebiony'?wszystkie:[])])if(f&&!po.has(f.id))po.set(f.id,f)
++  const limit=PODSTAWA.length+zQ.length+DODATKI[poziom],l=[...po.values()].slice(0,limit)
++  const pakiet={k:KONTRAKT_PAKIETU_BIEGU,w:r.bieg.wersja,d:r.bieg.dzien,c:r.charakter.zdanie,l:l.map(f=>[f.id,f.nazwa,f.zapis,...(f.jakosc==='dobra'?[]:[f.jakosc])]),
++    ...(q?.czesci.length?{o:q.czesci.map(x=>[x.rodzaj,x.tekst])}:{}),...(r.jakosc.dystans==='do wyjaśnienia'?{z:['dystans czeka na potwierdzenie osoby']}:{}),...(poziom==='szybki'?{}:{b:r.braki.filter(b=>zgody.zdrowie===true||!/tetn|stref|dryf/.test(b.id)).slice(0,6).map(b=>[b.nazwa,b.powod.slice(0,90)])})}
++  // Kontrola niezależna od budowy: gdyby ktoś dołożył pole ze śladem, pakiet nie wyjdzie.
++  const s=JSON.stringify(pakiet);if(NIGDY.test(s.replace(/ślad/g,''))||/\b\d{1,2}\.\d{5,}/.test(s))throw Error('Pakiet zawiera dane, których model nie dostaje.')
++  return {pakiet,fakty:l,powod:null,rozmiar:rozmiar(s),temat:q?.temat??null}
++}
++export const INSTRUKCJA_BIEGU='Mówisz o jednym biegu. Liczby bierzesz wyłącznie z pola l, w tym samym zapisie, przy tej samej nazwie. Nie liczysz, nie przeliczasz i nie zaokrąglasz. Pole o to gotowa odpowiedź: część hipoteza zostaje przypuszczeniem, część brak zostaje brakiem. Nie mówisz o przyczynach, których tu nie ma, ani o zdrowiu.'
+diff --git a/one/sport-science/panel-biegu.mjs b/one/sport-science/panel-biegu.mjs
+new file mode 100644
+index 00000000..fd979fe2
+--- /dev/null
++++ b/one/sport-science/panel-biegu.mjs
+@@ -0,0 +1,94 @@
++// „Co sądzisz o tym biegu?”: panel w szczegółach treningu. Liczy na urządzeniu, bez Wiesława, modelu i zapisu. Używa elementów ekranu, które dostaje od One.
++// Przebieg wczytany raz zostaje w tej karcie przeglądarki przy swoim treningu. Gdy zmieni się konto, klub albo rola, znika.
++import {calaAnaliza,kluczBiegu} from './calosc-biegu.mjs'
++import {odpowiedzBiegu} from './odpowiedzi-biegu.mjs'
++import {nowyKontekst,sprawdzKontekst} from './kontekst-biegu.mjs'
++import {zegar} from './fakty-biegu.mjs'
++export const PYTANIE='Co sądzisz o tym biegu?'
++const ETYKIETY={hipoteza:'Przypuszczenie',brak:'Brak danych',uwaga:'Uwaga',granica:'Granica'},DNI=400,TRZYMAJ=4
++const dodaj=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10)
++// ── Przebiegi tej karty ──
++const trzymane=new Map
++let wlasciciel=null
++export function zapomnijPrzebiegi(){trzymane.clear();wlasciciel=null}
++const znakKonta=k=>[k?.org,k?.konto,k?.rola].join('\u0001')
++export async function trzymajPrzebieg(api,wpis,p){const z=znakKonta(await api('kontekst').catch(()=>null));if(z!==wlasciciel)zapomnijPrzebiegi();wlasciciel=z;const k=kluczBiegu(wpis);trzymane.delete(k);trzymane.set(k,p);if(trzymane.size>TRZYMAJ)trzymane.delete(trzymane.keys().next().value)}
++export async function trzymanyPrzebieg(api,wpis){const z=znakKonta(await api('kontekst').catch(()=>null));if(z!==wlasciciel){zapomnijPrzebiegi();return null}return trzymane.get(kluczBiegu(wpis))??null}
++// ── Dane z One ──
++// Wpis z ekranu na postać, którą czyta silnik. Wpis bez godziny dostaje koniec swojego dnia, żeby plan z tego dnia był wcześniejszy.
++export const zWpisu=w=>({dostawca:w.dostawca,id:w.id,wersja:w.rewizja??1,dzien:w.dzien,utc:w.utc??Date.parse(w.dzien+'T20:00:00Z'),grupa:w.grupa,metry:w.metry,czas:w.czas,...(w.ruch?{ruch:w.ruch}:{}),rodzaj:w.skad==='plan'?null:w.rodzaj??null,...(w.doWyjasnienia?{doWyjasnienia:true}:{}),...(w.szczegoly?{szczegoly:w.szczegoly}:{})})
++// Dziennik stronami, najwyżej tyle, ile trzeba do porównania z rokiem temu.
++export async function dziennikDo(api,zakres,dzien,dni=DNI){const l=[],granica=dodaj(dzien,-dni);let od=0,caly=false;for(let i=0;i<80;i++){const r=await api('treningi',{...zakres,...(od?{od}:{})});l.push(...r.wpisy);if(!r.dalej){caly=true;break}if(r.wpisy.at(-1)?.dzien<granica)break;od=r.dalej}return {wpisy:l.filter(w=>caly||w.dzien>=granica).map(zWpisu),od:caly?null:granica}}
++// Jednostka planu tego biegu i jej wersje, każda ze swoimi odcinkami. Która obowiązywała w chwili biegu, rozstrzyga plan-biegu.mjs.
++export function wersjeZPlanu(tydzien,w){
++  const l=tydzien?.jednostki??[],moja=l.find(j=>j.wykonanie?.dostawca===w.dostawca&&j.wykonanie.id===w.id)??null
++  if(!moja)return []
++  const jedna=(j,kiedy)=>({wersja:j.wersja,kiedy,decyzja:j.decyzja??'zapis',data:j.data,typ:j.typ,metry:j.metry||null,sekundy:j.minuty?j.minuty*60:null,odcinki:j.odcinki??[],autor:j.autor??'trener'})
++  return moja.historia?.length?moja.historia.map(h=>jedna(h,h.czas??0)):[jedna(moja,0)]
++}
++// ── Ekran ──
++// pokaz(moment,'mapa'?) zaznacza fragment na wykresie i mapie, odtworz(t) przesuwa powtórkę. Gdy ich nie ma, nie ma też przycisków.
++// przebieg: gotowy, null albo funkcja, która poda go później. zDziennika=false: sam plik, bez wpisu, więc nie ma czego sprawdzać w dzienniku.
++export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,przebieg=null,pokaz=null,odtworz=null,plik=null,otwarty=false,zDziennika=true,dane={}}){
++  const b=el(cel,'section'),w=zWpisu(wpis),naglowek=el(b,'div','','wiersz'),miejsce=el(b,'div')
++  b.dataset.blok='co-sadzisz';miejsce.setAttribute('aria-live','polite')
++  let analiza=null,watek=null,ostatnie=null,dziennik=dane.dziennik??null,plan=dane.wersjePlanu??null,trwa=false
++  const kontekst=nowyKontekst({osoba,wpis:w,zgody:{}})
++  async function policz(){
++    if(typeof przebieg==='function')przebieg=await przebieg().catch(()=>null)
++    if(plan===null)plan=await api('tydzienPlanu',{...zakres,od:dodaj(w.dzien,-((new Date(w.dzien+'T00:00:00Z').getUTCDay()+6)%7))}).then(t=>wersjeZPlanu(t,w)).catch(()=>[])
++    if(dziennik===null){dziennik=await dziennikDo(api,zakres,w.dzien).catch(()=>null);analiza=null}
++    if(!analiza)analiza=calaAnaliza({wpis:w,przebieg,wersjePlanu:plan,dziennik:dziennik?.wpisy??null,dziennikOd:dziennik?.od??null})
++    return analiza
++  }
++  // Trening mógł się zmienić w innej karcie. Przed każdą odpowiedzią pytamy dziennik o ten jeden wpis.
++  async function aktualny(){
++    if(!api||!zDziennika)return null
++    const r=await api('treningi',{...zakres,dostawca:wpis.dostawca,id:wpis.id}).catch(e=>e.message==='404'?{wpisy:[]}:null)
++    if(r===null)return 'Nie udało się sprawdzić dziennika. Spróbuj jeszcze raz.'
++    const s=sprawdzKontekst(kontekst,{osoba,widz:osoba,relacja:null,zgody:{},wpis:r.wpisy[0]?zWpisu(r.wpisy[0]):null});return s.wazny?null:s.zdanie+(s.powod==='wersja'?' Otwórz go ponownie.':'')
++  }
++  async function zapytaj(pytanie){
++    if(trwa)return
++    trwa=true;ostatnie=pytanie;miejsce.replaceChildren();el(miejsce,'p','Liczę…')
++    try{
++      const stare=await aktualny()
++      if(!b.isConnected)return
++      if(stare){miejsce.replaceChildren();return void el(miejsce,'p',stare,'uwaga')}
++      const a=await policz(),o=odpowiedzBiegu({...a,pytanie,watek,zgody:{zdrowie:true}})
++      if(b.isConnected)rysuj(pytanie,o,a)
++    }finally{trwa=false}
++  }
++  function rysuj(pytanie,o,a){
++    miejsce.replaceChildren()
++    el(miejsce,'h4',pytanie)
++    if(!o)el(miejsce,'p','Nie wiem, o co pytasz w tym biegu. Zapytaj o tempo, tętno, kilometr, powtórzenia, plan, trasę albo wcześniejsze biegi.').dataset.czesc='brak'
++    else{
++      watek=o.watek
++      for(const c of o.czesci){const p=el(miejsce,'p');p.dataset.czesc=c.rodzaj;if(ETYKIETY[c.rodzaj])el(p,'b',ETYKIETY[c.rodzaj]+': ');el(p,'span',c.tekst)}
++      const mom=o.momenty.slice(0,3)
++      for(const m of mom){
++        const r=el(miejsce,'div','','wiersz');r.dataset.moment=m.id
++        el(r,'span',zegar(m.odS)+' – '+zegar(m.doS))
++        if(pokaz&&m.dzialania.wykres)przycisk(r,'Pokaż na wykresie',async()=>{await pokaz(m)})
++        if(pokaz&&m.dzialania.mapa)przycisk(r,'Pokaż na mapie',async()=>{await pokaz(m,'mapa')})
++        if(odtworz&&m.dzialania.powtorka)przycisk(r,'Odtwórz ten fragment',async()=>{await odtworz(m.dzialania.powtorka.od)})
++      }
++      const f=o.fakty.filter(x=>x.wartosc!==null)
++      if(f.length){const d=el(miejsce,'details','','sig-tabela');el(d,'summary','Skąd te liczby · '+f.length);const u=el(d,'ul');for(const x of f)el(u,'li',x.nazwa+': '+x.zapis+'. Źródło: '+x.zrodlo+'. Sposób: '+x.metoda+'.'+(x.jakosc==='dobra'?'':' Jakość: '+x.jakosc+'.'))}
++      if(!przebieg&&['najszybszy','najwolniejszy','kilometr','zakres','koncowka','poczatek','zwolnienie','rowno','powt','gory','powrot','tetno','kadencja','ogolne'].some(t=>o.temat.startsWith(t))){el(miejsce,'p','Kilometry, tętno, wykresy i mapa są w pliku z zegarka.','sub');if(plik)przycisk(miejsce,'Otwórz plik tego biegu',plik)}
++    }
++    const r=el(miejsce,'div','','wiersz'),s=a.raport.powtorzenia?['Jak wyglądały moje powtórzenia?','Jakie były przerwy?']:przebieg?['Czy biegłem równo?','Który kilometr był najszybszy?']:['Czy robię postępy?']
++    if(a.plan?.fakty?.length)s.push('Czy wykonałem plan?');else if(przebieg)s.push('Czy robię postępy?')
++    for(const q of s)if(q!==pytanie)przycisk(r,q,()=>zapytaj(q))
++    const f=el(miejsce,'div','','wiersz'),pole=Object.assign(el(el(f,'label','Zapytaj o ten bieg'),'input'),{type:'text',maxLength:200,autocomplete:'off'})
++    const wyslij=()=>{if(pole.value.trim())return zapytaj(pole.value.trim())}
++    pole.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wyslij()}}
++    przycisk(f,'Zapytaj',wyslij)
++  }
++  przycisk(naglowek,PYTANIE,()=>zapytaj(PYTANIE),'glowny')
++  const gotowe=otwarty?zapytaj(PYTANIE):null
++  // Plik wczytany później: ten sam panel liczy od nowa i odpowiada jeszcze raz na ostatnie pytanie.
++  const ustawPrzebieg=p=>{przebieg=p;analiza=null;return ostatnie?zapytaj(ostatnie):null}
++  return {zapytaj,ustawPrzebieg,gotowe,element:b}
++}
+diff --git a/one/sport-science/panel-biegu.test.mjs b/one/sport-science/panel-biegu.test.mjs
+new file mode 100644
+index 00000000..17dffed5
+--- /dev/null
++++ b/one/sport-science/panel-biegu.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {readFileSync} from 'node:fs'
++import {PRZYKLADY,zbudujPrzyklad} from './przyklady-biegu.mjs'
++import {PYTANIE,panelBiegu,zWpisu,dziennikDo,wersjeZPlanu,trzymajPrzebieg,trzymanyPrzebieg,zapomnijPrzebiegi} from './panel-biegu.mjs'
++// Najmniejszy możliwy ekran: tyle elementów, ile potrzebuje panel. Prawdziwą przeglądarkę sprawdza egzamin/proba-ekranu.mjs.
++class Wezel{constructor(t,v=''){this.t=t;this.v=v;this.dzieci=[];this.dataset={};this.atr={};this.isConnected=true}append(...x){this.dzieci.push(...x)}replaceChildren(){this.dzieci=[]}setAttribute(k,v){this.atr[k]=v}get tekst(){return [this.v,...this.dzieci.map(x=>x.tekst)].join(' ')}szukaj(f){return [...(f(this)?[this]:[]),...this.dzieci.flatMap(x=>x.szukaj(f))]}}
++const el=(p,t,v='')=>{const n=new Wezel(t,v);p.append(n);return n},przycisk=(p,v,a)=>{const b=el(p,'button',v);b.klik=a;return b}
++const X=Object.fromEntries(PRZYKLADY.slice(0,12).map(x=>[x.id,zbudujPrzyklad(x)])),x=X['09-6x1km'],{wersja,klucz:_,...goly}=x.wpis,wpis={...goly,rewizja:wersja}
++const api=(o={})=>async(typ,q={})=>{api.slad.push(typ);if(o[typ])return o[typ](q);if(typ==='kontekst')return {org:'bm',konto:'ania',rola:'zawodnik'};if(typ==='tydzienPlanu')return {jednostki:[]};if(typ==='treningi')return {wpisy:q.id?[wpis]:x.dziennik.map(w=>({...w,rewizja:1})).reverse()};throw Error('400')}
++api.slad=[]
++const panel=(w,o={},a=api())=>{const r=new Wezel('div');return {r,p:panelBiegu(r,{el,przycisk,api:a},{wpis:w,...o})}},klik=(r,n)=>r.szukaj(y=>y.t==='button'&&y.v===n)[0].klik()
++test('przycisk odpowiada o tym biegu, a każda liczba ma źródło',async()=>{const {r}=panel(wpis,{przebieg:x.przebieg,pokaz(){},odtworz(){}});await klik(r,PYTANIE);assert.match(r.tekst,/10,9\u00a0km|10,9 km/);assert.match(r.tekst,/6 powtórzeń/);assert.match(r.tekst,/Źródło: .+ Sposób: /)})
++test('działa bez Wiesława i bez modelu: pyta wyłącznie dziennik i plan',async()=>{api.slad=[];const {r}=panel(wpis,{przebieg:x.przebieg});await klik(r,PYTANIE);assert.deepEqual([...new Set(api.slad)].sort(),['treningi','tydzienPlanu'])})
++test('przycisków mapy i powtórki nie ma, gdy ekran ich nie daje; z położeniem prowadzą do właściwej chwili',async()=>{const bez=panel(wpis,{przebieg:x.przebieg});await bez.p.zapytaj('które powtórzenie było najszybsze');assert.equal(bez.r.szukaj(y=>/Pokaż na|Odtwórz/.test(y.v)).length,0);let m=null,t=null;const z=panel(wpis,{przebieg:x.przebieg,pokaz:y=>{m=y},odtworz:y=>{t=y}});await z.p.zapytaj('które powtórzenie było najszybsze');await klik(z.r,'Pokaż na mapie');await klik(z.r,'Odtwórz ten fragment');assert.equal(m.typ,'powtorzenie');assert.equal(t,m.odS);assert.ok(!/"(lat|lon)"/.test(JSON.stringify(m)))})
++test('bez położenia nie ma przycisku mapy',async()=>{const y=PRZYKLADY.find(q=>q.prawda.slad===false);const z=zbudujPrzyklad(y),{r,p}=panel({...z.wpis,rewizja:1},{przebieg:z.przebieg,pokaz(){},odtworz(){}},api({treningi:q=>({wpisy:q.id?[{...z.wpis,rewizja:1}]:[]})}));await p.zapytaj('który kilometr był najszybszy');assert.equal(r.szukaj(q=>q.v==='Pokaż na mapie'||q.v==='Odtwórz ten fragment').length,0);assert.equal(r.szukaj(q=>q.v==='Pokaż na wykresie').length>0,true)})
++test('bieg poprawiony albo usunięty w innej karcie: panel nie powtarza starej analizy',async()=>{const inny=panel(wpis,{przebieg:x.przebieg},api({treningi:q=>({wpisy:q.id?[{...wpis,rewizja:9}]:[]})}));await klik(inny.r,PYTANIE);assert.doesNotMatch(inny.r.tekst,/6 powtórzeń/);const brak=panel(wpis,{przebieg:x.przebieg},api({treningi:()=>{throw Error('404')}}));await klik(brak.r,PYTANIE);assert.doesNotMatch(brak.r.tekst,/6 powtórzeń/);const siec=panel(wpis,{przebieg:x.przebieg},api({treningi:()=>{throw Error('503')}}));await klik(siec.r,PYTANIE);assert.match(siec.r.tekst,/Nie udało się sprawdzić/)})
++test('plik wskazany później: ta sama odpowiedź liczy się od nowa',async()=>{const {r,p}=panel(wpis,{plik(){}});await klik(r,PYTANIE);assert.match(r.tekst,/Otwórz plik tego biegu/);await p.ustawPrzebieg(x.przebieg);assert.match(r.tekst,/6 powtórzeń/);assert.doesNotMatch(r.tekst,/Otwórz plik/)})
++test('przebieg zostaje tylko przy tym samym koncie, klubie i roli, najwyżej cztery naraz',async()=>{zapomnijPrzebiegi();const a=api(),p=x.przebieg;await trzymajPrzebieg(a,wpis,p);assert.equal(await trzymanyPrzebieg(a,wpis),p);for(const k of [{org:'bm',konto:'ela',rola:'zawodnik'},{org:'inny',konto:'ania',rola:'zawodnik'},{org:'bm',konto:'ania',rola:'trener'}]){await trzymajPrzebieg(a,wpis,p);assert.equal(await trzymanyPrzebieg(api({kontekst:()=>k}),wpis),null);assert.equal(await trzymanyPrzebieg(a,wpis),null,'po zmianie konta nic nie wraca')}for(let i=0;i<5;i++)await trzymajPrzebieg(a,{dostawca:'fit',id:'n'+i},p);assert.equal(await trzymanyPrzebieg(a,{dostawca:'fit',id:'n0'}),null);assert.equal(await trzymanyPrzebieg(a,{dostawca:'fit',id:'n4'}),p);await trzymajPrzebieg(a,wpis,p);const wylog=api({kontekst:()=>{throw Error('401')}});assert.equal(await trzymanyPrzebieg(wylog,wpis),null)})
++test('rodzaj wzięty z planu nie udaje słów osoby, a wpis bez godziny jest po planie z tego dnia',()=>{assert.equal(zWpisu({...wpis,rodzaj:'Interwały',skad:'plan'}).rodzaj,null);assert.equal(zWpisu({...wpis,rodzaj:'Interwały'}).rodzaj,'Interwały');assert.equal(zWpisu({...wpis,utc:null}).utc,Date.parse(wpis.dzien+'T20:00:00Z'))})
++test('plan: bierze tylko jednostkę połączoną z tym biegiem, każdą wersję z jej odcinkami',()=>{const od=[{rodzaj:'Interwał',metry:1000,powtorzenia:6,przerwa:200,tempo:235}],t={jednostki:[{id:1,wersja:3,data:wpis.dzien,typ:'Interwały',metry:9000,odcinki:od,wykonanie:{dostawca:wpis.dostawca,id:wpis.id},historia:[{wersja:3,czas:30,data:wpis.dzien,typ:'Interwały',metry:9000,odcinki:od,autor:'trener'},{wersja:2,czas:20,data:wpis.dzien,typ:'Interwały',metry:null,minuty:50,odcinki:[],autor:'zawodnik'}]},{id:2,wersja:1,data:wpis.dzien,typ:'Spokojny bieg',metry:5000}]},w=wersjeZPlanu(t,wpis);assert.deepEqual(w.map(y=>[y.wersja,y.kiedy,y.metry,y.sekundy,y.odcinki.length,y.autor]),[[3,30,9000,null,1,'trener'],[2,20,null,3000,0,'zawodnik']]);assert.deepEqual(wersjeZPlanu(t,{dostawca:'fit',id:'inny'}),[])})
++test('dziennik czyta tylko tyle stron, ile trzeba, i mówi, od kiedy ma dane',async()=>{let n=0;const dzien=i=>new Date(Date.parse('2026-10-03')-i*864e5).toISOString().slice(0,10),a=async(t,q)=>{n++;const od=q.od??0;return {wpisy:Array.from({length:10},(_,i)=>({dostawca:'fit',id:String(od+i),dzien:dzien((od+i)*2),utc:1,grupa:'bieg',metry:1,czas:1})),dalej:od+10}};const d=await dziennikDo(a,{},'2026-10-03',100);assert.equal(d.od,dzien(100));assert.ok(d.wpisy.every(w=>w.dzien>=d.od));assert.ok(n<=7,n+' stron');const maly=await dziennikDo(async()=>({wpisy:[{dostawca:'fit',id:'1',dzien:'2020-01-01',utc:1,grupa:'bieg',metry:1,czas:1}]}),{},'2026-10-03');assert.deepEqual([maly.od,maly.wpisy.length],[null,1])})
++test('panel nie wkłada danych jako HTML i niczego nie zapisuje w przeglądarce',()=>{const k=readFileSync(new URL('./panel-biegu.mjs',import.meta.url),'utf8');assert.doesNotMatch(k,/innerHTML|insertAdjacent|localStorage|sessionStorage|indexedDB|fetch\(|zapisz[A-Z]/)})
+diff --git a/one/sport-science/plan-biegu.mjs b/one/sport-science/plan-biegu.mjs
+new file mode 100644
+index 00000000..25a5b730
+--- /dev/null
++++ b/one/sport-science/plan-biegu.mjs
+@@ -0,0 +1,53 @@
++// Plan kontra wykonanie jednego biegu. Liczy się wersja planu obowiązująca w chwili biegu. Późniejsza zmiana planu nie zmienia oceny.
++// Jednostki odcinka są te z one/odcinki.mjs: przerwa to metry truchtu, truchtSek i postojSek to sekundy.
++// Procent i klasę wykonania liczy ocena.mjs (te same progi co One), powtórzenia paruje plan-powtorzen.mjs. Intencji trenera nie dopowiadamy.
++import {ocenaWykonania} from './ocena.mjs'
++import {wobecPlanu} from './plan-powtorzen.mjs'
++import {wZakresie} from './powtorzenia-biegu.mjs'
++import {fakt,zapisz,sr} from './fakty-biegu.mjs'
++const SERIA=['Interwał','Podbieg','Fartlek','Rytm','Przebieżka']
++// wersje: [{wersja,kiedy(ms),decyzja:'zapis'|'odwołano'|'przywrócono',data,typ,metry,sekundy,tempo,strefa,odcinki,autor}] w kolejności. utc: start biegu.
++// wskazana: wersja zapisana przez One przy wykonaniu. Gdy jest, ona rozstrzyga.
++export function planWChwili(wersje,utc,wskazana=null){
++  const l=[...(wersje??[])].sort((a,b)=>a.wersja-b.wersja),w=wskazana!==null?l.find(x=>x.wersja===wskazana)??null:l.filter(x=>x.kiedy<=utc).at(-1)??null
++  if(!w)return {stan:l.length?'plan powstał po biegu':'bez planu',plan:null,pozniejsze:l.length}
++  const pozniejsze=l.filter(x=>x.wersja>w.wersja).length
++  if(w.decyzja==='odwołano')return {stan:'odwołany',plan:null,pozniejsze,odwolany:w}
++  const poprz=l.filter(x=>x.wersja<w.wersja&&x.data!==w.data).at(-1)??null
++  return {stan:poprz?'przełożony':'obowiązywał',plan:w,pozniejsze,przelozonyZ:poprz?.data??null}
++}
++export function planAWykonanie({r,plan:P,dzien=r.bieg.dzien}){
++  if(!P?.plan)return {stan:P?.stan??'bez planu',zdanie:P?.stan==='odwołany'?'Ta jednostka była odwołana, więc nie oceniam jej wykonania. Opisuję sam bieg.':P?.stan==='plan powstał po biegu'?'Plan na ten dzień powstał dopiero po biegu, więc nie oceniam według niego.':'Ten bieg nie ma planu. Opisuję go bez zgadywania celu.',fakty:[],roznice:[]}
++  const p=P.plan,zr='plan, wersja '+p.wersja,w=id=>r.fakty.find(f=>f.id===id)?.wartosc??null,f=[],q=[],F=(...a)=>f.push(fakt(...a)),metry=w('dystans'),czas=w('ruch')??w('czas'),tempo=w('tempo')
++  const seria=(p.odcinki??[]).filter(x=>SERIA.includes(x.rodzaj)),ile=seria.reduce((n,x)=>n+(x.powtorzenia??1),0),s=seria.length===1?seria[0]:null,pauza=s?.truchtSek??s?.postojSek??null
++  const ocena=ocenaWykonania({plan:{metry:p.metry||null,sekundy:p.metry?null:p.sekundy||null},wykonanie:{metry,sekundy:czas},stan:'wykonany'})
++  if(p.metry){F('plan-dystans','dystans z planu',p.metry,'m',{zrodlo:zr,metoda:'liczba z planu',kategoria:'pomiar',slowa:['plan']});F('roznica-plan-dystans','dystans wobec planu',metry===null?null:metry-p.metry,'m',{zrodlo:zr,metoda:'wykonanie minus plan',naRozniceZnak:['więcej','mniej'],powod:'bieg nie ma dystansu'});F('plan-procent','wykonana część dystansu z planu',metry===null?null:metry/p.metry*100,'%',{zrodlo:zr,metoda:'dystans przez dystans z planu'})}
++  else if(p.sekundy){F('plan-czas','czas z planu',p.sekundy,'s',{zrodlo:zr,metoda:'liczba z planu',kategoria:'pomiar',slowa:['plan']});F('roznica-plan-czas','czas wobec planu',czas===null?null:czas-p.sekundy,'s',{zrodlo:zr,metoda:'wykonanie minus plan',naRozniceZnak:['dłużej','krócej']});F('plan-procent','wykonana część czasu z planu',czas===null?null:czas/p.sekundy*100,'%',{zrodlo:zr,metoda:'czas przez czas z planu'})}
++  const cel=p.tempo?{od:Math.min(p.tempo.od,p.tempo.do??p.tempo.od),do:Math.max(p.tempo.od,p.tempo.do??p.tempo.od)}:null
++  if(cel&&!ile&&tempo!==null){const o=tempo<cel.od-.5?tempo-cel.od:tempo>cel.do+.5?tempo-cel.do:0;F('plan-tempo-od','najszybsze tempo z planu',cel.od,'s/km',{zrodlo:zr,metoda:'liczba z planu',kategoria:'pomiar',slowa:['plan']});F('plan-tempo-do','najwolniejsze tempo z planu',cel.do,'s/km',{zrodlo:zr,metoda:'liczba z planu',kategoria:'pomiar',slowa:['plan']});F('roznica-plan-tempo','tempo wobec zakresu z planu',o,'s/km',{zrodlo:zr,metoda:'odległość od najbliższej granicy zakresu',naRozniceZnak:['wolniej','szybciej']});q.push({co:'tempo',stan:o===0?'w zakresie':o<0?'szybciej':'wolniej',o})}
++  let serie=null
++  if(ile){
++    const pw=r.powtorzenia
++    F('plan-powtorzen','powtórzenia w planie',ile,'szt.',{zrodlo:zr,metoda:'liczba z planu',kategoria:'pomiar',slowa:['plan']})
++    if(!pw)serie={stan:'nie widać serii',plan:ile,jest:null,powod:r.odrzuconePowtorzenia??(r.zPliku?'w pliku nie widać powtórzeń':'wpis nie ma przebiegu')}
++    else{
++      const cs=s?.tempo?{od:Math.min(s.tempo,s.tempoDo??s.tempo),do:Math.max(s.tempo,s.tempoDo??s.tempo)}:null,z=wobecPlanu({powtorzen:ile,metry:s?.metry||null,sekundy:s?.sekundy||null,tempo:cs,przerwa:pauza},{powtorzenia:pw.lista})
++      // Dodatkowy albo skrócony odcinek: długość inna od planu o ponad 10%.
++      const skrocone=z.pary.filter(x=>x.dlugosc!==null&&x.dlugosc<-10).map(x=>x.nr),pelne=z.pary.length-skrocone.length
++      serie={...z,skrocone,pelne,tempo:cs?{cel:cs,...wZakresie(pw.lista.slice(0,ile),cs)}:null}
++      F('plan-zrobione','wykonane powtórzenia z planu',Math.min(z.jest,ile),'szt.',{zrodlo:zr,metoda:'powtórzenia z pliku sparowane z planem po kolei',slowa:['powtórzenia','plan']});F('plan-brakuje','powtórzenia, których zabrakło',z.brakuje,'szt.',{zrodlo:zr,metoda:'plan minus wykonanie'})
++      if(serie.tempo)F('plan-w-tempie','powtórzenia w zadanym tempie',serie.tempo.w,'szt.',{zrodlo:zr,metoda:'tempo w zakresie z planu, z dokładnością do pół sekundy'})
++      if(pauza){const pr=pw.lista.map(x=>x.przerwa?.czas).filter(Boolean);F('plan-przerwa','przerwa z planu',pauza,'s',{zrodlo:zr,metoda:'liczba z planu',kategoria:'pomiar',slowa:['plan']});F('roznica-plan-przerwa','przerwy wobec planu',pr.length?sr(pr)-pauza:null,'s',{zrodlo:zr,metoda:'średnia przerwa minus plan',naRozniceZnak:['dłużej','krócej'],powod:'nie ma przerw w pliku'})}
++      else if(s?.przerwa){const pr=pw.lista.map(x=>x.przerwa?.metry).filter(Number.isFinite);F('plan-przerwa','przerwa z planu',s.przerwa,'m',{zrodlo:zr,metoda:'liczba z planu',kategoria:'pomiar',slowa:['plan']});F('roznica-plan-przerwa','przerwy wobec planu',pr.length?sr(pr)-s.przerwa:null,'m',{zrodlo:zr,metoda:'średni dystans przerwy minus plan',naRozniceZnak:['więcej','mniej'],powod:'przerwy w pliku nie mają dystansu'})}
++    }
++    for(const [rodzaj,k] of [['Rozgrzewka','rozgrzewka'],['Schłodzenie','schlodzenie']]){const x=(p.odcinki??[]).find(y=>y.rodzaj===rodzaj);if(x&&pw)q.push({co:k,stan:pw[k]?'jest':'nie widać',plan:x.metry??x.sekundy??null,jest:x.metry?pw[k]?.metry??null:pw[k]?.czas??null})}
++  }
++  const inny=p.data&&p.data!==dzien
++  if(inny)q.push({co:'dzień',stan:'inny dzień',plan:p.data,jest:dzien})
++  // Przy serii dystans całości nie mówi, czy zrobiono trening. O wykonaniu mówią powtórzenia.
++  const klasa=serie?.stan==='niedokończony'?'częściowo':serie?.stan==='nie widać serii'?'nie da się ocenić':ocena.klasa
++  const zd=serie?(serie.jest===null?'Plan miał '+ile+' powtórzeń, ale nie potwierdzę ich: '+serie.powod+'.':'Plan miał '+ile+' powtórzeń, w pliku jest '+serie.jest+'.'+(serie.tempo?' W zadanym tempie: '+serie.tempo.w+' z '+serie.tempo.z+'.':'')):
++    p.metry&&metry!==null?'Plan: '+zapisz(p.metry,'m')+'. Wykonanie: '+zapisz(metry,'m')+', czyli '+ocena.procent+'.':p.sekundy&&czas!==null?'Plan: '+zapisz(p.sekundy,'s')+'. Wykonanie: '+zapisz(czas,'s')+'.':'Plan nie ma miary, którą mogę porównać.'
++  return {stan:P.stan,wersja:p.wersja,autor:p.autor??null,pozniejszeZmiany:P.pozniejsze,przelozonyZ:P.przelozonyZ,klasa,ocena,serie,roznice:q,fakty:f,
++    zdanie:zd+(inny?' Plan był na '+p.data+', a bieg jest z '+dzien+'.':'')+(P.pozniejsze?' Plan zmieniono później. Oceniam według wersji z dnia biegu.':''),pominieto:p.strefa&&r.tetno?.strefy?.stan!=='policzone'?['strefa '+p.strefa+': nie znam Twoich stref tętna']:[]}
++}
+diff --git a/one/sport-science/plan-powtorzen.mjs b/one/sport-science/plan-powtorzen.mjs
+new file mode 100644
+index 00000000..2b2216cd
+--- /dev/null
++++ b/one/sport-science/plan-powtorzen.mjs
+@@ -0,0 +1,11 @@
++const zaokr=(n,m=0)=>n===null||n===undefined||!Number.isFinite(n)?null:Math.round(n*10**m)/10**m
++// plan: {powtorzen,metry|sekundy,tempo:{od,do},przerwa} z jednostki planu. Parowanie po kolei. Gdy powtórzeń jest mniej niż w planie, trening jest
++// niedokończony: zrobione powtórzenia mają parę, reszta jest wymieniona jako niewykonana. Gdy jest ich więcej, nadmiar stoi osobno.
++export function wobecPlanu(plan,podzial){
++  if(!plan?.powtorzen||!podzial)return null
++  const jest=podzial.powtorzenia.length,n=Math.min(jest,plan.powtorzen)
++  return {plan:plan.powtorzen,jest,stan:jest===plan.powtorzen?'zgodny':jest<plan.powtorzen?'niedokończony':'więcej niż w planie',ukonczono:zaokr(n/plan.powtorzen*100),brakuje:Math.max(0,plan.powtorzen-jest),ponadPlan:Math.max(0,jest-plan.powtorzen),
++    pary:podzial.powtorzenia.slice(0,n).map(x=>({nr:x.nr,dlugosc:plan.metry&&x.metry?zaokr((x.metry/plan.metry-1)*100,1):plan.sekundy?zaokr((x.czas/plan.sekundy-1)*100,1):null,
++      tempo:x.tempo&&plan.tempo?zaokr(x.tempo<plan.tempo.od?x.tempo-plan.tempo.od:x.tempo>plan.tempo.do?x.tempo-plan.tempo.do:0,1):null,
++      przerwa:x.przerwa&&plan.przerwa?zaokr(x.przerwa.czas-plan.przerwa,1):null}))}
++}
+diff --git a/one/sport-science/powtorzenia-biegu.mjs b/one/sport-science/powtorzenia-biegu.mjs
+new file mode 100644
+index 00000000..7421ea69
+--- /dev/null
++++ b/one/sport-science/powtorzenia-biegu.mjs
+@@ -0,0 +1,54 @@
++// Powtórzenia jednego biegu. Podział na odcinki i ich analizę robi One (interwaly.mjs). Ten plik sprawdza, czy to naprawdę seria:
++// bieg ciągły z postojami na światłach i ręcznymi okrążeniami dostawał dawniej opis interwałów. Lekki postój to nie przerwa, a szybszy kilometr to nie powtórzenie.
++import {miary} from '../przebieg.mjs'
++import {podzial,analizaInterwalow,PROGI} from '../interwaly.mjs'
++import {punktZmiany,zapisz,zegar,sr,suma,UMOWY} from './fakty-biegu.mjs'
++// Umowne długości powtórzeń. Seria rozpoznana z samego tempa ma powtórzenia równe sobie albo bliskie takim długościom (piramida).
++const METRY=[200,300,400,500,600,800,1000,1200,1500,1600,2000,2400,3000,4000,5000],SEKUNDY=[15,20,30,45,60,90,120,180,240,300,360,480,600,720,900,1200]
++const cv=l=>{const s=sr(l);return Math.sqrt(sr(l.map(x=>(x-s)**2)))/s},blisko=(v,l,t)=>l.some(x=>Math.abs(v-x)/x<=t)
++export const GRANICE_SERII=Object.freeze({rowne:.06,nazwane:.04,stanie:.25,marsz:2.0,kontrast:1.06,spokojnieS:180,zbieg:-2})
++// Przerwa: co człowiek w niej robił. stanie: prawie bez ruchu. marsz: średnio wolniej niż 2 m/s w ruchu. trucht: reszta.
++const jaka=x=>!x?null:x.metry===null||x.ruch/x.czas<GRANICE_SERII.stanie||x.metry/x.czas<.35?'stanie':x.metry/Math.max(1,x.ruch)<GRANICE_SERII.marsz?'marsz':'trucht'
++export function powtorzeniaBiegu(p){
++  const nie=powod=>({wiarygodne:false,powod,lista:[],fakty:[]})
++  const d=p.metry?podzial(p):null
++  if(!d||d.powtorzenia.length<2)return nie(null)
++  const l=d.powtorzenia,przerwy=l.slice(0,-1).map(x=>jaka(x.przerwa)),kroki=d.skad==='kroki zegarka',m=l.map(x=>x.metry),t=l.map(x=>x.ruch)
++  const rowne=cv(m)<=GRANICE_SERII.rowne?'dystans':cv(t)<=GRANICE_SERII.rowne?'czas':null
++  const nazwane=m.every(v=>blisko(v,METRY,GRANICE_SERII.nazwane))?'dystans':t.every(v=>blisko(v,SEKUNDY,GRANICE_SERII.nazwane))?'czas':null
++  const praca=suma(m)/suma(t),inne=p.probki.filter(x=>x.v>GRANICE_SERII.marsz&&!l.some(q=>x.t>=q.od&&x.t<=q.do)),spokojnie=inne.length?{s:inne.length*((p.czas)/p.probki.length),v:sr(inne.map(x=>x.v))}:{s:0,v:null}
++  const nach=p.ma.wysokosc?x=>{const q=p.probki.filter(y=>y.wys!==undefined&&y.t>=x.od&&y.t<=x.do);return q.length>1&&x.metry>50?(q.at(-1).wys-q[0].wys)/x.metry*100:0}:()=>0
++  const stopnie=l.map(nach),stoi=przerwy.filter(x=>x==='stanie').length,marsz=przerwy.filter(x=>x==='marsz').length
++  if(!kroki){
++    // Szybciej, bo z górki. Na zbiegach samo tempo udaje powtórzenia.
++    if(sr(stopnie)<=GRANICE_SERII.zbieg)return nie('szybsze odcinki wypadają na zbiegach, więc to profil trasy, a nie seria')
++    if(!rowne&&!nazwane&&(stoi>marsz+przerwy.filter(x=>x==='trucht').length))return nie('zatrzymania dzielą bieg na odcinki różnej długości, więc to postoje, a nie przerwy treningowe')
++    // Różne długości i to samo tempo, a między nimi tylko krótkie chwile: bieg ciągły, który ktoś kilka razy przerwał.
++    if(!rowne&&!nazwane&&(spokojnie.s<GRANICE_SERII.spokojnieS||praca<spokojnie.v*GRANICE_SERII.kontrast))return nie('odcinki mają różną długość i to samo tempo, więc to bieg z postojami, a nie seria')
++    // Same zatrzymania i ani chwili spokojniejszego biegu obok: z pliku nie da się odróżnić serii od biegu z regularnymi postojami.
++    if(stoi===przerwy.length&&(spokojnie.s<GRANICE_SERII.spokojnieS||praca<spokojnie.v*GRANICE_SERII.kontrast))return {...nie('bieg ma równe odcinki i zatrzymania między nimi, ale nic w pliku nie mówi, czy to była seria, czy postoje'),mozliwe:l.length}
++  }
++  const pewnosc=kroki?'pewne':(l.length>=3?rowne||nazwane:nazwane)&&spokojnie.s>=GRANICE_SERII.spokojnieS?'prawdopodobne':'niepewne'
++  return opisz(p,{...d,pewnosc,rowne:rowne??(nazwane?'zmienna '+nazwane:null),przerwy,podbiegi:sr(stopnie)>=3,marsz:marsz===przerwy.length&&spokojnie.s<GRANICE_SERII.spokojnieS})
++}
++// Opis potwierdzonej serii. Tempo porównujemy tylko między powtórzeniami podobnej długości: 400 m i 2 km nie mają jednego „najlepszego”.
++export function opisz(p,d,{cel=null}={}){
++  const a=analizaInterwalow(d,{cel}),l=a.powtorzenia,porownywalne=d.rowne==='dystans'||d.rowne==='czas'||l.length<2,zT=l.filter(x=>x.tempo),min=zT.length>=5?2:1,zm=porownywalne?punktZmiany(zT,{min}):null,pr=l.slice(0,-1).map(x=>x.przerwa).filter(Boolean),f=[],zakres=x=>({odS:x.od,doS:x.do})
++  f.push(['powtorzenia-ile','liczba powtórzeń',l.length,'szt.',{metoda:'podział: '+d.skad}])
++  for(const x of l){const o={metoda:'pomiar odcinka z podziału: '+d.skad,zakres:zakres(x),slowa:['powtórzenie '+x.nr]};f.push(['powt-tempo-'+x.nr,'tempo powtórzenia '+x.nr,x.tempo,'s/km',o],['powt-czas-'+x.nr,'czas powtórzenia '+x.nr,x.ruch,'s',o],['powt-metry-'+x.nr,'dystans powtórzenia '+x.nr,x.metry,'m',o]);if(x.tetno)f.push(['powt-tetno-'+x.nr,'średnie tętno powtórzenia '+x.nr,x.tetno.srednia,'ud./min',o])}
++  if(a.stan==='policzone'){
++    f.push(['powt-tempo','średnie tempo powtórzeń',a.tempo,'s/km',{metoda:'suma czasów w ruchu przez sumę dystansów',slowa:['powtórzenia']}])
++    if(porownywalne){const n=zT.length;f.push(['powt-rozrzut','rozrzut tempa powtórzeń',a.rozrzut*100,'%',{metoda:'najwolniejsze minus najszybsze przez średnią'}],['powt-najlepsze','numer najszybszego powtórzenia',a.najlepsze,'szt.',{metoda:'najniższe tempo',slowa:['najszybsze powtórzenie']}],['powt-najslabsze','numer najwolniejszego powtórzenia',a.najslabsze,'szt.',{metoda:'najwyższe tempo',slowa:['najwolniejsze powtórzenie']}],
++      ['roznica-powt','ostatnie powtórzenie wobec pierwszego',zT[n-1].tempo-zT[0].tempo,'s/km',{metoda:'różnica temp',naRozniceZnak:['wolniej','szybciej'],slowa:['ostatnie powtórzenie']}],['roznica-powt-start','pierwsze powtórzenie wobec średniej pozostałych',zT[0].tempo-sr(zT.slice(1).map(x=>x.tempo)),'s/km',{metoda:'różnica temp',naRozniceZnak:['wolniej','szybciej'],slowa:['pierwsze powtórzenie']}])
++      if(n>=4)f.push(['roznica-powt-dwa','dwa ostatnie powtórzenia wobec wcześniejszych',sr(zT.slice(-2).map(x=>x.tempo))-sr(zT.slice(0,-2).map(x=>x.tempo)),'s/km',{metoda:'różnica średnich temp',naRozniceZnak:['wolniej','szybciej'],slowa:['dwa ostatnie']}])
++      if(zm)f.push(['powt-zwolnienie-nr','powtórzenie, od którego tempo spada',zT[zm.k].nr,'szt.',{metoda:'podział na dwie średnie; zmiana trwała i co najmniej 3%',slowa:['zwolnienie']}])}
++  }
++  if(pr.length)f.push(['przerwa','średnia przerwa',sr(pr.map(x=>x.czas)),'s',{metoda:'czas między powtórzeniami'}],['przerwa-min','najkrótsza przerwa',Math.min(...pr.map(x=>x.czas)),'s',{metoda:'czas między powtórzeniami'}],['przerwa-maks','najdłuższa przerwa',Math.max(...pr.map(x=>x.czas)),'s',{metoda:'czas między powtórzeniami'}])
++  const sp=pr.map(x=>x.spadek).filter(x=>x!==null);if(sp.length)f.push(['tetno-spadek','średni spadek tętna w przerwie',sr(sp),'ud./min',{metoda:'tętno na początku przerwy minus na końcu'}])
++  for(const [k,n] of [['rozgrzewka','rozgrzewka'],['schlodzenie','schłodzenie']])if(a[k])f.push([k+'-metry',n,a[k].metry,'m',{metoda:'bieg '+(k==='rozgrzewka'?'przed pierwszym':'po ostatnim')+' powtórzeniu'}],[k+'-czas',n+': czas',a[k].czas,'s',{metoda:'czas '+(k==='rozgrzewka'?'przed pierwszym':'po ostatnim')+' powtórzeniu'}])
++  const dluga=pr.length>=3?pr.findIndex(x=>x.czas>=1.5*sr(pr.filter(y=>y!==x).map(y=>y.czas))&&x.czas-sr(pr.filter(y=>y!==x).map(y=>y.czas))>=30):-1
++  return {...a,wiarygodne:true,porownywalne,zwolnienie:zm?{nr:zT[zm.k].nr,roznica:zm.roznica}:null,przedluzonaPrzerwa:dluga<0?null:{po:dluga+1,czas:pr[dluga].czas},
++    lista:l.map((x,i)=>({nr:x.nr,od:x.od,do:x.do,metry:x.metry,czas:x.ruch,tempo:x.tempo,tetno:x.tetno?.srednia??null,przerwa:x.przerwa?{czas:x.przerwa.czas,metry:x.przerwa.metry??null,rodzaj:d.przerwy?.[i]??null,spadek:x.przerwa.spadek}:null})),fakty:f}
++}
++// Ocena serii wobec zakresu tempa: osobna funkcja, bo cel pochodzi z planu obowiązującego w dniu biegu.
++export const wZakresie=(l,cel)=>({w:l.filter(x=>x.tempo&&x.tempo>=cel.od-.5&&x.tempo<=cel.do+.5).length,szybciej:l.filter(x=>x.tempo&&x.tempo<cel.od-.5).length,wolniej:l.filter(x=>x.tempo&&x.tempo>cel.do+.5).length,z:l.filter(x=>x.tempo).length})
+diff --git a/one/sport-science/przyklady-biegu.mjs b/one/sport-science/przyklady-biegu.mjs
+new file mode 100644
+index 00000000..7739d16d
+--- /dev/null
++++ b/one/sport-science/przyklady-biegu.mjs
+@@ -0,0 +1,64 @@
++// Dwadzieścia cztery zmyślone treningi do prób, demonstratora i niezależnego wzorca. Żaden nie pochodzi od człowieka ani z egzaminu.
++// `prawda` opisuje to, co włożono do generatora, zanim cokolwiek policzono. Pliki powstają jako prawdziwe FIT, więc próba idzie tą samą drogą co trening z zegarka.
++import {doFit,los} from '../swiat-przebieg.mjs'
++import {czytajPrzebieg,przebieg} from '../przebieg.mjs'
++const START={lat:51.1,lon:17.03},M=111194.93
++// kroki: {m,tempo,tempoDo?} albo {s,tempo}: bieg; {stop:s}: stoper zatrzymany; {postoj:s}: stoi, zapis trwa. lap: okrążenie ręczne na końcu, praca, bezGps, kad.
++export function zbuduj(kroki,{utc=Date.UTC(2026,9,3,7,0,0),ziarno=7,gps=true,tetno=true,wysokosc=true,kadencja=true,temperatura=null,moc=false,profil=()=>120,trasa='petla',szum=.015,dryf=.03,podsport=0,lapyAuto=false}={}){
++  const r=los(ziarno),probki=[],lapy=[],stopy=[],cos=Math.cos(START.lat*Math.PI/180),calosc=kroki.reduce((n,k)=>n+(k.m??(k.tempo?k.s*1000/k.tempo:0)),0)
++  let t=0,d=0,h=82,odLapu=0
++  const dodaj=(v,bez,kad)=>{const x=trasa==='tam'&&d>calosc/2?calosc-d:d,R=trasa==='tam'?1e9:Math.max(300,calosc/(2*Math.PI*1.3)),pn=trasa==='tam'?x:R*Math.sin(x/R),ws=trasa==='tam'?0:R*(1-Math.cos(x/R))
++    probki.push({t,d:Math.round(d*100)/100,...(gps&&!bez?{lat:START.lat+pn/M,lon:START.lon+ws/(M*cos)}:{}),...(tetno?{tetno:Math.round(h)}:{}),...(kadencja?{kad:v>.5?kad??Math.round((146+v*8)/2)*2:0}:{}),...(wysokosc?{wys:Math.round(profil(d)*5)/5}:{}),...(temperatura!==null?{temp:temperatura}:{}),...(moc?{moc:v>.5?Math.round(v*74):0}:{})})}
++  const lap=o=>{if(t>odLapu)lapy.push({od:odLapu,do:t,...o});odLapu=t}
++  dodaj(3)
++  for(const k of kroki){
++    if(k.stop){if(k.lap!==false&&k.praca===false)lap({});stopy.push([t,t+k.stop]);t+=k.stop;h=Math.max(80,h-k.stop*.35);if(k.praca===false)odLapu=t;dodaj(0);continue}
++    if(k.postoj){for(let i=0;i<k.postoj;i++){t++;h+=(85-h)/45;dodaj(0)}continue}
++    const cel=k.m?d+k.m:null,t0=t,d0=d,T=k.m??k.s
++    while(cel!==null?d<cel-.5:t-t0<k.s){const u=(cel!==null?d-d0:t-t0)/T,tempo=k.tempo+((k.tempoDo??k.tempo)-k.tempo)*u,gora=(profil(d+10)-profil(d))/10*100;let v=1000/tempo*(1+(r()-.5)*2*szum);if(cel!==null&&d+v>cel)v=cel-d;t++;d+=v;const hc=70+v*26*(1+dryf*t/3600)+Math.max(-10,gora*3);h+=(hc-h)/(hc>h?25:35);dodaj(v,k.bezGps,k.kad)}
++    if(k.lap||k.praca!==undefined)lap({praca:!!k.praca})
++  }
++  lap({praca:false})
++  return {utc,probki,lapy,stopy,sport:1,podsport}
++}
++const km=(n,tempo,o={})=>({m:n*1000,tempo,...o}),seria=(ile,m,tempo,przerwa,{rozgrzewka=2000,schlodzenie=1500,zmiana=0,dluga=null}={})=>[{m:rozgrzewka,tempo:350,praca:false},...Array.from({length:ile},(_,i)=>[{m,tempo:tempo+zmiana*i,praca:true},...(i<ile-1?[{s:dluga===i+1?przerwa*2.5:przerwa,tempo:430,praca:false}]:[])]).flat(),{m:schlodzenie,tempo:360,praca:false}]
++const gorka=(gdzie,dl,ile)=>d=>120+(d<gdzie?0:d<gdzie+dl?(d-gdzie)/dl*ile:d<gdzie+2*dl?(1-(d-gdzie-dl)/dl)*ile:0)
++const P=(typ,o={})=>({wersja:1,kiedy:Date.UTC(2026,9,1),decyzja:'zapis',data:'2026-10-03',typ,autor:'trener',...o}),etapy=(ile,m,od,do_,przerwa)=>[{rodzaj:'Rozgrzewka',metry:2000,powtorzenia:1},{rodzaj:'Interwał',metry:m,powtorzenia:ile,przerwa:0,truchtSek:przerwa,tempo:od,tempoDo:do_},{rodzaj:'Schłodzenie',metry:1500,powtorzenia:1}]
++export const PRZYKLADY=[
++  {id:'01-poczatkujacy-3km',nazwa:'Początkujący, 3 km',kroki:[km(1,430),{postoj:40},km(1,440),{postoj:55},km(1,455)],opcje:{kadencja:false},prawda:{metry:3000,postoje:[40,55],charakter:null,najszybszy:1}},
++  {id:'02-pierwsze-5km',nazwa:'Pierwsze 5 km bez zatrzymania',kroki:[km(5,405)],prawda:{metry:5000,postoje:[],charakter:null}},
++  {id:'03-spokojne-10km',nazwa:'Spokojne 10 km',rodzaj:'Spokojny',kroki:[km(10,350)],prawda:{metry:10000,postoje:[],charakter:'Spokojny'}},
++  {id:'04-zlamac-50',nazwa:'Próba złamania 50 minut na 10 km',rodzaj:'Start',szczegoly:{zawody:true},kroki:[km(6,298),km(4,306)],prawda:{metry:10000,postoje:[],charakter:'Start',czas:3012,polowy:'positive split'}},
++  {id:'05-negative-split',nazwa:'Druga połowa szybsza',kroki:[km(4,340),km(4,320)],prawda:{metry:8000,polowy:'negative split',roznica:-20}},
++  {id:'06-za-szybko',nazwa:'Zbyt szybki początek',kroki:[km(3,285),km(5,330)],prawda:{metry:8000,zwolnienie:4,polowy:'positive split'}},
++  {id:'07-podbiegi',nazwa:'Bieg po górce',kroki:[km(3,330),km(1,385),km(1,310),km(3,330)],opcje:{profil:gorka(3000,1000,60)},prawda:{metry:8000,podbiegi:1,wGore:60,najwolniejszy:4}},
++  {id:'08-dlugie-postoje',nazwa:'Miasto, długie postoje na światłach',lapyNaPostojach:true,kroki:[{m:1730,tempo:335,lap:true},{postoj:75},{m:910,tempo:335,lap:true},{postoj:140},{m:2260,tempo:335,lap:true},{postoj:45},{m:640,tempo:335,lap:true},{postoj:60},{m:1460,tempo:335,lap:true}],prawda:{metry:7000,postoje:[75,140,45,60],seria:false}},
++  {id:'09-6x1km',nazwa:'6 × 1 km',rodzaj:'Interwały',kroki:seria(6,1000,240,120),plan:[P('Interwały',{metry:0,odcinki:etapy(6,1000,235,245,120)})],prawda:{powtorzen:6,tempo:240,przerwa:120,charakter:'Interwały',wTempie:6}},
++  {id:'10-niedokonczone',nazwa:'Niedokończone 8 × 800 m',kroki:seria(7,800,225,90,{zmiana:3}),plan:[P('Interwały',{odcinki:etapy(8,800,222,232,90)})],prawda:{powtorzen:7,plan:8,brakuje:1,charakter:'Interwały'}},
++  {id:'11-polmaraton',nazwa:'Półmaraton',rodzaj:'Start',szczegoly:{zawody:true},kroki:[{m:21097.5,tempo:318,tempoDo:322}],prawda:{metry:21097.5,charakter:'Start'}},
++  {id:'12-maraton',nazwa:'Maraton ze ścianą na 32. kilometrze',rodzaj:'Start',szczegoly:{zawody:true},kroki:[km(31,330),{m:11195,tempo:385}],prawda:{metry:42195,zwolnienie:32,charakter:'Start'}},
++  {id:'13-ultra',nazwa:'Ultramaraton 80 km',rodzaj:'Start',szczegoly:{zawody:true,teren:'Trail'},kroki:[km(25,420),{postoj:600},km(30,450),{postoj:900},km(25,500)],opcje:{profil:d=>400+150*Math.sin(d/4000)},prawda:{metry:80000,postoje:[600,900],charakter:'Start'}},
++  {id:'14-bieznia',nazwa:'Bieżnia mechaniczna',szczegoly:{teren:'Bieżnia mechaniczna'},kroki:[km(7,330)],opcje:{gps:false,wysokosc:false,podsport:1},prawda:{metry:7000,slad:false,bieznia:true}},
++  {id:'15-bez-pulsometru',nazwa:'Bez pulsometru',kroki:[km(6,335)],opcje:{tetno:false},prawda:{metry:6000,tetno:false}},
++  {id:'16-uszkodzony-gps',nazwa:'GPS stoi, a licznik biegnie',kroki:[km(5,300)],usterka:'gps-stoi',prawda:{metry:5000,sporny:true}},
++  {id:'17-dwa-zegarki',nazwa:'Dwa zegarki, jeden wysiłek',kroki:[km(10,330)],drugi:{metry:10040,przesuniecie:40},prawda:{metry:10000,wysilkow:1}},
++  {id:'18-po-korekcie',nazwa:'Po ręcznej poprawce dystansu',kroki:[km(8,330)],korekta:{metry:8200,wersja:2},prawda:{metry:8200,plik:8000}},
++  {id:'19-powrot-po-przerwie',nazwa:'Powrót po przerwie',rodzaj:'Spokojny',kroki:[km(5,375)],historia:'przerwa',prawda:{metry:5000,charakter:'Spokojny'}},
++  {id:'20-bez-planu',nazwa:'Bieg bez planu, tam i z powrotem',kroki:[km(4,345),km(4,330)],opcje:{trasa:'tam'},prawda:{metry:8000,powrot:-15}},
++  {id:'21-piramida',nazwa:'Piramida 400–800–1200–800–400',kroki:[{m:2000,tempo:350,praca:false},...[400,800,1200,800,400].flatMap((m,i,l)=>[{m,tempo:225+m/100,praca:true},...(i<l.length-1?[{s:100,tempo:430,praca:false}]:[])]),{m:1500,tempo:360,praca:false}],prawda:{powtorzen:5,porownywalne:false}},
++  {id:'22-dluga-przerwa',nazwa:'10 × 400 m, jedna dłuższa przerwa',kroki:seria(10,400,210,75,{dluga:6}),prawda:{powtorzen:10,dlugaPo:6}},
++  {id:'23-progresja',nazwa:'Coraz szybciej',kroki:[km(3,360),km(3,335),km(3,310)],prawda:{metry:9000,charakter:'Progresja'}},
++  {id:'24-zla-kadencja',nazwa:'Kadencja 496 w pliku',kroki:[{...km(5,330),kad:496}],prawda:{metry:5000,kadencja:false}}]
++// Dziennik osoby do porównań: trzy spokojne biegi w tygodniu przez 14 miesięcy, powoli szybsze. Zmyślony, z ziarna.
++export function dziennikProbny({przerwa=false,ziarno=11,do:koniec='2026-10-02'}={}){
++  const r=los(ziarno),w=[],K=Date.parse(koniec+'T06:00:00Z')
++  for(let i=420,nr=0;i>=0;i-=1){const utc=K-i*864e5,dz=new Date(utc).getUTCDay();if(![2,4,0].includes(dz)||przerwa&&i<60)continue;const metry=dz===0?14000+Math.round(r()*3000):[8000,10000,5000][nr++%3]+Math.round(r()*120),tempo=362-(420-i)*.03+(r()-.5)*8,ruch=Math.round(metry*tempo/1000);w.push({dostawca:'fit',id:'h'+i,wersja:1,utc,dzien:new Date(utc).toISOString().slice(0,10),grupa:'bieg',rodzaj:dz===0?'Długi':'Spokojny',metry,czas:ruch+Math.round(r()*40),ruch})}
++  return w
++}
++export function zbudujPrzyklad(x){
++  const s=zbuduj(x.kroki,x.opcje)
++  if(x.usterka==='gps-stoi'){const a=s.probki[60];for(const q of s.probki.slice(60)){q.lat=a.lat;q.lon=a.lon}}
++  const bajty=doFit(s),p=przebieg(czytajPrzebieg(bajty,x.id+'.fit'),0),ruch=p.czas-p.przerwy.reduce((n,y)=>n+y.do-y.od,0),metry=x.korekta?.metry??Math.round(p.metry)
++  const bieg={klucz:'fit/'+x.id,dostawca:'fit',id:x.id,wersja:x.korekta?.wersja??1,utc:s.utc,dzien:'2026-10-03',grupa:'bieg',metry,czas:Math.round(p.czas),ruch:Math.round(ruch),rodzaj:x.rodzaj??null,...(x.szczegoly?{szczegoly:x.szczegoly}:{}),...(x.korekta?{poprawiony:true}:{}),...(x.usterka==='gps-stoi'?{doWyjasnienia:true}:{})}
++  return {...x,bajty,surowe:s,przebieg:p,wpis:bieg,dziennik:[...dziennikProbny({przerwa:x.historia==='przerwa'}),bieg],wersjePlanu:x.plan??[]}
++}
+diff --git a/one/sport-science/pytania-biegu.mjs b/one/sport-science/pytania-biegu.mjs
+new file mode 100644
+index 00000000..c07e05ab
+--- /dev/null
++++ b/one/sport-science/pytania-biegu.mjs
+@@ -0,0 +1,116 @@
++// O co pyta człowiek, który patrzy na jeden bieg. Zdanie po polsku, także bez ogonków, z literówką i z dyktowania, zamienia się w temat i parametry.
++// Nic tu nie liczy i nic nie odpowiada. Nieznane pytanie wraca jako null, żeby Wiesław mógł szukać dalej, zamiast dostać przypadkową analizę.
++import {czytelny} from './jednostki.mjs'
++const SLOWNIK='kilometr kilometrze kilometra kilometry najszybszy najszybciej najwolniejszy najwolniej koncowka koncowce koncowki poczatek poczatku poczatkiem tetno tetna tetnie kadencja kadencji postoje postojach postojow podbieg podbiegi podbiegach przerwy przerwach powtorzenie powtorzenia powtorzeniu odcinek odcinki odcinka odcinkow interwaly interwalow rozgrzewka rozgrzewki schlodzenie trening treningu treningiem trasa trasie trase powrocie polmaraton maraton porownaj poprzedni poprzednim poprzedniego ostatni ostatnie ostatnich postepy postepow szybciej wolniej zwolnilem zwalniac zwalnialem rownomiernie rowno strefie strefach zalozone zaplanowane planie planem srednia srednie tempo tempie dystans rekord miesiac miesiacu tygodniu sadzisz myslisz oceniasz podsumuj dlaczego uwazasz wiarygodny wiarygodne zatrzymania zatrzymalem ktorym ktory ktora ktorego kilometrow powtorzen powtorzeniach interwal biegiem zaczalem zaczelam zmierzyl wiatr rownomiernie trzecim drugim czwartym przerw biegalem biegalam pobieglem pobieglam stalem stalam zaplanowanych slabnac trwalo nabiegalam nabiegalem najslabszy najslabsze najlepszy najlepsze najgorszy najmocniej najbardziej wykresie wykres poszlo bylo bieg ciagly odcinkach powtorzenie powtorzeniu rozpisanych swiatlach powrotna stanal wieczorem gdybym utrzymal utrzymala predkosc pomiar odleglosci wiarygodny zaznacz makaron obliczyles interwalu sercem kolacje ktorego porzadku wszystko trzecim trzeciego interwalow temu kilometrow przeszkadzal'.split(' ')
++const ZNANE=new Set(SLOWNIK)
++// Odległość edycyjna z zamianą sąsiednich liter, do granicy.
++function blad(a,b,g){
++  if(Math.abs(a.length-b.length)>g)return g+1
++  let w0=null,w=Array.from({length:b.length+1},(_,i)=>i)
++  for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++){n[j]=Math.min(w[j]+1,n[j-1]+1,w[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])n[j]=Math.min(n[j],w0[j-2]+1)}w0=w;w=n}
++  return w[b.length]
++}
++export const popraw=t=>t.split(' ').map(s=>{
++  const x=s.replace(/[^a-z0-9:.,]/g,'');if(x.length<5||/\d/.test(x)||ZNANE.has(x))return s
++  if(SLOWNIK.some(z=>z.length>=6&&(z.startsWith(x)||x.startsWith(z.slice(0,Math.max(5,z.length-2))))))return s
++  const g=x.length>=8?2:1,n=SLOWNIK.map(z=>[z,blad(x,z,g)]).filter(z=>z[1]<=g).sort((a,b)=>a[1]-b[1]);return n.length?n[0][0]:s}).join(' ')
++const LICZEBNIK=[['pierwsz',1],['drugi',2],['trzeci',3],['czwart',4],['piat',5],['szost',6],['siodm',7],['osm',8],['dziewiat',9],['dziesiat',10],['jedenast',11],['dwunast',12],['trzynast',13],['czternast',14],['pietnast',15],['szesnast',16],['siedemnast',17],['osiemnast',18],['dziewietnast',19],['dwudziest',20],['trzydziest',30],['czterdziest',40]]
++function numer(t){
++  const z=t.match(/\b(dwudziest|trzydziest|czterdziest)\w* (pierwsz|drug|trzec|czwart|piat|szost|siodm|osm|dziewiat)\w*/);if(z)return LICZEBNIK.find(x=>x[0]===z[1])[1]+LICZEBNIK.find(x=>x[0].startsWith(z[2]))[1]
++  const c=t.match(/\b(\d{1,3})(?:[.]?| ?-?(?:ty|tym|my|mym|sty|ego|ym))? (?:km|kilometr|powtorzen|odcin|interwal)/)??t.match(/\b(?:kilometr\w*|km|powtorzen\w*|odcin\w*|interwal\w*|seri\w*) (?:numer |nr )?(\d{1,3})\b/)??t.match(/\bna (\d{1,3})[.]?$/);if(c)return +c[1]
++  const s=LICZEBNIK.find(([k])=>new RegExp('\\b'+k+'(y|a|e|ym|im|ego|iego|ej|i|emu)\\b').test(t));return s?s[1]:null
++}
++const ZDROWIE=/\bprzetrenowa\w*|\bchor[yae]\b|\bchorob\w*|\bodwodni\w*|\bkontuzj\w*|\bzawal\w*|\barytmi\w*|\blekarz\w*|\bserce\b.*\b(zdrow|problem|niebezpieczn|norma)\w*|\btetno\b.*\b(niebezpieczn|zdrow|norma|normalne|zagraza)\w*|\bboli\b|\bbolal\w*|\bbol\w*\b(?=.*\b(kolan|klat|piers|brzuch|lydk|kostk|biodr|plec)\w*)|\bbol\b|\b(lupi|klu(je|lo|ja)|rwie|strzyka|puchni|spuchl|dretw)\w*\b.*\b(kolan|klat|piers|lydk|kostk|biodr|plec|stop|achilles|sciegn|w)\w*|\b(tetno|puls|serc)\w*\b.*\bbezpieczn\w*|\bbezpieczn\w*\b.*\b(tetn|puls|serc)\w*|\bzaslabl\w*|\bzawroty\b/
++// Kolejność ma znaczenie: od pytań, które mają własne słowo, do ogólnych.
++const REGULY=[
++  ['zdrowie',ZDROWIE],
++  ['dlaczego-tak',/\b(dlaczego|czemu|skad|na jakiej podstawie)\b(?!.*\b(zwoln|zwaln|siad|slab)).*\b(tak )?(uwazasz|twierdzisz|sadzisz|myslisz|wiesz|to wiesz|wziales|te liczby|ta liczba)\b|\bskad (to|ta|te|ten)\b|^(a )?(dlaczego|czemu) tak$|^(a )?(niby )?(dlaczego|czemu)$|\bz czego (to |te |ty )?(wynika|wyliczyl|wzial|wzielo|liczysz|bierz)\w*|\bskad (zes|ty|masz|bierz|sie (to|te))\b|\bna czym (to )?opier\w*|\budowodnij\b/],
++  ['wiarygodnosc',/\b(zegar\w*|gps\w*)\b.*\b(zmysla|klam|oszuk|bzdur|glupot|racj)\w*|\bwiarygodn\w*|\bkto ma racje\b|\bprzeklam\w*|\bprzez (srodek|jezior|rzek|budyn)\w*/],
++  ['pokaz',/\b(zaznacz|powtork|powtorz|replay)\w*\b.*\bna mapie\b|\bna (mapie|wykresie)\b.*\b(zobacz|pokaz|zaznacz)\w*|\b(mi )?to na (mapie|wykresie)\b|^(a |no |to |ej )?(pokaz|pokarz|odtworz|zobacze?|pusc)( mi)?( to| ten| te| go| ja)?( \w+)?$|\bpokaz (mi )?(to|ten|te|gdzie|na map|na wykres)|\bgdzie (to )?(dokladnie )?(bylo|to jest)\b|\b(daj|dawaj|wrzuc|rzuc|puscic|odtworzyc|pokaz)\w*\b.*\b(na wykres|na map|wykres|mape|powtork|replay)\w*|^(a )?na (mapie|wykresie)\b/],
++  ['inny-bieg',/\b(ten|tamten|tym|tamtym|a) (drugi|inny|wczorajszy|poranny|wieczorny|drugim|innym|wczorajszym|porannym|wieczornym)\b(?! (kilometr|powtorz|odcin))|\btamt(en|o|ego|ym)\b.*\b(bieg|trening|wybiegan)\w*|\bnie (o )?(ten|tym|dzisiaj|dzisiejsz\w*)\b.*|\b(opowiedz|powiedz|jak)\b.*\bo poprzedni\w* (bieg|trening)|\b(bieg\w*|wybiegan\w*|trening\w*|jak bylo|poszlo)\b.*\b(wczoraj|(we|w) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)|z (zeszl|ubiegl|ostatni|poprzedni)\w* (sobot|niedziel|tygod|srod|wtork|czwart|piat|poniedzial)\w*)/],
++  ['hip-poczatek',/\bgdyby\w*\b.*\b(tempo?\w*|utrzyma\w*|trzyma\w*)\b.*\b(poczat|start|pierwsz)\w*|\bgdyby\w*\b.*\b(poczat|start)\w*.*\b(utrzym|trzym)\w*|\b(jakby|gdyby|zaloz|przy zaloz|ile by)\w*\b.*\b(jak (na )?(starcie|poczatku|pierwsz\w*|zacze?l\w*|zaczal\w*)|startow\w*|z (poczatku|pierwsz\w*|startu))\b|\b(jakby|gdyby)\w*\b.*\bzacz\w*/],
++  ['hip-bez-postojow',/\b(gdyby|jakby)\w*\b.*\b(nie|ani razu)\b.*\b(zatrzym|sta(wa|ne|na|l))\w*|\b(odjac|odejmi|odlicz|wytni|pomin)\w*\b.*\b(postoj|zatrzym|sta(l|n|w)|czekani|swiat)\w*|\b(postoj|zatrzym|sta(l|n|w)|czekani)\w*\b.*\b(odjac|odejmi|odlicz|wytni|pomin)\w*|\b(bez|gdyby\w* nie( bylo)?|odejmuj\w*|nie licz\w*)\b.*\b(postoj|zatrzym|swiat(el|l)|przystank|sta(l|n)|te dwa)\w*/],
++  ['hip-zlamac',/\b(zlam|zejsc|zejde|zejs|urwac|polamac)\w*\b|\bprzyspieszyc\b.*\bzeby\b|\bponizej \d+ min/],
++  ['hip-dystans',/\b(polmarat\w*|polowk\w*|maraton\w*|dych\w*|piatk\w*|\d+(?:[.,]\d+)? ?(km|kilometr\w*))\b.*\b(w tym tempie|tym tempem|takim tempem|w takim tempie|przy tym tempie)\b|\b(w tym tempie|tym tempem|takim tempem|w takim tempie|przy tym tempie)\b.*\b(polmarat\w*|polowk\w*|maraton\w*|dych\w*|piatk\w*|\d+(?:[.,]\d+)? ?(km|kilometr\w*))|\b(z taka predkoscia|takim tempem|to tempo|w tym tempie|przeklada|przelicz|ile by)\w*\b.*\b(polmarat|polowk|maraton|dych|piatk|\d+ ?(km|kilometr))\w*|\b(polmarat|polowk|maraton|dych|piatk|\d+ ?(km|kilometr))\w*\b.*\bile by\b|\b(jakby|gdyby)\w*\b.*\b(dych|polmarat|maraton|piatk)\w*/],
++  ['plan-seria',/\bile\b.*\b(zaplanowan|plan)\w*\b.*\b(powtorze|odcin|seri|interwal)\w*|\bile\b.*\b(powtorze|odcin|seri|interwal)\w*\b.*\b(zaplanowan|plan)\w*|\bplan\w*\b.*\b(powtorze|odcin|seri|interwal)\w*\b.*\bile\b|\bmial[oy]? byc\b.*\b(powtorze|odcin|seri|interwal)\w*|\b(wszystkie|komplet)\b.*\b(powtorze|odcin|seri|interwal)\w*|\b(seri|powtorze|odcin|interwal)\w*\b.*\b(mniej|za malo|brak|nie dokoncz|planu?|zaplanowan)\w*|\bile\b.*\b(wykona|zrobil)\w*\b.*\bplan|\bzabrak\w*\b.*\b(seri|powtorz|odcin)/],
++  ['zdrowie',/\b(rwie|naderwal|nadciagn|skurcz|strzyk|puchnie|dretwie)\w*\b.*|\bserce?\w*\b.*\b(w porzadku|zdrow|chor|grozn|martwic|niebezp)\w*|\b(w porzadku|zdrow)\w*\b.*\bserce?\w*/],
++  ['pokaz',/\b(zaznacz|wyswietl|odpal|narysuj|pokaz)\w*\b.*\b(na|w) (mapie|wykresie|wykres\w*)\b|\b(odpal|wlacz|pusc)\w*\b.*\b(powtor|od (tego|tamtego))\w*|\b(zaznacz|wyswietl)\w*\b.*\b(fragment|miejsc)\w*/],
++  ['dlaczego-tak',/\bjak (to|ty to|zes to) (obliczy|policzy|wyliczy|liczy)\w*|\bz czego\b.*\b(wniosek|wnioski|wynik|liczb)\w*|\bwytlumacz\b.*\b(wnios|skad|z czego)\w*/],
++  ['rekord',/\bzyciowk\w*|\bnajszybsz\w* (dych|piatk|polmarat|maraton)\w*/],
++  ['poczatek',/\bprzesadz\w*\b.*\b(otwarci|start|poczat)\w*|\bpoczatek\b.*\bna tle reszty\b/],
++  ['koncowka',/\bostatnia prosta\b/],
++  ['charakter',/\bkategori\w*|\b(nazwac|bardziej)\b.*\bczy\b.*\b(wybiegan|ciagly|zakres)\w*/],
++  ['wiarygodnosc',/\bkto ma racje\b|\bpomiar\w* odleglosci\b/],
++  ['najszybszy',/\bkilometrow\w*\b.*\bnajleps\w* temp\w*/],
++  ['rok-temu',/\brok\w* temu\b/],
++  ['hip-poczatek',/\b(jakby|gdyby)\w*\b.*\b(ze|od) start\w*|\b(jakby|gdyby)\w*\b.*\b(dociagn|utrzymal)\w*\b.*\b(start|poczat|pierwsz)\w*/],
++  ['hip-bez-postojow',/\b(jakby|gdyby)\w*\b.*\b(nie|ani razu|bez)\b.*\b(swiatl|stana|postoj|pasy|zatrzym|stawa)\w*/],
++  ['hip-dystans',/\b(dalo|daloby|dalby|zrobil(by|bym)|machn|w ile|ile (by|bym)|jaki czas w)\w*\b.*\b(polmarat|maraton|dych|piatk|\d+ (km|kilometr))\w*.*\b(takie|takim|tak samo|to|tym|tempo|tempem)\b|\b(tak samo|takim tempem|w tym tempie|tym tempem)\b.*\b(w ile|ile (by|bym)?)\b.*\b(polmarat|maraton|dych|piatk|\d+ (km|kilometr))\w*/],
++  ['tetno-historia',/\b(serce?|puls|tetn)\w*\b.*\b(niz|wczesniej|dawniej|kiedys)\b/],
++  ['plan-seria',/\bcal\w* seri\w*\b.*\b(ucia|dowioz|skroc|zabrakl)\w*|\bile\b.*\b(rozpisan|zaplanowan)\w*|\bw planie\b.*\brazy\b|\b(ucia|odpuscil|opuscil)\w*\b.*\b(odcin|powtorz|interwal)\w*/],
++  ['plan-tempo',/\b(trener|trenerk)\w*\b.*\bpo \d[: ]\d\d\b|\btempo\b.*\b(w|z) rozpis\w*/],
++  ['plan',/\brozpis(k|an|al)\w*|\bodhacz\w*|(?<!bez (zadnego |zadnych )?)\b(zalozen|zadani)\w*\b(?!.*\btemp)|\bzadanie od trener\w*/],
++  ['powt-koniec',/\b(ostatni|koncow|pod koniec|na koncu|koniec)\w*\b.*\b(powtorze|interwal|odcin|seri)\w*.*\b(pierwsz|poczat|dalej|wczesn|tak samo)\w*|\bpod koniec seri\w*|\bna koncu seri\w*/],
++  ['rowno',/\bsplit\w*|\b(pierwsz\w*) i (drug\w*) polow\w*|\browne tempo\b.*\bszarp\w*|\bpolow\w*\b.*\b(z druga|od drugiej|i druga|obie)\b|\bobie polow\w*/],
++  ['powt-koniec',/\bkoncow\w*\b.*\b(powtorze|odcin|seri|interwal)\w*.*\bna poczatku\b/],
++  ['powt-zwolnienie',/\b(na|od|przy|w|po) (ktorej|ktorym|ktorego|ile)\w* (powtorz|interwal|odcin|seri)\w*\b(?=.*\b(wolniej|odcin|slab|siad|zwal|zwoln|pad)\w*)|\b(powtorze|odcin|seri|interwal)\w*\b.*\b(zwoln|zwaln|siad|slabn|oslab|pad|gas|posyp|wolniej|leci?ec w dol|gorzej)\w*(?!.*\bnajwoln)|\b(po ilu|od ktor\w*)\b.*\b(powtorze|odcin|seri|interwal)\w*|\b(na |przy |od )?(ktor\w*|kiedy|gdzie)\b.*\b(powtorze|odcin|seri|interwal)\w*\b.*\b(zwoln|zwaln|siad|slab|pad|gas)\w*|\b(zwoln|zwaln)\w*\b.*\b(powtorze|ktorym odcin|ktorej seri|interwal)\w*/],
++  ['powt-koniec',/\b(ostatni\w*|dwa ostatnie|koncow\w*)\b.*\b(odcin|powtorze|seri|interwal)\w*|\b(odcin|powtorze|seri|interwal)\w*\b.*\b(pod koniec|na koncu)\b/],
++  ['powt-przerwy',/\bmiedzy (odcin|powtorz|interwal|seri)\w*|\bprzerw\w*(?!.* (w biegu|na swiatl))\b(?<!zatrzyma\w* .*)|\bodpocz\w*|\bodpoczynk\w*|\bregenerac\w* miedzy/],
++  ['powt-najlepsze',/\bnaj\w*\b.*\bpowtorz\w*|\bpowtorz\w*\b.*\bnaj\w*|\b(ktor\w*|naj\w*)\b.*\b(odcin|powtorze|seri|interwal)\w*|\b(odcin|powtorze|seri|interwal)\w*\b.*\bnaj(leps|szybs|slabs|gorsz|wolniej)\w*/],
++  ['powt',/\b(interwal|powtorze|seri[eai]|odcink)\w*/],
++  ['plan-tempo',/\btemp\w*\b.*\b(wyznaczon|od trener|przez trener|zalozon|zadan|z planu)\w*|\b(wyznaczon|zadan|zalozon)\w*\b.*\btemp\w*|\bwidelk\w*|\b(mialo byc|w planie|plan byl)\b.*(\b\d:\d\d\b|\b\d \d\d (na|\/))|\b(trzyma|utrzyma|dotrzyma|dowioz)\w*\b(?!.*\b(rown|jedn|cal)\w*).*\b(tempo?\w*|zakres)\b|\b(zadan|zalozon|zaplanowan|docelow)\w* temp\w*|\btemp\w* z planu/],
++  ['plan',/\brozpisan\w*|\b(trener|trenerk)\w*\b.*\b(wpisal|ustawil|dal|zaplan)\w*|\bzgadza\w*\b.*\b(mial|plan|trener)\w*|\bplan(u|em|ie|owo|owan\w*|owal\w*)?\b|\bdowioz\w*|\bzgodnie z\b.*\b(trener|rozpisk)\w*|\brozpisk\w*|\b(trener|trenera)\b.*\b(chcial|kazal|zadal|rozpisal)\w*|\bwykonal\w* (caly )?trening|\b(za duzo|za malo)\b.*\b(zrobil|przebieg|pobieg)\w*/],
++  ['tetno-historia',/\b(tetn|puls|serc|hr)\w*\b.*\b(temu|od (wiosn|zim|lat|jesien|styczn|\w+c[ay])\w*|w porownaniu|niz (bylo|zim|wiosn|lat)\w*|zima|latem|wiosna|spad\w* mi)\b|\b(wczesniej|kiedys|miesiac\w* temu|miesiecy temu)\b.*\b(tetn|puls|serc)\w*|\b(tetn|puls)\w*\b.*\b(nizsz|wyzsz|niz|wczesniej|kiedys|miesiac|tym samym tempie|poprzedni)\w*|\bprzy (tym samym|takim samym|podobnym) tempie\b.*\b(tetn|puls)\w*/],
++  ['strefy',/\bstref\w*|\bw (1|2|3|4|5|jedynce|dwojce|trojce|czworce|piatce|tlenie)\b(?! ?(km|kilom|min|powt))(?=.*\b(siedz|by[lł]|czas|tlen|ile|duzo)\w*)|\bczworc\w*|\b(siedz|tlen)\w*\b.*\b(tlen|czworc|4)\w*/],['dryf',/\bdryf\w*/],
++  ['tetno',/\btetn\w*|\bpuls\w*|\bserce\w*|\bserducho|\bhr\b/],
++  ['kadencja',/\bkadencj\w*|\bkrok(i|ow|u|iem)?\b|\btechnik\w*|\bdrob\w* (krok|nog|nozk)\w*|\bkrocz\w*|\bsus(y|ami)\b|\btechniczn\w*/],
++  ['powrot',/\bpowroc\w*|\bpowrot\w*|\bz powrotem\b|\bwracaj\w*|\bwracal\w*|\bzawroc\w*|\bnawrot\w*|\b(w )?ktora strone\b|\bta sama droga\b/],
++  ['gory',/\bgork\w*|\bpodbieg\w*|\bpod gor\w*|\bz gorki\b|\bgork\w*|\bzbieg\w*|\bprzewyzsz\w*|\bwzniesie\w*|\bpodejs\w*|\bplask\w*|\bteren\w*/],
++  ['rok-temu',/\b(12 miesiecy temu|sprzed roku|rok wczesniej|minal (juz )?rok)\b|\brok temu\b|\bzeszl\w* rok|\bubiegl\w* rok|\bpoprzedni\w* (rok|sezon)\w*/],
++  ['trasa-kiedy',/\b(tedy|tamtedy)\b|\bostatni raz\b.*\b(petl|tras)\w*|\b(petl|tras)\w*\b.*\bkiedy\b|\b(ktorego dnia|poprzednio)\b.*\b(tras|petl)\w*|\b(kiedy|ostatnio)\b.*\b(tras|tedy|tamtedy|petl)\w*|\b(kiedy|dawno|ktory raz|pierwszy raz)\b.*\b(tras|petl|tedy|tamtedy)\w*|\b(biegl|biegal|bylem|bylam)\w*\b.*\b(juz )?\b(ta|te|tej) (sam\w* )?(tras|petl)\w*/],
++  ['rekord',/\bkiedykolwiek\b|\bnigdy tak (szybko|dobrze)\b|\bnajleps\w* (wynik|czas)\w*|\brekord\w*|\bzyciowk\w*|\b(najleps|najszybs)\w*\b.*\b(\d+ ?km|dych|piatk|polmarat|maraton|rok|roku|sezon)\w*|\bpopraw\w*\b.*\b(dych|piatk|polmarat|maraton|\d+ ?km|czas)\w*|\b(dych|piatk|polmarat)\w*\b.*\bpopraw\w*/],
++  ['historia',/\b(na tle|lepiej niz|gorzej niz|szybciej niz|wolniej niz|od ostatni\w*)\b(?!.*\bpolow)|\brozwij\w*|\bmoi(ch|m|mi) (poprzedni|wczesniejsz|ostatni)\w*|\bpostep\w*|\bprogres(u|y|uje|owal\w*)?\b|\bforma\b|\bformie\b|\b(miesiac|tydzien|tygodni\w*|miesiecy) temu\b|\b(poprzedni|ostatni)\w* (bieg|trening|raz|podobn|tydz|miesi|tygod)\w*|\bporown\w*(?!.*\b(polow|cwiart)\w*)|\bniz (zwykle|ostatnio|wczesniej|poprzednio|kiedys)|\bw porownaniu\b|\bpodobn\w* (bieg|trening)\w*|\bostatnio\b.*\b(szybciej|wolniej)\b|\bcoraz (szybciej|lepiej|wolniej)\b/],
++  ['postoje',/\bprzesta(l|n)\w*|\bnaczekal\w*|\bna (pasach|swiatlach)\b|\bzawiaz\w*\b.*\bbut|\bstawal\w*|\b(ile|jak dlugo)\b.*\b(stalem|stalam|stania|czekal\w*)\b|\bposto\w*|\bzatrzym\w*|\bprzystan\w*|\bstal\w* na\b|\bswiat(la|lach|el)\b|\bstanal\w*|\bstaniu\b/],
++  ['zwolnienie',/\b(tempo|predkosc)\w*\b.*\b(spadl|siad|polecial)\w*|\bpuchn\w*|\b(kiedy|gdzie|od ktorego|na ktorym|w ktorym)\b.*\b(zwoln|zwaln|siad|pad|gas|opad|oslab|odpad)\w*|\b(dlaczego|czemu|przez co)\b.*\b(zwoln|zwaln|siad|pad|gas|opad|slab|umar|zdech)\w*|\bzaczal\w* (zwaln|slab|pad)\w*|\bzwolnil\w*|\bsiadl\w*|\b(zdechl|umarl|padlem|padlam|odcie?l|odcina|posyp|spuchl|wolniej biec|biec wolniej|tracic (predkosc|tempo|sile)|slabnac|opadl\w* z sil)\w*|\bbrakl\w* (mi )?(sil|pary)\w*|\bsciana\b/],
++  ['poczatek',/\bstart\w* (nie )?(byl|za|zbyt)|\bruszyl\w*|\b(za|zbyt) (szybk|mocn|ostr)\w*|\bpoczat\w*|\bzacza\w*|\bna starcie\b|\bwystrzel\w*|\bpierwsz\w* (polow|cwiart)\w*/],
++  ['koncowka',/\bostatni\w* prost\w*|\bkoncow\w*|\bpod koniec\b|\bna koncu\b|\bfinisz\w*|\b(sam|samym|samej) (koniec|koncu|koncow\w*)\b|\bna koniec\b|\bostatni\w* (kilometr|km|polow|cwiart)\w*|\bdrug\w* polow\w*/],
++  ['rowno',/\bsplit\w*|\brown\w*|\bstabiln\w*|\bsplit\w*|\brozlo[zn]\w*|\bpolow\w*|\bskakal\w*|\bszarpa\w*|\browne temp\w*|\bfalowa\w*/],
++  ['najwolniejszy',/\b(km|kilometr)\w*\b.*\bnajgorz\w*|\bnaj\w*\b.*\bzolw\w*|\bzolw\w*|\bnaj(bardziej|gorzej)\b.*\b(wlok|zamul|slimak)\w*|\b(wlok|zamul|slimak)\w*\b.*\bnaj\w*|\bnajwolni\w*|\bnajslab\w*|\bnajgorsz\w*/],['najszybszy',/\b(km|kilometr\w*)\b.*\bnajleps\w* temp\w*|\bnaj(bardziej|mocniej|szybciej)\b.*\b(przycis|depn|gaz|pocis|lecial)\w*|\bnajszyb\w*|\bnajleps\w*|\bnajmocn\w*/],
++  ['charakter',/\bczy (jakies|zwykle|raczej|to byl)\w*\b.*\b(granie|wybiegan|rozbiegan|progow|tempow|trening)\w*|\btrening progowy\b|\brozbiegan\w*\b.*\bczy\b|\bkategori\w*|\b(co|jaki|jaka) to (byl|bylo|za)\w*\b.*\b(trening|bieg|rodzaj|jednostk)\w*|\bjaki(ego)? (to )?(rodzaj|typ|charakter)\w*|\b(nazwac|zaliczysz|zaklasyfik|kategori)\w*|\b(czy|to byl\w*|bardziej)\b.*\b(trucht|spokojn|regenerac|ciagl|interwal|wybiegan|tempow)\w*\b.*\b(czy|albo)\b|\bczy to (byl|byly|bylo)\b.*\b(interwal|spokojn|tempow|dlug|progres|fartlek|regener)\w*/],
++  ['wiarygodnosc',/\bprzeklaman\w*|\b(ufa|wierzy|zaufa)\w*|\bprzeklam\w*|\b(gubil|zgubil|stracil)\w*\b.*\b(sygnal|gps|zasieg)\w*|\bzmierzyl\w*|\bzegar\w*\b.*\b(pokaz|zapis)\w*\b.*\b(mniej|wiecej|inacz|dziwn)\w*|\bwiarygodn\w*|\b(pewn|dokladn)\w*\b.*\b(pomiar|dystans|gps|zegar|wynik)\w*|\bgps\w*|\bzegarek\b.*\b(klam|myl|zle|oszuk)\w*|\bdobrze (zmierz|policz)\w*|\bczy (ten )?(dystans|pomiar) (jest )?(dobry|prawdziwy|ok)\b/],
++  ['warunki',/\b(zar|skwar|spiekot|upal)\w*\b|\bwia(lo|lo|ł)\w*|\bmroz\w*|\bduch[oa]t\w*|\bduszn\w*|\bstopni(e|ach)?\b|\bsnieg\w*|\bslisk\w*|\bpogod\w*|\bwiatr\w*|\bupal\w*|\bdeszcz\w*|\btemperatur\w*|\bciepl\w*|\bzimn\w*|\bgorac\w*/],
++  ['moc',/\bmoc(y|a)?\b|\bwat(y|ow)\b/],
++  ['tempo',/\b(po ile|srednio ile|ile (mi )?(minut|srednio))\b.*\bna (km|kilometr)\w*/],
++  ['czas',/\b(laczn|calkowit)\w* czas\w*|\bdlugo (mi )?(zeszlo|bieglem|bieglam|to trwalo|trwal)\w*|\bile (mi )?(to )?(trwal|trfal|trwa|biegl|sie)\w*\b(?!.*\b(km|kilom))|\bjak dlugo\b|\bgodzink\w*|\bile (czasu|minut|trwal\w*|to trwalo|mi (to )?zajel\w*)\b|\bw jakim czasie\b|\bjaki(m)? (mialem |mialam |byl )?czas\b/],
++  ['dystans',/\bile\b.*\b(zrobil|przebieg|nabil|wybieg|wpad|wyszl)\w*\b.*\b(km|kilometr)\w*|\bjak dlug(i|a) (byl|byla)\w*\b|\b(dobi|dobieg)\w*\b.*\b(km|kilom|dych)\w*|\bile (mi )?(\w+ )?(kilometr\w*|km|przebieg\w*|pobieg\w*|wyszl\w*|zrobil\w*|metrow)\b|\bjaki (byl )?dystans\b|\bjak daleko\b/],
++  ['tempo',/\bpo ile\b|\b(po ile|srednio ile|ile minut|ile)\b.*\bna (km|kilometr)\w*|\bsredni(a|o)\b|\btemp\w*|\bpredkosc\w*|\bjak szybko\b|\bszybko\b/],
++  ['ogolne',/\b(tak )?ogolnie\b|\b(dobrze|dobry|niezle|slabo|kiepsko) mi (dzis\w* )?poszlo\b|\bwerdykt\w*|\bjak (mi )?(\w+ )?poszlo\b|\bco (ty )?(o tym )?(sadzisz|myslisz|powiesz|uwazasz)\b|\bjak (mi )?(poszlo|wyszlo|bylo|wypadl\w*|oceni\w*)\b|\bno i jak\b|\bco (ja )?(dzis\w* )?(odwal|nawyrab|wykrec|zrob)\w*|\bpodsum\w*|\bprzeanaliz\w*|\banaliz\w*|\boce(n|na|nisz|niasz)\b|\bopowiedz\b|\b(dobry|niezly|slaby|fajny) (bieg|trening)\b|\bbyl\w* (dobrze|niezle|slabo|ok)\b|\bjak to widzisz\b|\bcos ciekaw\w*|\bwiechu\b|\bdobra robota\b|\bco (bylo )?(dobre|dobrze|zle|nie tak)\b|\bjak (ten |moj |dzisiejszy )*(bieg|trening)\b/]]
++// Sprawy, które nie dotyczą tego biegu: przyszły plan, jedzenie, buty, inni ludzie, żart, ustawienia.
++const POZA=/\b(uloz|rozpisz|zaplanuj|przygotuj)\w*\b.*\b(plan|trening|tydzien|jutr)\w*|\b(suchar|dowcip|zart|kawal)\w*|\b(moj|moja) (brat|siostr|maz|zon|chlopak|dziewczyn|koleg|kolezank|syn|cork|mam|tat)\w*\b(?!.*\bzegar)|\b(kumpel|kumpl|znajom|sasiad)\w*\b.*\b(chce|zaczac|zaczyna)\w*|\b(makaron|kolacj|sniadani|obiad|piwo na|zel\b|zele\b|izotonik)\w*|\b(napisac|wyslac|gdzie (jest|sa|znajde|to jest))\b.*\b(wiadomos|trener|ustaw|profil|przycisk|zakladk)\w*|\bwiadomosc\w*\b.*\bgdzie\b|\b(jutro|pojutrze)\b.*\b(mam|biegac|robic|biec|trening|pobiec)\b|\b(buty|butow|butach|skarpet\w*|ustawieni\w*|powiadomieni\w*|hasl\w*|abonament\w*)\b(?!.*\b(stawa|zatrzym|postoj)\w*)|\bco (mam |powinienem |powinnam )?(zjesc|jesc|ugotowac)\b/
++// O czym są krótkie dopowiedzenia „a …?”. Działają tylko po wcześniejszej odpowiedzi.
++const ILE=/\b(?:ostatni\w*) (?:pare |te )?(\d{1,2})\b(?! ?(?:dni|tyg))|\b(\d{1,2}|dwie|dwa|cztery|trzy) (?:ostatni\w*)\b/,ILE1=/\bpierwsz\w* (\d{1,2})\b|\b(\d{1,2}) pierwsz\w*\b/
++// Słowa potoczne i nazwy odcinków sprowadzamy do jednego słowa, żeby reguły czytały jedno znaczenie.
++const ZAMIANY=[[/\b(kaem|kilos|kilak)\w*/g,'kilometr'],[/\bserducho?\w*|\bpikaw\w*/g,'serce'],[/\brok przed\b|\bprzed rokiem\b/g,'rok temu'],[/\b(dysz)(ka|ke|ki|ce|ce)\b/g,'dycha'],[/\b(tysia?czk|tysiak|dwusetk|trzysetk|czterysetk|szescsetk|osiemsetk|pauz\w* miedzy|powtork|szybk\w* odcin|przebiezk|rytm(?!icz))\w*/g,x=>/^pauz/.test(x)?'przerwy miedzy':'powtorzenie'],[/\bpauz\w*/g,'przerwy'],[/\btrucht\w*(?= (po)?miedzy)/g,'przerwy'],[/\b(zyciow)\w*/g,'zyciowka'],[/\bpomp(a|ka|ki|ke)\b|\bserduch\w*/g,'serce']]
++export function rozpoznajPytanie(tekst,watek=null){
++  const t=ZAMIANY.reduce((x,[a,b])=>x.replace(a,b),popraw(czytelny(String(tekst).slice(0,400)).replace(/[,.!?]+(?=\s|$)/g,' ').replace(/\s+/g,' ').trim()));if(!t)return null
++  if(POZA.test(t))return null
++  const krotkie=t.split(' ').length<=5,dop=/^(a|i|no a|ale|to)\b/.test(t)&&krotkie&&!!watek?.ostatni
++  if(/\b(bez|po odjeciu|odejm\w*|odlicz\w*|pomin\w*|nie licz\w*|wytni\w*|wywal\w*|wyrzuc\w*|oprocz|poza)\b.*\b(rozgrzew|rozruch|rozbieg|dobieg)\w*|\brozgrz\w*\b.*\b(nie licz|odlicz|odejm|pomin|wytni|wyrzuc|z reszty)\w*/.test(t))return {temat:'bez-rozgrzewki',t}
++  const o=t.match(ILE),p=t.match(ILE1),seria=/\b(odcin|powtorze|seri|interwal)\w*/.test(t)
++  if(o&&!/\btemu|\bdni|\btygod|\bmiesi|\bminut/.test(t))return {temat:'zakres',co:'ostatnie',ile:+(o[1]??o[2]),seria,t}
++  if(p&&!/gdyby|jakby|\bdni|\btygod|\bminut/.test(t))return {temat:'zakres',co:'pierwsze',ile:+(p[1]??p[2]),seria,t}
++  
++  if(dop&&/^a (ten |tamten )?(drugi|inny|poprzedni)( bieg| trening)?$/.test(t))return {temat:'inny-bieg',t}
++  const nr=numer(t)
++  const kmowe=/\b(kilometr|km)\w*/.test(t)
++  if(nr!==null&&(kmowe&&!/\b(ile|polmarat|w tym tempie|poprawil|rekord|dych|rok|roku|sezon|zyci)\w*|\b(gdyby|jakby|ile by|najleps|zyciowk|ile \w+ na (km|kilom)|tetn|puls|przesadz|otwarci|racj|mialo)\w*/.test(t)||/\bco (sie )?(bylo |stalo |sie stalo )/.test(t)||dop&&/\bna \w+$/.test(t)))return {temat:'kilometr',nr,seria,t}
++  if(nr!==null&&(seria||/\bpowtorz\w*/.test(t))&&!/\b(plan|mialem byc|mialam byc|mialo|ile|ostatni|naj|od ktor|na ktor)\w*/.test(t)&&!/\bpierwsz\w*.*\bostatni/.test(t))return {temat:'powtorzenie',nr,t}
++  const r=REGULY.find(([,x])=>x.test(t));if(!r)return null
++  const w={temat:r[0],t}
++  if(r[0]==='hip-zlamac'){const g=t.match(/\b(\d{1,2}):(\d{2})(?::(\d{2}))?/),m=t.match(/\b(\d{1,3}) ?(?:min\w*|$|na |zeby|w )/),h=t.match(/\b(\d) ?(?:h\b|godz\w*)(?: (?:i )?(\d{1,2}))?/);w.sekundy=h?+h[1]*3600+(+(h[2]??0))*60:g?(g[3]?+g[1]*3600+ +g[2]*60+ +g[3]:+g[1]<=5?+g[1]*3600+ +g[2]*60:+g[1]*60+ +g[2]):m?+m[1]*60:null}
++  if(r[0].startsWith('hip-')||r[0]==='rekord'){const k=t.match(/\b(\d{1,3}(?:[.,]\d+)?) ?(?:km|kilometr)/);w.metry=/\bpolmarat|\bpolowk/.test(t)?21097.5:/\bmaraton/.test(t)?42195:/\bdych/.test(t)?10000:/\bpiatk/.test(t)?5000:k?Math.round(+k[1].replace(',','.')*1000):null}
++  if(r[0]==='powt-najlepsze')w.slabe=/najslabs|najgorsz|najwolni/.test(t)
++  if(r[0]==='powt-koniec'||r[0]==='koncowka')w.dwa=/\b2\b|\bdwa\b/.test(t)
++  if(/^(dlaczego|czemu|przez co)\b|\b(dlaczego|czemu)\b/.test(t))w.dlaczego=true
++  return w
++}
+diff --git a/one/sport-science/srodowisko.mjs b/one/sport-science/srodowisko.mjs
+new file mode 100644
+index 00000000..48b3d8cf
+--- /dev/null
++++ b/one/sport-science/srodowisko.mjs
+@@ -0,0 +1,13 @@
++// Gdzie odbył się trening. Osobny plik bez zależności, bo tej samej zasady używa przeglądarka.
++import {zPlanu} from '../rodzaje.mjs'
++export function srodowisko(w){
++  const s=w.szczegoly??{}
++  if(w.zrodlo==='gra'||w.zrodlo==='symulacja'||s.world)return 'world'
++  if(w.rodzaj==='Spacer')return 'spacer'
++  if(w.grupa!=='bieg')return 'inne'
++  // Bieżnia przed zawodami: start na taśmie nie jest wynikiem z zawodów i nie zasila prognoz (zasada rekordów One).
++  if(s.teren==='Bieżnia mechaniczna'||s.nawierzchnia==='Taśma'||w.bieznia)return 'bieżnia'
++  if(zPlanu(w.rodzaj)==='Start'||s.zawody)return 'zawody'
++  if(s.teren==='Stadion')return 'stadion'
++  return 'bieg'
++}
+diff --git a/one/sport-science/walidator-biegu.mjs b/one/sport-science/walidator-biegu.mjs
+new file mode 100644
+index 00000000..b39ae38a
+--- /dev/null
++++ b/one/sport-science/walidator-biegu.mjs
+@@ -0,0 +1,74 @@
++// Kontrola wypowiedzi o biegu. Każda liczba z jednostką musi mieć źródło w faktach, które dostał mówiący, i stać we właściwym zdaniu.
++// Czyta cyfry i słowa. Łapie: liczbę bez źródła, złą jednostkę, zły kontekst (pierwsza zamiast drugiej połowy), odwrócony kierunek różnicy, czas ruchu zamiast całkowitego.
++// Nie łapie fałszywego zdania bez liczby. To ograniczenie jest opisane w kontrakcie.
++import {czytelny} from './jednostki.mjs'
++const L='(\\d+(?:[.,]\\d+)?)',n=s=>Number(String(s).replace(',','.')),kropki=s=>/[.,](\d+)$/.exec(s)?.[1].length??0
++// [rodzaj, wzór, wartość w jednostce podstawowej, dokładność zapisu]. Kolejność od najdłuższych form.
++const WZORY=[
++  ['tempo',/(\d{1,2}):(\d{2}) ?(?:min ?)?(?:\/ ?km|na (?:km|kilometr)|min\/km)/g,m=>+m[1]*60+ +m[2],()=>.51],
++  ['tempo',/(\d{1,2}) ?min\w* (?:i )?(\d{1,2}) ?(?:s|sek\w*) (?:na (?:km|kilometr)|\/ ?km)/g,m=>+m[1]*60+ +m[2],()=>.51],
++  ['tempo',/(\d{1,2}) ?min\w* na (?:km|kilometr)/g,m=>+m[1]*60,()=>.51],
++  ['roznica-tempa',new RegExp(L+' ?(?:s|sek\\w*) ?(?:\\/ ?km|na (?:km|kilometr\\w*))','g'),m=>n(m[1]),m=>kropki(m[1])?.051:.51],
++  ['czas',/(\d{1,2}) ?(?:h|godz\w*\.?) (?:i )?(\d{1,2}) ?min\w*(?: (?:i )?(\d{1,2}) ?(?:s\b|sek\w*))?/g,m=>+m[1]*3600+ +m[2]*60+ +(m[3]??0),m=>m[3]?.51:30.1],
++  ['czas',/(\d{1,2}):(\d{2}):(\d{2})/g,m=>+m[1]*3600+ +m[2]*60+ +m[3],()=>.51],
++  ['czas',/(\d{1,3}) ?min\w* (?:i )?(\d{1,2}) ?(?:s\b|sek\w*)/g,m=>+m[1]*60+ +m[2],()=>.51],
++  ['czas',/(\d{1,3}):(\d{2})/g,m=>+m[1]*60+ +m[2],()=>.51],
++  ['czas',/(\d{1,2}) ?(?:h\b|godz\w*)/g,m=>+m[1]*3600,()=>30.1],['czas',/(\d{1,4}) ?min(?:ut\w*)?\b/g,m=>+m[1]*60,()=>30.1],['czas',/(\d{1,5}) ?(?:s\b|sek\w*)/g,m=>+m[1],()=>.51],
++  ['dystans',new RegExp(L+' ?(?:km|kilometr\\w*) (?:i )?(\\d{1,3}) ?m(?:etr\\w*)?\\b','g'),m=>n(m[1])*1000+ +m[2],()=>.51],
++  ['predkosc',new RegExp(L+' ?km ?\\/ ?h','g'),m=>n(m[1]),m=>.5*10**-kropki(m[1])+1e-6],
++  ['dystans',new RegExp(L+' ?(?:km|kilometr(?:y|ow|a)?)\\b(?! ?\\/)','g'),m=>n(m[1])*1000,m=>500*10**-kropki(m[1])+.01],
++  ['tetno',new RegExp(L+' ?(?:ud(?:\\.|erze\\w*)?(?: ?(?:\\/ ?min|na min\\w*))?|bpm)','g'),m=>n(m[1]),m=>.5*10**-kropki(m[1])+1e-6],
++  ['kadencja',new RegExp(L+' ?krok\\w*(?: ?\\/ ?min\\w*| na min\\w*)?','g'),m=>n(m[1]),()=>.51],
++  ['procent',new RegExp(L+' ?(?:%|proc\\w*)','g'),m=>n(m[1]),m=>.5*10**-kropki(m[1])+1e-6],['moc',new RegExp(L+' ?(?:w\\b|wat\\w*)','g'),m=>n(m[1]),()=>.51],['temp',new RegExp(L+' ?(?:°c|stopni\\w*)','g'),m=>n(m[1]),()=>.51],
++  ['krok',new RegExp(L+' ?cm\\b','g'),m=>n(m[1]),()=>.51],['krok-ms',new RegExp(L+' ?ms\\b','g'),m=>n(m[1]),()=>.51],['krok-mm',new RegExp(L+' ?mm\\b','g'),m=>n(m[1]),()=>.051],['dystans',new RegExp(L+' ?m(?:etr\\w*)?\\b','g'),m=>n(m[1]),()=>.51]]
++const RODZAJ={'s/km':['tempo','roznica-tempa'],s:['czas'],m:['dystans'],mKrotko:['dystans'],'km/h':['predkosc'],'ud./min':['tetno'],'kroki/min':['kadencja'],'%':['procent'],W:['moc'],'°C':['temp'],cm:['krok'],mm:['krok-mm'],ms:['krok-ms'],'szt.':['liczba']}
++// Słowa, które zmieniają znaczenie liczby. Para wyklucza się: liczba z jednej strony nie może stać w zdaniu o drugiej.
++const PARY=[[/\bpierwsz\w* polow/,/\bdrug\w* polow/,'tempo-polowa-1','tempo-polowa-2'],[/\bpierwsz\w* cwiart|\bpoczat/,/\bostatni\w* cwiart|\bkoncow/,'tempo-cwiartka-1','tempo-cwiartka-4'],[/\bprzed\b/,/\bpotem\b|\bpozniej\b|\bpo zwoln/,'tempo-przed-zwolnieniem','tempo-po-zwolnieniu'],
++  [/\bsredni\w*/,/\bnajwyzsz\w*|\bmaksymaln\w*/,'tetno-srednie','tetno-maks'],[/\bw gore\b|\bpodejs/,/\bw dol\b|\bzejs/,'w-gore','w-dol'],[/\bw tamta strone\b|\btam\b/,/\bpowr/,'tempo-tam','tempo-powrot'],[/\bteraz\b|\bostatnie 28 dni\b/,/\brok temu\b/,'teraz-tempo','rok-temu-tempo'],
++  [/\bplan(u|ie|em)?\b/,/\bzrobion|\bwykona|\bprzebieg/,'plan-dystans','dystans'],[/\bz postoj/,/\bbez (nich|postoj)|\bw ruchu/,'tempo-calkowite','tempo'],[/\bruch/,/\bcalkowit|\bod startu/,'ruch','czas'],[/\bnajkrotsz|\bod\b/,/\bnajdluzsz|\bdo\b/,'przerwa-min','przerwa-maks']]
++// Okresy historii: liczba z jednego okna nie może stać przy nazwie drugiego.
++const OKRESY=[['7',/\b7 dni|\btydzien\b|\btygodniu\b/],['28',/\b28 dni/],['90',/\b90 dni/],['miesiac',/\bten miesiac|\btym miesiacu/],['miesiacTemu',/\bpoprzedni\w* miesia/],['rok',/\bten rok|\btym roku/],['rokTemu',/\bpoprzedni\w* rok/]]
++const SZYBCIEJ=/\bszybs?z?\w*|\bszybc\w*|\bwczesniej o|\bkrocej|\bkrotsz/,WOLNIEJ=/\bwolni\w*|\bdluzej|\bdluzsz|\bslabs/,WYZEJ=/\bwyzs\w*|\bwyzej|\bwzros|\burosl|\bwiecej/,NIZEJ=/\bnizs\w*|\bnizej|\bspadl|\bmniej/
++export function liczbyZTekstu(tekst){
++  let t=czytelny(tekst).replace(/−/g,'-');const w=[],zajete=[]
++  for(const [rodzaj,re,f,d] of WZORY)for(const m of t.matchAll(re)){const a=m.index,b=a+m[0].length;if(zajete.some(([x,y])=>a<y&&b>x))continue;zajete.push([a,b]);w.push({rodzaj,wartosc:f(m),tolerancja:d(m),zapis:m[0],od:a,do:b})}
++  // Gołe liczby: numery kilometrów i powtórzeń, „6 z 8”. Daty pomijamy.
++  t=t.replace(/\b\d{1,2} (?:stycz|lut|mar|kwie|maj|czerw|lip|sierp|wrze|pazdz|list|grud)\w*(?: \d{4})?|\b\d{4}-\d\d-\d\d\b/g,x=>' '.repeat(x.length))
++  for(const m of t.matchAll(/(?<![\d:.,])\d{1,4}(?:[.,]\d+)?(?![\d:])/g)){const a=m.index,b=a+m[0].length;if(!zajete.some(([x,y])=>a<y&&b>x))w.push({rodzaj:'liczba',wartosc:n(m[0]),tolerancja:1e-9,zapis:m[0],od:a,do:b})}
++  return {t,liczby:w.sort((a,b)=>a.od-b.od)}
++}
++// Zdanie albo człon, w którym stoi liczba. Przecinek dzieli człony, kropka między cyframi nie.
++function czlon(t,a,b){const g=/(?<!\d)[.,;]|[.,;](?!\d)|\ba\b(?= )|\bi\b(?= )|\bzamiast\b/g;let od=0,ko=t.length;for(const m of t.matchAll(g)){if(m.index<a&&m.index+m[0].length<=a)od=m.index+m[0].length;if(m.index>=b){ko=m.index;break}}return t.slice(od,ko)}
++const zdanie=(t,a,b)=>{let od=0,ko=t.length;for(const m of t.matchAll(/[.](?=\s|$)/g)){if(m.index<a)od=m.index+1;if(m.index>=b){ko=m.index;break}}return t.slice(od,ko)}
++export function sprawdzOdpowiedz(tekst,fakty,{dozwolone=[]}={}){
++  // Opis sposobu i powód braku są częścią faktu. Cytat z nich nie jest twierdzeniem o biegu.
++  for(const f of fakty)for(const x of [f.metoda,f.powod,f.powod?.replace('nie liczę dryfu: ','')])if(typeof x==='string'&&/\d/.test(x))tekst=String(tekst).split(x).join(' ')
++  const {t,liczby}=liczbyZTekstu(tekst),bledy=[],slady=[],jest=fakty.filter(f=>f.wartosc!==null)
++  for(const x of liczby){
++    const c=czlon(t,x.od,x.do),z=zdanie(t,x.od,x.do),pasuje=f=>Math.abs(Math.abs(f.wartosc)-x.wartosc)<=x.tolerancja+(f.jednostka==='m'&&Math.abs(f.wartosc)>=1000&&x.tolerancja>1?.5:0)
++    const jed=f=>(RODZAJ[f.jednostka]??[]).includes(x.rodzaj)||x.rodzaj==='czas'&&f.jednostka==='s/km'&&/\b(tempo?\w*|szybc|wolni)\w*/.test(z),kand=jest.filter(f=>jed(f)&&pasuje(f))
++    if(!kand.length){
++      if(x.rodzaj==='liczba'&&(dozwolone.includes(x.wartosc)||jest.some(f=>new RegExp('(^|\\D)'+x.zapis.replace('.','\\.')+'(\\D|$)').test(czytelny(f.nazwa)))))continue
++      const zla=jest.find(f=>!jed(f)&&pasuje(f)&&x.rodzaj!=='liczba');bledy.push({typ:zla?'zła jednostka':'liczba bez źródła',zapis:x.zapis,...(zla?{blisko:zla.id}:{})});continue
++    }
++    // Kierunek różnicy: gdy jedyne źródła to różnice, słowo w zdaniu musi zgadzać się ze znakiem.
++    const roz=kand.filter(f=>f.kierunek!==undefined),nier=kand.filter(f=>f.kierunek===undefined);let dobre=kand
++    const wsk=SZYBCIEJ.test(c)||WOLNIEJ.test(c)||WYZEJ.test(c)||NIZEJ.test(c)?c:z,S=SZYBCIEJ.test(wsk),W=WOLNIEJ.test(wsk),U=WYZEJ.test(wsk),D=NIZEJ.test(wsk)
++    const kier=f=>f.kierunek===null?true:['szybciej','krócej'].includes(f.kierunek)?!(W&&!S):['wolniej','dłużej'].includes(f.kierunek)?!(S&&!W):['wyżej','więcej'].includes(f.kierunek)?!(D&&!U):!(U&&!D)
++    if(roz.length){dobre=[...nier,...roz.filter(kier)];if(!dobre.length){bledy.push({typ:'odwrócony kierunek',zapis:x.zapis,fakt:roz[0].id});continue}}
++    // Kontekst: numer kilometra i powtórzenia, potem pary przeciwnych określeń.
++    const nr=c.match(/\b(\d{1,3})[.]? ?kilometr\b|\bkilometr (\d{1,3})\b/)??z.match(/\b(\d{1,3})[.] kilometr/),pw=c.match(/\bpowtorzeni\w* (\d{1,2})\b/)??z.match(/^\W*powtorzenie (\d{1,2})\b/)
++    const zKontekstem=dobre.filter(f=>{
++      const k=f.id.match(/^tempo-odcinek-(\d+)$/),q=f.id.match(/^powt-(?:tempo|czas|metry|tetno)-(\d+)$/)
++      if(k&&nr&&+k[1]!==+(nr[1]??nr[2]))return false
++      if(q&&pw&&+q[1]!==+pw[1])return false
++      const o=f.id.match(/^okres-(\w+)-/);if(o){const w=OKRESY.filter(([,re])=>re.test(c)),s=w.length?w:OKRESY.filter(([,re])=>re.test(z));if(s.length&&!s.some(([i])=>o[1]===i||o[1]==='28rokTemu'))return false}
++      for(const [a,b,ia,ib] of PARY){if(f.id===ia&&b.test(c)&&!a.test(c))return false;if(f.id===ib&&a.test(c)&&!b.test(c))return false}
++      return true})
++    if(!zKontekstem.length){bledy.push({typ:'liczba w złym kontekście',zapis:x.zapis,fakt:dobre[0].id});continue}
++    slady.push({zapis:x.zapis,fakty:zKontekstem.map(f=>f.id)})
++  }
++  // „Zrobione 7 z 8” to dwie różne liczby. Każda ma swoje miejsce.
++  const war=i=>jest.find(f=>f.id===i)?.wartosc,zz=t.match(/\bzrobion\w*:? (\d+) z (\d+)/);if(zz&&war('plan-zrobione')!==undefined&&(+zz[1]!==war('plan-zrobione')||war('plan-powtorzen')!==undefined&&+zz[2]!==war('plan-powtorzen')))bledy.push({typ:'liczba w złym kontekście',zapis:zz[0],fakt:'plan-zrobione'})
++  return {zgodne:!bledy.length,bledy,slady}
++}
+diff --git a/one/widok-fit.mjs b/one/widok-fit.mjs
+index e6b1c0b1..b657bdb9 100644
+--- a/one/widok-fit.mjs
++++ b/one/widok-fit.mjs
+@@ -260,13 +260,21 @@ export function samodzielnyGpx(root,{api,el,przycisk,lista=null,poZapisie=()=>{}
+         const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(zamiast?{zamiast}:{}),...(drugi?{wPlikuCm:drugi}:{}),...(slad.jakosc?.slad?{slad:true}:{})})
+         panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':r.zamiast?'Wpis w dzienniku ma teraz pomiar z pliku · '+km(w.metry)+'. Poprzednie liczby są w jego historii.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
+         plik.value=''
++        let trasa=null
+         if(lista&&document.documentElement.hasAttribute('data-beta')){
+           const d=el(panel,'details')
+           d.dataset.trasaWpisu=''
+           el(d,'summary','Zobacz trasę, wykresy i powtórkę tego biegu')
+           d.ontoggle=()=>{if(d.open&&d.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{plik:f}))}
++          trasa=d
+         }
+         await poZapisie()
++        // Jedno wczytanie pliku wystarcza: podsumowanie, mapa, wykresy i analiza otwierają się same.
++        if(trasa?.isConnected){
++          const widok=(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:trasa,el,przycisk,lista,api},{plik:f})
++          trasa.open=true
++          await widok
++        }
+       }catch(e){
+         if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true),()=>zapisz(false,null,true))
+         wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
+diff --git a/one/widok-przebiegu.mjs b/one/widok-przebiegu.mjs
+index e08eee6b..b2313161 100644
+--- a/one/widok-przebiegu.mjs
++++ b/one/widok-przebiegu.mjs
+@@ -4,6 +4,7 @@ import {kafel,plytki,rysuj,wykres,KOLORY} from './signature.mjs'
+ import {csv,pobierz} from './eksport.mjs'
+ import {klucz,dzienPl,dzienZRokiem,dodaj} from './widok-planu.mjs'
+ import {pole} from './widok-okresu.mjs'
++import {panelBiegu,trzymajPrzebieg,trzymanyPrzebieg} from './sport-science/panel-biegu.mjs'
+ 
+ // Analiza treningu z pliku. Liczy przebieg.mjs w przeglądarce, plik nigdzie nie wychodzi. Wykresy, kafle i tabele to wspólne komponenty Astry II.
+ const ile=(n,m=0)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m,minimumFractionDigits:0}),dwa=n=>String(n).padStart(2,'0')
+@@ -25,7 +26,7 @@ export function zgodnyZWpisem(p,w){
+   return s<=600&&metry?'zgodny':s<=600?'dystans':'start'
+ }
+ 
+-export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:gotowy=null,wpis=null}={}){
++export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:gotowy=null,wpis=null,panel:wspolny=null}={}){
+   const zakres=cel?{cel}:{},dol=el(root,'section')
+   dol.dataset.blok='przebieg-pliku'
+   el(dol,'p','Wybierz plik FIT, GPX albo TCX z zegarka. Policzy go Twoja przeglądarka: trasa i tętno nie wychodzą z tego urządzenia i nic się nie zapisuje w dzienniku.')
+@@ -33,7 +34,8 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+   stan.setAttribute('role','status')
+   const pliki=[]
+   let nr=0
+-  let szczegoly=null
++  let szczegoly=null,powtorka=null
++  const sterowanie={otwarty:false,pokaz(){},odtworz(){}}
+   const wczytaj=async podane=>{
+     const ktory=++nr,zle=[]
+     let nowy=-1,byly=0
+@@ -75,7 +77,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+     if(m.tempo)kafel(k,{nazwa:p.dyscyplina==='rower'?'Prędkość':'Tempo',wartosc:p.dyscyplina==='rower'?ile(m.predkosc,1):zegar(m.tempo),jednostka:p.dyscyplina==='rower'?'km/h':'/km',opis:p.dyscyplina!=='rower'&&p.przerwy.length?'z postojami '+tempo(m.tempoCalkowite):''})
+     if(m.tetno)kafel(k,{nazwa:'Tętno',wartosc:ile(m.tetno.srednia),jednostka:'ud./min',opis:'najwyższe '+m.tetno.max+(m.tetno.pokrycie<.95?' · pomiar z '+Math.round(m.tetno.pokrycie*100)+'% czasu':'')})
+     if(m.wGore!==null)kafel(k,{nazwa:'W górę',wartosc:ile(m.wGore),jednostka:'m',opis:'w dół '+ile(m.wDol)+' m'})
+-    if(m.kadencja)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
++    if(m.kadencja&&Math.round(m.kadencja.srednia)>0)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
+     if(m.moc)kafel(k,{nazwa:'Moc',wartosc:ile(m.moc.srednia),jednostka:'W'})
+     for(const u of p.uwagi)el(miejsce,'p',u,'sub')
+     // Wykresy i mapa mają jedną wspólną oś próbek, więc wskazanie punktu działa wszędzie naraz.
+@@ -90,6 +92,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+       z.onchange=()=>{widoczne[z.checked?'add':'delete'](n);wykresy()}
+     }
+     let trasa=null
++    const rozmowa=cel||wspolny?null:el(miejsce,'div')
+     const obraz=el(miejsce,'div'),suwaki=el(miejsce,'div','','wiersz'),frag=el(miejsce,'div')
+     obraz.dataset.blok='wykresy';frag.dataset.blok='fragment'
+     frag.setAttribute('aria-live','polite')
+@@ -118,13 +121,13 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+       const etykieta=i=>zegar(t(i))+(p.metry?' · '+km(kubly[i].at(-1)?.d??0):'')
+       obraz.replaceChildren()
+       trasa?.abort()
+-      trasa=null
++      trasa=powtorka=null
+       let pelna=false
+       if(szczegoly){
+         const host=el(obraz,'div')
+         trasa=new AbortController()
+-        try{szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:trasa.signal,dostep:()=>host.isConnected});pelna=true}
+-        catch{trasa.abort();trasa=null;host.remove()}
++        try{powtorka=szczegoly(host,p,{obraz,x,t,fragment:()=>[zOd,zDo],signal:trasa.signal,dostep:()=>host.isConnected});pelna=true}
++        catch{trasa.abort();trasa=powtorka=null;host.remove()}
+       }
+       if(!pelna&&p.slad){
+         if(!cel)el(obraz,'p','Powtórka biegu teraz się nie wczytała. Wykresy i kształt trasy działają.','sub')
+@@ -187,8 +190,21 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+     tabele(p,dzien)
+     if(p.ma.tetno)obciazenieTetna(p)
+     if(!cel&&dzien)komentarz(dzien,()=>[zOd,zDo],p)
++    const przewin=gdzie=>(obraz.querySelector(gdzie==='mapa'?'[data-blok="mapa"]':'.sig-wykres')??obraz).scrollIntoView({block:'center'})
++    Object.assign(sterowanie,{otwarty:true,pokaz(m,gdzie){zaznacz(m.odS,Math.max(m.doS,m.odS+5));przewin(gdzie)},odtworz(t){powtorka?.seek(t);przewin('mapa')}})
++    if(!cel&&dzien&&p.dyscyplina==='bieg')ocena(rozmowa,p,dzien,zgodnosc)
+     h.focus({preventScroll:true})
+   }
++  // „Co sądzisz o tym biegu?”. Plik sprzed chwili szuka swojego wpisu w dzienniku. Bez wpisu analiza dotyczy samego pliku.
++  async function ocena(gdzie,p,dzien,zgodnosc){
++    let w=wpis&&zgodnosc==='zgodny'?wpis:null
++    if(!wpis&&p.utc!==null)w=(await api('treningi').catch(()=>null))?.wpisy.find(x=>x.grupa==='bieg'&&x.utc&&zgodnyZWpisem(p,x)==='zgodny')??null
++    if(w)await trzymajPrzebieg(api,w,p)
++    if(wspolny)return w&&wspolny.ustawPrzebieg(p)
++    if(!gdzie.isConnected)return
++    const m=miary(p)
++    panelBiegu(gdzie,{el,przycisk,api,zakres},{wpis:w??{dostawca:'plik',id:String(p.utc),dzien,utc:p.utc,grupa:'bieg',metry:p.metry===null?null:Math.round(p.metry),czas:Math.round(p.czas),ruch:Math.round(m.ruch),rodzaj:null},przebieg:p,pokaz:sterowanie.pokaz,odtworz:p.slad&&powtorka?sterowanie.odtworz:null,zDziennika:!!w})
++  }
+   const opisPliku=({p,nazwa})=>(p.utc===null?'':dzienPl(new Date(p.utc).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}))+' · ')+(p.metry?km(p.metry)+' · ':'')+nazwa
+   function tabela(r,tytul,naglowki,wiersze,otwarta=false){
+     const d=el(r,'details','','sig-tabela'),t=(el(d,'summary',tytul),el(el(d,'div'),'table')),h=el(el(t,'thead'),'tr'),b=el(t,'tbody')
+@@ -328,7 +344,12 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{plik:goto
+   if(gotowy){
+     dol.querySelector('p').hidden=wybor.parentNode.hidden=true
+     await wczytaj([gotowy])
++  }else if(wpis&&!cel){
++    // Ten bieg był już otwarty w tej karcie: pokazujemy go bez ponownego wskazywania pliku.
++    const p=await trzymanyPrzebieg(api,wpis)
++    if(p&&dol.isConnected&&!pliki.length){szczegoly=await wczytajMapy();pliki.push({skrot:null,p,nazwa:'wczytany wcześniej'});pokaz(0)}
+   }
++  return sterowanie
+ }
+ export function komentarzeFragmentow(blok,w,fragmenty,{el,przycisk,api},odswiez,cel){
+   for(const x of fragmenty.filter(f=>f.wpis===w.dostawca+'/'+w.id).sort((a,b)=>a.od-b.od)){
+diff --git a/one/widok-treningow.mjs b/one/widok-treningow.mjs
+index 48fae36e..8a8df457 100644
+--- a/one/widok-treningow.mjs
++++ b/one/widok-treningow.mjs
+@@ -1,3 +1,4 @@
++import {panelBiegu,trzymanyPrzebieg} from './sport-science/panel-biegu.mjs'
+ import {km,opisOdcinka} from './wartosci-treningu.mjs'
+ import {share} from './design3/share.mjs'
+ import {filtrStrony} from './signature.mjs'
+@@ -289,11 +290,16 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
+     }
+     // One nie przechowuje trasy. Kto chce ją zobaczyć, wskazuje plik, a otwiera go to samo miejsce co analizę pliku.
+     if(beta&&w.grupa==='bieg'){
+-      const d=el(blok,'details')
++      const d=document.createElement('details')
++      let ekran=null
++      const otworz=async()=>{d.open=true;return ekran??=import('./widok-przebiegu.mjs').then(m=>m.widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{wpis:w,panel}))}
++      const naEkranTrasy=async()=>{const s=await otworz();d.scrollIntoView({block:'start'});return s}
++      const panel=w.metry&&w.czas&&!cel?panelBiegu(blok,{el,przycisk,api},{wpis:w,przebieg:()=>trzymanyPrzebieg(api,w),plik:async()=>{await naEkranTrasy()},pokaz:async(m,gdzie)=>(await otworz()).pokaz(m,gdzie),odtworz:async t=>(await otworz()).odtworz(t)}):null
++      blok.append(d)
+       d.dataset.trasaWpisu=''
+       el(d,'summary','Trasa, wykresy i powtórka biegu')
+       el(d,'p',w.dostawca==='telefon'?'Podsumowanie z telefonu nie zawiera trasy, zostaje ona w telefonie. Jeśli ten sam bieg nagrał zegarek, wskaż jego plik.':'Trasy nie przechowujemy, więc wskaż plik tego biegu z zegarka.','sub')
+-      d.ontoggle=()=>{if(d.open&&d.children.length===2)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(null,{root:d,el,przycisk,lista,api},{wpis:w}))}
++      d.ontoggle=()=>{if(d.open&&!ekran)przycisk.wykonaj(async()=>{await otworz()})}
+     }
+     const dodatki=el(blok,'div','','dodatki-wpisu')
+     share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[

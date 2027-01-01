@@ -38,7 +38,7 @@ export function jakoscBiegu(p){
   const zT=l.filter(x=>x.tetno!==undefined).length/l.length
   for(const x of p.uwagi)if(/[Kk]adencja|cofn|strefy/.test(x))u.push({co:/adencja/.test(x)?'kadencja':/strefy/.test(x)?'start':'licznik',waga:'uwaga',liczby:/adencja/.test(x)?[[+(x.match(/około (\d+)/)?.[1]??0),'kroki/min']]:[],opis:x})
   return {dystans:p.metry===null?'brak':obok?'do wyjaśnienia':p.dystans==='ślad GPS'&&(luki.length||skoki)?'niepewna':'dobra',slad:!slad.length?'brak':luki.length||skoki||obok?'niepewna':'dobra',wysokosc,
-    czasRuchu:zgubione.length?'do wyjaśnienia':'dobra',tetno:!zT?'brak':zT<UMOWY.pokrycieTetna?'niepewna':'dobra',kadencja:p.ma.kadencja&&p.probki.some(x=>x.kad>0)?'dobra':'brak',luki,przerwyZapisu,metrySladu:slad.length>=2?gps:null,obok,uwagi:u}
+    czasRuchu:zgubione.length?'do wyjaśnienia':'dobra',tetno:!zT?'brak':zT<UMOWY.pokrycieTetna?'niepewna':'dobra',kadencja:kadencjaZmierzona(p)?'dobra':'brak',luki,przerwyZapisu,metrySladu:slad.length>=2?gps:null,obok,uwagi:u}
 }
 
 // ── Odcinki do porównań ──
@@ -71,6 +71,8 @@ function okna(l){
 }
 
 // ── Tętno ──
+// Zera w kadencji podczas biegu to brak czujnika, a nie bieg bez kroków. Wymagamy kroków przez co najmniej połowę próbek w ruchu.
+const kadencjaZmierzona=p=>{if(!p.ma.kadencja)return false;let w=0,k=0;for(const x of p.probki)if(x.v===undefined||x.v>.8){w++;if(x.kad>0)k++}return w>0&&k>=w/2}
 const kawalki=(p,od,ko,dt=60)=>{const w=[];for(let t=od;t<ko-dt/2;t+=dt){const m=miary(p,t,Math.min(ko,t+dt));if(m.metry>0&&m.ruch>0)w.push(m)}return w}
 export function tetnoBiegu(p,{tempo,strefy=null,ciagly=true,jakosc}){
   const m=miary(p)
@@ -105,7 +107,7 @@ export function tetnoBiegu(p,{tempo,strefy=null,ciagly=true,jakosc}){
 // ── Kadencja i krok ──
 export function kadencjaBiegu(p,tempo){
   const m=miary(p)
-  if(!(m.kadencja?.srednia>0)||!['bieg','marsz'].includes(p.dyscyplina))return {stan:'brak pomiaru',powod:p.uwagi.find(x=>/adencja/.test(x))??'plik nie ma kadencji'}
+  if(!(m.kadencja?.srednia>0)||!kadencjaZmierzona(p)||!['bieg','marsz'].includes(p.dyscyplina))return {stan:'brak pomiaru',powod:p.uwagi.find(x=>/adencja/.test(x))??'plik nie ma kadencji'}
   const v=p.probki.filter(x=>x.kad>=UMOWY.kadencjaMin&&x.v>1.5).map(x=>x.kad).sort((a,b)=>a-b),q=u=>v.length?v[Math.min(v.length-1,Math.floor(u*v.length))]:null,s=sr(v),l=tempo.odcinki?.pelne.filter(x=>x.kadencja&&!x.niepelny)??[]
   const n=Math.max(1,Math.floor(l.length/4)),a=l.slice(0,-n),b=l.slice(-n),zm=l.length>=4?sr(b.map(x=>x.kadencja))-sr(a.map(x=>x.kadencja)):null
   return {stan:'policzone',srednia:m.kadencja.srednia,maks:v.length?q(.99):null,odchylenie:v.length?Math.sqrt(sr(v.map(x=>(x-s)**2))):null,rozklad:v.length?{p10:q(.1),p50:q(.5),p90:q(.9)}:null,

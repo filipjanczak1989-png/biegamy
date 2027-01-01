@@ -1,0 +1,1033 @@
+{
+ "kontrakt": "biegamy-analiza-biegu-v1",
+ "odpowiedz": "biegamy-odpowiedz-biegu-v1",
+ "pakiet": "biegamy-pakiet-biegu-v1",
+ "wejscie": {
+  "wpis": "wpis z api treningi (zWpisu w panel-biegu.mjs)",
+  "przebieg": "wynik przebieg.mjs albo null",
+  "dziennik": "wpisy osoby albo null",
+  "dziennikOd": "dzień, od którego dziennik jest pełny, albo null",
+  "wersjePlanu": "wersje jednostki połączonej z biegiem",
+  "strefyTetna": "granice podane przez osobę albo null"
+ },
+ "zasady": [
+  "null zawsze ma powód i nigdy nie jest zerem",
+  "liczbę pokazuje się polem zapis, nie wartosc",
+  "raport nie zawiera współrzędnych",
+  "fakt ze zgodą „zdrowie” nie wychodzi bez tej zgody",
+  "ocena planu używa wersji z chwili biegu"
+ ],
+ "kategorie": {
+  "pomiar": "fakt z pomiaru",
+  "obliczenie": "wynik obliczenia",
+  "porownanie": "porównanie historyczne",
+  "hipoteza": "hipoteza interpretacyjna",
+  "brak": "brak wystarczających danych"
+ },
+ "fakt": {
+  "id": "string",
+  "nazwa": "string",
+  "wartosc": "number",
+  "jednostka": "string",
+  "zapis": "string",
+  "zaokraglenie": "string",
+  "zrodlo": "string",
+  "metoda": "string",
+  "zakres": "null",
+  "jakosc": "string",
+  "kategoria": "string",
+  "zgoda": "string"
+ },
+ "przykladFaktu": {
+  "id": "dystans",
+  "nazwa": "dystans przyjęty do statystyk",
+  "wartosc": 10896,
+  "jednostka": "m",
+  "zapis": "10,9 km",
+  "zaokraglenie": "do 10 m, zapis w kilometrach",
+  "zrodlo": "wpis w dzienniku",
+  "metoda": "liczba z dziennika, bez przeliczeń",
+  "zakres": null,
+  "jakosc": "dobra",
+  "kategoria": "pomiar",
+  "zgoda": "sport"
+ },
+ "moment": {
+  "id": "string",
+  "bieg": "string",
+  "typ": "string",
+  "nr": "number",
+  "odS": "number",
+  "doS": "number",
+  "odM": "number",
+  "doM": "number",
+  "odProbki": "number",
+  "doProbki": "number",
+  "zrodlo": "string",
+  "jakosc": "string",
+  "kategoria": "string",
+  "opis": "string",
+  "liczby": [
+   [
+    "number"
+   ]
+  ],
+  "zgoda": "string",
+  "dzialania": {
+   "wykres": {
+    "pole": "string",
+    "od": "number",
+    "do": "number"
+   },
+   "mapa": {
+    "od": "number",
+    "do": "number"
+   },
+   "powtorka": {
+    "od": "number"
+   }
+  }
+ },
+ "przykladMomentu": {
+  "id": "fit/09-6x1km#powtorzenie-1",
+  "bieg": "fit/09-6x1km",
+  "typ": "powtorzenie",
+  "nr": 1,
+  "odS": 701,
+  "doS": 941,
+  "odM": 2000,
+  "doM": 3000,
+  "odProbki": 701,
+  "doProbki": 941,
+  "zrodlo": "urządzenie",
+  "jakosc": "dobra",
+  "kategoria": "obliczenie",
+  "opis": "Powtórzenie 1: 1 km, 4:00, 4:00 min/km.",
+  "liczby": [
+   [
+    1,
+    "szt."
+   ],
+   [
+    1000,
+    "m"
+   ],
+   [
+    240,
+    "s"
+   ],
+   [
+    240,
+    "s/km"
+   ]
+  ],
+  "zgoda": "sport",
+  "dzialania": {
+   "wykres": {
+    "pole": "tempo",
+    "od": 701,
+    "do": 941
+   },
+   "mapa": {
+    "od": 701,
+    "do": 941
+   },
+   "powtorka": {
+    "od": 701
+   }
+  }
+ },
+ "typyMomentow": [
+  "brak-zapisu",
+  "najmocniejszy",
+  "najrowniejszy",
+  "najwiekszy-podbieg",
+  "niepewny-pomiar",
+  "odcinek",
+  "podbieg",
+  "postoj",
+  "powtorzenie",
+  "utrata-gps",
+  "wzrost-tetna",
+  "zmiana-kadencji",
+  "zwolnienie"
+ ],
+ "odpowiedzPrzyklad": {
+  "temat": "powt-najlepsze",
+  "czesci": [
+   {
+    "rodzaj": "fakt",
+    "tekst": "Najszybsze było powtórzenie 2: czas 4:00, tempo 4:00 min/km."
+   },
+   {
+    "rodzaj": "uwaga",
+    "tekst": "Różnica między najszybszym a najwolniejszym nie ma nawet jednego procenta, więc traktuj je jak równe."
+   }
+  ],
+  "fakty": [
+   "powt-najlepsze",
+   "powt-czas-2",
+   "powt-tempo-2"
+  ],
+  "momenty": [
+   "fit/09-6x1km#powtorzenie-2"
+  ],
+  "watek": {
+   "bieg": {
+    "klucz": "fit/09-6x1km",
+    "wersja": 1
+   },
+   "ostatni": {
+    "temat": "powt-najlepsze",
+    "fakty": [
+     "powt-najlepsze",
+     "powt-czas-2",
+     "powt-tempo-2"
+    ],
+    "momenty": [
+     "fit/09-6x1km#powtorzenie-2"
+    ]
+   }
+  }
+ },
+ "poziomyPakietu": [
+  "szybki",
+  "standardowy",
+  "poglebiony"
+ ],
+ "instrukcjaModelu": "Mówisz o jednym biegu. Liczby bierzesz wyłącznie z pola l, w tym samym zapisie, przy tej samej nazwie. Nie liczysz, nie przeliczasz i nie zaokrąglasz. Pole o to gotowa odpowiedź: część hipoteza zostaje przypuszczeniem, część brak zostaje brakiem. Nie mówisz o przyczynach, których tu nie ma, ani o zdrowiu.",
+ "fakty": [
+  {
+   "id": "czas",
+   "nazwa": "czas całkowity",
+   "jednostka": "s",
+   "metoda": "liczba z dziennika, bez przeliczeń",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
+   "id": "czas-pliku",
+   "nazwa": "czas od startu do mety w pliku",
+   "jednostka": "s",
+   "metoda": "ostatnia próbka minus pierwsza",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
+   "id": "dryf",
+   "nazwa": "dryf tętna",
+   "jednostka": "%",
+   "metoda": "spadek stosunku prędkości do tętna między połowami biegu po 10 minutach rozgrzewki",
+   "kategoria": "brak",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "dystans",
+   "nazwa": "dystans przyjęty do statystyk",
+   "jednostka": "m",
+   "metoda": "liczba z dziennika, bez przeliczeń",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
+   "id": "dystans-gps",
+   "nazwa": "dystans ze śladu GPS",
+   "jednostka": "m",
+   "metoda": "suma odległości między punktami, bez przerw i przeskoków",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "dystans-urzadzenia",
+   "nazwa": "dystans z urządzenia",
+   "jednostka": "m",
+   "metoda": "licznik urządzenia",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
+   "id": "kadencja",
+   "nazwa": "średnia kadencja",
+   "jednostka": "kroki/min",
+   "metoda": "średnia ważona czasem biegu, obie nogi",
+   "kategoria": "brak",
+   "zgoda": "sport"
+  },
+  {
+   "id": "kadencja-maks",
+   "nazwa": "wysoka kadencja",
+   "jednostka": "kroki/min",
+   "metoda": "99. percentyl próbek w biegu, żeby jedna błędna próbka nie była wynikiem",
+   "kategoria": "brak",
+   "zgoda": "sport"
+  },
+  {
+   "id": "krok",
+   "nazwa": "długość kroku",
+   "jednostka": "cm",
+   "metoda": "prędkość podzielona przez kadencję",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "miesiac-teraz",
+   "nazwa": "tempo spokojnych biegów, ostatnie N dni",
+   "jednostka": "s/km",
+   "metoda": "spokojne i długie biegi, średnia ważona dystansem",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "miesiac-wtedy",
+   "nazwa": "tempo spokojnych biegów, wcześniejsze N dni",
+   "jednostka": "s/km",
+   "metoda": "spokojne i długie biegi, średnia ważona dystansem",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "najszybszy-nr",
+   "nazwa": "numer najszybszego pełnego odcinka",
+   "jednostka": "szt.",
+   "metoda": "najniższe tempo wśród pełnych odcinków",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "najwolniejszy-nr",
+   "nazwa": "numer najwolniejszego pełnego odcinka",
+   "jednostka": "szt.",
+   "metoda": "najwyższe tempo wśród pełnych odcinków",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-28-biegow",
+   "nazwa": "liczba biegów: ostatnie N dni",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-28-dystans",
+   "nazwa": "kilometry: ostatnie N dni",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-28rokTemu-biegow",
+   "nazwa": "liczba biegów: te same N dni rok temu",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-28rokTemu-dystans",
+   "nazwa": "kilometry: te same N dni rok temu",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-7-biegow",
+   "nazwa": "liczba biegów: ostatnie N dni",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-7-dystans",
+   "nazwa": "kilometry: ostatnie N dni",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-90-biegow",
+   "nazwa": "liczba biegów: ostatnie N dni",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-90-dystans",
+   "nazwa": "kilometry: ostatnie N dni",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-miesiac-biegow",
+   "nazwa": "liczba biegów: ten miesiąc",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-miesiac-dystans",
+   "nazwa": "kilometry: ten miesiąc",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-miesiacTemu-biegow",
+   "nazwa": "liczba biegów: poprzedni miesiąc do tego samego dnia",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-miesiacTemu-dystans",
+   "nazwa": "kilometry: poprzedni miesiąc do tego samego dnia",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-rok-biegow",
+   "nazwa": "liczba biegów: ten rok",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-rok-dystans",
+   "nazwa": "kilometry: ten rok",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-rokTemu-biegow",
+   "nazwa": "liczba biegów: poprzedni rok do tego samego dnia",
+   "jednostka": "szt.",
+   "metoda": "biegi w dzienniku",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "okres-rokTemu-dystans",
+   "nazwa": "kilometry: poprzedni rok do tego samego dnia",
+   "jednostka": "m",
+   "metoda": "suma dystansów biegów od RRRR-MM-DD do RRRR-MM-DD",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "ostatni-podobny-tempo",
+   "nazwa": "tempo ostatniego podobnego biegu",
+   "jednostka": "s/km",
+   "metoda": "podobne biegi: RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD; czas ruchu",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "plan-brakuje",
+   "nazwa": "powtórzenia, których zabrakło",
+   "jednostka": "szt.",
+   "metoda": "plan minus wykonanie",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "plan-powtorzen",
+   "nazwa": "powtórzenia w planie",
+   "jednostka": "szt.",
+   "metoda": "liczba z planu",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
+   "id": "plan-przerwa",
+   "nazwa": "przerwa z planu",
+   "jednostka": "s",
+   "metoda": "liczba z planu",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
+   "id": "plan-w-tempie",
+   "nazwa": "powtórzenia w zadanym tempie",
+   "jednostka": "szt.",
+   "metoda": "tempo w zakresie z planu, z dokładnością do pół sekundy",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "plan-zrobione",
+   "nazwa": "wykonane powtórzenia z planu",
+   "jednostka": "szt.",
+   "metoda": "powtórzenia z pliku sparowane z planem po kolei",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "podbiegi-ile",
+   "nazwa": "liczba podbiegów",
+   "jednostka": "szt.",
+   "metoda": "co najmniej 150 m, 5 m w górę i średnio 2%",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "podobne-ile",
+   "nazwa": "podobne biegi",
+   "jednostka": "szt.",
+   "metoda": "podobne biegi: RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD; czas ruchu",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "podobne-tempo",
+   "nazwa": "tempo podobnych biegów",
+   "jednostka": "s/km",
+   "metoda": "podobne biegi: RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD; czas ruchu",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "postoje",
+   "nazwa": "czas postojów",
+   "jednostka": "s",
+   "metoda": "zatrzymany stoper i postoje od 10 s",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "postoje-ile",
+   "nazwa": "liczba postojów",
+   "jednostka": "szt.",
+   "metoda": "zatrzymany stoper albo co najmniej 10 s prawie bez ruchu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-czas-N",
+   "nazwa": "czas powtórzenia N",
+   "jednostka": "s",
+   "metoda": "pomiar odcinka z podziału: okrążenia",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-metry-N",
+   "nazwa": "dystans powtórzenia N",
+   "jednostka": "m",
+   "metoda": "pomiar odcinka z podziału: okrążenia",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-najlepsze",
+   "nazwa": "numer najszybszego powtórzenia",
+   "jednostka": "szt.",
+   "metoda": "najniższe tempo",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-najslabsze",
+   "nazwa": "numer najwolniejszego powtórzenia",
+   "jednostka": "szt.",
+   "metoda": "najwyższe tempo",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-rozrzut",
+   "nazwa": "rozrzut tempa powtórzeń",
+   "jednostka": "%",
+   "metoda": "najwolniejsze minus najszybsze przez średnią",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-tempo",
+   "nazwa": "średnie tempo powtórzeń",
+   "jednostka": "s/km",
+   "metoda": "suma czasów w ruchu przez sumę dystansów",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-tempo-N",
+   "nazwa": "tempo powtórzenia N",
+   "jednostka": "s/km",
+   "metoda": "pomiar odcinka z podziału: okrążenia",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powt-tetno-N",
+   "nazwa": "średnie tętno powtórzenia N",
+   "jednostka": "ud./min",
+   "metoda": "pomiar odcinka z podziału: okrążenia",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "powt-zwolnienie-nr",
+   "nazwa": "powtórzenie, od którego tempo spada",
+   "jednostka": "szt.",
+   "metoda": "podział na dwie średnie; zmiana trwała i co najmniej 3%",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "powtorzenia-ile",
+   "nazwa": "liczba powtórzeń",
+   "jednostka": "szt.",
+   "metoda": "podział: okrążenia",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "predkosc",
+   "nazwa": "średnia prędkość",
+   "jednostka": "km/h",
+   "metoda": "odwrotność średniego tempa",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "przerwa",
+   "nazwa": "średnia przerwa",
+   "jednostka": "s",
+   "metoda": "czas między powtórzeniami",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "przerwa-maks",
+   "nazwa": "najdłuższa przerwa",
+   "jednostka": "s",
+   "metoda": "czas między powtórzeniami",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "przerwa-min",
+   "nazwa": "najkrótsza przerwa",
+   "jednostka": "s",
+   "metoda": "czas między powtórzeniami",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "ranga-rok",
+   "nazwa": "miejsce w tym roku na dystansie N km",
+   "jednostka": "szt.",
+   "metoda": "kolejność czasów całkowitych w roku 2026",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "ranga-rok-z",
+   "nazwa": "biegi na N km w tym roku",
+   "jednostka": "szt.",
+   "metoda": "biegi na tym dystansie",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "ranga-zawsze",
+   "nazwa": "miejsce w całym dzienniku na dystansie N km",
+   "jednostka": "szt.",
+   "metoda": "kolejność czasów całkowitych",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "rok-najlepszy",
+   "nazwa": "najlepszy inny czas w tym roku",
+   "jednostka": "s",
+   "metoda": "najkrótszy czas całkowity",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "rok-temu-tempo",
+   "nazwa": "tempo spokojnych biegów rok temu o tej porze",
+   "jednostka": "s/km",
+   "metoda": "te same 28 dni rok temu",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "rozgrzewka-czas",
+   "nazwa": "rozgrzewka: czas",
+   "jednostka": "s",
+   "metoda": "czas przed pierwszym powtórzeniu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "rozgrzewka-metry",
+   "nazwa": "rozgrzewka",
+   "jednostka": "m",
+   "metoda": "bieg przed pierwszym powtórzeniu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-cwiartki",
+   "nazwa": "ostatnia ćwiartka wobec pierwszej",
+   "jednostka": "s/km",
+   "metoda": "różnica temp, druga wartość minus pierwsza",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-kadencji",
+   "nazwa": "kadencja w ostatniej ćwiartce wobec wcześniejszej",
+   "jednostka": "kroki/min",
+   "metoda": "różnica średnich odcinków",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-koncowka",
+   "nazwa": "ostatni pełny odcinek wobec średniej wcześniejszych",
+   "jednostka": "s/km",
+   "metoda": "różnica temp, druga wartość minus pierwsza",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-miesiac",
+   "nazwa": "spokojne biegi wobec wcześniejszych N dni",
+   "jednostka": "s/km",
+   "metoda": "spokojne i długie biegi, średnia ważona dystansem",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-ostatni-podobny",
+   "nazwa": "tempo wobec ostatniego podobnego biegu",
+   "jednostka": "s/km",
+   "metoda": "podobne biegi: RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD; czas ruchu",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-plan-przerwa",
+   "nazwa": "przerwy wobec planu",
+   "jednostka": "s",
+   "metoda": "średnia przerwa minus plan",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-podobne",
+   "nazwa": "tempo wobec podobnych biegów",
+   "jednostka": "s/km",
+   "metoda": "podobne biegi: RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD; czas ruchu",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-polowy",
+   "nazwa": "druga połowa wobec pierwszej",
+   "jednostka": "s/km",
+   "metoda": "różnica temp, druga wartość minus pierwsza",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-powrot",
+   "nazwa": "powrót wobec drogi tam",
+   "jednostka": "s/km",
+   "metoda": "różnica temp",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-powt",
+   "nazwa": "ostatnie powtórzenie wobec pierwszego",
+   "jednostka": "s/km",
+   "metoda": "różnica temp",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-powt-dwa",
+   "nazwa": "dwa ostatnie powtórzenia wobec wcześniejszych",
+   "jednostka": "s/km",
+   "metoda": "różnica średnich temp",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-powt-start",
+   "nazwa": "pierwsze powtórzenie wobec średniej pozostałych",
+   "jednostka": "s/km",
+   "metoda": "różnica temp",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-rok",
+   "nazwa": "czas wobec najlepszego innego w tym roku",
+   "jednostka": "s",
+   "metoda": "różnica czasów całkowitych",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-rok-temu",
+   "nazwa": "spokojne biegi teraz wobec tych sprzed roku",
+   "jednostka": "s/km",
+   "metoda": "różnica temp",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-tetna",
+   "nazwa": "tętno pod koniec przy tym samym tempie co na początku",
+   "jednostka": "ud./min",
+   "metoda": "pary odcinków z tempem różnym najwyżej o 2% i podobnym nachyleniem",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "roznica-zwolnienie",
+   "nazwa": "tempo po zwolnieniu wobec wcześniejszego",
+   "jednostka": "s/km",
+   "metoda": "różnica temp, druga wartość minus pierwsza",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "rozrzut-tempa",
+   "nazwa": "różnica między najszybszym i najwolniejszym odcinkiem",
+   "jednostka": "s/km",
+   "metoda": "najwolniejszy minus najszybszy pełny odcinek",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "ruch",
+   "nazwa": "czas ruchu",
+   "jednostka": "s",
+   "metoda": "liczba z dziennika, bez przeliczeń",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
+   "id": "schlodzenie-czas",
+   "nazwa": "schłodzenie: czas",
+   "jednostka": "s",
+   "metoda": "czas po ostatnim powtórzeniu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "schlodzenie-metry",
+   "nazwa": "schłodzenie",
+   "jednostka": "m",
+   "metoda": "bieg po ostatnim powtórzeniu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strefy",
+   "nazwa": "czas w strefach",
+   "jednostka": "s",
+   "metoda": "czas między granicami stref osoby",
+   "kategoria": "brak",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "tempo",
+   "nazwa": "średnie tempo",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu podzielony przez dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-calkowite",
+   "nazwa": "tempo z postojami",
+   "jednostka": "s/km",
+   "metoda": "czas całkowity podzielony przez dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-cwiartka-N",
+   "nazwa": "tempo: pierwsza ćwiartka",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu odcinka podzielony przez jego dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-odcinek-N",
+   "nazwa": "odcinek N",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu odcinka podzielony przez jego dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-plasko",
+   "nazwa": "tempo na płaskim",
+   "jednostka": "s/km",
+   "metoda": "średnia ważona dystansem",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-po-zwolnieniu",
+   "nazwa": "tempo po zwolnieniu",
+   "jednostka": "s/km",
+   "metoda": "średnia pełnych odcinków po zmianie",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-podbiegi",
+   "nazwa": "tempo na podbiegach",
+   "jednostka": "s/km",
+   "metoda": "średnia ważona dystansem",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-polowa-N",
+   "nazwa": "tempo: pierwsza połowa",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu odcinka podzielony przez jego dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-powrot",
+   "nazwa": "tempo na powrocie",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu od nawrotu przez dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-przed-zwolnieniem",
+   "nazwa": "tempo przed zwolnieniem",
+   "jednostka": "s/km",
+   "metoda": "średnia pełnych odcinków przed zmianą",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-tam",
+   "nazwa": "tempo w stronę nawrotu",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu do nawrotu przez dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tempo-zbiegi",
+   "nazwa": "tempo na zbiegach",
+   "jednostka": "s/km",
+   "metoda": "średnia ważona dystansem",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "teraz-tempo",
+   "nazwa": "tempo spokojnych biegów z ostatnich N dni",
+   "jednostka": "s/km",
+   "metoda": "ostatnie 28 dni",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "tetno-maks",
+   "nazwa": "najwyższe tętno",
+   "jednostka": "ud./min",
+   "metoda": "największa próbka",
+   "kategoria": "pomiar",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "tetno-plasko",
+   "nazwa": "tętno na płaskim",
+   "jednostka": "ud./min",
+   "metoda": "średnia ważona czasem",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "tetno-podbiegi",
+   "nazwa": "tętno na podbiegach",
+   "jednostka": "ud./min",
+   "metoda": "średnia ważona czasem",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "tetno-spadek",
+   "nazwa": "średni spadek tętna w przerwie",
+   "jednostka": "ud./min",
+   "metoda": "tętno na początku przerwy minus na końcu",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "tetno-srednie",
+   "nazwa": "średnie tętno",
+   "jednostka": "ud./min",
+   "metoda": "średnia ważona czasem",
+   "kategoria": "pomiar",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "w-dol",
+   "nazwa": "suma zejść",
+   "jednostka": "mKrotko",
+   "metoda": "zmiany wysokości od 2 m",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "w-gore",
+   "nazwa": "suma podejść",
+   "jednostka": "mKrotko",
+   "metoda": "zmiany wysokości od 2 m",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "zmiennosc-tempa",
+   "nazwa": "zmienność tempa",
+   "jednostka": "%",
+   "metoda": "odchylenie standardowe temp pełnych odcinków przez ich średnią",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "zwolnienie-nr",
+   "nazwa": "odcinek, od którego bieg jest wolniejszy",
+   "jednostka": "szt.",
+   "metoda": "podział na dwie średnie z najmniejszym błędem; zmiana trwała i co najmniej 3%",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  }
+ ]
+}

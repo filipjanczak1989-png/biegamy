@@ -157,3 +157,14 @@ Analiza wielomiesięczna i wieloletnia. Raport: `SPORTS-BRAIN-3-ROK.md`; kontrak
 - `profile-lata.mjs`, `przypadki-czasu.mjs` — 27 dwuletnich historii i 21 ręcznych dzienników (dane zmyślone).
 - `odbior/wzorzec-sb3-czas.py`, `odbior/wzorzec-sb3-lata.py` — niezależne wzorce; `odbior/zgodnosc-sb3.mjs` — zgodność podsumowań z One.
 
+## Analiza jednego biegu
+
+Od czego zacząć: `SPORTS-BRAIN-ANALIZA-BIEGU.md`. Do obejrzenia: `DEMONSTRATOR.html`. Do wgrania: `INTEGRACJA-ANALIZA-BIEGU.md` i `dostawa-x/17-analiza-biegu.patch`.
+
+Kontrakty: `KONTRAKT-ANALIZA-TRENINGU.json`, `KONTRAKT-WIESLAW.md`, `KONTRAKT-MAPA-REPLAY.md`. Dowody: `RAPORT-BEFORE-AFTER.md`, `PRZYKLADY-ANALIZ.md`, `PYTANIA-PO-POLSKU.md`, `WIARYGODNOSC-POMIAROW.md`, `WERYFIKACJA-NAUKOWA.md`, `WYDAJNOSC-I-KOSZTY.md`.
+
+```bash
+node --test one/sport-science/sports-brain-10.test.mjs one/sport-science/panel-biegu.test.mjs
+python3 one/sport-science/egzamin/biegi-wzorzec.py <plik z egzamin/biegi-dane.mjs>
+node one/sport-science/egzamin/demonstrator.mjs <katalog one z łatką 17>
+```

@@ -48,7 +48,7 @@ export function opisz(p,d,{cel=null}={}){
   for(const [k,n] of [['rozgrzewka','rozgrzewka'],['schlodzenie','schłodzenie']])if(a[k])f.push([k+'-metry',n,a[k].metry,'m',{metoda:'bieg '+(k==='rozgrzewka'?'przed pierwszym':'po ostatnim')+' powtórzeniu'}],[k+'-czas',n+': czas',a[k].czas,'s',{metoda:'czas '+(k==='rozgrzewka'?'przed pierwszym':'po ostatnim')+' powtórzeniu'}])
   const dluga=pr.length>=3?pr.findIndex(x=>x.czas>=1.5*sr(pr.filter(y=>y!==x).map(y=>y.czas))&&x.czas-sr(pr.filter(y=>y!==x).map(y=>y.czas))>=30):-1
   return {...a,wiarygodne:true,porownywalne,zwolnienie:zm?{nr:zT[zm.k].nr,roznica:zm.roznica}:null,przedluzonaPrzerwa:dluga<0?null:{po:dluga+1,czas:pr[dluga].czas},
-    lista:l.map((x,i)=>({nr:x.nr,od:x.od,do:x.do,metry:x.metry,czas:x.ruch,tempo:x.tempo,tetno:x.tetno?.srednia??null,przerwa:x.przerwa?{czas:x.przerwa.czas,rodzaj:d.przerwy?.[i]??null,spadek:x.przerwa.spadek}:null})),fakty:f}
+    lista:l.map((x,i)=>({nr:x.nr,od:x.od,do:x.do,metry:x.metry,czas:x.ruch,tempo:x.tempo,tetno:x.tetno?.srednia??null,przerwa:x.przerwa?{czas:x.przerwa.czas,metry:x.przerwa.metry??null,rodzaj:d.przerwy?.[i]??null,spadek:x.przerwa.spadek}:null})),fakty:f}
 }
 // Ocena serii wobec zakresu tempa: osobna funkcja, bo cel pochodzi z planu obowiązującego w dniu biegu.
 export const wZakresie=(l,cel)=>({w:l.filter(x=>x.tempo&&x.tempo>=cel.od-.5&&x.tempo<=cel.do+.5).length,szybciej:l.filter(x=>x.tempo&&x.tempo<cel.od-.5).length,wolniej:l.filter(x=>x.tempo&&x.tempo>cel.do+.5).length,z:l.filter(x=>x.tempo).length})

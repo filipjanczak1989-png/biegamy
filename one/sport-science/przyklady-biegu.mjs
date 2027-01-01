@@ -23,7 +23,7 @@ export function zbuduj(kroki,{utc=Date.UTC(2026,9,3,7,0,0),ziarno=7,gps=true,tet
 }
 const km=(n,tempo,o={})=>({m:n*1000,tempo,...o}),seria=(ile,m,tempo,przerwa,{rozgrzewka=2000,schlodzenie=1500,zmiana=0,dluga=null}={})=>[{m:rozgrzewka,tempo:350,praca:false},...Array.from({length:ile},(_,i)=>[{m,tempo:tempo+zmiana*i,praca:true},...(i<ile-1?[{s:dluga===i+1?przerwa*2.5:przerwa,tempo:430,praca:false}]:[])]).flat(),{m:schlodzenie,tempo:360,praca:false}]
 const gorka=(gdzie,dl,ile)=>d=>120+(d<gdzie?0:d<gdzie+dl?(d-gdzie)/dl*ile:d<gdzie+2*dl?(1-(d-gdzie-dl)/dl)*ile:0)
-const P=(typ,o={})=>({wersja:1,kiedy:Date.UTC(2026,9,1),decyzja:'zapis',data:'2026-10-03',typ,autor:'trener',...o}),etapy=(ile,m,od,do_,przerwa)=>[{rodzaj:'Rozgrzewka',metry:2000,powtorzenia:1},{rodzaj:'Interwał',metry:m,powtorzenia:ile,przerwa,tempo:od,tempoDo:do_},{rodzaj:'Schłodzenie',metry:1500,powtorzenia:1}]
+const P=(typ,o={})=>({wersja:1,kiedy:Date.UTC(2026,9,1),decyzja:'zapis',data:'2026-10-03',typ,autor:'trener',...o}),etapy=(ile,m,od,do_,przerwa)=>[{rodzaj:'Rozgrzewka',metry:2000,powtorzenia:1},{rodzaj:'Interwał',metry:m,powtorzenia:ile,przerwa:0,truchtSek:przerwa,tempo:od,tempoDo:do_},{rodzaj:'Schłodzenie',metry:1500,powtorzenia:1}]
 export const PRZYKLADY=[
   {id:'01-poczatkujacy-3km',nazwa:'Początkujący, 3 km',kroki:[km(1,430),{postoj:40},km(1,440),{postoj:55},km(1,455)],opcje:{kadencja:false},prawda:{metry:3000,postoje:[40,55],charakter:null,najszybszy:1}},
   {id:'02-pierwsze-5km',nazwa:'Pierwsze 5 km bez zatrzymania',kroki:[km(5,405)],prawda:{metry:5000,postoje:[],charakter:null}},

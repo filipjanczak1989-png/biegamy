@@ -1,0 +1,9 @@
+#demo{max-width:1180px;margin:0 auto;padding:16px}
+#demo header{display:grid;gap:8px;margin-bottom:16px}
+#demo select,#demo input[type=text]{max-width:100%}
+.demo-uklad{display:grid;gap:24px}
+@media(min-width:980px){.demo-uklad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.demo-uklad>*{min-width:0}}
+.demo-zaplecze table{width:100%;border-collapse:collapse;font-size:.85rem}
+.demo-zaplecze th,.demo-zaplecze td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent)}
+.demo-zaplecze pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;max-height:420px;overflow:auto}
+.demo-przewin{overflow-x:auto}

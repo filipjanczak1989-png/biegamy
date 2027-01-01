@@ -1,7 +1,8 @@
 // Co z analizy jednego biegu może dostać model, na trzech poziomach. Bez zgody modelu nic nie wychodzi, a rozmowa działa na miejscu.
 // Nigdy nie wychodzą: współrzędne, próbki, plik, trasa, numer biegu i cały dziennik. Zgody są te same co w pakiet.mjs; nowych nie ma.
-import {rozmiar} from './pakiet.mjs'
 import {odpowiedzBiegu} from './odpowiedzi-biegu.mjs'
+// Szacunek jak w pakiet.mjs: polski tekst to około 2,2 znaku na token. Powtórzony tu, żeby ekran nie wczytywał całego silnika sezonu.
+const rozmiar=x=>{const znaki=(typeof x==='string'?x:JSON.stringify(x)).length;return {znaki,tokeny:Math.round(znaki/2.2)}}
 export const KONTRAKT_PAKIETU_BIEGU='biegamy-pakiet-biegu-v1'
 const PODSTAWA=['dystans','czas','ruch','tempo'],DODATKI={szybki:0,standardowy:10,poglebiony:60}
 // Standardowy poziom: liczby, po które sięga większość pytań. Kolejność jest ważnością.
