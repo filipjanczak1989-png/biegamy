@@ -3,7 +3,7 @@
 Zawodnik wgrywa trening raz. Na tym samym ekranie ma podsumowanie, mapę, wykresy, międzyczasy, powtórkę i przycisk **„Co sądzisz o tym biegu?”**. Odpowiedź liczy przeglądarka. Nic nie wychodzi z telefonu i nie jest potrzebne AI.
 
 - Do obejrzenia: `DEMONSTRATOR.html` (jeden plik, działa bez internetu, 24 zmyślone biegi).
-- Do wgrania w One: `dostawa-x/17-analiza-biegu.patch` i `INTEGRACJA-ANALIZA-BIEGU.md`.
+- Jest już w One (łatka 17). Rozszerzenie: `RUNNING-SCIENTIST.md`.
 - Przykłady z wynikami: `PRZYKLADY-ANALIZ.md`.
 
 ## Z czego się składa
@@ -20,6 +20,9 @@ Zawodnik wgrywa trening raz. Na tym samym ekranie ma podsumowanie, mapę, wykres
 | `pytania-biegu.mjs` | rozumie pytanie po polsku |
 | `odpowiedzi-biegu.mjs` | odpowiedź szablonowa, bez AI |
 | `pakiet-biegu.mjs`, `walidator-biegu.mjs` | minimalny pakiet dla Wiesława i kontrola jego liczb |
+| `zakresy-biegu.mjs` | pamięć policzonych zakresów i odcisk danych |
+| `fragmenty-biegu.mjs` | części treningu, strata czasu, wysiłek na podbiegach, przerwy, najszybsze odcinki |
+| `porownanie-biegow.mjs` | co lepiej, słabiej i inaczej niż poprzednio |
 | `kontekst-biegu.mjs` | o którym biegu mowa i czy analiza jest aktualna |
 | `panel-biegu.mjs` | przycisk i odpowiedź na ekranie treningu |
 

@@ -18,7 +18,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 1. do 3., 7:14 min/km. `0–690 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 2. do 4. `215–965 s` (mapa, wykres, powtórka) Zatrzymanie na 0:40, rozpoznane po braku ruchu. `430–470 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybsze trzy odcinki z rzędu: od 1. do 3., 7:14 min/km. `0–690 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 400 m: 2:52. `204–376 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 2. do 4. `215–965 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 7:14 min/km, druga połowa: 7:30 min/km (positive split). Odcinki różniły się od średniej typowo o 2,3%, a najszybszy od najwolniejszego o 0:25 min/km. „Który kilometr był najszybszy?” Najszybszy był odcinek 2 (po 500 m): 7:10 min/km.
 
@@ -42,7 +42,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 1. do 3. `0–1215 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 3. do 5., 6:45 min/km. `810–2025 s` (mapa, wykres, powtórka)
+**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 1. do 3. `0–1215 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 33:45. `0–2025 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 20:15. `713–1928 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 6:45 min/km, druga połowa: 6:45 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0,1%, a najszybszy od najwolniejszego o 0:00 min/km. „Który kilometr był najszybszy?” Najszybszy był 5. kilometr: 6:45 min/km.
 
@@ -66,7 +66,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `700–1750 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 6. do 8., 5:50 min/km. `1750–2800 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 10 km: 58:20. `0–3500 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `700–1750 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 29:09. `855–2604 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:50 min/km, druga połowa: 5:50 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0%, a najszybszy od najwolniejszego o 0:01 min/km. „Który kilometr był najszybszy?” Najszybszy był 6. kilometr: 5:50 min/km.
 
@@ -91,7 +91,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 3. do 5., 4:58 min/km. `596–1490 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 7. do 9. `1789–2706 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 10 km: 50:13. `0–3013 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 24:50. `279–1769 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 3. do 5., 4:58 min/km. `596–1490 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 4:58 min/km, druga połowa: 5:05 min/km (positive split). Odcinki różniły się od średniej typowo o 1,3%, a najszybszy od najwolniejszego o 0:09 min/km. „Który kilometr był najszybszy?” Najszybszy był 4. kilometr: 4:58 min/km.
 
@@ -115,7 +115,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 1. do 3. `0–1020 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 5. do 7., 5:20 min/km. `1361–2320 s` (mapa, wykres, powtórka)
+**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 1. do 3. `0–1020 s` (mapa, wykres, powtórka) Tu bieg trwał dłużej o 0:20 niż w typowym tempie (5:30 min/km). `0–680 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 27:00. `1020–2640 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:40 min/km, druga połowa: 5:20 min/km (negative split). Odcinki różniły się od średniej typowo o 3,1%, a najszybszy od najwolniejszego o 0:21 min/km. „Który kilometr był najszybszy?” Najszybszy był 7. kilometr: 5:20 min/km.
 
@@ -139,7 +139,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 1. do 3., 4:45 min/km. `0–856 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 4. do 6. `856–1846 s` (mapa, wykres, powtórka) Od 4. kilometra tempo jest trwale wolniejsze: 4:45 min/km przed i 5:30 min/km potem. `856–2506 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybsze trzy odcinki z rzędu: od 1. do 3., 4:45 min/km. `0–856 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 14:16. `0–856 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 25:16. `0–1516 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 4:56 min/km, druga połowa: 5:30 min/km (positive split). Odcinki różniły się od średniej typowo o 6,9%, a najszybszy od najwolniejszego o 0:45 min/km. „Który kilometr był najszybszy?” Najszybszy był 2. kilometr: 4:45 min/km.
 
@@ -212,9 +212,9 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Powtórzenie 1: 1 km, 4:00, 4:00 min/km. `701–941 s` (mapa, wykres, powtórka) Powtórzenie 2: 1 km, 4:00, 4:00 min/km. `1061–1301 s` (mapa, wykres, powtórka) Powtórzenie 3: 1 km, 4:01, 4:01 min/km. `1421–1662 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 10 km: 49:20. `0–2960 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 22:59. `643–2022 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 1 km: 4:00. `701–941 s` (mapa, wykres, powtórka)
 
-**Pytania dalej.** „Jakie były przerwy?” Przerwy trwały średnio 2:00, od 2:00 do 2:00. We wszystkich był trucht. Tętno spadało w nich średnio o 47 ud./min. „Które powtórzenie było najszybsze?” Najszybsze było powtórzenie 2: czas 4:00, tempo 4:00 min/km. Różnica między najszybszym a najwolniejszym nie ma nawet jednego procenta, więc traktuj je jak równe.
+**Pytania dalej.** „Jakie były przerwy?” Przerwy trwały średnio 2:00, od 2:00 do 2:00. W planie: 2:00. Wszystkie zgodne z planem. We wszystkich był trucht. Tętno spadało w nich średnio o 47 ud./min. „Które powtórzenie było najszybsze?” Najszybsze było powtórzenie 2: czas 4:00, tempo 4:00 min/km. Różnica między najszybszym a najwolniejszym nie ma nawet jednego procenta, więc traktuj je jak równe.
 
 **Pakiet dla Wiesława** (szybki, bez tętna, około 417 tokenów).
 
@@ -236,9 +236,9 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Powtórzenie 1: 800 m, 3:00, 3:45 min/km. `701–881 s` (mapa, wykres, powtórka) Powtórzenie 2: 800 m, 3:03, 3:49 min/km. `971–1154 s` (mapa, wykres, powtórka) Powtórzenie 3: 800 m, 3:05, 3:51 min/km. `1244–1429 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 10 km: 49:26. `0–2966 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 1 km: 4:11. `630–881 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 13:12. `637–1429 s` (mapa, wykres, powtórka)
 
-**Pytania dalej.** „Jakie były przerwy?” Przerwy trwały średnio 1:30, od 1:30 do 1:30. We wszystkich był trucht. Tętno spadało w nich średnio o 49 ud./min. „Które powtórzenie było najszybsze?” Najszybsze było powtórzenie 1: czas 3:00, tempo 3:45 min/km.
+**Pytania dalej.** „Jakie były przerwy?” Przerwy trwały średnio 1:30, od 1:30 do 1:30. W planie: 1:30. Wszystkie zgodne z planem. We wszystkich był trucht. Tętno spadało w nich średnio o 49 ud./min. „Które powtórzenie było najszybsze?” Najszybsze było powtórzenie 1: czas 3:00, tempo 3:45 min/km.
 
 **Pakiet dla Wiesława** (szybki, bez tętna, około 498 tokenów).
 
@@ -259,7 +259,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 1. do 3., 5:18 min/km. `0–955 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 17. do 19. `5111–6075 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybsze trzy odcinki z rzędu: od 1. do 3., 5:18 min/km. `0–955 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek półmaraton: 1:52:30. `0–6750 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 10 km: 53:09. `2–3191 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:19 min/km, druga połowa: 5:21 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0,4%, a najszybszy od najwolniejszego o 0:04 min/km. „Który kilometr był najszybszy?” Najszybszy był 1. kilometr: 5:18 min/km.
 
@@ -283,7 +283,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 14. do 16., 5:30 min/km. `4290–5279 s` (mapa, wykres, powtórka) Od 32. kilometra tempo jest trwale wolniejsze: 5:30 min/km przed i 6:25 min/km potem. `10229–14538 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 33. do 35. `10614–11768 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek maraton: 4:02:18. `0–14538 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek półmaraton: 1:56:01. `601–7562 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 27:29. `3646–5295 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:30 min/km, druga połowa: 5:59 min/km (positive split). Odcinki różniły się od średniej typowo o 7%, a najszybszy od najwolniejszego o 0:55 min/km. „Który kilometr był najszybszy?” Najszybszy był 7. kilometr: 5:30 min/km.
 
@@ -307,7 +307,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Podbieg 1: 4000 m, średnio 3,1%. `21–1701 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 10. do 12., 7:00 min/km. `3780–5039 s` (mapa, wykres, powtórka) Podbieg 2: 8050 m, średnio 3,1%. `8861–12965 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek maraton: 5:13:55. `0–18835 s` (mapa, wykres, powtórka) Podbieg 1: 4000 m, średnio 3,1%. `21–1701 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek półmaraton: 2:27:39. `1610–10469 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 7:11 min/km, druga połowa: 8:01 min/km (positive split). Odcinki różniły się od średniej typowo o 7%, a najszybszy od najwolniejszego o 1:21 min/km. „Który kilometr był najszybszy?” Najszybszy był 12. kilometr: 7:00 min/km. Ten odcinek prowadził w dół, więc część tempa dała trasa.
 
@@ -330,7 +330,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `660–1650 s` (tylko wykres) Najszybsze trzy odcinki z rzędu: od 5. do 7., 5:30 min/km. `1320–2310 s` (tylko wykres)
+**Momenty.** Najszybszy ciągły odcinek 5 km: 27:29. `639–2288 s` (tylko wykres) Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `660–1650 s` (tylko wykres) Najszybszy ciągły odcinek 3 km: 16:29. `1296–2285 s` (tylko wykres)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:30 min/km, druga połowa: 5:30 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0,1%, a najszybszy od najwolniejszego o 0:00 min/km. „Który kilometr był najszybszy?” Najszybszy był 6. kilometr: 5:30 min/km.
 
@@ -353,7 +353,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `670–1675 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 4. do 6., 5:35 min/km. `1005–2010 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 5 km: 27:55. `308–1983 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `670–1675 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 16:45. `851–1856 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:35 min/km, druga połowa: 5:35 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0,1%, a najszybszy od najwolniejszego o 0:00 min/km. „Który kilometr był najszybszy?” Najszybszy był 6. kilometr: 5:35 min/km.
 
@@ -398,7 +398,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 6. do 8., 5:30 min/km. `1650–2640 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 8. do 10. `2310–3300 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 10 km: 55:00. `0–3300 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 27:29. `713–2362 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 16:29. `1615–2604 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:30 min/km, druga połowa: 5:30 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0,1%, a najszybszy od najwolniejszego o 0:01 min/km. „Który kilometr był najszybszy?” Najszybszy był 7. kilometr: 5:30 min/km.
 
@@ -420,7 +420,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** W dzienniku jest 8,2 km, a w pliku 8 km. Obowiązuje Twoja poprawka. Odcinki liczę z pliku.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `660–1650 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 5. do 7., 5:30 min/km. `1320–2310 s` (mapa, wykres, powtórka)
+**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `660–1650 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 27:29. `713–2362 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 5. do 7., 5:30 min/km. `1320–2310 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:30 min/km, druga połowa: 5:30 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0,1%, a najszybszy od najwolniejszego o 0:01 min/km. „Który kilometr był najszybszy?” Najszybszy był 7. kilometr: 5:30 min/km.
 
@@ -443,7 +443,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 3. do 5., 6:15 min/km. `750–1875 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 3. do 5. `750–1875 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 5 km: 31:15. `0–1875 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 18:45. `716–1841 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 3. do 5., 6:15 min/km. `750–1875 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 6:15 min/km, druga połowa: 6:15 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0%, a najszybszy od najwolniejszego o 0:00 min/km. „Który kilometr był najszybszy?” Najszybszy był 3. kilometr: 6:15 min/km.
 
@@ -466,7 +466,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 1. do 3. `0–1035 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 5. do 7., 5:30 min/km. `1381–2370 s` (mapa, wykres, powtórka)
+**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 1. do 3. `0–1035 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 27:45. `1035–2700 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 5. do 7., 5:30 min/km. `1381–2370 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:45 min/km, druga połowa: 5:30 min/km (negative split). Odcinki różniły się od średniej typowo o 2,3%, a najszybszy od najwolniejszego o 0:16 min/km. „Który kilometr był najszybszy?” Najszybszy był 7. kilometr: 5:30 min/km.
 
@@ -489,7 +489,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Powtórzenie 1: 400 m, 1:32, 3:50 min/km. `701–793 s` (mapa, wykres, powtórka) Powtórzenie 2: 800 m, 3:07, 3:54 min/km. `893–1080 s` (mapa, wykres, powtórka) Powtórzenie 3: 1,2 km, 4:45, 3:58 min/km. `1180–1465 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 5 km: 23:28. `535–1943 s` (mapa, wykres, powtórka) Powtórzenie 1: 400 m, 1:32, 3:50 min/km. `701–793 s` (mapa, wykres, powtórka) Przerwa po powtórzeniu 1: 1:40. `793–893 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Jakie były przerwy?” Przerwy trwały średnio 1:40, od 1:40 do 1:40. We wszystkich był trucht. Tętno spadało w nich średnio o 49 ud./min. „Które powtórzenie było najszybsze?” Powtórzenia mają różną długość. Krótsze są zwykle szybsze, więc nie wskażę jednego najlepszego.
 
@@ -512,9 +512,9 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Powtórzenie 1: 400 m, 1:24, 3:30 min/km. `701–785 s` (mapa, wykres, powtórka) Powtórzenie 2: 400 m, 1:24, 3:30 min/km. `860–944 s` (mapa, wykres, powtórka) Powtórzenie 3: 400 m, 1:24, 3:30 min/km. `1019–1103 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 400 m: 1:24. `701–785 s` (mapa, wykres, powtórka) Powtórzenie 1: 400 m, 1:24, 3:30 min/km. `701–785 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 13:42. `713–1535 s` (mapa, wykres, powtórka)
 
-**Pytania dalej.** „Jakie były przerwy?” Przerwy trwały średnio 1:28, od 1:15 do 3:08. We wszystkich był trucht. Tętno spadało w nich średnio o 55 ud./min. Wyraźnie dłuższa była przerwa po powtórzeniu 6. „Które powtórzenie było najszybsze?” Najszybsze było powtórzenie 1: czas 1:24, tempo 3:30 min/km. Różnica między najszybszym a najwolniejszym nie ma nawet jednego procenta, więc traktuj je jak równe.
+**Pytania dalej.** „Jakie były przerwy?” Przerwy trwały średnio 1:28, od 1:15 do 3:08. W drugiej połowie serii były dłuższe o 0:28. We wszystkich był trucht. Tętno spadało w nich średnio o 55 ud./min. Wyraźnie dłuższa była przerwa po powtórzeniu 6. „Które powtórzenie było najszybsze?” Najszybsze było powtórzenie 1: czas 1:24, tempo 3:30 min/km. Różnica między najszybszym a najwolniejszym nie ma nawet jednego procenta, więc traktuj je jak równe.
 
 **Pakiet dla Wiesława** (szybki, bez tętna, około 409 tokenów).
 
@@ -535,7 +535,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Brak zastrzeżeń do pomiaru.
 
-**Momenty.** Najrówniejsze trzy odcinki z rzędu: od 4. do 6. `1081–2086 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 7. do 9., 5:10 min/km. `2086–3016 s` (mapa, wykres, powtórka)
+**Momenty.** Tu bieg trwał dłużej o 1:16 niż w typowym tempie (5:35 min/km). `0–1081 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 4. do 6. `1081–2086 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 5 km: 26:40. `1415–3015 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:52 min/km, druga połowa: 5:18 min/km (negative split). Odcinki różniły się od średniej typowo o 6,1%, a najszybszy od najwolniejszego o 0:51 min/km. „Który kilometr był najszybszy?” Najszybszy był 7. kilometr: 5:10 min/km.
 
@@ -558,7 +558,7 @@ Porównań z tym, co włożono do biegu: 60, zgodnych: 60.
 
 **Ograniczenia.** Kadencja w pliku to około 496 kroków na minutę. Tak się nie da biec, więc nie bierzemy jej do analizy. Dystans i czas zostają.
 
-**Momenty.** Najszybsze trzy odcinki z rzędu: od 2. do 4., 5:30 min/km. `330–1320 s` (mapa, wykres, powtórka) Najrówniejsze trzy odcinki z rzędu: od 2. do 4. `330–1320 s` (mapa, wykres, powtórka)
+**Momenty.** Najszybszy ciągły odcinek 5 km: 27:31. `0–1651 s` (mapa, wykres, powtórka) Najszybszy ciągły odcinek 3 km: 16:30. `194–1184 s` (mapa, wykres, powtórka) Najszybsze trzy odcinki z rzędu: od 2. do 4., 5:30 min/km. `330–1320 s` (mapa, wykres, powtórka)
 
 **Pytania dalej.** „Czy biegłem równo?” Pierwsza połowa: 5:30 min/km, druga połowa: 5:30 min/km (równe połowy). Odcinki różniły się od średniej typowo o 0,1%, a najszybszy od najwolniejszego o 0:01 min/km. „Który kilometr był najszybszy?” Najszybszy był 3. kilometr: 5:30 min/km.
 

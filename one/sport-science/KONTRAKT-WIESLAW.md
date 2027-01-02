@@ -39,6 +39,23 @@ Współrzędnych, adresu, trasy, pliku FIT, całego dziennika, nazwiska i koment
 4. „A wcześniej?”, „A to drugie?” — podaj poprzedni `watek`. Inny bieg zaczyna wątek od nowa.
 5. Pytanie o zdrowie zostaje po Twojej stronie. Sports Brain tylko je rozpoznaje.
 
+## Nowe od SPORTS BRAIN IX
+
+Nie trzeba niczego przepisywać: `odpowiedzBiegu` sama zna nowe tematy. Okno w `prywatne/wieslaw-sport.mjs` dostaje je od razu.
+
+| Temat | Przykład pytania |
+|---|---|
+| `strata` | Gdzie straciłem najwięcej czasu? |
+| `gory-wysilek`, `po-podbiegu` | Czy na podbiegach trzymałem wysiłek? |
+| `ciagle` | Najszybsze ciągłe 5 km? |
+| `lepiej` | Co zrobiłem lepiej niż poprzednio? |
+| `najwazniejsze` | Najważniejsze w skrócie |
+
+1. Każda część odpowiedzi ma `rodzaj`: `fakt`, `hipoteza`, `brak`, `uwaga`, `granica`. Nie zamieniaj hipotezy w fakt. Nie dopowiadaj przyczyny tam, gdzie jest `brak`.
+2. Przy temacie `lepiej` możesz dać silnikowi plik poprzedniego biegu: `calaAnaliza({...,znane:klucz=>przebieg|null})`. Bez niego odpowiedź porównuje tylko dziennik i sama to mówi.
+3. Moment z odpowiedzi ma `wersja.dane`. Zanim pokażesz go na mapie, porównaj odcisk z otwartym plikiem.
+4. Bez zgody na zdrowie odpowiedź o wysiłku mówi „nie ocenię”. To poprawne zachowanie, a nie błąd.
+
 ## Czego kontrola nie złapie
 
 Walidator sprawdza liczby i ich nazwy. Nie złapie wymyślonej przyczyny bez liczby, złej oceny przy prawdziwej liczbie ani pominiętego ostrzeżenia o pomiarze. To trzeba sprawdzić Twoim egzaminem rozmowy.

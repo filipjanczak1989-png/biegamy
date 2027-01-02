@@ -1,0 +1,46 @@
+diff --git a/one/przebieg.mjs b/one/przebieg.mjs
+index 7d814447..33fa581e 100644
+--- a/one/przebieg.mjs
++++ b/one/przebieg.mjs
+@@ -332,24 +332,28 @@ export function najlepsze(p,dystanse){
+   if(!(p.metry>0))return []
+   const skoki=[]
+   l.forEach((x,i)=>{if(x.skok)skoki.push([l[i-1]?.d??0,x.d])})
+-  const czysty=(a,b)=>!skoki.some(([x,y])=>x<b&&y>a)
+   return dystanse.filter(m=>m<=p.metry+.5).map(m=>{
++    // Początek fragmentu to ostatnia chwila na tym dystansie: postój przed ruszeniem nie wchodzi do wyniku.
++    // Początek odcinka tylko rośnie, więc każdy wskaźnik idzie raz przez cały zapis. Zamiast szukać od nowa dla każdej próbki.
+     let naj=null
+-    const proba=od=>{
+-      if(od<0||od+m>p.metry+.5||!czysty(od,od+m))return
+-      const a=czasOd(p,od),b=czasW(p,Math.min(p.metry,od+m)),t=b-a
+-      if(t>0&&(!naj||t<naj.czas))naj={metry:m,czas:t,od:a,do:b}
+-    }
+-    for(const x of l){proba(x.d);proba(x.d-m)}
++    const wsk=()=>{
++      let i=0,j=0,s=0
++      return od=>{
++        if(od<0||od+m>p.metry+.5)return
++        while(s<skoki.length&&skoki[s][1]<=od)s++
++        if(s<skoki.length&&skoki[s][0]<od+m)return
++        const ko=Math.min(p.metry,od+m)
++        while(i<l.length-1&&l[i+1].d<=od)i++
++        while(j<l.length-1&&l[j].d<ko)j++
++        const q=l[i],r=l[i+1],a=!r||r.d<=q.d?q.t:q.t+(r.t-q.t)*Math.max(0,(od-q.d)/(r.d-q.d))
++        const e=l[j-1],f=l[j],b=!j?l[0].t:f.d>e.d?e.t+(f.t-e.t)*Math.max(0,Math.min(1,(ko-e.d)/(f.d-e.d))):f.t,t=b-a
++        if(t>0&&(!naj||t<naj.czas))naj={metry:m,czas:t,od:a,do:b}
++      }
++    },odTad=wsk(),doTad=wsk()
++    for(const x of l){odTad(x.d);doTad(x.d-m)}
+     return naj
+   }).filter(Boolean)
+ }
+-// Początek fragmentu to ostatnia chwila na tym dystansie: postój przed ruszeniem nie wchodzi do wyniku.
+-const czasOd=(p,d)=>{
+-  const l=p.probki,i=ostatniNie(l,d),a=l[i],b=l[i+1]
+-  return !b||b.d<=a.d?a.t:a.t+(b.t-a.t)*Math.max(0,(d-a.d)/(b.d-a.d))
+-}
+-const ostatniNie=(l,d)=>{let a=0,b=l.length-1;while(a<b){const s=a+b+1>>1;if(l[s].d<=d)a=s;else b=s-1}return a}
+ // Porównanie dwóch fragmentów. Różnica stoi tylko przy miarach, które mają oba.
+ export function roznice(a,b){
+   const r=(x,y)=>x==null||y==null?null:y-x

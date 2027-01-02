@@ -1,0 +1,1 @@
+export const PYTANIA_FILIPA=['Gdzie straciłem najwięcej czasu?','Czy zacząłem za szybko?','Dlaczego siódmy kilometr był wolniejszy?','Czy ostatnie dwa interwały były słabsze?','Ile bym pobiegł 10 km tym tempem?','Czy na podbiegach trzymałem wysiłek?','Czy jestem szybszy niż miesiąc temu?','Czy to jest mój rekord?','Jak wyglądała końcówka?','Co zrobiłem lepiej niż poprzednio?']

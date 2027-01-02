@@ -72,6 +72,18 @@
     "number"
    ]
   ],
+  "wersja": {
+   "bieg": "number",
+   "dane": "string"
+  },
+  "roznice": [
+   {
+    "co": "string",
+    "wartosc": "number",
+    "jednostka": "string",
+    "wobec": "string"
+   }
+  ],
   "zgoda": "string",
   "dzialania": {
    "wykres": {
@@ -121,6 +133,24 @@
     "s/km"
    ]
   ],
+  "wersja": {
+   "bieg": 1,
+   "dane": "9b36cc2d-3285"
+  },
+  "roznice": [
+   {
+    "co": "tempo",
+    "wartosc": 0,
+    "jednostka": "s/km",
+    "wobec": "typowe powtórzenie"
+   },
+   {
+    "co": "czas",
+    "wartosc": 0,
+    "jednostka": "s",
+    "wobec": "typowe powtórzenie"
+   }
+  ],
   "zgoda": "sport",
   "dzialania": {
    "wykres": {
@@ -139,14 +169,19 @@
  },
  "typyMomentow": [
   "brak-zapisu",
+  "czesc",
   "najmocniejszy",
   "najrowniejszy",
+  "najszybszy-ciagly",
   "najwiekszy-podbieg",
   "niepewny-pomiar",
   "odcinek",
+  "po-podbiegu",
   "podbieg",
   "postoj",
   "powtorzenie",
+  "przerwa",
+  "strata",
   "utrata-gps",
   "wzrost-tetna",
   "zmiana-kadencji",
@@ -197,6 +232,14 @@
  ],
  "instrukcjaModelu": "Mówisz o jednym biegu. Liczby bierzesz wyłącznie z pola l, w tym samym zapisie, przy tej samej nazwie. Nie liczysz, nie przeliczasz i nie zaokrąglasz. Pole o to gotowa odpowiedź: część hipoteza zostaje przypuszczeniem, część brak zostaje brakiem. Nie mówisz o przyczynach, których tu nie ma, ani o zdrowiu.",
  "fakty": [
+  {
+   "id": "ciagly-N",
+   "nazwa": "najszybszy ciągły odcinek: N m",
+   "jednostka": "s",
+   "metoda": "najkrótszy czas na tym dystansie w środku biegu, z postojami",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
   {
    "id": "czas",
    "nazwa": "czas całkowity",
@@ -278,10 +321,26 @@
    "zgoda": "sport"
   },
   {
+   "id": "miesiac-teraz-biegow",
+   "nazwa": "spokojne biegi z ostatnich N dni",
+   "jednostka": "szt.",
+   "metoda": "biegi spokojne, długie i regeneracyjne",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
    "id": "miesiac-wtedy",
    "nazwa": "tempo spokojnych biegów, wcześniejsze N dni",
    "jednostka": "s/km",
    "metoda": "spokojne i długie biegi, średnia ważona dystansem",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "miesiac-wtedy-biegow",
+   "nazwa": "spokojne biegi z wcześniejszych N dni",
+   "jednostka": "szt.",
+   "metoda": "biegi spokojne, długie i regeneracyjne",
    "kategoria": "porownanie",
    "zgoda": "sport"
   },
@@ -478,6 +537,38 @@
    "zgoda": "sport"
   },
   {
+   "id": "podbieg-metry-N",
+   "nazwa": "długość podbiegu N",
+   "jednostka": "m",
+   "metoda": "wysokość wygładzona co 50 m",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "podbieg-po-N",
+   "nazwa": "tempo N m po podbiegu 1",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu przez dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "podbieg-przed-N",
+   "nazwa": "tempo N m przed podbiegiem 1",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu przez dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "podbieg-tempo-N",
+   "nazwa": "tempo na podbiegu N",
+   "jednostka": "s/km",
+   "metoda": "czas ruchu przez dystans",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
    "id": "podbiegi-ile",
    "nazwa": "liczba podbiegów",
    "jednostka": "szt.",
@@ -498,6 +589,14 @@
    "nazwa": "tempo podobnych biegów",
    "jednostka": "s/km",
    "metoda": "podobne biegi: RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD, RRRR-MM-DD; czas ruchu",
+   "kategoria": "porownanie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "poprzedni-postoje",
+   "nazwa": "postoje w poprzednim biegu",
+   "jednostka": "s",
+   "metoda": "czas całkowity minus czas ruchu",
    "kategoria": "porownanie",
    "zgoda": "sport"
   },
@@ -614,6 +713,14 @@
    "zgoda": "sport"
   },
   {
+   "id": "przerwa-cel",
+   "nazwa": "przerwa z planu",
+   "jednostka": "s",
+   "metoda": "liczba z planu",
+   "kategoria": "pomiar",
+   "zgoda": "sport"
+  },
+  {
    "id": "przerwa-maks",
    "nazwa": "najdłuższa przerwa",
    "jednostka": "s",
@@ -626,6 +733,22 @@
    "nazwa": "najkrótsza przerwa",
    "jednostka": "s",
    "metoda": "czas między powtórzeniami",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "przerwa-nadmiar",
+   "nazwa": "przerwy ponad plan, razem",
+   "jednostka": "s",
+   "metoda": "suma czasu ponad przerwę z planu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "przerwa-rozrzut",
+   "nazwa": "różnica między najdłuższą i najkrótszą przerwą",
+   "jednostka": "s",
+   "metoda": "najdłuższa minus najkrótsza",
    "kategoria": "obliczenie",
    "zgoda": "sport"
   },
@@ -734,6 +857,14 @@
    "zgoda": "sport"
   },
   {
+   "id": "roznica-podbieg-N",
+   "nazwa": "tempo po podbiegu N wobec tempa przed nim",
+   "jednostka": "s/km",
+   "metoda": "różnica temp",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
    "id": "roznica-podobne",
    "nazwa": "tempo wobec podobnych biegów",
    "jednostka": "s/km",
@@ -747,6 +878,14 @@
    "jednostka": "s/km",
    "metoda": "różnica temp, druga wartość minus pierwsza",
    "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "roznica-postoje",
+   "nazwa": "postoje wobec poprzedniego biegu",
+   "jednostka": "s",
+   "metoda": "różnica czasów postoju",
+   "kategoria": "porownanie",
    "zgoda": "sport"
   },
   {
@@ -782,6 +921,14 @@
    "zgoda": "sport"
   },
   {
+   "id": "roznica-przerwa-koniec",
+   "nazwa": "przerwy w drugiej połowie serii wobec pierwszej",
+   "jednostka": "s",
+   "metoda": "różnica średnich",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
    "id": "roznica-rok",
    "nazwa": "czas wobec najlepszego innego w tym roku",
    "jednostka": "s",
@@ -802,6 +949,14 @@
    "nazwa": "tętno pod koniec przy tym samym tempie co na początku",
    "jednostka": "ud./min",
    "metoda": "pary odcinków z tempem różnym najwyżej o 2% i podobnym nachyleniem",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "roznica-tetno-podbiegi",
+   "nazwa": "tętno na podbiegach wobec płaskiego",
+   "jednostka": "ud./min",
+   "metoda": "różnica średnich",
    "kategoria": "obliczenie",
    "zgoda": "zdrowie"
   },
@@ -842,6 +997,86 @@
    "nazwa": "schłodzenie",
    "jednostka": "m",
    "metoda": "bieg po ostatnim powtórzeniu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-1-do",
+   "nazwa": "numer odcinka: do",
+   "jednostka": "szt.",
+   "metoda": "kolejny odcinek biegu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-1-od",
+   "nazwa": "numer odcinka: od",
+   "jednostka": "szt.",
+   "metoda": "kolejny odcinek biegu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-2-do",
+   "nazwa": "numer odcinka: do",
+   "jednostka": "szt.",
+   "metoda": "kolejny odcinek biegu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-2-od",
+   "nazwa": "numer odcinka: od",
+   "jednostka": "szt.",
+   "metoda": "kolejny odcinek biegu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-3-do",
+   "nazwa": "numer odcinka: do",
+   "jednostka": "szt.",
+   "metoda": "kolejny odcinek biegu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-3-od",
+   "nazwa": "numer odcinka: od",
+   "jednostka": "szt.",
+   "metoda": "kolejny odcinek biegu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-N",
+   "nazwa": "postój",
+   "jednostka": "s",
+   "metoda": "czas bez ruchu",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-razem",
+   "nazwa": "razem dłużej niż w typowym tempie, z postojami",
+   "jednostka": "s",
+   "metoda": "suma wolniejszych fragmentów i postojów od 5 s",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-wobec",
+   "nazwa": "typowe tempo, do którego porównuję",
+   "jednostka": "s/km",
+   "metoda": "mediana temp pełnych odcinków",
+   "kategoria": "obliczenie",
+   "zgoda": "sport"
+  },
+  {
+   "id": "strata-zwolnienie",
+   "nazwa": "dłużej niż w tempie sprzed zwolnienia",
+   "jednostka": "s",
+   "metoda": "(tempo odcinka minus tempo sprzed zwolnienia) razy dystans, do końca biegu",
    "kategoria": "obliczenie",
    "zgoda": "sport"
   },
@@ -974,6 +1209,14 @@
    "zgoda": "zdrowie"
   },
   {
+   "id": "tetno-plasko-wysilek",
+   "nazwa": "tętno na płaskim po pierwszych N s",
+   "jednostka": "ud./min",
+   "metoda": "płaskie odcinki od 60 s, bez początku",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
    "id": "tetno-podbiegi",
    "nazwa": "tętno na podbiegach",
    "jednostka": "ud./min",
@@ -982,10 +1225,34 @@
    "zgoda": "zdrowie"
   },
   {
+   "id": "tetno-podbiegi-wysilek",
+   "nazwa": "tętno na podbiegach po pierwszych N s",
+   "jednostka": "ud./min",
+   "metoda": "podbiegi od 90 s, bez pierwszych 45 s, bo tętno spóźnia się za wysiłkiem",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
    "id": "tetno-spadek",
    "nazwa": "średni spadek tętna w przerwie",
    "jednostka": "ud./min",
    "metoda": "tętno na początku przerwy minus na końcu",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "tetno-spadek-koniec",
+   "nazwa": "spadek tętna w ostatnich przerwach",
+   "jednostka": "ud./min",
+   "metoda": "średnia z drugiej połowy przerw",
+   "kategoria": "obliczenie",
+   "zgoda": "zdrowie"
+  },
+  {
+   "id": "tetno-spadek-poczatek",
+   "nazwa": "spadek tętna w pierwszych przerwach",
+   "jednostka": "ud./min",
+   "metoda": "średnia z pierwszej połowy przerw",
    "kategoria": "obliczenie",
    "zgoda": "zdrowie"
   },

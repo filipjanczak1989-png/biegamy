@@ -32,8 +32,8 @@ Z 500 zawodników 15 ma inną liczbę wpisów niż wysiłków:
 | 10 | przerwa 40 s w pliku wyłączała porównanie śladu z licznikiem | porównanie pomija samą przerwę |
 | 12 | TCX nie był sprawdzany wcale | to samo sprawdzenie co FIT |
 | 15 | po zamianie na dłuższy pomiar One nie znało jego pory i przyjmowało drugi raz części tego samego biegu (13,5 km dawało 25,7 km, 4 z 24 kolejności) | One pamięta porę pomiaru |
-| 13 | odznaka z niepewnego pomiaru zostaje na zawsze | **czeka na decyzję**: odznaka czeka na potwierdzenie |
-| 14 | niepewny pomiar liczy się w akcji | **czeka na decyzję**: czeka jak drugi pomiar |
+| 13 | odznaka z niepewnego pomiaru zostaje na zawsze | **przyjęta przez Dyrektora**: odznaka czeka na potwierdzenie |
+| 14 | niepewny pomiar liczy się w akcji | **przyjęta przez Dyrektora**: czeka jak drugi pomiar |
 
 Proponowana jedna zasada: *pomiar do wyjaśnienia liczy się w dzienniku i sumach, ale nie tworzy niczego trwałego (rekordu, odznaki, wyniku akcji), dopóki osoba go nie potwierdzi*. Odznaka zdobyta wcześniej zostaje.
 
@@ -55,8 +55,10 @@ Pięć z sześciu odznak działa, bo szósta (`pierwszy_koment`) czyta także s�
 
 ## Decyzje Dyrektora
 
-1. Łatka 13: odznaka z niepewnego pomiaru czeka. Radzę: tak.
-2. Łatka 14: wynik akcji z niepewnego pomiaru czeka. Radzę: tak.
+Dyrektor przyjął obie 2 stycznia 2027:
+
+1. Łatka 13: odznaka z niepewnego pomiaru czeka na wyjaśnienie. Zdobyta wcześniej zostaje.
+2. Łatka 14: wynik akcji z niepewnego pomiaru czeka na wyjaśnienie.
 
 ## Powtórzenie
 

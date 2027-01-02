@@ -1,0 +1,91 @@
+diff --git a/one/fit-calosc.test.mjs b/one/fit-calosc.test.mjs
+index b5398ebd..18f45867 100644
+--- a/one/fit-calosc.test.mjs
++++ b/one/fit-calosc.test.mjs
+@@ -60,17 +60,19 @@ test('F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sa
+   assert.ok((await ok('analiza',{},s)).rekordy.find(q=>q.dystans==='10 km')?.wyniki[0])
+ })
+ 
+-test('F16 i F20 poza rekordami: suma, odznaka za dystans i wkład do akcji liczą sprzeczny bieg jak każdy inny. Poprawka zmienia sumę i wkład, a zdobyta odznaka zostaje',async t=>{
++// Decyzja Dyrektora przy 13 i 14: bez podania zasady odznaka i wkład czekają. Wariant „liczy” zostaje jako ustawienie.
++for(const niepewnyPomiar of [undefined,'liczy'])test('F16 i F20 poza rekordami, '+(niepewnyPomiar??'bez podania zasady')+': suma od razu, odznaka i wkład do akcji według zasady. Poprawka zmienia sumę i wkład, a zdobyta odznaka zostaje',async t=>{
++  const od=niepewnyPomiar==='liczy'
+   const ulica={org:'bm',id:'ulica-f16',nazwa:'Ulica Próby',wersja:1,okno:{start:'2026-12-01',koniec:'2027-01-31',limitM:30000,celM:100000,wystartowala:true,zamknieta:false}}
+-  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',ulica}}),{ok}=x.s,s=await x.wejdz('ania'),wersja=async()=>(await ok('porownaj',{},s)).wersja,utc=Date.parse('2026-12-23T08:00:00Z')
++  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',ulica,niepewnyPomiar}}),{ok}=x.s,s=await x.wejdz('ania'),wersja=async()=>(await ok('porownaj',{},s)).wersja,utc=Date.parse('2026-12-23T08:00:00Z')
+   await x.s.her(s,{typ:'profil',nazwa:'Biegaczka',widok:'publiczny',klucz:'prof'});await ok('udzialUlica',{op:'dolacz',id:ulica.id,zgoda:true},s)
+   const stan=async()=>{const a=await ok('analiza',{},s),h=await x.s.her(s,{typ:'sport'})
+     return {tydzien:a.tygodnie.at(-1).metry,rekord:!!a.rekordy.find(r=>r.dystans==='10 km')?.wyniki[0],odznaka:h.historia.some(o=>o.id==='dwucyfrowy'&&o.stan==='ważna'),akcja:(await x.s.her(s,{typ:'akcje'})).wklad.metry}}
+   assert.deepEqual(await stan(),{tydzien:0,rekord:false,odznaka:false,akcja:0})
+   const r=await ok('zapiszGpx',{lapy:[[(utc-Date.UTC(1989,11,31))/1000,3600000,null,1200000,null,null,null,null,null]],wersja:await wersja(),zrodlo:'fit',potwierdzam:true,slad:true},s)
+-  assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:true,akcja:12000})
++  assert.deepEqual(await stan(),{tydzien:12000,rekord:false,odznaka:od,akcja:od?12000:0})
+   await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:9000},s)
+-  assert.deepEqual(await stan(),{tydzien:9000,rekord:false,odznaka:true,akcja:9000})
++  assert.deepEqual(await stan(),{tydzien:9000,rekord:false,odznaka:od,akcja:9000})
+ })
+ 
+ test('F16-PLAN: sprzeczny plik FIT przypisany do treningu z planu też nie ustanawia rekordu, a potwierdza go jedna świadoma decyzja osoby',async t=>{
+diff --git a/one/hosting/gospodarz.mjs b/one/hosting/gospodarz.mjs
+index f9159958..d9439b36 100644
+--- a/one/hosting/gospodarz.mjs
++++ b/one/hosting/gospodarz.mjs
+@@ -48,7 +48,7 @@ const H=3600000
+ // offline: strona zapasowa bez internetu (convergence/PWA.md). false wyłącza ją i sprząta telefony, które już ją mają.
+ // wylaczone: moduły niezależne, których ten serwer nie pokazuje, na przykład ["world"] (one/moduly.mjs).
+ // poTerminieOchrony: „wraca” albo „potwierdz”, co po 30 dniach od zgłoszenia zdrowotnego (ochrona/straz.mjs).
+-// przedZgoda i niepewnyPomiar: dwie zasady, które czekają na decyzję Dyrektora (klub.mjs). Bez podania działają jak dotąd.
++// przedZgoda: zasada, która czeka na decyzję Dyrektora (klub.mjs). niepewnyPomiar: bez podania „czeka”, zgodnie z przyjętymi 13 i 14.
+ // wieslaw: opcjonalny pomocnik. Bez tego pola go nie ma, a One jest kompletne (INDEPENDENT ONE).
+ // domena i strona: strony bez konta (one/tresci/TRESCI.md). strona.tresc to katalog z treścią poza wydaniem, strona.indeksuj wpuszcza wyszukiwarki, a to wolno tylko Becie.
+ // dziennikBledow: katalog dziennika błędów (DIAGNOSTYKA.md). Leży obok kopii zapasowych, a nie w nich, więc nie wchodzi do kopii ani do drugiej lokalizacji, a powrót do poprzedniego wydania go nie rusza.
+diff --git a/one/klub.mjs b/one/klub.mjs
+index 55709bc1..5ee45961 100644
+--- a/one/klub.mjs
++++ b/one/klub.mjs
+@@ -50,9 +50,9 @@ const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia pla
+ // zegarek: adapter zewnętrznego źródła treningów. Dostaje bazę i bramkę importów, a osłonę sesji dopiero od serwera.
+ // swiadek: {katalog,id} z genesis().swiadek, gdzie leży zapas ochrony po objawie.
+ // dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
+-export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null,swiadek=null,poTerminieOchrony='wraca',przedZgoda='widoczne',niepewnyPomiar='liczy'}={}){
++export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null,swiadek=null,poTerminieOchrony='wraca',przedZgoda='widoczne',niepewnyPomiar='czeka'}={}){
+   if(!PO_TERMINIE.includes(poTerminieOchrony))throw Object.assign(Error('poTerminieOchrony to wraca albo potwierdz'),{kod:503})
+-  // przedZgoda: trening sprzed obecnej zgody, zapisany po niej. „widoczne” albo „prywatne”. niepewnyPomiar: odznaki i akcja „liczy” albo „czeka” na wyjaśnienie. Obie nowe wartości czekają na decyzję Dyrektora.
++  // przedZgoda: trening sprzed obecnej zgody, zapisany po niej. „widoczne” albo „prywatne”. niepewnyPomiar: odznaki i akcja „liczy” albo „czeka” na wyjaśnienie. Pomiar: „czeka”, decyzja Dyrektora przy 13 i 14, zdobyte odznaki zostają. przedZgoda czeka na decyzję.
+   if(!['widoczne','prywatne'].includes(przedZgoda)||!['liczy','czeka'].includes(niepewnyPomiar))throw Object.assign(Error('przedZgoda to widoczne albo prywatne, a niepewnyPomiar to liczy albo czeka'),{kod:503})
+   const db=new DatabaseSync(plik,{timeout:5000})
+   let zapas=null,plany=null,wpisy=null
+diff --git a/one/prywatne/PRYWATNE.md b/one/prywatne/PRYWATNE.md
+index 9624d477..81b1cbe8 100644
+--- a/one/prywatne/PRYWATNE.md
++++ b/one/prywatne/PRYWATNE.md
+@@ -26,12 +26,12 @@ Ikona otwiera **Centrum**. Centrum uruchamia BiegaMy, robi kopie, przyjmuje aktu
+ 
+ ## Dwie zasady, które czekają na decyzję Dyrektora
+ 
+-Tryb domowy ma je włączone, bo nie ma tu danych, które trzeba by przeliczać. W pozostałych trybach działa to, co w 1.4.8.
++Tryb domowy ma je włączone, bo nie ma tu danych, które trzeba by przeliczać. W pozostałych trybach `przedZgoda` działa jak w 1.4.8.
+ 
+ | Ustawienie | Dziś poza domem | W domu |
+ |---|---|---|
+ | `przedZgoda` | `widoczne`: trening sprzed zgody, zapisany po niej, trener widzi | `prywatne`: nie widzi |
+-| `niepewnyPomiar` | `liczy`: odznaka i wkład do akcji od razu | `czeka`: dopiero po potwierdzeniu dystansu |
++| `niepewnyPomiar` | `czeka`: odznaka i wkład do akcji dopiero po potwierdzeniu dystansu (decyzja Dyrektora) | tak samo |
+ 
+ Trzecie ustawienie, `poTerminieOchrony`, ma w domu wartość `potwierdz`: po 30 dniach plan nie wraca sam.
+ 
+diff --git a/one/zasady-do-decyzji.test.mjs b/one/zasady-do-decyzji.test.mjs
+index 72a189f4..c54f8e71 100644
+--- a/one/zasady-do-decyzji.test.mjs
++++ b/one/zasady-do-decyzji.test.mjs
+@@ -94,8 +94,8 @@ test('trzy zegarki, jeden bieg: pytanie przy każdym następnym pliku, jeden tre
+   await x.restart();const s2=await x.wejdz('ania');assert.deepEqual((await ok('treningi',{},s2)).wpisy.map(w=>[w.dzien,w.metry]),dni,'po ponownym starcie')
+ })
+ 
+-test('bez podania zasad wszystko działa jak w 1.4.8, tryb domowy ma obie ochrony, a literówka zatrzymuje start',()=>{
++test('bez podania zasad: pomiar do wyjaśnienia czeka (decyzja Dyrektora), zgoda jak w 1.4.8, tryb domowy ma obie ochrony, a literówka zatrzymuje start',()=>{
+   for(const o of [{przedZgoda:'x'},{niepewnyPomiar:true}])assert.throws(()=>klub(':memory:',o),e=>e.kod===503)
+-  const k=klub(':memory:');assert.deepEqual({...k.zasady},{przedZgoda:'widoczne',niepewnyPomiar:'liczy'});k.zamknij()
++  const k=klub(':memory:');assert.deepEqual({...k.zasady},{przedZgoda:'widoczne',niepewnyPomiar:'czeka'});k.zamknij()
+   const start=readFileSync(new URL('./prywatne/start.mjs',import.meta.url),'utf8');assert.match(start,/przedZgoda='prywatne',niepewnyPomiar='czeka'/)
+ })

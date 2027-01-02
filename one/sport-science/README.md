@@ -159,6 +159,8 @@ Analiza wielomiesięczna i wieloletnia. Raport: `SPORTS-BRAIN-3-ROK.md`; kontrak
 
 ## Analiza jednego biegu
 
+Najnowsza dostawa: `RUNNING-SCIENTIST.md` i `dostawa-scientist/`.
+
 Od czego zacząć: `SPORTS-BRAIN-ANALIZA-BIEGU.md`. Do obejrzenia: `DEMONSTRATOR.html`. Do wgrania: `INTEGRACJA-ANALIZA-BIEGU.md` i `dostawa-x/17-analiza-biegu.patch`.
 
 Kontrakty: `KONTRAKT-ANALIZA-TRENINGU.json`, `KONTRAKT-WIESLAW.md`, `KONTRAKT-MAPA-REPLAY.md`. Dowody: `RAPORT-BEFORE-AFTER.md`, `PRZYKLADY-ANALIZ.md`, `PYTANIA-PO-POLSKU.md`, `WIARYGODNOSC-POMIAROW.md`, `WERYFIKACJA-NAUKOWA.md`, `WYDAJNOSC-I-KOSZTY.md`.

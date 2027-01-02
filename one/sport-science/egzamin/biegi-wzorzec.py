@@ -65,6 +65,60 @@ def minusrok(d):
     try: return d.replace(year=d.year - 1)
     except ValueError: return date(d.year - 1, 2, 28)
 
+def median(l): l = sorted(l); n = len(l); return l[n//2] if n % 2 else (l[n//2-1] + l[n//2]) / 2
+
+# Najkrótszy czas na dystansie m. Próby zaczynają się albo kończą w każdej próbce; przy staniu początek to ostatnia sekunda w tym miejscu.
+def ciagly(b, m):
+    naj = None
+    for d in b.D:
+        for a in (d, d - m):
+            if a < 0 or a + m > b.metry + .5: continue
+            i = bisect_right(b.D, a) - 1
+            od = b.T[i] if i + 1 >= len(b.D) else b.T[i] + (b.T[i+1] - b.T[i]) * (a - b.D[i]) / (b.D[i+1] - b.D[i])
+            t = b.czas(min(b.metry, a + m)) if a + m < b.metry else b.T[bisect_left(b.D, b.metry)]
+            if t - od > 0 and (naj is None or t - od < naj): naj = t - od
+    return naj
+
+# Część główna: trzy kawałki, każdy podział sprawdzony wprost. Potem strata czasu wobec mediany pełnych kilometrów.
+def fragmenty(w, b, o, gr, tm, pr):
+    for m in (400, 1000, 3000, 5000, 10000, 21097.5, 42195):
+        if m <= b.metry + .5: o['ciagly-%d' % math.floor(m + .5)] = ciagly(b, m)
+    if len(pr) >= 2: return
+    g = None; K = 500 if b.metry >= 6000 else 250; n = int(b.metry // K); bok = math.ceil(800 / K); gl = math.ceil(1500 / K)
+    if n >= 2 * bok + gl and w['wpis'].get('rodzaj') != 'Start':
+        l = [b.tempo(b.czas(i * K), b.czas((i + 1) * K)) for i in range(n)]; naj = None; E = lambda q: math.fsum((x - sr(q)) ** 2 for x in q)
+        for i in range(bok, n - bok - gl + 1):
+            for j in range(i + gl, n - bok + 1):
+                e = E(l[:i]) + E(l[i:j]) + E(l[j:])
+                if naj is None or e < naj[0]: naj = (e, i, j)
+        _, i, j = naj; x, y, z = sr(l[:i]), sr(l[i:j]), sr(l[j:])
+        if (x - y) / y >= .08 and (z - y) / y >= .08 and max(l[i:j]) < min(x, z): g = (b.czas(i * K), b.czas(j * K), i * K, j * K)
+    if g:
+        m = g[3] - g[2]; c = b.czas((g[2] + g[3]) / 2); o['glowna-metry'] = m; o['glowna-tempo'] = b.tempo(g[0], g[1]); o['glowna-czas'] = g[1] - g[0] - b.postoj(g[0], g[1])
+        o['glowna-polowa-1'], o['glowna-polowa-2'] = b.tempo(g[0], c), b.tempo(c, g[1]); o['roznica-glowna'] = o['glowna-polowa-2'] - o['glowna-polowa-1']
+        for k in ('zwolnienie-nr', 'tempo-przed-zwolnieniem', 'tempo-po-zwolnieniu', 'roznica-zwolnienie'): o.pop(k, None)
+    if 'zwolnienie-nr' in o: k = o['zwolnienie-nr'] - 1; o['strata-zwolnienie'] = math.fsum((t - o['tempo-przed-zwolnieniem']) * (b.dyst(y) - b.dyst(x)) / 1000 for (x, y, _), t in list(zip(gr, tm))[k:])
+    # Podbiegi dzielą słabszy fragment na kawałki, a ich granic wzorzec nie liczy. Dlatego stratę sprawdza tylko w biegach bez wysokości.
+    if any('wys' in x for x in b.q): return
+    a, c = (g[0], g[1]) if g else (0, b.koniec); W = [(i + 1, x, y, t, q) for i, ((x, y, q), t) in enumerate(zip(gr, tm)) if x >= a - 1 and y <= c + 1 and q]
+    if len(W) < 3: return
+    md = median([x[3] for x in W]); o['strata-wobec'] = md; L = []; ost = None
+    for nr, x, y, t, _ in W:
+        if (t - md) / md < .03: ost = None; continue
+        s = (t - md) * (b.dyst(y) - b.dyst(x)) / 1000
+        if ost: ost[0] += s; ost[2] = nr
+        else: ost = [s, nr, nr]; L.append(ost)
+    i = 0
+    while i < len(b.stoi):
+        j = i
+        while j + 1 < len(b.stoi) and b.stoi[j+1] == b.stoi[j] + 1: j += 1
+        if j - i + 1 >= 10 and b.stoi[i] >= a and b.stoi[j] + 1 <= c: L.append([j - i + 1, None, None])
+        i = j + 1
+    L = sorted((x for x in L if x[0] >= 5), key=lambda x: -x[0]); o['strata-razem'] = math.fsum(x[0] for x in L)
+    for i, x in enumerate(L[:3]):
+        o['strata-%d' % (i+1)] = x[0]
+        if x[1]: o['strata-%d-od' % (i+1)] = x[1]; o['strata-%d-do' % (i+1)] = x[2]
+
 def policz(w):
     o, b, W = {}, Bieg(w), w['wpis']
     ruch = b.koniec - len(b.stoi)
@@ -111,6 +165,13 @@ def policz(w):
         if len(T) >= 4: o['roznica-powt-dwa'] = sr(T[-2:]) - sr(T[:-2])
         p = [y['od'] - x['do'] for x, y in zip(pr, pr[1:])]; o['przerwa'] = sr(p); o['przerwa-min'] = min(p); o['przerwa-maks'] = max(p)
         o['rozgrzewka-metry'] = b.dyst(pr[0]['od']); o['rozgrzewka-czas'] = pr[0]['od']; o['schlodzenie-czas'] = b.koniec - pr[-1]['do']; o['schlodzenie-metry'] = b.metry - b.dyst(pr[-1]['do'])
+        n = len(p) // 2; o['przerwa-rozrzut'] = max(p) - min(p); o['roznica-przerwa-koniec'] = sr(p[-n:]) - sr(p[:n]) if n else None
+        M = [o['powt-metry-%d' % (i+1)] for i in range(len(pr))]
+        if len(pr) >= 3 and max(M) / min(M) < 1.05:
+            md = median(T); o['strata-wobec'] = md; L = sorted((((t - md) * m / 1000, i + 1) for i, (t, m) in enumerate(zip(T, M)) if (t - md) / md >= .015 and (t - md) * m / 1000 >= 1), key=lambda x: -x[0])
+            o['strata-razem'] = math.fsum(x for x, _ in L)
+            for i, (x, nr) in enumerate(L[:3]): o['strata-%d' % (i+1)] = x; o['strata-%d-od' % (i+1)] = o['strata-%d-do' % (i+1)] = nr
+    fragmenty(w, b, o, gr, tm, pr)
     # Historia: kalendarz Pythona
     d = date.fromisoformat(W['dzien']); H = [x for x in w['dziennik'] if x['grupa'] == 'bieg' and x['utc'] <= W['utc']]; DZ = lambda x: date.fromisoformat(x['dzien'])
     pm = d.replace(day=1) - timedelta(days=1); okr = {'7': (d - timedelta(6), d), '28': (d - timedelta(27), d), '90': (d - timedelta(89), d), 'miesiac': (d.replace(day=1), d), 'miesiacTemu': (pm.replace(day=1), pm.replace(day=min(d.day, pm.day))), 'rok': (date(d.year, 1, 1), d), 'rokTemu': (date(d.year - 1, 1, 1), minusrok(d)), '28rokTemu': (minusrok(d - timedelta(27)), minusrok(d))}
@@ -136,7 +197,7 @@ def policz(w):
     return o
 
 # Tolerancja na postać FIT: dystans ma centymetry, więc tempo odcinka różni się najwyżej o setne. Ślad ma rozdzielczość półokręgów.
-TOL = lambda k: 15 if k == 'dystans-gps' else .5 if k in ('w-gore', 'w-dol') else .06 if k.startswith('powt-tetno') or k == 'tetno-srednie' else .02
+TOL = lambda k: 15 if k == 'dystans-gps' else .5 if k in ('w-gore', 'w-dol') else .06 if k.startswith('powt-tetno') or k == 'tetno-srednie' else .05 if k.startswith('strata') else .02
 # Tych liczb silnik w niektórych biegach świadomie nie podaje (seria, zbyt mała zmiana, niepewny pomiar). Ich brak nie jest różnicą, ale go liczymy.
 def main(plik):
     ok = zle = milczy = 0; rodz = {}; brak = {}; nie = {}; pokaz = []
@@ -144,7 +205,7 @@ def main(plik):
         x = json.loads(w); o = policz(x['wejscie']); s = x['silnik']
         for k, v in s.items():
             if v is None: continue
-            kk = ''.join(c for c in k if not c.isdigit() or k.startswith('okres')).rstrip('-')
+            kk = ''.join(c for c in k if not c.isdigit() or k.startswith(('okres', 'ciagly', 'strata'))).rstrip('-')
             if k not in o: nie[kk] = nie.get(kk, 0) + 1; continue
             if o[k] is None or abs(o[k] - v) > TOL(k): zle += 1; rodz[kk] = rodz.get(kk, 0) + 1; pokaz.append((x['nr'], k, v, o[k]))
             else: ok += 1

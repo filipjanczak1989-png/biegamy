@@ -51,7 +51,7 @@ Oczekiwane: 21 sprawdzeń zaliczonych.
 2. **Zapamiętana trasa.** Twoja zgoda mówi o powrocie do trasy i wykresów. Analiza czyta ten sam plik, też tylko na urządzeniu. Oceń, czy w zdaniu zgody dopisać „i analizy”.
 3. **„Czas ruchu” przy zgubionym wznowieniu stopera.** Poprawka należy do `przebieg.mjs`. Zmieni liczby w innych miejscach, dlatego jej nie robię sam.
 4. **Zdanie o dokładności GPS 1–2%.** Propozycja w `WIARYGODNOSC-POMIAROW.md`.
-5. Łatki **13 i 14** z operacji IX nadal czekają na decyzję Dyrektora.
+5. Łatki **13 i 14**: Dyrektor je przyjął 2 stycznia 2027. Zmiana domyślnej wartości jest w `dostawa-scientist/20-decyzja-13-14.patch`.
 
 ## Kolejność
 

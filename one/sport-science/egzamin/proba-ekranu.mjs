@@ -41,6 +41,8 @@ try{
   const d=await dodajPlik(a,plik('09-6x1km',0,1))
   await d.locator('[data-blok="wykresy"] svg').first().waitFor()
   ok('po jednym wczytaniu pliku wykresy otwierają się same')
+  const sk=odp(d).locator('[data-blok="najwazniejsze"]');await sk.locator('b').waitFor();ok('najważniejsze liczby są od razu po otwarciu pliku, bez pytania',/6 powtórzeń/.test(await tekst(sk))&&/km/.test(await tekst(sk)));console.log(await tekst(sk));await sk.scrollIntoViewIfNeeded();await foto(a,'0-najwazniejsze')
+  await sk.getByRole('button',{name:'Czy ostatnie powtórzenia były słabsze?'}).click();await odp(d).locator('h4',{hasText:'ostatnie'}).waitFor();ok('pytanie do stuknięcia daje konkretną odpowiedź',/powtórzeni/.test(await tekst(odp(d).locator('[aria-live]')))&&await sk.locator('[data-podpowiedzi]').count()===0)
   await odp(d).getByRole('button',{name:'Co sądzisz o tym biegu?'}).click();let przed=await policzone(odp(d));ok('pytać można jeszcze przed zapisem, a analiza nie udaje, że zna plan',/6 (powtórzeń|×|odcink)/.test(przed)&&!/Plan miał/.test(przed))
   await d.getByRole('button',{name:'Zapisz trening'}).click();await spokoj(a);await d.getByText('zapisany w dzienniku').waitFor();await a.waitForFunction(()=>!document.querySelector('details.samodzielny-gpx [data-blok="co-sadzisz"] h4'))
   ok('po zapisie jest jeden panel, a nie dwa',await d.locator('[data-blok="co-sadzisz"]').count()===1)
@@ -57,6 +59,7 @@ try{
   await b.getByRole('button',{name:'Odtwórz ten fragment'}).first().click();ok('powtórka staje na początku tego fragmentu',+await d.locator('input[aria-label="Moment treningu"]').inputValue()>0)
   await b.getByRole('button',{name:'Czy wykonałem plan?'}).click();await b.locator('h4',{hasText:'plan'}).waitFor();console.log(await tekst(b));await foto(a,'4-plan')
   ok('plan zapisany w One i wykonanie z pliku spotykają się w odpowiedzi',/Plan miał 6 powtórzeń, zrobione: 6/.test(await tekst(b)))
+  await b.getByLabel('Zapytaj o ten bieg').fill('Gdzie straciłem najwięcej czasu?');await b.getByRole('button',{name:'Zapytaj',exact:true}).click();await b.locator('h4',{hasText:'straciłem'}).waitFor();t=await policzone(b);console.log(t);ok('przerwy w serii nie są stratą',/Przerwy są częścią tego treningu/.test(t));await foto(a,'4b-strata')
   // 2. Powrót do wpisu: ten sam bieg, bez pliku.
   await klik(a,'Wróć do tygodnia').catch(()=>{});await klik(a,'Dziennik treningów').catch(()=>{})
   const karta=a.locator('[data-trening^="fit"],[data-trening^="gpx"],[data-trening]').first(),k=odp(karta)

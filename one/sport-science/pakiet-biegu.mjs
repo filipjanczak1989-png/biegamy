@@ -6,7 +6,7 @@ const rozmiar=x=>{const znaki=(typeof x==='string'?x:JSON.stringify(x)).length;r
 export const KONTRAKT_PAKIETU_BIEGU='biegamy-pakiet-biegu-v1'
 const PODSTAWA=['dystans','czas','ruch','tempo'],DODATKI={szybki:0,standardowy:10,poglebiony:60}
 // Standardowy poziom: liczby, po które sięga większość pytań. Kolejność jest ważnością.
-const WAZNE=['tempo-calkowite','postoje','tempo-polowa-1','tempo-polowa-2','roznica-polowy','zwolnienie-nr','tempo-przed-zwolnieniem','tempo-po-zwolnieniu','powtorzenia-ile','powt-tempo','powt-rozrzut','roznica-powt','przerwa','plan-dystans','plan-procent','plan-zrobione','plan-powtorzen','plan-w-tempie','tetno-srednie','tetno-maks','w-gore','kadencja','roznica-podobne','podobne-ile']
+const WAZNE=['tempo-calkowite','postoje','glowna-tempo','glowna-metry','roznica-glowna','strata-1','strata-1-od','strata-1-do','strata-wobec','tempo-polowa-1','tempo-polowa-2','roznica-polowy','zwolnienie-nr','tempo-przed-zwolnieniem','tempo-po-zwolnieniu','powtorzenia-ile','powt-tempo','powt-rozrzut','roznica-powt','przerwa','plan-dystans','plan-procent','plan-zrobione','plan-powtorzen','plan-w-tempie','tetno-srednie','tetno-maks','w-gore','kadencja','roznica-podobne','podobne-ile']
 const NIGDY=/\b(lat|lon|probki|slad|wspolrzedne)\b/
 export function pakietBiegu({raport:r,plan=null,historia=null},{poziom='szybki',zgody={},pytanie=null,watek=null}={}){
   if(zgody.model!==true)return {pakiet:null,powod:'brak zgody na model'}

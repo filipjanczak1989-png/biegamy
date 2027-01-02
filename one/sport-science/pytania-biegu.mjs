@@ -28,6 +28,17 @@ const REGULY=[
   ['wiarygodnosc',/\b(zegar\w*|gps\w*)\b.*\b(zmysla|klam|oszuk|bzdur|glupot|racj)\w*|\bwiarygodn\w*|\bkto ma racje\b|\bprzeklam\w*|\bprzez (srodek|jezior|rzek|budyn)\w*/],
   ['pokaz',/\b(zaznacz|powtork|powtorz|replay)\w*\b.*\bna mapie\b|\bna (mapie|wykresie)\b.*\b(zobacz|pokaz|zaznacz)\w*|\b(mi )?to na (mapie|wykresie)\b|^(a |no |to |ej )?(pokaz|pokarz|odtworz|zobacze?|pusc)( mi)?( to| ten| te| go| ja)?( \w+)?$|\bpokaz (mi )?(to|ten|te|gdzie|na map|na wykres)|\bgdzie (to )?(dokladnie )?(bylo|to jest)\b|\b(daj|dawaj|wrzuc|rzuc|puscic|odtworzyc|pokaz)\w*\b.*\b(na wykres|na map|wykres|mape|powtork|replay)\w*|^(a )?na (mapie|wykresie)\b/],
   ['inny-bieg',/\b(ten|tamten|tym|tamtym|a) (drugi|inny|wczorajszy|poranny|wieczorny|drugim|innym|wczorajszym|porannym|wieczornym)\b(?! (kilometr|powtorz|odcin))|\btamt(en|o|ego|ym)\b.*\b(bieg|trening|wybiegan)\w*|\bnie (o )?(ten|tym|dzisiaj|dzisiejsz\w*)\b.*|\b(opowiedz|powiedz|jak)\b.*\bo poprzedni\w* (bieg|trening)|\b(bieg\w*|wybiegan\w*|trening\w*|jak bylo|poszlo)\b.*\b(wczoraj|(we|w) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)|z (zeszl|ubiegl|ostatni|poprzedni)\w* (sobot|niedziel|tygod|srod|wtork|czwart|piat|poniedzial)\w*)/],
+  ['najwazniejsze',/\bnajwazniejsz\w*|\bw skrocie\b|\bkrotkie podsumowanie\b/],
+  ['strata',/\bw (ktorym|jakim) miejscu\b.*\b(strac|trac|ucie(k|c)|zgubi)\w*(?!.*\b(sygnal|gps|zasieg))|\bgdzie\b(?!.*\b(sygnal|gps|zasieg))\w*.*\b(strac|trac|ucie(k|c)|zgubi|przepadl)\w*(?!.*\b(sygnal|gps|zasieg))|\b(strac|trac|ucie(k|c))\w*\b.*\b(najwiecej|czas|czasu|sekund|minut)\w*|\bgdzie (moglem|moglam|mozna|da sie)\b.*\b(urw|zysk|nadrob|szybciej)\w*|\bco (mi )?(zabralo|zjadlo|kosztowalo)\b.*\bczas\w*/],
+  ['lepiej',/\b(porown|zestaw)\w*\b.*\bpoprzedni\w*\b.*\b(co|w czym)\b.*\b(lepiej|lepsz|popraw)\w*/],
+  ['rekord',/\b(pb|pr)\b/],
+  ['historia',/\bprzez (ostatni )?miesiac\b.*\b(szybsz|szybciej|przyspiesz|postep|popraw)\w*|\b(szybsz|szybciej|przyspiesz|lepiej)\w*\b.*\b(przed miesiacem|miesiac wczesniej|przez (ostatni )?miesiac)\b/],
+  ['koncowka',/\bostatni\w* (fragment|kawal|etap)\w*(?! .*\b(interwal|powtorz))/],
+  ['poczatek',/\b(jak|czy)\b.*\brozpocz\w*/],
+  ['gory-wysilek',/\b(podbieg|gork|pod gor|wzniesie)\w*\b.*\b(wysil|trzym|utrzym|mocn|odpuszcz|odpusc|docisn|cisn|staral)\w*|\b(wysil|trzym|utrzym|mocn|odpuszcz|odpusc|docisn|cisn)\w*\b.*\b(podbieg|gork|pod gor|wzniesie)\w*/],
+  ['po-podbiegu',/\b(po|za|zaraz po) (\w+ )?(podbieg|gorc|gorze|szczyt|wzniesieni)\w*/],
+  ['ciagle',/\bciagl\w* (odcin|fragment|kawal|\d)\w*|\bnajszybsz\w* (odcin|fragment|kawal)\w*(?!.*\b(interwal|powtorz|seri)\w*)|\bnajszybsz\w* (\d+ ?(km|m|metr\w*)|kilometr|piatk\w*|dych\w*)\b.*\b(w tym biegu|z tego biegu|w srodku|w trakcie)\b/],
+  ['lepiej',/\b(co|czy|w czym)\b.*\b(lepiej|gorzej|lepsz|gorsz|popraw)\w*\b.*\b(niz|od|wobec|wzgledem|w porownaniu)\b.*\b(poprzedni|ostatni|wczesniej|zwykle|tamt)\w*|\b(co|w czym)\b (\w+ )?(poprawil|polepszyl)\w*/],
   ['hip-poczatek',/\bgdyby\w*\b.*\b(tempo?\w*|utrzyma\w*|trzyma\w*)\b.*\b(poczat|start|pierwsz)\w*|\bgdyby\w*\b.*\b(poczat|start)\w*.*\b(utrzym|trzym)\w*|\b(jakby|gdyby|zaloz|przy zaloz|ile by)\w*\b.*\b(jak (na )?(starcie|poczatku|pierwsz\w*|zacze?l\w*|zaczal\w*)|startow\w*|z (poczatku|pierwsz\w*|startu))\b|\b(jakby|gdyby)\w*\b.*\bzacz\w*/],
   ['hip-bez-postojow',/\b(gdyby|jakby)\w*\b.*\b(nie|ani razu)\b.*\b(zatrzym|sta(wa|ne|na|l))\w*|\b(odjac|odejmi|odlicz|wytni|pomin)\w*\b.*\b(postoj|zatrzym|sta(l|n|w)|czekani|swiat)\w*|\b(postoj|zatrzym|sta(l|n|w)|czekani)\w*\b.*\b(odjac|odejmi|odlicz|wytni|pomin)\w*|\b(bez|gdyby\w* nie( bylo)?|odejmuj\w*|nie licz\w*)\b.*\b(postoj|zatrzym|swiat(el|l)|przystank|sta(l|n)|te dwa)\w*/],
   ['hip-zlamac',/\b(zlam|zejsc|zejde|zejs|urwac|polamac)\w*\b|\bprzyspieszyc\b.*\bzeby\b|\bponizej \d+ min/],
@@ -88,7 +99,7 @@ const REGULY=[
 // Sprawy, które nie dotyczą tego biegu: przyszły plan, jedzenie, buty, inni ludzie, żart, ustawienia.
 const POZA=/\b(uloz|rozpisz|zaplanuj|przygotuj)\w*\b.*\b(plan|trening|tydzien|jutr)\w*|\b(suchar|dowcip|zart|kawal)\w*|\b(moj|moja) (brat|siostr|maz|zon|chlopak|dziewczyn|koleg|kolezank|syn|cork|mam|tat)\w*\b(?!.*\bzegar)|\b(kumpel|kumpl|znajom|sasiad)\w*\b.*\b(chce|zaczac|zaczyna)\w*|\b(makaron|kolacj|sniadani|obiad|piwo na|zel\b|zele\b|izotonik)\w*|\b(napisac|wyslac|gdzie (jest|sa|znajde|to jest))\b.*\b(wiadomos|trener|ustaw|profil|przycisk|zakladk)\w*|\bwiadomosc\w*\b.*\bgdzie\b|\b(jutro|pojutrze)\b.*\b(mam|biegac|robic|biec|trening|pobiec)\b|\b(buty|butow|butach|skarpet\w*|ustawieni\w*|powiadomieni\w*|hasl\w*|abonament\w*)\b(?!.*\b(stawa|zatrzym|postoj)\w*)|\bco (mam |powinienem |powinnam )?(zjesc|jesc|ugotowac)\b/
 // O czym są krótkie dopowiedzenia „a …?”. Działają tylko po wcześniejszej odpowiedzi.
-const ILE=/\b(?:ostatni\w*) (?:pare |te )?(\d{1,2})\b(?! ?(?:dni|tyg))|\b(\d{1,2}|dwie|dwa|cztery|trzy) (?:ostatni\w*)\b/,ILE1=/\bpierwsz\w* (\d{1,2})\b|\b(\d{1,2}) pierwsz\w*\b/
+const ILE=/\b(?:ostatni\w*|koncow\w*) (?:pare |te )?(\d{1,2})\b(?! ?(?:dni|tyg))|\b(\d{1,2}|dwie|dwa|cztery|trzy) (?:ostatni\w*)\b/,ILE1=/\bpierwsz\w* (\d{1,2})\b|\b(\d{1,2}) pierwsz\w*\b/
 // Słowa potoczne i nazwy odcinków sprowadzamy do jednego słowa, żeby reguły czytały jedno znaczenie.
 const ZAMIANY=[[/\b(kaem|kilos|kilak)\w*/g,'kilometr'],[/\bserducho?\w*|\bpikaw\w*/g,'serce'],[/\brok przed\b|\bprzed rokiem\b/g,'rok temu'],[/\b(dysz)(ka|ke|ki|ce|ce)\b/g,'dycha'],[/\b(tysia?czk|tysiak|dwusetk|trzysetk|czterysetk|szescsetk|osiemsetk|pauz\w* miedzy|powtork|szybk\w* odcin|przebiezk|rytm(?!icz))\w*/g,x=>/^pauz/.test(x)?'przerwy miedzy':'powtorzenie'],[/\bpauz\w*/g,'przerwy'],[/\btrucht\w*(?= (po)?miedzy)/g,'przerwy'],[/\b(zyciow)\w*/g,'zyciowka'],[/\bpomp(a|ka|ki|ke)\b|\bserduch\w*/g,'serce']]
 export function rozpoznajPytanie(tekst,watek=null){
@@ -101,9 +112,10 @@ export function rozpoznajPytanie(tekst,watek=null){
   if(p&&!/gdyby|jakby|\bdni|\btygod|\bminut/.test(t))return {temat:'zakres',co:'pierwsze',ile:+(p[1]??p[2]),seria,t}
   
   if(dop&&/^a (ten |tamten )?(drugi|inny|poprzedni)( bieg| trening)?$/.test(t))return {temat:'inny-bieg',t}
+  if(/\bpierwsze (kilka |pare )?(kilometry|km)\b.*\b(szybk|mocn|ostr)\w*/.test(t))return {temat:'poczatek',t}
   const nr=numer(t)
   const kmowe=/\b(kilometr|km)\w*/.test(t)
-  if(nr!==null&&(kmowe&&!/\b(ile|polmarat|w tym tempie|poprawil|rekord|dych|rok|roku|sezon|zyci)\w*|\b(gdyby|jakby|ile by|najleps|zyciowk|ile \w+ na (km|kilom)|tetn|puls|przesadz|otwarci|racj|mialo)\w*/.test(t)||/\bco (sie )?(bylo |stalo |sie stalo )/.test(t)||dop&&/\bna \w+$/.test(t)))return {temat:'kilometr',nr,seria,t}
+  if(nr!==null&&(kmowe&&!/\b(ile|(w )?(tym|takim) temp(ie|em)|polmarat|w tym tempie|poprawil|rekord|dych|rok|roku|sezon|zyci)\w*|\b(gdyby|jakby|ile by|najleps|zyciowk|ile \w+ na (km|kilom)|tetn|puls|przesadz|otwarci|racj|mialo)\w*/.test(t)||/\bco (sie )?(bylo |stalo |sie stalo )/.test(t)||dop&&/\bna \w+$/.test(t)))return {temat:'kilometr',nr,seria,t}
   if(nr!==null&&(seria||/\bpowtorz\w*/.test(t))&&!/\b(plan|mialem byc|mialam byc|mialo|ile|ostatni|naj|od ktor|na ktor)\w*/.test(t)&&!/\bpierwsz\w*.*\bostatni/.test(t))return {temat:'powtorzenie',nr,t}
   const r=REGULY.find(([,x])=>x.test(t));if(!r)return null
   const w={temat:r[0],t}
@@ -111,6 +123,7 @@ export function rozpoznajPytanie(tekst,watek=null){
   if(r[0].startsWith('hip-')||r[0]==='rekord'){const k=t.match(/\b(\d{1,3}(?:[.,]\d+)?) ?(?:km|kilometr)/);w.metry=/\bpolmarat|\bpolowk/.test(t)?21097.5:/\bmaraton/.test(t)?42195:/\bdych/.test(t)?10000:/\bpiatk/.test(t)?5000:k?Math.round(+k[1].replace(',','.')*1000):null}
   if(r[0]==='powt-najlepsze')w.slabe=/najslabs|najgorsz|najwolni/.test(t)
   if(r[0]==='powt-koniec'||r[0]==='koncowka')w.dwa=/\b2\b|\bdwa\b/.test(t)
+  if(r[0]==='ciagle'){const k=t.match(/\b(\d{1,5}(?:[.,]\d+)?) ?(km|kilometr|m\b|metr)/);w.metry=/\bpolmarat/.test(t)?21097.5:/\bdych/.test(t)?10000:/\bpiatk/.test(t)?5000:k?Math.round(+k[1].replace(',','.')*(/^k/.test(k[2])?1000:1)):/\b(najszybsz\w*|ciagl\w*) (kilometr|km)\b/.test(t)?1000:null}
   if(/^(dlaczego|czemu|przez co)\b|\b(dlaczego|czemu)\b/.test(t))w.dlaczego=true
   return w
 }

@@ -1,12 +1,12 @@
 // Powtórzenia jednego biegu. Podział na odcinki i ich analizę robi One (interwaly.mjs). Ten plik sprawdza, czy to naprawdę seria:
 // bieg ciągły z postojami na światłach i ręcznymi okrążeniami dostawał dawniej opis interwałów. Lekki postój to nie przerwa, a szybszy kilometr to nie powtórzenie.
-import {miary} from '../przebieg.mjs'
+import {miary} from './zakresy-biegu.mjs'
 import {podzial,analizaInterwalow,PROGI} from '../interwaly.mjs'
 import {punktZmiany,zapisz,zegar,sr,suma,UMOWY} from './fakty-biegu.mjs'
 // Umowne długości powtórzeń. Seria rozpoznana z samego tempa ma powtórzenia równe sobie albo bliskie takim długościom (piramida).
 const METRY=[200,300,400,500,600,800,1000,1200,1500,1600,2000,2400,3000,4000,5000],SEKUNDY=[15,20,30,45,60,90,120,180,240,300,360,480,600,720,900,1200]
 const cv=l=>{const s=sr(l);return Math.sqrt(sr(l.map(x=>(x-s)**2)))/s},blisko=(v,l,t)=>l.some(x=>Math.abs(v-x)/x<=t)
-export const GRANICE_SERII=Object.freeze({rowne:.06,nazwane:.04,stanie:.25,marsz:2.0,kontrast:1.06,spokojnieS:180,zbieg:-2})
+export const GRANICE_SERII=Object.freeze({rowne:.06,nazwane:.04,stanie:.25,marsz:2.0,kontrast:1.06,spokojnieS:180,przerwaS:15,zbieg:-2})
 // Przerwa: co człowiek w niej robił. stanie: prawie bez ruchu. marsz: średnio wolniej niż 2 m/s w ruchu. trucht: reszta.
 const jaka=x=>!x?null:x.metry===null||x.ruch/x.czas<GRANICE_SERII.stanie||x.metry/x.czas<.35?'stanie':x.metry/Math.max(1,x.ruch)<GRANICE_SERII.marsz?'marsz':'trucht'
 export function powtorzeniaBiegu(p){
@@ -22,6 +22,12 @@ export function powtorzeniaBiegu(p){
   if(!kroki){
     // Szybciej, bo z górki. Na zbiegach samo tempo udaje powtórzenia.
     if(sr(stopnie)<=GRANICE_SERII.zbieg)return nie('szybsze odcinki wypadają na zbiegach, więc to profil trasy, a nie seria')
+    // Ta sama pomyłka w drugą stronę: „przerwą” jest podbieg, na którym biegło się wolniej.
+    const wPrzerwach=l.slice(0,-1).filter(x=>x.przerwa?.metry>50).map(x=>nach(x.przerwa));if(wPrzerwach.length&&sr(wPrzerwach)>=-GRANICE_SERII.zbieg&&sr(stopnie)<sr(wPrzerwach)-2)return nie('wolniejsze odcinki wypadają na podbiegach, więc to profil trasy, a nie przerwy')
+    // Kilka wolniejszych kroków w środku szybkiego odcinka to wahnięcie tempa albo GPS, a nie przerwa. Ręczne okrążenia rozstrzygają inaczej.
+    const ruszane=l.slice(0,-1).map(x=>x.przerwa).filter(Boolean),dl=ruszane.map(x=>x.czas).sort((a,b)=>a-b);if(d.skad==='tempo'&&dl.length&&dl[dl.length>>1]<GRANICE_SERII.przerwaS&&!stoi&&!marsz)return nie('przerwy między szybszymi odcinkami trwają kilkanaście sekund albo mniej, więc to zwykłe wahania tempa')
+    // Dwie części biegu i jedna wolniejsza między nimi, bez rozgrzewki i schłodzenia: to bieg ze słabszym miejscem, a nie seria z dwóch powtórzeń. Ręczne okrążenia rozstrzygają inaczej.
+    if(l.length===2&&d.skad==='tempo'&&l[0].od+(p.czas-l[1].do)<GRANICE_SERII.spokojnieS)return nie('są tylko dwie szybsze części i jedna wolniejsza między nimi, więc to może być zwykły bieg ze słabszym miejscem')
     if(!rowne&&!nazwane&&(stoi>marsz+przerwy.filter(x=>x==='trucht').length))return nie('zatrzymania dzielą bieg na odcinki różnej długości, więc to postoje, a nie przerwy treningowe')
     // Różne długości i to samo tempo, a między nimi tylko krótkie chwile: bieg ciągły, który ktoś kilka razy przerwał.
     if(!rowne&&!nazwane&&(spokojnie.s<GRANICE_SERII.spokojnieS||praca<spokojnie.v*GRANICE_SERII.kontrast))return nie('odcinki mają różną długość i to samo tempo, więc to bieg z postojami, a nie seria')
