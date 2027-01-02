@@ -1,0 +1,94 @@
+* { box-sizing: border-box }
+html, body { height: auto; overflow: auto; color: #faf4ed; background: #07070a; font: 18px/1.35 system-ui,sans-serif }
+main { margin: auto; max-width: 1540px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 100vh; gap: 3vw }
+.panel { padding: 1rem }
+small { color: #ff915c; letter-spacing: .16em; text-transform: uppercase; font-weight: bold }
+h1 { margin: .2em 0 .45em; font-size: clamp(2rem,4vw,4rem); letter-spacing: -.05em }
+#wybor { display: grid; grid-template-columns: repeat(3,1fr); gap: .45rem; margin-bottom: 1rem }
+button, input { font: inherit; color: inherit; background: #191923; border: 1px solid #454553; border-radius: .65rem; padding: .55rem; cursor: pointer; accent-color: #e8561e }
+button[aria-pressed=true] { color: #100e0c; background: #ff8248; font-weight: bold }
+button:focus-visible, input:focus-visible { outline: 3px solid #ffbd89 }
+label { display: inline-block; margin-right: 1rem }
+.panel p { font-size: .88rem; color: #bab9c6 }
+#scena { position: relative; aspect-ratio: 760/960; width: min(100%, 75vh); margin: auto; border-radius: 2rem; overflow: hidden; background: radial-gradient(circle at 50% 40%,#323048,#11111b 72%) }
+#scena svg { width: 100%; height: 100%; position: absolute; inset: 0 }
+#podpis { position: absolute; top: 2%; width: 100%; text-align: center; font-size: clamp(1.15rem,2vw,2rem); margin: 0; font-weight: 700 }
+@media (max-width: 930px) {
+  main { display: block }
+  #scena { width: min(100%,46vh) }
+  #wybor { grid-template-columns: 1fr 1fr }
+  button { font-size: .88rem }
+}
+
+/* Ruch głowy ma dwa składniki. Obrót odpowiada za pozę, przesunięcie za oddech. */
+#scena .cz-glowa { transform-origin: 50% 85%; transform-box: fill-box; transform: rotate(var(--kat,0deg)); transition: transform .48s ease; animation: oddech 4.4s ease-in-out infinite }
+#scena .cz-powieka { display: none; animation: none }
+.cz-glowa .cz-oko { transform-box: fill-box; transform-origin: center; translate: var(--x,0px) var(--y,0px); transition: translate .35s ease; animation: mruganie 5.7s linear infinite }
+.cz-glowa .cz-brew { translate: 0 var(--brwi,0px); transition: translate .32s ease }
+.cz-gwizdek-g { transform-origin: 392px 819px; transform: translateY(var(--gw,0px)); transition: transform .45s ease }
+.cz-sznurek { opacity: var(--sznur,1); transition: opacity .25s }
+.dlon { fill: var(--cz-skora) }
+.lewa, .prawa { transition: transform .58s cubic-bezier(.22,.7,.25,1) }
+.lewa { transform: var(--l,translate(115px,1130px)) }
+.prawa { transform: var(--p,translate(645px,1130px)) }
+.gazeta, .wynik { transform: translateY(440px); transition: transform .52s ease }
+.zegarek { opacity: 0 }
+[data-stan="witaj"] { --kat: -5deg; --p: translate(621px,547px) rotate(14deg); --brwi: -7px }
+[data-stan="macha"] { --kat: -4deg; --l: translate(112px,468px) rotate(-8deg) }
+[data-stan="slucha"] { --kat: 8deg; --x: 5px; --brwi: -6px; --p: translate(593px,489px) rotate(-12deg) }
+[data-stan="mysli"] { --kat: -6deg; --x: -8px; --y: -8px; --l: translate(301px,641px) rotate(17deg) }
+[data-stan="mowi"] { --kat: 2deg; --p: translate(585px,710px) rotate(-16deg) }
+[data-stan="smiech"] { --kat: -7deg; --brwi: -10px }
+[data-stan="zdziwienie"] { --brwi: -15px; --y: -5px; --kat: 5deg; --l: translate(151px,640px) rotate(-19deg); --p: translate(609px,640px) rotate(19deg) }
+[data-stan="skupienie"] { --brwi: 9px; --y: 5px }
+[data-stan="ziewa"] { --kat: 4deg; --l: translate(341px,622px) rotate(19deg) }
+[data-stan="czapka"] { --x: 7px; --y: -9px; --p: translate(554px,413px) rotate(-26deg) }
+[data-stan="zegarek"] { --kat: -9deg; --x: -10px; --y: 8px; --l: translate(298px,684px) rotate(48deg) }
+[data-stan="zegarek"] .zegarek { opacity: 1 }
+[data-stan="gwizdek"] { --gw: -284px; --sznur: 0; --p: translate(462px,621px) rotate(-22deg) }
+[data-stan="liczy"] { --x: 9px; --p: translate(596px,755px) }
+[data-stan="liczy"] .wynik, [data-stan="gazeta"] .gazeta { transform: translateY(0) }
+[data-stan="brawo"] { --l: translate(116px,510px) rotate(-13deg); --p: translate(644px,510px) rotate(13deg); --brwi: -9px }
+[data-stan="taniec"] { --l: translate(127px,538px) rotate(-11deg); --p: translate(633px,560px) rotate(11deg) }
+[data-stan="gazeta"] { --y: 10px; --l: translate(112px,816px); --p: translate(648px,816px) }
+[data-stan="zegnaj"] { --kat: 6deg; --p: translate(636px,471px) rotate(6deg) }
+#scena[data-stan="gotowy"] .cz-glowa .cz-oko, #scena[data-stan="gazeta"] .cz-glowa .cz-oko { animation: mruganie 5.7s linear infinite, spojrzenie 8s ease-in-out infinite }
+[data-stan="macha"] .lewa use, [data-stan="zegnaj"] .prawa use { animation: machaj 1.3s ease-in-out infinite }
+[data-stan="brawo"] .gesty, [data-stan="smiech"] .cz-usta { animation: podskok .65s ease-in-out infinite }
+[data-stan="mowi"] .cz-usta { transform-origin: 380px 520px; animation: sylaby .84s linear infinite }
+[data-stan="ziewa"] .cz-glowa .cz-oko { scale: 1 .15 }
+[data-stan="taniec"] svg { transform-origin: 50% 90%; animation: taniec 1.55s ease-in-out infinite }
+@keyframes machaj { 25% { rotate: 17deg } 75% { rotate: -13deg } }
+@keyframes oddech { 50% { translate: 0 -7px } }
+@keyframes mruganie { 0%,35%,39%,91%,95%,100% { transform: scaleY(1) } 37%,93% { transform: scaleY(.07) } }
+@keyframes spojrzenie { 25%,40% { translate: 7px var(--y,0px) } 58%,80% { translate: -7px var(--y,0px) } }
+@keyframes sylaby { 0%,55%,100% { scale: 1 .2 } 18%,76% { scale: .9 1 } 40% { scale: 1 .65 } }
+@keyframes podskok { 50% { translate: 0 -14px } }
+@keyframes taniec { 25% { rotate: -4deg } 75% { rotate: 4deg } }
+#scena.oszczedny * { animation: none !important; transition: none !important }
+#scena.oszczedny[data-stan="mowi"] .cz-usta { animation: sylaby 1.2s steps(3) infinite !important }
+@media (prefers-reduced-motion: reduce) {
+  #scena *, #scena.oszczedny[data-stan="mowi"] .cz-usta { animation: none !important; transition: none !important }
+}
+
+/* Ramię łączy bark z łokciem obracanego przedramienia. */
+.ramie { opacity: 0; stroke: var(--cz-dres-cien); stroke-width: 90; stroke-linecap: round; transition: d .58s cubic-bezier(.22,.7,.25,1) }
+[data-stan="witaj"] .prawe { opacity: 1; d: path("M563 800 L562 785") }
+[data-stan="macha"] .lewe { opacity: 1; d: path("M197 800 L146 711") }
+[data-stan="slucha"] .prawe { opacity: 1; d: path("M563 800 L644 729") }
+[data-stan="mysli"] .lewe { opacity: 1; d: path("M197 800 L229 875") }
+[data-stan="mowi"] .prawe { opacity: 1; d: path("M563 800 L653 946") }
+[data-stan="zdziwienie"] .lewe { opacity: 1; d: path("M197 800 L231 872") }
+[data-stan="zdziwienie"] .prawe { opacity: 1; d: path("M563 800 L529 872") }
+[data-stan="ziewa"] .lewe { opacity: 1; d: path("M197 800 L261 854") }
+[data-stan="czapka"] .prawe { opacity: 1; d: path("M563 800 L661 633") }
+[data-stan="zegarek"] .lewe { opacity: 1; d: path("M197 800 L116 848") }
+[data-stan="gwizdek"] .prawe { opacity: 1; d: path("M563 800 L554 848") }
+[data-stan="liczy"] .prawe { opacity: 1; d: path("M563 800 L596 1000") }
+[data-stan="brawo"] .lewe { opacity: 1; d: path("M197 800 L171 749") }
+[data-stan="brawo"] .prawe { opacity: 1; d: path("M563 800 L589 749") }
+[data-stan="taniec"] .lewe { opacity: 1; d: path("M197 800 L174 778") }
+[data-stan="taniec"] .prawe { opacity: 1; d: path("M563 800 L586 800") }
+[data-stan="gazeta"] .lewe { opacity: 1; d: path("M197 800 L112 1061") }
+[data-stan="gazeta"] .prawe { opacity: 1; d: path("M563 800 L648 1061") }
+[data-stan="zegnaj"] .prawe { opacity: 1; d: path("M563 800 L610 715") }

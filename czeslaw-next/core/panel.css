@@ -1,0 +1,23 @@
+main { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.6rem; padding: 1rem }
+#scena { width: min(100%, 57vh) }
+#napis { min-height: 3em; text-align: center; margin: .6em 0; font-size: clamp(1.25rem,2.1vw,2.1rem); font-weight: 650 }
+.metryki, #akcje { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem }
+.metryki div, aside { background: #171721; padding: .8rem; border-radius: .8rem; color: #bcbccc }
+.metryki strong { display: block; font-size: clamp(1rem, 1.85vw, 1.65rem); color: #fff; overflow-wrap: anywhere }
+button { min-height: 3rem }
+button:disabled { opacity: .43; cursor: default }
+button:not(:disabled):hover { border-color: #ff915c }
+button[data-typ="trening"]:enabled { background: #ff8248; color: #0c0b10; font-weight: 750 }
+button[data-typ="stop"], button[data-typ="bol"] { color: #ffaf92; border-color: #d54e33 }
+#rytmy { display: flex; gap: .5rem }
+#rytmy button { flex: 1 }
+aside { margin-top: 1rem; font-size: .88rem }
+h2 { margin: 0; font-size: 1.05rem }
+#log { padding-left: 1.3rem; line-height: 1.6; max-height: 8rem; overflow: auto }
+@media (max-width: 930px) {
+  #scena { width: min(100%,37vh) }
+  .panel { padding: .3rem }
+  #akcje { grid-template-columns: 1fr 1fr }
+  .metryki { grid-template-columns: 1fr 1fr }
+  .metryki div:last-child { grid-column: span 2 }
+}
