@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'">
+  <title>Ćwiczenia w ruchu | BiegaMy</title>
+  <link rel="stylesheet" href="css/cwiczenia-animacje.css">
+  <link rel="stylesheet" href="css/oddech-animacje.css">
+  <script defer src="js/cwiczenia-nazwy.mjs"></script>
+  <script defer src="js/cwiczenia-animacje.mjs"></script>
+  <script defer data-galeria src="js/cwiczenia-plynne.mjs"></script>
+  <script defer src="js/cwiczenia-animacje-demo.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="marka">BiegaMy <span>/</span> Atlas ruchu / 02</p>
+        <h1>Ćwiczenia w ruchu</h1>
+        <p>Wybierz ćwiczenie, żeby powiększyć ruch.</p>
+      </div>
+      <button id="ruch" type="button">Zatrzymaj ruch</button>
+    </header>
+    <section id="galeria" aria-label="Wszystkie ćwiczenia"></section>
+    <noscript>Włącz JavaScript, aby zobaczyć ilustracje.</noscript>
+    <p><a href="oddech-animacje-demo.html">Zobacz też rytmy oddechu</a></p>
+  </main>
+  <dialog aria-labelledby="nazwa">
+    <form method="dialog"><button>Zamknij</button></form>
+    <h2 id="nazwa"></h2>
+    <div id="kadr"></div>
+    <p id="opis"></p>
+  </dialog>
+</body>
+</html>
