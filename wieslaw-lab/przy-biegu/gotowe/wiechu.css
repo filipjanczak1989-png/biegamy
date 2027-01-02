@@ -1,0 +1,29 @@
+/* Okno rozmowy przy biegu. Kolory jak w oknie Wicedyrektora, układ nie zasłania mapy na stałe. */
+#wiechu-live{position:fixed;z-index:60;inset:auto 0 var(--wl-dol,0) 0;margin:0 auto;width:min(100vw,36rem);max-height:min(72dvh,calc(100dvh - var(--wl-dol,0px) - 1rem));display:flex;flex-direction:column;box-sizing:border-box;padding:.7rem .8rem;background:#15161c;color:#faf9f7;border:1px solid #494950;border-bottom:0;border-radius:20px 20px 0 0;font:1rem/1.45 system-ui;color-scheme:dark;box-shadow:0 -8px 30px #0008}
+#wiechu-live[data-zwiniete]{width:min(calc(100vw - 1rem),30rem);border-radius:16px;border-bottom:1px solid #494950;margin-bottom:.5rem;padding:.35rem .6rem}
+#wiechu-live [hidden]{display:none!important}
+#wiechu-live .wl-cialo{display:flex;flex-direction:column;min-height:0;overflow:hidden auto}
+#wiechu-live .wl-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.35rem 0}
+#wiechu-live .wl-gora{flex-wrap:nowrap}
+#wiechu-live .wl-gora strong{flex:1;min-width:0;color:#ff995f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wiechu-live[data-zwiniete] .wl-gora strong{display:none}
+#wiechu-live[data-zwiniete] .wl-gora button:first-of-type{flex:1}
+#wiechu-live .wl-note,#wiechu-live small{color:#c6c6d0;font-size:.9rem;margin:.2rem 0}
+#wiechu-live :is(button,input[type=text],a){font:inherit;font-size:.94rem;border:1px solid #696973;border-radius:12px;padding:.4rem .7rem;background:#22242d;color:#fff;min-height:44px;max-width:100%;box-sizing:border-box;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#wiechu-live button{font-weight:600}
+#wiechu-live :focus-visible{outline:3px solid #86dfe7;outline-offset:2px}
+#wiechu-live .wl-main{color:#160e0a;background:#ff8848}
+#wiechu-live input[type=text]{flex:1;min-width:8rem;cursor:text;font-size:1rem}
+#wiechu-live .wl-form{flex-wrap:nowrap}
+#wiechu-live .wl-log{flex:1 1 auto;min-height:7rem;overflow:auto;overscroll-behavior:contain}
+#wiechu-live .wl-log>div{background:#23252d;border-radius:14px;padding:.55rem .8rem;margin:.4rem .8rem .4rem 0;overflow-wrap:anywhere}
+#wiechu-live .wl-log>.wl-me{margin:.4rem 0 .4rem 2.5rem;background:#443025}
+#wiechu-live .wl-log>.wl-stop{background:#5a1620;border:1px solid #ff8a8a}
+#wiechu-live .wl-log p{margin:.15rem 0;background:none;padding:0}
+#wiechu-live .wl-log p[data-czesc=granica],#wiechu-live .wl-log p[data-czesc=hipoteza]{color:#d5d5de}
+#wiechu-live .wl-podp{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.2rem}
+#wiechu-live .wl-podp button{flex:0 0 auto}
+#wiechu-live details summary{min-height:44px;display:flex;align-items:center;color:#c6c6d0;cursor:pointer}
+#wiechu-live .wl-zgoda{display:flex;gap:.5rem;align-items:center;min-height:44px}
+#wiechu-live .wl-zgoda input{width:22px;height:22px;flex:none}
+@media(min-width:900px){#wiechu-live{inset:auto 1rem 1rem auto;width:25rem;max-height:calc(100dvh - 7rem);border-radius:20px;border-bottom:1px solid #494950}}
