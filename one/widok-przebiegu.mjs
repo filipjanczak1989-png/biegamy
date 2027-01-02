@@ -142,7 +142,11 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
     stanPliku()
     if(lokalnie){
       const opcje=el(miejsce,'div','','wiersz')
-      if(zapis)zwyklyPrzycisk(opcje,'Połącz z dziennikiem',async()=>{
+      if(zapis)lokalnyPrzycisk(opcje,'Połącz z dziennikiem',async()=>{
+        if(navigator.onLine===false){
+          stan.textContent='Brak sieci. Podgląd pozostaje otwarty. Po odzyskaniu połączenia wybierz ponownie „Połącz z dziennikiem”.'
+          return
+        }
         if(!aktualna())return
         try{await api('kontekst')}catch{
           if(aktualna())stan.textContent='Brak połączenia z dziennikiem. Podgląd pozostał na urządzeniu. Spróbuj ponownie później.'

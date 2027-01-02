@@ -465,3 +465,7 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 :root body main .pf-bieg .pf-zapytaj[hidden]{display:none}
 :root body main .pf-bieg .pf-decyzja button{margin:4px;min-height:44px}
 :root body main.pf .pf-screen .rozmowa-one .cz-kto{padding-block-start:13px}
+:root body main.pf .pf-hero .pf-start-biegu{background:#16181ee8;padding:0 12px;color:#fff;border:0;border-radius:12px;width:100%;box-sizing:border-box}
+:root body main.pf .pf-hero .pf-start-biegu summary{color:#ffb281;min-height:44px;padding-block:12px;box-sizing:border-box}
+:root body main.pf .pf-hero .pf-start-biegu button{margin:10px 0}
+:root body main [data-pytaj-wieslawa]{display:flex;align-items:center;gap:8px;white-space:normal;text-align:start}

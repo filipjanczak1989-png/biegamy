@@ -232,7 +232,11 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    catch{if(!signal.aborted)komunikatWieslawa()}
  }
  const komunikatWieslawa=()=>{const p=el(root,'p','Wiesław jest chwilowo niedostępny. Dziennik działa dalej.','sub');p.setAttribute('role','status');setTimeout(()=>p.remove(),8000)}
- const znakWieslawa=()=>{if(naSerwerze)document.documentElement.dataset.wieslaw=wieslaw()?'tak':'nie'}
+ const znakWieslawa=()=>{
+   if(!naSerwerze)return
+   document.documentElement.dataset.wieslaw=wieslaw()?'tak':'nie'
+   if(!wieslaw())for(const b of root.querySelectorAll('[data-pytaj-wieslawa]'))b.remove()
+ }
  znakWieslawa()
  addEventListener('one-wieslaw-ustawienie',znakWieslawa,{signal})
  if(naSerwerze)document.addEventListener('one-wieslaw-pytanie',e=>{if(wieslaw())void otworzWieslawa(e.detail)},{signal})
@@ -525,6 +529,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      btn(skr,'Znajomi',()=>idz('Profil'))
      const ustawienia=rozwin(widok,'Konto i prywatność')
      przelaczWieslawa(ustawienia)
+     if(naSerwerze)btn(ustawienia,'Wiesław · ustawienia',()=>location.assign('/genesis#aplikacja'))
      for(const [id,nazwa] of [['one-mobile','Wydanie i aktualizacje'],['one-plan','Plan bez internetu']]){
        const panel=document.getElementById(id)
        if(panel&&!panel.hidden)btn(ustawienia,nazwa,()=>{panel.open=true;cel(panel)})
@@ -756,7 +761,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
          anuluj.hidden=true
        }else el(ostatnie,'span','W dzienniku nie ma jeszcze biegów.')
      }
-   }else btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
+   }else if(!poczatek)btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
    if(a.maTrenera&&!t.sam&&trasy.includes('Wiadomości'))btn(ostatnie,'Napisz do trenera',async()=>{
      await idz('Wiadomości')
      if(stan()==='Wiadomości')root.querySelector('textarea[maxlength="1000"]')?.focus()
@@ -790,6 +795,16 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        opis.id='start-telefon'
        pomiar.setAttribute('aria-describedby',opis.id)
      }
+   }
+   if(naSerwerze&&!zTelefonu&&n!=='Pomoc i bezpieczeństwo'){
+     const pomiar=rozwin(hero,'Jak rozpocząć bieg?')
+     pomiar.classList.add('pf-start-biegu')
+     el(pomiar,'p','One w przeglądarce nie mierzy trasy. Włącz pomiar na zegarku lub w aplikacji do biegania. Po powrocie wczytaj plik albo dodaj wynik ręcznie.')
+     btn(pomiar,'Wczytaj trening',async()=>{
+       await idz(HIST)
+       const pole=root.querySelector('.samodzielny-gpx')
+       if(pole){pole.open=true;cel(pole)}
+     })
    }
    if(!poczatek){
      const skroty=el(grid,'div','','pf-po-biegu')

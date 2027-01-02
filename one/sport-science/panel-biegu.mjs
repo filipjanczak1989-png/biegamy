@@ -90,9 +90,16 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
   }
   przycisk(naglowek,PYTANIE,()=>zapytaj(PYTANIE),'glowny')
   // Opcjonalny Wiesław na prywatnym serwerze. Przycisk jest tylko u osoby, która go włączyła, i tylko przy jej własnym zapisanym biegu.
-  if(zDziennika&&api&&!zakres.cel&&w.grupa==='bieg'&&wlaczonyWieslaw())przycisk(naglowek,'Zapytaj Wiesława o ten bieg',async()=>{
+  if(zDziennika&&api&&!zakres.cel&&w.grupa==='bieg'&&wlaczonyWieslaw()){
+    const pytaj=przycisk(naglowek,'Zapytaj Wiesława o ten bieg',async()=>{
     document.dispatchEvent(new CustomEvent('one-wieslaw-pytanie',{detail:{wpis,pokaz,odtworz,plik:async()=>typeof przebieg==='function'?przebieg():przebieg??trzymanyPrzebieg(api,wpis)}}))
-  })
+    })
+    pytaj.dataset.pytajWieslawa=''
+    pytaj.classList.add('pf-zapytaj')
+    void import('/widok-postaci.mjs').then(({portretAlive})=>{
+      if(pytaj.isConnected&&wlaczonyWieslaw())portretAlive(pytaj,true)
+    }).catch(()=>{})
+  }
   const gotowe=otwarty?zapytaj(PYTANIE):null
   // Plik wczytany później: ten sam panel liczy od nowa i odpowiada jeszcze raz na ostatnie pytanie.
   const ustawPrzebieg=p=>{przebieg=p;analiza=null;return ostatnie?zapytaj(ostatnie):null}

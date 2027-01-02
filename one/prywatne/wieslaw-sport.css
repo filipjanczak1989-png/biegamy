@@ -13,3 +13,26 @@
 #wieslaw-sport .wl-log p{white-space:pre-line;overflow-wrap:anywhere;background:#23252d;border-radius:14px;padding:.8rem;margin:.5rem .6rem .5rem 0}
 #wieslaw-sport .wl-log p.wl-me{margin-left:2rem;margin-right:0;background:#443025}
 #wieslaw-sport .wl-log button{display:block;margin-top:.5rem}
+/* Telefon · rozmowa tekstowa. Pole i zakończenie pozostają przy krawędziach. */
+#wieslaw-sport{padding:0 12px 10px;overflow-wrap:anywhere;scroll-padding-block:78px;background:#141519}
+#wieslaw-sport[open]{display:flex;flex-direction:column;max-height:min(95dvh,52rem)}
+#wieslaw-sport>.wl-row{flex:none;position:sticky;top:0;background:#141519;padding:8px 0;margin:0;z-index:2;border-bottom:1px solid #44454a}
+#wieslaw-sport .wl-stop{border:2px solid #ff8947;color:#fff;min-height:44px}
+#wieslaw-sport .wl-row>a{color:#fff;text-decoration:underline}
+#wieslaw-sport .wl-body{min-width:0;min-height:0;overflow-y:auto;scroll-padding-bottom:72px}
+#wieslaw-sport .wl-body>*{max-width:100%;box-sizing:border-box}
+#wieslaw-sport .wl-row>*{min-width:0;max-width:100%;box-sizing:border-box}
+#wieslaw-sport .wl-options{flex:none}
+#wieslaw-sport summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:.94rem;color:#ffc39b;box-sizing:border-box}
+#wieslaw-sport .wl-note{display:block;margin:10px 0;font-size:.91rem}
+#wieslaw-sport form.wl-row{background:#141519;position:sticky;bottom:0;padding:6px 0}
+#wieslaw-sport form.wl-row input{min-width:6em;flex:1 1 7em}
+#wieslaw-sport .wl-log{max-height:34dvh}
+#wieslaw-sport .wl-log b{color:#ffb987;font-variant-numeric:tabular-nums}
+#wieslaw-sport .wl-log p{line-height:1.55}
+#wieslaw-sport .wl-log button{white-space:normal;min-height:44px}
+@media(max-height:520px){
+ #wieslaw-sport[open]{height:96dvh}
+ #wieslaw-sport .wl-log{max-height:none;overflow:visible}
+ #wieslaw-sport .wl-options:not([open]){display:none}
+}

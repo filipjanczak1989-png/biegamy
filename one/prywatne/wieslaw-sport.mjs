@@ -26,12 +26,27 @@ export function rozmowa({api,k,signal,wybrany,idz}){
  if(!document.querySelector('#wieslaw-sport-css'))Object.assign(el(document.head,'link'),{id:'wieslaw-sport-css',rel:'stylesheet',href:'/wieslaw-sport.css'})
  const box=el(document.body,'dialog');box.id='wieslaw-sport';box.setAttribute('aria-label','Rozmowa z Wiesławem')
  const top=el(box,'div','','wl-row')
- el(top,'strong','Wiesław · bieganie')
+ const imie=el(top,'strong','Wiesław')
+ let twarz
+ const ustawienia=el(box,'details','','wl-options')
+ el(ustawienia,'summary','Wygląd i ustawienia')
+ void import('/widok-postaci.mjs').then(({portretAlive,wybor,ustawWybor})=>{
+   if(!box.isConnected)return
+   twarz=portretAlive(top)
+   const ruch=el(ustawienia,'select')
+   ruch.setAttribute('aria-label','Wygląd Wiesława')
+   for(const [v,t] of [['auto','Automatycznie'],['lite','Lite · oszczędna mimika'],['static','Bez animacji'],['text','Tylko tekst']])ruch.add(new Option(t,v))
+   ruch.value=wybor()
+   ruch.onchange=()=>{ustawWybor(ruch.value);twarz.tryb()}
+ }).catch(()=>{imie.textContent='Wiesław'})
+
  const sos=el(top,'a','112');sos.href='tel:112';sos.setAttribute('aria-label','Zadzwoń pod numer 112')
  const end=()=>{box.close();box.replaceChildren();box.remove();signal.removeEventListener('abort',end);window.removeEventListener('pagehide',end)}
  signal.addEventListener('abort',end,{once:true});window.addEventListener('pagehide',end,{once:true})
  box.oncancel=e=>{e.preventDefault();end()}
- btn(top,'Zamknij',end)
+ const stop=btn(top,'STOP',end)
+ stop.setAttribute('aria-label','STOP · zakończ rozmowę')
+ stop.className='wl-stop'
  const body=el(box,'div','','wl-body')
  box.showModal()
  void start().catch(()=>{if(box.isConnected)body.textContent='Nie mogę odczytać dziennika. Zamknij okno i otwórz je jeszcze raz.'})
@@ -59,12 +74,17 @@ export function rozmowa({api,k,signal,wybrany,idz}){
   })
   pick.hidden=!runs.length;more.hidden=!r.dalej
   const log=el(body,'div','','wl-log');log.setAttribute('role','log')
-  const prompts=el(body,'div','','wl-row')
+  const pomysly=el(body,'details','','wl-ideas')
+  el(pomysly,'summary','Przykładowe pytania')
+  const prompts=el(pomysly,'div','','wl-row')
   const form=el(body,'form','','wl-row')
   const input=el(form,'input');input.placeholder='Zapytaj o bieganie…';input.maxLength=200;input.autocomplete='off';input.setAttribute('aria-label','Pytanie do Wiesława')
   const send=el(form,'button','Wyślij','wl-main');send.type='submit'
   el(body,'small','Rozmawiam o wynikach i planie. Zdrowia nie oceniam, a rozmowa znika po zamknięciu okna.','wl-note')
-  btn(body,'Wyłącz Wiesława',()=>{ustawWieslawa(k.konto,false);end()})
+  btn(body,'Wyłącz Wiesława',()=>{
+    if(ustawWieslawa(k.konto,false))end()
+    else el(body,'p','Nie udało się wyłączyć Wiesława. Sprawdź ustawienia przeglądarki.').setAttribute('role','alert')
+  })
   let thread=null,period=null,busy=false
   const say=(txt,who='')=>{const line=el(log,'p',txt,who);log.scrollTop=log.scrollHeight;return line}
   const reset=()=>{
@@ -73,20 +93,29 @@ export function rozmowa({api,k,signal,wybrany,idz}){
    for(const q of [...(runs.length?['Co sądzisz o tym biegu?','Jakie miałem tempo?']:[]),'Ile km w tym tygodniu?','Ile km w zeszłym tygodniu?'])btn(prompts,q,()=>ask(q))
   }
   pick.onchange=reset;reset()
+  input.oninput=()=>twarz?.stan(input.value?'sluchanie':'spoczynek')
   form.onsubmit=e=>{e.preventDefault();if(!busy&&input.value.trim()){const q=input.value.trim();input.value='';void ask(q)}}
   async function ask(q){
    if(busy)return
    busy=pick.disabled=send.disabled=prompts.inert=true
+   pomysly.open=false
+   ustawienia.open=false
+   twarz?.stan('namysl')
    say(q,'wl-me')
    const line=say('Sprawdzam…')
    try{
     await check()
     const result=await answer(q)
     await check()
-    line.textContent=result.text
+    line.replaceChildren()
+    const liczba=/([0-9]+(?:[.,:][0-9]+)*(?:[ ]?(?:min\/km|km|m|s|min|godz\.))?)/g
+    for(const [nr,tekst] of result.text.split(liczba).entries()){
+      if(nr%2)el(line,'b',tekst)
+      else line.append(document.createTextNode(tekst))
+    }
     for(const [label,action] of result.actions??[])btn(line,label,()=>{end();void Promise.resolve().then(action).catch(()=>{})})
    }catch{line.textContent='Nie mogę potwierdzić bieżących danych. Otwórz dziennik ponownie.'}
-   finally{log.scrollTop=log.scrollHeight;busy=pick.disabled=send.disabled=prompts.inert=false}
+   finally{twarz?.stan('spoczynek');log.scrollTop=log.scrollHeight;busy=pick.disabled=send.disabled=prompts.inert=false}
   }
   async function answer(q){
    const t=plaski(q).trim()
