@@ -28,9 +28,25 @@ cp gotowe/wiechu.mjs gotowe/wiechu.css <One>/laboratorium/wicedyrektor/oracle/
 
 Nie potrzeba nowych zależności, portów, tabel, kluczy ani zmiennych środowiska.
 
+Ta podmiana jest sprawdzona na jego bramce `oracle.mjs` (`proba-oracle.py`), ale nie na samym M3.
+
+## Wspólne One (Klaudiusz I)
+
+`latka-one.patch` to 27 zmienionych wierszy w trzech plikach: `one/pierwsze.mjs`, `one/sport-science/panel-biegu.mjs`, `one/serwer.mjs`. Do tego dochodzą dwa pliki z `gotowe/` w `one/wiechu/`. To samo robi `adapter.mjs` w nowym folderze; oryginału nie rusza. Przycisk pojawia się tylko w trybie domowym (`data-dom`) i tylko u zawodnika przy jego własnym biegu.
+
+## Próby
+
+```bash
+ONE=<One> node --test *.test.mjs
+```
+
+```bash
+python proba-przegladarka.py <One z adaptera>
+```
+
 ## Wyłączenie
 
 - Osoba: „Zakończ” zamyka rozmowę i usuwa ją z pamięci strony. Nieużywany moduł nie wczytuje się wcale.
 - Operator: `pack.py --bez-wieslawa` albo usunięcie obu plików. Przycisk mówi wtedy, że Wiesław jest niedostępny, a One działa dalej.
 
-Umowa, obsługiwane pytania i ograniczenia: [KONTRAKT.md](KONTRAKT.md). Wyniki prób: ODBIOR.md (w następnym zapisie).
+Umowa, obsługiwane pytania i ograniczenia: [KONTRAKT.md](KONTRAKT.md). Wyniki prób: [ODBIOR.md](ODBIOR.md).

@@ -1,0 +1,61 @@
+diff --git a/one/pierwsze.mjs b/one/pierwsze.mjs
+index 495bfab..48fbffb 100644
+--- a/one/pierwsze.mjs
++++ b/one/pierwsze.mjs
+@@ -403,9 +403,16 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
+  root.classList.add('pf')
+  nav.hidden=false
+  nav.replaceChildren();nav.classList.add('pf-nav')
+- const nazwy=[DOM,'Trening',...(trasy.includes(CHAT)?[CHAT]:[]),LUDZIE,'Ja']
++ const wl=k.rola==='zawodnik'&&document.documentElement.hasAttribute('data-dom')&&!trasy.includes(CHAT)
++ // Wiesław jest dodatkiem: gdy moduł się nie wczyta, reszta One działa dalej.
++ const otworzWiecha=async wybrany=>{
++   try{const mod=await import('/wiechu/wiechu.mjs');if(!signal.aborted)mod.rozmowa({api,k,signal,wybrany})}
++   catch{if(!signal.aborted)alert('Wiesław jest chwilowo niedostępny. Dziennik działa dalej.')}
++ }
++ if(wl)document.addEventListener('one-wiechu',e=>{if(!e.detail?.sam)void otworzWiecha(e.detail)},{signal})
++ const nazwy=[DOM,'Trening',...(wl||trasy.includes(CHAT)?[CHAT]:[]),LUDZIE,'Ja']
+  for(const n of nazwy){
+-   const b=btn(nav,'',()=>idz(n==='Trening'?PLAN:n))
++   const b=btn(nav,'',()=>wl&&n===CHAT?otworzWiecha():idz(n==='Trening'?PLAN:n))
+    ikona(b,({Dzisiaj:'bieg',Trening:'tydzien',Wiesław:'wiadomosc',Społeczność:'ludzie',Ja:'cel'})[n])
+    b.append(n)
+  }
+diff --git a/one/serwer.mjs b/one/serwer.mjs
+index 06263fe..a7c63fc 100644
+--- a/one/serwer.mjs
++++ b/one/serwer.mjs
+@@ -26,6 +26,9 @@ const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/
+ podstawowe.set('/wartosci-treningu.mjs','wartosci-treningu.mjs')
+ podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
+ podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
++// Opcjonalny Wiesław przy biegu. Brak tych plików nie zatrzymuje serwera.
++for(const n of ['wiechu.mjs','wiechu.css'])podstawowe.set('/wiechu/'+n,'wiechu/'+n)
++for(const n of ['okresy','jezyk','lokalne','tempo','rozpoznanie'])podstawowe.set('/wiechu/'+n+'.mjs','czeslaw/'+n+'.mjs')
+ for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','jeden-plik','slad-lokalny','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
+ for(const f of ['analiza.mjs','geometria.mjs','mapa.css','mapa.mjs','prywatnosc.mjs','przestrzen.mjs','widok.mjs','zegar-replay.mjs','zrodla.mjs'])podstawowe.set('/mapy/'+f,'mapy/'+f)
+ // Analiza jednego biegu (Sports Brain). Liczy w przeglądarce, a serwer podaje tylko kod.
+diff --git a/one/sport-science/panel-biegu.mjs b/one/sport-science/panel-biegu.mjs
+index fd979fe..dd1e0e7 100644
+--- a/one/sport-science/panel-biegu.mjs
++++ b/one/sport-science/panel-biegu.mjs
+@@ -87,6 +87,19 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
+     przycisk(f,'Zapytaj',wyslij)
+   }
+   przycisk(naglowek,PYTANIE,()=>zapytaj(PYTANIE),'glowny')
++  // Opcjonalny Wiesław. Bez api (sam plik) moduł wczytuje się od razu, więc rozmowa działa potem bez internetu.
++  if(!zakres.cel&&w.grupa==='bieg'&&globalThis.document?.documentElement.hasAttribute('data-dom')){
++    const detail={wpis,pokaz,odtworz,plik:async()=>typeof przebieg==='function'?await przebieg():przebieg??(api?await trzymanyPrzebieg(api,wpis):null)},sam=!api||!zDziennika,modul=sam?import('/wiechu/wiechu.mjs').catch(()=>null):null
++    przycisk(naglowek,'Zapytaj Wiesława o ten bieg',async()=>{
++      if(!sam)return void document.dispatchEvent(new CustomEvent('one-wiechu',{detail}))
++      const m=await modul??await import('/wiechu/wiechu.mjs').catch(()=>null)
++      if(!m){miejsce.replaceChildren();return void el(miejsce,'p','Wiesław jest chwilowo niedostępny. Analiza biegu działa dalej.','uwaga')}
++      if(!b.isConnected)return
++      const stop=new AbortController,widok=new MutationObserver(()=>{if(!b.isConnected){widok.disconnect();stop.abort()}})
++      widok.observe(document.body,{childList:true,subtree:true})
++      m.rozmowa({api:null,signal:stop.signal,wybrany:detail})
++    })
++  }
+   const gotowe=otwarty?zapytaj(PYTANIE):null
+   // Plik wczytany później: ten sam panel liczy od nowa i odpowiada jeszcze raz na ostatnie pytanie.
+   const ustawPrzebieg=p=>{przebieg=p;analiza=null;return ostatnie?zapytaj(ostatnie):null}

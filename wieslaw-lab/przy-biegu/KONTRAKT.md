@@ -41,6 +41,8 @@ Wszystkie liczą funkcje Cloud II (`/sport-science/*`). Każda odpowiedź przech
 
 Poziom C (`zewnetrzny.mjs`) może tylko zmienić słowa gotowej odpowiedzi. Zgoda na model i zgoda na tętno są osobne. Wychodzi pakiet Cloud II: gotowe liczby, bez trasy, próbek i numeru biegu, oraz treść pytania. Zła liczba, dopisana przyczyna, błąd albo czas ponad 8 s oznaczają tekst lokalny.
 
+Stronę serwera pokazuje `zaplecze.mjs`: rezerwacja w kasie przed wywołaniem, przerwanie bez kosztu przed wysłaniem, a po awarii procesu kwota zostaje policzona i czeka na potwierdzenie. Jest sprawdzona tylko na atrapie i nie jest podłączona do One.
+
 ## Obsługiwane pytania
 
 - ocena biegu, tempo, czas, dystans, połowy, początek i końcówka, równość tempa
@@ -64,4 +66,5 @@ Działa bez modelu i przed wszystkim innym. Reguły słów w `zdrowie.mjs` są p
 - Nie zna pogody, trasy po nazwie ani samopoczucia.
 - Rozumie zdania regułami, więc część nietypowych pytań kończy się dopytaniem. Wyniki na niezależnych zestawach są w [ODBIOR.md](ODBIOR.md).
 - Podobny bieg sprzed miesiąca musi być w dzienniku. Gdy go nie ma, mówi to wprost i podaje zmianę tempa spokojnych biegów.
+- Rozmowa o samym pliku działa bez internetu dopiero wtedy, gdy moduł zdążył się wczytać przy otwarciu analizy. Gdy sieć zniknie wcześniej, pojawia się „Wiesław jest chwilowo niedostępny”, a analiza działa dalej.
 - Głosu i mikrofonu nie ma.

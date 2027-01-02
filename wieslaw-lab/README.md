@@ -1,6 +1,8 @@
 # Wiesław Intelligence, moduł laboratoryjny
 
-**Najnowsze: [Wiesław obok niezmienionego One 1.4.7](obok/README.md).** Opcjonalny, domyślnie wyłączony, bez łatki w One.
+**Najnowsze: [Wiesław przy biegu](przy-biegu/README.md).** Rozmowa o własnym treningu na ekranie One, lokalnie i bez kosztów.
+
+**Wcześniej: [Wiesław obok niezmienionego One 1.4.7](obok/README.md).** Opcjonalny, domyślnie wyłączony, bez łatki w One.
 
 Polski asystent treningowy, z którym rozmawia się zwyczajnie, i bank komunikatów głosowych na bieg bez sieci.
 Moduł stoi obok One (`wieslaw-lab/` w katalogu głównym repozytorium), niczego w One nie zmienia i niczego nie wysyła.
