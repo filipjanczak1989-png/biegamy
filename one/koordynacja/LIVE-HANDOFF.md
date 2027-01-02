@@ -27,6 +27,15 @@ Od Filipa, zanim zaczniesz:
 
 Od maszyny: Linux z systemd i cgroup v2, ARM64, Python 3, 1 GB wolnej pamięci, 2 GB miejsca, wolny port lokalny 47313, Tailscale. Docker i systemowy Node nie są potrzebne. `install.sh check` sprawdza to i niczego nie zmienia.
 
+## Jedna paczka, nie dwie
+
+Na GitHubie są dwie paczki dla M3. **Instalujemy tylko tę.** Nie mogą działać równocześnie.
+
+| Paczka | Co z nią |
+|---|---|
+| `BiegaMy-LIVE-1.5.0` (ta) | One 1.5.0 z trybem zawodów, Wiesławem i kanałem aktualizacji. Usługa systemd, bez Dockera |
+| Wicedyrektor, `BiegaMy-M3-Finisz-411`, `02023e90` | One 1.4.11 w kontenerze Docker, bez kanału aktualizacji. Zostaje jako zapas, gdyby ta nie wstała na M3. Jeśli już działa, najpierw ją zatrzymaj i daj znać: konta i treningi da się przenieść, ale nie robi tego instalator |
+
 ## Pobranie
 
 ```bash
