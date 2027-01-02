@@ -1,0 +1,40 @@
+385899 blocks
+cpuset cpu io memory hugetlb pids rdma misc
+50000 100000
+536870912
+64
+254:0 rbps=8388608 wbps=2097152 riops=max wiops=max
+RESULT warmup records=500 p95_us=41910 p99_us=63308 worst_us=84247 frames=3200 max_delay_us=34880 late250=0
+RESULT control1 records=500 p95_us=18248 p99_us=107633 worst_us=166385 frames=3200 max_delay_us=128232 late250=0
+RESULT control2 records=500 p95_us=22051 p99_us=158243 worst_us=191421 frames=3200 max_delay_us=126057 late250=0
+RESULT boot records=500 p95_us=16138 p99_us=21353 worst_us=34488 frames=3200 max_delay_us=21503 late250=0
+One gotowe lokalnie
+RESULT writes1 records=500 p95_us=33657 p99_us=80362 worst_us=103482 frames=3200 max_delay_us=64582 late250=0
+RESULT writes2 records=500 p95_us=32492 p99_us=50398 worst_us=73715 frames=3200 max_delay_us=64901 late250=0
+RESULT writes3 records=500 p95_us=96520 p99_us=242365 worst_us=293423 frames=3200 max_delay_us=94259 late250=0
+2 accounts OK
+6 runs OK
+Tempo całkowite, z postojami: 6:00/km (5 km w 30:00). Czasu w ruchu ten wpis nie ma.
+additional runs verified 56
+130027520
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+usage_usec 53402383
+user_usec 44387682
+system_usec 9014700
+nice_usec 0
+nr_periods 1078
+nr_throttled 1041
+throttled_usec 81300561
+nr_bursts 0
+burst_usec 0
+254:0 rbytes=0 wbytes=16732160 rios=0 wios=2072 dbytes=0 dios=0
+RESULT control3 records=500 p95_us=28822 p99_us=56042 worst_us=79430 frames=3200 max_delay_us=31576 late250=0
+RESULT control4 records=500 p95_us=54460 p99_us=114486 worst_us=147699 frames=3200 max_delay_us=98866 late250=0
+DONE
+END
+[  167.759788] reboot: Power down

@@ -1,0 +1,39 @@
+385896 blocks
+cpuset cpu io memory hugetlb pids rdma misc
+50000 100000
+536870912
+64
+254:0 rbps=8388608 wbps=2097152 riops=max wiops=max
+RESULT control1 records=500 p95_us=618872 p99_us=653220 worst_us=685870 frames=3200 max_delay_us=268990 late250=32
+RESULT boot records=500 p95_us=33040 p99_us=91950 worst_us=118421 frames=3200 max_delay_us=68063 late250=0
+One gotowe lokalnie
+RESULT active1 records=500 p95_us=20135 p99_us=31055 worst_us=43846 frames=3200 max_delay_us=29723 late250=0
+CLIENT_OK
+RESULT active2 records=500 p95_us=28202 p99_us=38601 worst_us=53823 frames=3200 max_delay_us=41733 late250=0
+6 runs OK
+CLIENT_OK
+RESULT active3 records=500 p95_us=42020 p99_us=96833 worst_us=148873 frames=3200 max_delay_us=62688 late250=0
+6 runs OK
+CLIENT_OK
+133324800
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+usage_usec 43170379
+user_usec 36205825
+system_usec 6964553
+nice_usec 0
+nr_periods 896
+nr_throttled 823
+throttled_usec 64114032
+nr_bursts 0
+burst_usec 0
+254:0 rbytes=0 wbytes=11038720 rios=0 wios=1284 dbytes=0 dios=0
+RESULT control2 records=500 p95_us=18449 p99_us=28656 worst_us=40994 frames=3200 max_delay_us=26987 late250=0
+RESULT control3 records=500 p95_us=38496 p99_us=132087 worst_us=180386 frames=3200 max_delay_us=37679 late250=0
+DONE
+END
+[  128.670224] reboot: Power down

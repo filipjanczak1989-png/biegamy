@@ -1,0 +1,7 @@
+1000:1000 none true [ALL]
+2 accounts OK
+6 runs OK
+Tempo całkowite, z postojami: 6:00/km (5 km w 30:00). Czasu w ruchu ten wpis nie ma.
+6 runs OK
+Tempo całkowite, z postojami: 6:00/km (5 km w 30:00). Czasu w ruchu ten wpis nie ma.
+One gotowe lokalnie

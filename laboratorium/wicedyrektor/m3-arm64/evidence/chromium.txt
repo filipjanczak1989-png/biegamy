@@ -1,0 +1,7 @@
+1000:1000 none true [ALL]
+Panel konta
+Konto utworzone
+Formularz wysłany
+Tempo całkowite, z postojami: 6:00/km (5 km w 30:00). Czasu w ruchu ten wpis nie ma.
+CHROMIUM OK
+One gotowe lokalnie

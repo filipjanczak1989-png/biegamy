@@ -1,0 +1,44 @@
+name: biegamy-m3-lab
+services:
+  one:
+    image: biegamy-m3:411-lab
+    pull_policy: never
+    platform: linux/arm64
+    network_mode: none
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    stop_grace_period: 60s
+    cpus: 0.50
+    cpu_shares: 128
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 64
+    blkio_config:
+      device_read_bps:
+        - path: ${ONE_DEVICE:?Podaj urzadzenie blokowe danych}
+          rate: 8388608
+      device_write_bps:
+        - path: ${ONE_DEVICE:?Podaj urzadzenie blokowe danych}
+          rate: 2097152
+    environment:
+      ONE_HOST: ${ONE_HOST:?Wymagana prywatna nazwa ts.net}
+      ONE_USERS: ${ONE_USERS:?Wymagana lista dostepu}
+    volumes:
+      - type: bind
+        source: ${ONE_STATE:?Osobny katalog danych}
+        target: /state
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ONE_SOCKET:?Prywatny katalog gniazda}
+        target: /run/one
+        bind:
+          create_host_path: false
+    logging:
+      driver: local
+      options:
+        max-size: "2m"
+        max-file: "2"

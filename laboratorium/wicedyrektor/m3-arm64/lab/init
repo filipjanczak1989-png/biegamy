@@ -1,0 +1,49 @@
+#!/bin/sh
+export PATH=/bin GOMAXPROCS=2
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+exec >/dev/console 2>&1
+trap 'echo END;poweroff -f' EXIT
+set -e
+ip link set lo up
+insmod /virtio_mmio.ko
+insmod /virtio_blk.ko
+sleep 1
+mount /dev/vda /disk
+mkdir -p /disk/state /one/state /one/run/one /one/proc /one/dev /one/tmp
+mount --bind /disk/state /one/state
+mount --bind /dev /one/dev
+mount -t proc proc /one/proc
+chown 1000:1000 /one/state /one/tmp /one/run/one
+mount -t cgroup2 none /sys/fs/cgroup
+cd /sys/fs/cgroup
+cat cgroup.controllers
+echo '+cpu +io +memory +pids' > cgroup.subtree_control
+mkdir one
+cd one
+echo '50000 100000' >cpu.max
+echo 536870912 >memory.max
+echo 64 >pids.max
+echo "$(cat /sys/block/vda/dev) rbps=8388608 wbps=2097152" >io.max
+cat cpu.max memory.max pids.max io.max
+/race control1
+sh -c 'echo $$ >cgroup.procs;exec /race one brama.mjs' >/tmp/server 2>&1 & pid=$!
+/race boot
+head -c400 /tmp/server
+for i in $(seq 1 90); do grep -q gotowe /tmp/server && break; kill -0 $pid || { head -c500 /tmp/server;exit 1; }; sleep 1;done
+grep gotowe /tmp/server
+for i in 1 2 3;do
+ sh -c 'echo $$ >cgroup.procs;exec /race one client.mjs' >/tmp/client 2>&1 & client=$!
+ /race active$i
+ head -c400 /tmp/client
+ wait $client || { head -c500 /tmp/client;exit 1; }
+ echo CLIENT_OK
+done
+cat memory.peak memory.events cpu.stat io.stat
+kill -TERM $pid
+wait $pid || true
+/race control2
+/race control3
+echo DONE
