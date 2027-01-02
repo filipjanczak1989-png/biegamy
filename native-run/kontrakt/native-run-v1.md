@@ -115,7 +115,7 @@ Aplikacja czyta dzienniki `v:1` bezterminowo. Nowe pole albo typ zdarzenia oznac
 
 ## 12. Prywatność i zgody
 
-- Uprawnienia etapu A: dokładna lokalizacja podczas używania, usługa pierwszoplanowa typu lokalizacja, powiadomienia, podtrzymanie procesora. Bez lokalizacji w tle, mikrofonu, kontaktów i internetu.
+- Uprawnienia etapu A: dokładna lokalizacja podczas używania, usługa pierwszoplanowa typu lokalizacja, powiadomienia, podtrzymanie procesora. Bez lokalizacji w tle, mikrofonu, kontaktów i internetu. Od 0.6-lab dochodzi internet i stan sieci, wyłącznie dla wysyłki opisanej w `synchro-1.md`; pomiar nadal ich nie potrzebuje.
 - Powiadomienie widać przez cały pomiar i ma „Zakończ”.
 - W logach systemowych są kody i liczniki. Bez współrzędnych, identyfikatora właściciela i treści planu.
 - Kopia zapasowa Androida jest wyłączona dla aplikacji.
@@ -155,4 +155,4 @@ Zdarzenia, stany i liczby bez zmian. Zmienia się tylko to, jak dziennik leży n
 
 **Most, nowe polecenia.** `przebieg {sesja}` oddaje `{strefa, zdarzenia, komunikaty}` dla mapy i opowieści po biegu. `oAplikacji` oddaje wersję, odcisk podpisu, model i wersję Androida. `kopia`, `przywroc` i `podsumowanie {sesja}` otwierają okno systemu: hasło i miejsce pliku wybiera człowiek poza stroną.
 
-**Synchronizacja.** Punkt 10 rozwija `synchro-1.md`. Uprawnienia z punktu 12 bez zmian, nadal bez internetu.
+**Synchronizacja.** Punkt 10 rozwija `synchro-1.md`. Uprawnienia z punktu 12 rozszerza o internet i stan sieci (od 0.6-lab).

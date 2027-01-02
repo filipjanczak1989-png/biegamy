@@ -6,7 +6,7 @@ const m={sha,sha256:suma,kod:1,wersja:'0.1-test',pakiet:'test.nr06',kontrakt:'na
 const podpis='Verified using v2 scheme (APK Signature Scheme v2): true\nNumber of signers: 1\nSigner #1 certificate SHA-256 digest: '+cert
 const info="package: name='test.nr06' versionCode='1' versionName='0.1-test'"
 const p=n=>'    E: uses-permission (line=1)\n      A: android:name(0x01010003)="android.permission.'+n+'"\n'
-const xml=['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','FOREGROUND_SERVICE','FOREGROUND_SERVICE_LOCATION','WAKE_LOCK','POST_NOTIFICATIONS'].map(p).join('')+
+const xml=['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','FOREGROUND_SERVICE','FOREGROUND_SERVICE_LOCATION','WAKE_LOCK','POST_NOTIFICATIONS','INTERNET','ACCESS_NETWORK_STATE'].map(p).join('')+
 `    E: application
       A: android:allowBackup(0x01010280)=(type 0x12)0x0
       E: service

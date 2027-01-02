@@ -1,6 +1,6 @@
 # Instalacja bez kabla, aktualizacja i kopia treningów
 
-Aplikacja „BiegaMy Bieg • Próba”, identyfikator `run.biegamy.bieg.lab`. Instaluje się obok BiegaMy One i niczego w niej nie zmienia. Nie ma dostępu do internetu, mikrofonu ani lokalizacji w tle. To wersja próbna.
+Aplikacja „BiegaMy Bieg • Próba”, identyfikator `run.biegamy.bieg.lab`. Instaluje się obok BiegaMy One i niczego w niej nie zmienia. Nie ma dostępu do mikrofonu ani lokalizacji w tle. Internetu używa tylko do jednego: po połączeniu z Twoim BiegaMy wysyła tam podsumowanie biegu, gdy naciśniesz „Wyślij do BiegaMy”. Bez połączenia nie łączy się z niczym. To wersja próbna.
 
 ## Droga na telefon
 
@@ -59,7 +59,7 @@ Treningi są tylko w telefonie i zaszyfrowane jego kluczem. Odinstalowanie albo 
 3. Przenieś plik na urządzenie, na którym masz One, na przykład kablem albo na pendrivie.
 4. W One: „Dziennik” → „Wczytaj plik treningu” → „Wybierz pliki”. Obejrzyj trening i wybierz „Zapisz trening”. W One 1.4.7 ten sam plik wczytujesz w zakładce „Telefon” w „Moje konto”.
 
-Aplikacja nie ma internetu, więc nic nie przechodzi samo. Ten sam plik wczytany dwa razy to nadal jeden trening. Plik „Z trasą” pokazuje, skąd wychodzisz i gdzie wracasz: nie wysyłaj go nikomu, komu nie chcesz tego pokazać. One nie wysyła trasy na serwer, także z takiego pliku.
+Plik przenosi człowiek. Gdy telefon jest połączony z BiegaMy, prościej nacisnąć „Wyślij do BiegaMy”: wtedy idzie samo podsumowanie, bez trasy. Ten sam plik wczytany dwa razy to nadal jeden trening. Plik „Z trasą” pokazuje, skąd wychodzisz i gdzie wracasz: nie wysyłaj go nikomu, komu nie chcesz tego pokazać. One nie wysyła trasy na serwer, także z takiego pliku.
 
 ## Wycofanie
 
