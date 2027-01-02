@@ -1,0 +1,16 @@
+[Unit]
+Description=BiegaMy M3 private One
+BindsTo=biegamy-m3-guard.timer
+After=biegamy-m3-guard.timer docker.service
+Conflicts=biegamy-m3-off.service
+Before=biegamy-m3-off.service
+[Service]
+Type=simple
+StateDirectory=biegamy-m3-calendar
+StateDirectoryMode=0700
+ExecCondition=/usr/bin/python3 -I -B /opt/biegamy-m3/guard.py allow-one
+ExecStart=/usr/bin/python3 -I -B /opt/biegamy-m3/container.py start
+ExecStop=/usr/bin/python3 -I -B /opt/biegamy-m3/container.py stop
+ExecStopPost=/usr/bin/python3 -I -B /opt/biegamy-m3/container.py ensure-stopped
+TimeoutStopSec=150
+Restart=no

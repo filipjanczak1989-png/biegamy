@@ -1,0 +1,12 @@
+[Unit]
+Description=BiegaMy M3 schedule check
+After=docker.service time-sync.target
+[Service]
+Type=oneshot
+StateDirectory=biegamy-m3-calendar
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/biegamy-m3/guard.py tick
+TimeoutStartSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes

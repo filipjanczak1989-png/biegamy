@@ -1,0 +1,24 @@
+test_calendar (test_guard.Race.test_calendar) ... ok
+test_change (test_guard.Race.test_change) ... ok
+test_clock (test_guard.Race.test_clock) ... ok
+test_conditions (test_guard.Race.test_conditions) ... ok
+test_early (test_guard.Race.test_early) ... ok
+test_expired (test_guard.Race.test_expired) ... ok
+test_failed (test_guard.Race.test_failed) ... ok
+test_invalid (test_guard.Race.test_invalid) ... ok
+test_no_calendar (test_guard.Race.test_no_calendar) ... ok
+test_overlap (test_guard.Race.test_overlap) ... ok
+test_ownership (test_guard.Race.test_ownership) ... ok
+test_removed_event_and_reboot (test_guard.Race.test_removed_event_and_reboot) ... ok
+test_stop (test_guard.Race.test_stop) ... ok
+test_stop_after_crash (test_guard.Race.test_stop_after_crash) ... ok
+test_targets (test_guard.Race.test_targets) ... ok
+test_zone (test_guard.Race.test_zone) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.017s
+
+OK
+One gotowe lokalnie
+STOP + recheck OK, exit 0
+Unrestricted profile rejected

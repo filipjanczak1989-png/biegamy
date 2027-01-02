@@ -1,0 +1,15 @@
+[Unit]
+Description=BiegaMy M3 exclusive maintenance
+BindsTo=biegamy-m3-guard.timer
+After=biegamy-m3-guard.timer
+[Service]
+Type=exec
+ExecCondition=+/usr/bin/python3 -I -B /opt/biegamy-m3/guard.py allow-job
+RuntimeMaxSec=10min
+TimeoutStopSec=60
+KillMode=control-group
+User=biegamy-m3
+NoNewPrivileges=yes
+CPUQuota=25%
+MemoryMax=256M
+ExecStart=/usr/bin/flock -n /var/lib/biegamy-m3/jobs.lock /opt/biegamy-m3/update

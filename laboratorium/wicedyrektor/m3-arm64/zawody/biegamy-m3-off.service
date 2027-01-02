@@ -1,0 +1,10 @@
+[Unit]
+Description=Confirm BiegaMy M3 container stopped
+After=biegamy-m3-one.service
+[Service]
+Type=oneshot
+StateDirectory=biegamy-m3-calendar
+StateDirectoryMode=0700
+ExecCondition=/usr/bin/python3 -I -B /opt/biegamy-m3/guard.py allow-stop
+ExecStart=/usr/bin/python3 -I -B /opt/biegamy-m3/container.py ensure-stopped
+TimeoutStartSec=90

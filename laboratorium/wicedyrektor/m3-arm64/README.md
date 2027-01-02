@@ -79,3 +79,5 @@ Dołączona kontrola działa offline na kopii sześciu plików z jednej grupy cg
 Pierwszy przekaźnik Playwright kierował żądania szeregowo. Długie odpytywanie `obserwuj` wstrzymywało kolejne moduły. Próby z czasem 45 i 150 sekund nie dotarły do strony dnia, a dodatkowy przebieg diagnostyczny zatrzymano. Podczas wejścia zaobserwowano też pojedyncze HTTP 401, po którym kolejne operacje wejścia zwróciły 200. Wersja równoległa lokalnego przekaźnika HTTPS pozwoliła założyć konto, zapisać bieg, włączyć Wiesława i uzyskać 6:00/km, po czym wyłączyć moduł. W pierwszej takiej próbie po zamknięciu Chromium sam tester przekroczył 10 sekund oczekiwania na zakończenie przekaźnika. Dodano zakończenie przekaźnika przy zamknięciu wejścia po teście. To oddzielny scenariusz funkcjonalny z oknem 390 px, bez równoczesnego pomiaru finiszu w tej samej maszynie.
 
 [Powtórka Chromium zakończona poprawnie](evidence/chromium.txt). Po próbie usunięto kontener z tymczasową bazą.
+
+[Automatyczny tryb zawodów, harmonogram i procedura STOP](zawody/README.md)
