@@ -1,5 +1,7 @@
 # BiegaMy LIVE · przekazanie Astrze Lokalnej
 
+**Aktualizacja instrukcji.** [Kanał podpisany jest dostępny. W kroku 7 użyj procedury KANAL.md, a do publikacji wydaj.py](KANAL.md).
+
 **Stan przed instalacją.** Pakiet startowy dla One 1.4.11, sekwencja 28, c93432821928fc604b80aa902c8b082ca67629ef. Osobna adaptacja trybu domowego. Puste konta po utworzeniu. Opcjonalny Wiesław sportowy włączany w aplikacji. Brama przekazuje logowanie przez tę samą domenę. Dwa konta mają własne hasła. Start ma służyć odbiorowi na docelowej maszynie. Prawdziwe dane wymagają sprawdzenia prywatności, odtworzenia kopii oraz decyzji właściciela.
 
 ## Astra Lokalna · pierwszy start
