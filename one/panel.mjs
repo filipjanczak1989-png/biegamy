@@ -2058,7 +2058,7 @@ let trwaKontrola=false,bezOdpowiedzi=0
 // Bez łączności zawodnik na prywatnym urządzeniu dalej widzi swój ostatni odczyt i otwarty formularz, najwyżej pięć minut od ostatniego potwierdzenia
 // dostępu. Wcześniej tunel albo zajęty komputer zabierał cały ekran po dwunastu sekundach. Trener i recepcja widzą cudze dane, więc ich widok, tak samo
 // jak widok na urządzeniu wspólnym, zamyka się po dwóch pytaniach bez odpowiedzi. Odwołany dostęp zamyka każdy widok od razu.
-const CIERPLIWOSC=300000,OSTATNI='Brak połączenia. Widzisz ostatni odczyt. Zapis poczeka, aż wróci sieć.'
+const CIERPLIWOSC=300000,OSTATNI='Brak połączenia. Widzisz ostatni odczyt.'
 // Zapis zaczyna się od odczytu wersji. Gdy padł już on, nic nie wyszło z urządzenia i formularz zostaje na miejscu, bez karty „zapis niepotwierdzony”.
 const NIEWYSLANE='Brak odpowiedzi serwera. Nic nie zostało wysłane, a formularz czeka tutaj. Zapisz jeszcze raz za chwilę.'
 let potwierdzony=0,slucha=false

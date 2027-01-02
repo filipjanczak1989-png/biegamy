@@ -9,7 +9,7 @@ import json, os, re, subprocess as sp, tempfile
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
-OSTATNI = 'Brak połączenia. Widzisz ostatni odczyt. Zapis poczeka, aż wróci sieć.'
+OSTATNI = 'Brak połączenia. Widzisz ostatni odczyt.'
 ZAMKNIETY = 'Nie można potwierdzić dostępu. Widok został zamknięty.'
 
 with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
