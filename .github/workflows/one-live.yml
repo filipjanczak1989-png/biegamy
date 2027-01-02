@@ -40,7 +40,7 @@ jobs:
         run: |
           cd one; bash one/live/wydania-probne.sh "$(git rev-parse HEAD)" /tmp/wyd; ssh-keygen -q -t ed25519 -N '' -f /tmp/klucz
           systemd-analyze verify /tmp/p/BiegaMy-LIVE-*/biegamy-*.{service,timer} 2>&1 | grep -v "not executable" || true
-          sudo --preserve-env=CI python3 -B one/live/proba-serwera.py /tmp/p/BiegaMy-LIVE-* /tmp/wyd /tmp/klucz
+          sudo --preserve-env=CI python3 -B one/live/proba-serwera.py /tmp/p/BiegaMy-LIVE-*/ /tmp/wyd /tmp/klucz
       - name: Dziennik usługi
         if: failure()
         run: sudo journalctl -u 'biegamy-live*' --no-pager | tail -80
