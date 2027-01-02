@@ -1,0 +1,46 @@
+# BiegaMy LIVE na prawdziwym ARM64 z systemd: budowa paczki z przypiętego commitu, dwa telefony w Chromium, instalacja, aktualizacje, zawody, awarie, powrót.
+# Maszyna jednorazowa z GitHuba, nie Oracle. Tylko odczyt, bez sekretów. Klucz podpisu powstaje w próbie i znika razem z maszyną.
+name: one-live
+on:
+  push:
+    branches: ['claude/live-arm64']
+permissions:
+  contents: read
+concurrency:
+  group: one-live-${{ github.ref }}
+  cancel-in-progress: true
+env: {TZ: Europe/Warsaw}
+jobs:
+  live:
+    strategy:
+      fail-fast: false
+      matrix: {maszyna: [ubuntu-24.04-arm, ubuntu-22.04]}
+    runs-on: ${{ matrix.maszyna }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: znak}
+      - id: sha
+        run: echo "sha=$(cat znak/SHA)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: {ref: '${{ steps.sha.outputs.sha }}', path: one, fetch-depth: 1}
+      - name: Suma Node od wydawcy
+        run: curl -fsSL https://nodejs.org/dist/v24.24.0/SHASUMS256.txt | grep -E "linux-(arm64|x64).tar.gz$" | tee /tmp/wydawca.txt; echo "w paczce:"; cat one/one/live/node.sha256; diff <(sort /tmp/wydawca.txt) <(sort one/one/live/node.sha256)
+      - uses: actions/setup-node@v4
+        with: {node-version: '24.24.0'}
+      - run: uname -a; systemctl --version | head -1; pip install --quiet --break-system-packages playwright || pip install --quiet playwright; python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Paczka
+        run: cd one && python3 one/live/pack.py /tmp/p --instalator && tar -xzf /tmp/p/*.tar.gz -C /tmp/p && ls -la /tmp/p/BiegaMy-LIVE-*/ && mkdir /tmp/rozp && tar -xzf /tmp/p/BiegaMy-LIVE-*/start.tgz -C /tmp/rozp
+      - name: Testy jednostek
+        run: cd one && python3 -B one/live/test_live.py && node --no-warnings --test one/prywatne-serwer.test.mjs one/prywatne.test.mjs one/sport-science/panel-biegu.test.mjs 2>&1 | tail -12
+      - name: Dwa telefony na wydaniu z paczki
+        run: cd one && python3 one/live/proba-telefonu.py /tmp/rozp
+      - name: Instalacja i życie serwera
+        if: success() || failure()
+        run: |
+          cd one; bash one/live/wydania-probne.sh "$(git rev-parse HEAD)" /tmp/wyd; ssh-keygen -q -t ed25519 -N '' -f /tmp/klucz
+          systemd-analyze verify /tmp/p/BiegaMy-LIVE-*/biegamy-*.{service,timer} 2>&1 | grep -v "not executable" || true
+          sudo --preserve-env=CI python3 -B one/live/proba-serwera.py /tmp/p/BiegaMy-LIVE-* /tmp/wyd /tmp/klucz
+      - name: Dziennik usługi
+        if: failure()
+        run: sudo journalctl -u 'biegamy-live*' --no-pager | tail -80
