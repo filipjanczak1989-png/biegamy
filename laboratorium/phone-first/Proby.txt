@@ -1,0 +1,94 @@
+One 1.5.0 • proba-telefonu.py
+  3.4 s  Osoba spoza listy nie otworzy nawet strony logowania
+  7.0 s  Filip: konto i ekran Dzisiaj
+  8.2 s  Dziennik nowego konta jest pusty
+ 10.6 s  Plik FIT z zegarka: mapa, wykresy i zapis
+ 11.9 s  Odświeżenie strony zostawia zalogowanym
+ 25.8 s  Serwer uruchomiony od nowa: otwarta aplikacja wraca bez hasła
+ 32.3 s  Zamknięta aplikacja, restart, ponowne otwarcie z ikony: bez hasła
+ 46.5 s  Czterdzieści minut w kieszeni nie kasuje logowania
+ 56.6 s  Gdy ktoś pisze, serwer odkłada aktualizację
+       po restarcie pole: '7.3'
+ 67.3 s  Wpisywany trening po restarcie serwera: został w polu
+ 74.4 s  Tryb zawodów: serwer wyłączony, a plik, mapa i analiza działają
+ 82.4 s  Trzy godziny bez serwera: podgląd zostaje
+ 85.8 s  Telefon schowany i wyjęty bez serwera: podgląd wraca
+       podgląd po powrocie serwera: 1
+ 93.6 s  Po zawodach: zapis bez ponownego wybierania pliku
+ 95.6 s  Ustawienia: wersja, czas aktualizacji, Wiesław wyłączony
+       Wiesław: Ten tydzień, od 28 grudnia 2026 do 2 stycznia: 9,96 km, 2 biegi.
+       Wiesław: Tempo w ruchu: 5:13/km (5,76 km, 30:00 w ruchu). Z postojami: 5:23/km (31:00).
+ 97.8 s  Wiesław: liczy z dziennika, niczego nie zmienia, zdrowia nie ocenia
+ 98.2 s  Wiesław wyłączony jednym przyciskiem
+103.9 s  Kasia: własne konto, dziennika Filipa nie widzi
+105.3 s  Druga karta Kasi: nadal jej konto
+108.9 s  Wylogowanie działa, a trzeciego konta nie ma
+111.1 s  Po wylogowaniu nikt nie wchodzi sam
+KROKI 21 BŁĘDY 0
+
+PHONE FIRST • m12.py
+  3.3 s  Osoba spoza listy nie otworzy nawet strony logowania
+en-US 234881024
+DZIŚ Dzień dobry
+sob., 2 stycznia
+Dodaj aktywność
+DZISIAJ
+ZACZNIJ OD SPACERU
+
+Nie masz jeszcze treningów. Po spacerze wystarczy wpisać, ile minut trwał.
+
+Zapisz spacer
+Wybierz dzień
+Jak rozpocząć bieg?
+JUTRO
+Bez planu
+→
+TWÓJ TYDZIEŃ
+Kalendarz · wybierz dzień
+Jak chcesz zacząć?
+Zaczynam biegać
+Już trenuję
+Forma i analiza
+Mam
+start OK
+Mapa CANVAS
+Powtórka BUTTON
+Wykresy FIGURE
+Kilometry i odcinki SELECT
+Co sądzisz o tym biegu?
+Który kilometr był najszybszy?
+
+Najszybszy był 4. kilometr: 4:54 min/km.
+
+17:28 – 22:23
+Pokaż na wykresie
+Pokaż na mapie
+Odtwórz ten fragment
+Skąd te liczby · 2
+karta OK
+wieslaw OK
+Wyłączony po F5. Błędy []
+
+proba-lacza.py • do wyniku asercji
+OK  telefon · w spoczynku 3 pytań na 30 s, a podczas ciszy ekran stoi
+OK   · dotknięcie menu bez sieci nie zabiera ekranu
+OK   · po powrocie sieci komunikat znika sam
+OK   · po pięciu minutach widok się zamyka, a z siecią wraca bez przycisku
+OK  komputer · w spoczynku 3 pytań na 30 s, a podczas ciszy ekran stoi
+OK   · dotknięcie menu bez sieci nie zabiera ekranu
+OK   · po powrocie sieci komunikat znika sam
+OK   · po pięciu minutach widok się zamyka, a z siecią wraca bez przycisku
+OK  trener · cudze dane znikają po dwóch pytaniach bez odpowiedzi, potem widok wraca sam
+OK  urządzenie wspólne · bez wydłużonego czasu
+ŁĄCZE OK
+Przy zamykaniu Playwright po wyniku wystąpił asyncio.exceptions.CancelledError.
+
+Node • osiem zestawów
+ℹ tests 71
+ℹ suites 0
+ℹ pass 71
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7754.910109
