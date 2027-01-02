@@ -1,12 +1,12 @@
 # BiegaMy LIVE · przekazanie Astrze Lokalnej
 
-**Stan przed instalacją.** Pakiet startowy dla One 1.4.11, sekwencja 28, c93432821928fc604b80aa902c8b082ca67629ef. Osobna adaptacja trybu domowego. Brak danych startowych, Wiesław wyłączony. Brama przekazuje logowanie przez tę samą domenę. Dwa konta mają własne hasła. Start ma służyć odbiorowi na docelowej maszynie. Prawdziwe dane wymagają sprawdzenia prywatności, odtworzenia kopii oraz decyzji właściciela.
+**Stan przed instalacją.** Pakiet startowy dla One 1.4.11, sekwencja 28, c93432821928fc604b80aa902c8b082ca67629ef. Osobna adaptacja trybu domowego. Puste konta po utworzeniu. Opcjonalny Wiesław sportowy włączany w aplikacji. Brama przekazuje logowanie przez tę samą domenę. Dwa konta mają własne hasła. Start ma służyć odbiorowi na docelowej maszynie. Prawdziwe dane wymagają sprawdzenia prywatności, odtworzenia kopii oraz decyzji właściciela.
 
 ## Astra Lokalna · pierwszy start
 
 1. Użyj własnego skonfigurowanego SSH do wskazanej, wydzielonej instancji Oracle. Zweryfikuj nazwę i odcisk hosta. Bez stworzenia płatnych zasobów, bez zmian DNS, reguł publicznych, radia i wyników. Nie instaluj na współdzielonym hoście. Jeżeli brakuje dedykowanej maszyny, uprawnień lub zgody na VPN, zgłoś konkretny brak.
 2. Przyjęty wariant zakłada Linux z systemd, Python ≥3.10, /usr/bin/node 24, OpenSSH z weryfikacją podpisów oraz uzgodnioną sieć prywatną Tailscale z Serve HTTPS na serwerze i aplikacją na telefonach. Bez Funnel. Ogranicz dostęp do HTTPS w ACL tylko do wskazanych dwóch osób. Użyj neutralnej nazwy hosta, nazwa certyfikatu może być publiczna. Serwer ufa tożsamości przekazanej przez lokalny Serve. Wymaga zaufanych użytkowników i usług lokalnych. Nie udostępniaj portów One poza loopback.
-3. Porównaj SHA-256 otrzymanego archiwum z oddzielną sumą od Wicedyrektora. Prześlij przez SCP i rozpakuj do nowego prywatnego katalogu. Z katalogu Live411 wykonaj poniższą kontrolę. Przerwij po każdym błędzie. Nie zamykaj innych usług.
+3. Porównaj SHA-256 otrzymanego archiwum z oddzielną sumą od Wicedyrektora. Prześlij przez SCP i rozpakuj do nowego prywatnego katalogu. Z katalogu Live411-Wieslaw wykonaj poniższą kontrolę. Przerwij po każdym błędzie. Nie zamykaj innych usług.
 
 ```bash
 sha256sum -c SHA256SUMS
@@ -45,7 +45,7 @@ sudo journalctl -u biegamy-update.service -n 25
 
 ## Architekt · następne wydania
 
-Zbuduj prywatny ZIP ze sprawdzonego SHA skryptem one/prywatne/zbuduj-paczke.py. Wskaż wyłącznie czysty katalog wersje/NUMER z rozpakowanego wydania. pack.py sprawdza pliki względem sumy.json i stosuje dwa podstawienia adresu logowania. Potwierdź pochodzenie paczki niezależnie, sprawdź zgodność bazy i działanie na kopii. Nigdy nie publikuj plików stanu, kluczy ani konfiguracji. Przed publikacją przejrzyj zawartość gotowej paczki pod kątem dopuszczenia do publicznego repozytorium. Do próby bez publikowania służy python3 pack.py KATALOG /tmp/proba.tgz.
+Zbuduj prywatny ZIP ze sprawdzonego SHA skryptem one/prywatne/zbuduj-paczke.py. Wskaż wyłącznie czysty katalog wersje/NUMER z rozpakowanego wydania. pack.py sprawdza pliki względem sumy.json, dostosowuje logowanie i dodaje wejścia do rozmowy przez adapter.py. Potwierdź pochodzenie paczki niezależnie, sprawdź zgodność bazy i działanie na kopii. Nigdy nie publikuj plików stanu, kluczy ani konfiguracji. Przed publikacją przejrzyj zawartość gotowej paczki pod kątem dopuszczenia do publicznego repozytorium. Do próby bez publikowania służy python3 pack.py KATALOG /tmp/proba.tgz.
 
 Dopiero po zatwierdzeniu wydania do wdrożenia i jego publicznej dystrybucji operator wykonuje na własnym stanowisku z Git i OpenSSH poniższe polecenie. Powstają release.tgz i podpis na dedykowanej gałęzi wydanie/oracle-live. Nie korzysta z main. Jeśli repozytorium lub kanał jest prywatny, ten wariant pobierania nie zadziała. Nie otwieraj repozytorium w celu obejścia problemu.
 
@@ -71,3 +71,13 @@ Powrót zmienia kod, zachowuje /var/lib/biegamy-live. Kopie przed zmianami w /va
 ## Zakres prób
 
 Linux, Node 24, Chromium 390 px, lokalny symulator HTTPS i bramy. Dwa konta, wpis 5 km, izolacja drugiego dziennika, restart i ponowne logowanie. python3 proba.py start.tgz sprawdza prawdziwe podpisy jednorazowym kluczem, dwie symulowane sekwencje na tym samym kodzie, odrzucenie uszkodzenia i cofnięcia, nieudany start, blokadę ponowień i powrót kodu. Zastępuje sieć lokalnym katalogiem i systemd procesami Node. Sprawdza zachowanie pliku kontrolnego. Dwie publikacje wykonano wyłącznie do lokalnego repozytorium testowego. Sprawdzenie składni jednostek w trybie użytkownika z podstawioną dostępną ścieżką Node. Nie potwierdzono Oracle, uprawnień usługi, ACL, rzeczywistych telefonów, kanału GitHub ani instalacji systemowej. Środowisko testowe nie ma uruchomionego systemd.
+
+## Opcjonalny Wiesław sportowy
+
+Po zalogowaniu w roli zawodnika wybierz **Wiesław → Włącz Wiesława** w dolnej nawigacji. Można także otworzyć zapisany bieg w historii lub kartę po zapisie FIT i wybrać **Zapytaj Wiesława o ten bieg**. Po włączeniu asystent od razu podsumuje ten wpis. Kliknij Wyłącz, zamknij okno lub wpisz „wyłącz się”, aby zakończyć rozmowę. Włączenie dotyczy tylko otwartej rozmowy. Druga osoba włącza własną rozmowę oddzielnie.
+
+Wiesław używa lokalnych modułów tempo, okresy, jezyk i lokalne z One oraz Sports Brain. Pytania wpisuje się swobodnie po polsku, rozpoznawanie obejmuje wybrane tematy sportowe. Tylko odczyty własnego dziennika, planu i raportów na aktualnej sesji. Pytania i historia pozostają w pamięci okna. Bez zewnętrznego AI, syntezy, mikrofonu, porad treningowych, oceny zdrowia i zapisywania alarmów. Nie zastępuje Pomocy ani kontaktu z lekarzem. Wpis ręczny nie pozwala odtworzyć kilometrów z trasy. W przypadku FIT otwórz kartę z wczytanym śladem. Niektóre odpowiedzi mają przyciski przejścia do wykresu, mapy lub powtórki.
+
+Dla operatora. Ten pakiet zastępuje wcześniejszy pakiet startowy przed pierwszą instalacją. /wersja-live zwraca wieslaw=true dla dostępnego modułu. Pełny serwer rozmów i rekomendacji pozostaje wyłączony. Jeśli poprzednią paczkę już uruchomiono, nie uruchamiaj install.sh ponownie. Mechanizm aktualizacji wymaga nowej sekwencji przy zachowaniu tego samego katalogu danych. Wydanie tej samej sekwencji 28 nie zastąpi automatycznie poprzedniej wersji. Do osobnej budowy bez modułu użyj python3 pack.py KATALOG_WERSJI NOWY_PLIK.tgz --bez-wieslawa. Do kolejnych wydań korzystaj z kompletu nowych skryptów.
+
+Weryfikacja laboratoryjna obejmowała ręczny bieg 5 km w 30 minut, tygodnie, drugi pusty dziennik oraz syntetyczny FIT 5,759 km z pytaniem o najszybszy kilometr i przejściem do wykresu. Próby aktualizacji wykonano niezależnie z nowym archiwum. Brak odbioru na docelowym serwerze i fizycznym telefonie.

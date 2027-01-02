@@ -18,6 +18,14 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'})
   return res.end(JSON.stringify(release))
  }
+ if(release.wieslaw&&req.method==='GET'&&/^\/wiechu\/(?:wiechu\.css|(?:wiechu|okresy|jezyk|lokalne|tempo|rozpoznanie)\.mjs)$/.test(req.url)){
+  const name=req.url.slice(8)
+  try{
+   const bytes=readFileSync(new URL((name.startsWith('wiechu.')?'./':'./one/czeslaw/')+name,import.meta.url))
+   res.writeHead(200,{'content-type':name.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'})
+   return res.end(bytes)
+  }catch{return fail(404)}
+ }
  const auth=req.url.startsWith('/konto-one/')
  const path=auth?req.url.slice('/konto-one'.length):req.url
  if(!/^\/(?!\/)/.test(path)||(!auth&&req.method!=='GET'&&!(req.method==='POST'&&path==='/v1')))return fail(403)

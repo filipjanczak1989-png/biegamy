@@ -1,0 +1,15 @@
+#wiechu-live{width:min(94vw,35rem);max-width:96vw;max-height:92dvh;background:#15161c;color:#faf9f7;border:1px solid #494950;padding:1rem;border-radius:20px;margin:auto;box-sizing:border-box;overflow:auto;line-height:1.45;color-scheme:dark;font:1rem/1.45 system-ui}
+#wiechu-live::backdrop{background:#000b}
+#wiechu-live .wl-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
+#wiechu-live strong{flex:1;color:#ff995f}
+#wiechu-live .wl-note{color:#c6c6d0}
+#wiechu-live :is(button,input,select,a){font:inherit;border:1px solid #696973;border-radius:12px;padding:.55rem .7rem;background:#22242d;color:white;min-height:44px;max-width:100%;box-sizing:border-box;cursor:pointer}
+#wiechu-live button{font-weight:600;font-size:.92em}
+#wiechu-live :focus-visible{outline:3px solid #86dfe7;outline-offset:2px}
+#wiechu-live .wl-main{color:#160e0a;background:#ff8848}
+#wiechu-live select{width:100%;margin-bottom:.4rem}
+#wiechu-live input{flex:1;min-width:9rem;cursor:text}
+#wiechu-live .wl-log{max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+#wiechu-live .wl-log p{white-space:pre-line;overflow-wrap:anywhere;background:#23252d;border-radius:14px;padding:.8rem;margin:.5rem .6rem .5rem 0}
+#wiechu-live .wl-log p.wl-me{margin-left:2rem;margin-right:0;background:#443025}
+#wiechu-live .wl-log button{display:block;margin-top:.5rem}

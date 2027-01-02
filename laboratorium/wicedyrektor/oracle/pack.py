@@ -1,13 +1,15 @@
 """Pakuj wyłącznie drzewo wersji z zbuduj-paczke.py, bez danych domu."""
 import hashlib,io,json,re,sys,tarfile
 from pathlib import Path
+from adapter import adapt
+optional='--bez-wieslawa' not in sys.argv
 src=Path(sys.argv[1])
 meta=json.loads((src/'wersja.json').read_text())
 sums=json.loads((src/'sumy.json').read_text())
 manifest=json.loads((src/'one/alpha/mobile/wydanie.json').read_text())
 if not re.fullmatch('[a-f0-9]{40}',meta['sha']) or meta['numer']!=manifest['version'] or manifest['database']['migration']!='none':
     raise ValueError('Niezgodna wersja lub migracja wymagająca ręcznego odbioru')
-release=dict(version=meta['numer'],sha=meta['sha'],sequence=manifest['sequence'],database=manifest['database'])
+release=dict(wieslaw=optional,version=meta['numer'],sha=meta['sha'],sequence=manifest['sequence'],database=manifest['database'])
 patches={'one/prywatne/ekran.mjs':(b'fetch(d.wydawca+sciezka',b"fetch('/konto-one'+sciezka"),
 'one/convergence/logowanie.mjs':(b'fetch(wydawca+sciezka',b"fetch((komputer?'/konto-one':wydawca)+sciezka")}
 with tarfile.open(sys.argv[2],'x:gz') as out:
@@ -24,8 +26,10 @@ with tarfile.open(sys.argv[2],'x:gz') as out:
             old,new=patches.pop(n)
             if b.count(old)!=1:raise ValueError('Sprawdź adapter '+n)
             b=b.replace(old,new)
-        add(n,b)
+        add(n,adapt(n,b) if optional else b)
     if patches:raise ValueError('Niepełny adapter')
+    if optional:
+        for path in ('wiechu.mjs','wiechu.css'):add(path,Path(__file__).with_name(path).read_bytes())
     add('oracle.mjs',Path(__file__).with_name('oracle.mjs').read_bytes())
     add('release.json',json.dumps(release).encode())
 print(release,hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest())
