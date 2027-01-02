@@ -1,0 +1,18 @@
+(node:34834) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+CUT {"k":"timeout","status":401,"initial":0,"codes":[200,200,200,200],"final":[7315]}
+✔ timeout (2113.056309ms)
+CUT {"k":"logout","status":401,"initial":0,"codes":[200,200,200,200],"final":[7315]}
+✔ logout (1867.613715ms)
+CUT {"k":"cut","status":"ECONNRESET","initial":0,"codes":[200,200,200,200],"final":[7315]}
+✔ cut (3281.629833ms)
+CUT {"k":"lost","status":"discarded","initial":1,"codes":[200,200,200,200],"final":[7315]}
+✔ lost (3165.455856ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10785.448571

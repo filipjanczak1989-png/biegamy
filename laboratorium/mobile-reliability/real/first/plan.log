@@ -1,0 +1,92 @@
+(node:34612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ plan F0 (2714.935538ms)
+✖ plan F16 (2432.59388ms)
+✖ plan F20 (1681.209867ms)
+✖ plan F21 (1598.077503ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9021.09356
+
+✖ failing tests:
+
+test at plan.mjs:10:29
+✖ plan F0 (2714.935538ms)
+  Error: ENOENT: no such file or directory, open '/tmp/real/icon-192.png'
+      at Object.openSync (node:fs:560:18)
+      at readFileSync (node:fs:444:35)
+      at obraz (file:///tmp/real/one/convergence/aplikacja.mjs:10:71)
+      at Object.przygotuj (file:///tmp/real/one/convergence/aplikacja.mjs:46:108)
+      at serwer (file:///tmp/real/one/serwer.mjs:161:25)
+      at Object.start (file:///tmp/real/one/convergence/srodowisko.mjs:72:12)
+      at swiat (file:///tmp/real/one/convergence/swiat-fit.mjs:25:31)
+      at TestContext.<anonymous> (file:///tmp/real/plan.mjs:11:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/real/icon-192.png'
+  }
+
+test at plan.mjs:10:29
+✖ plan F16 (2432.59388ms)
+  Error: ENOENT: no such file or directory, open '/tmp/real/icon-192.png'
+      at Object.openSync (node:fs:560:18)
+      at readFileSync (node:fs:444:35)
+      at obraz (file:///tmp/real/one/convergence/aplikacja.mjs:10:71)
+      at Object.przygotuj (file:///tmp/real/one/convergence/aplikacja.mjs:46:108)
+      at serwer (file:///tmp/real/one/serwer.mjs:161:25)
+      at Object.start (file:///tmp/real/one/convergence/srodowisko.mjs:72:12)
+      at swiat (file:///tmp/real/one/convergence/swiat-fit.mjs:25:31)
+      at TestContext.<anonymous> (file:///tmp/real/plan.mjs:11:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/real/icon-192.png'
+  }
+
+test at plan.mjs:10:29
+✖ plan F20 (1681.209867ms)
+  Error: ENOENT: no such file or directory, open '/tmp/real/icon-192.png'
+      at Object.openSync (node:fs:560:18)
+      at readFileSync (node:fs:444:35)
+      at obraz (file:///tmp/real/one/convergence/aplikacja.mjs:10:71)
+      at Object.przygotuj (file:///tmp/real/one/convergence/aplikacja.mjs:46:108)
+      at serwer (file:///tmp/real/one/serwer.mjs:161:25)
+      at Object.start (file:///tmp/real/one/convergence/srodowisko.mjs:72:12)
+      at swiat (file:///tmp/real/one/convergence/swiat-fit.mjs:25:31)
+      at TestContext.<anonymous> (file:///tmp/real/plan.mjs:11:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/real/icon-192.png'
+  }
+
+test at plan.mjs:10:29
+✖ plan F21 (1598.077503ms)
+  Error: ENOENT: no such file or directory, open '/tmp/real/icon-192.png'
+      at Object.openSync (node:fs:560:18)
+      at readFileSync (node:fs:444:35)
+      at obraz (file:///tmp/real/one/convergence/aplikacja.mjs:10:71)
+      at Object.przygotuj (file:///tmp/real/one/convergence/aplikacja.mjs:46:108)
+      at serwer (file:///tmp/real/one/serwer.mjs:161:25)
+      at Object.start (file:///tmp/real/one/convergence/srodowisko.mjs:72:12)
+      at swiat (file:///tmp/real/one/convergence/swiat-fit.mjs:25:31)
+      at TestContext.<anonymous> (file:///tmp/real/plan.mjs:11:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/real/icon-192.png'
+  }

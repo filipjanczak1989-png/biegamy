@@ -1,0 +1,36 @@
+(node:35120) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PLAN {"n":0,"hash":"405851661c884946f34d814b91b7c2c68f30c53005ef2051ca7ccae3ca058ad7","stored":null,"record":1,"meters":[5000],"action":5000,"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"month":5000,"week":[5000],"history":"[{\"id\":1,\"wersja\":1,\"data\":\"2026-01-10\",\"typ\":\"Interwały\",\"plan\":5000,\"wykonanie\":{\"metry\":5000,\"roznica\":0,\"procent\":100,\"dostawca\":\"fit\",\"id\":\"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87\"}}]","retry":200,"ack":200,"plan":1}
+✔ plan F0 (3975.145643ms)
+PLAN {"n":16,"hash":"501f24eeadc945fd6370badefbd7a092fbc725dc0d247126bf50158521d5324f","warning":{"slad":0,"licznik":5000},"stored":null,"record":0,"meters":[5000],"action":5000,"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"month":5000,"week":[5000],"history":"[{\"id\":1,\"wersja\":1,\"data\":\"2026-01-10\",\"typ\":\"Interwały\",\"plan\":5000,\"wykonanie\":{\"metry\":5000,\"roznica\":0,\"procent\":100,\"dostawca\":\"fit\",\"id\":\"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87\"}}]","retry":200,"ack":200,"plan":1}
+✔ plan F16 (4196.39504ms)
+PLAN {"n":20,"hash":"d773ad52a05b67b83ef6d61f07e0d917865e87ee95cf42043e70c9589e440300","warning":{"slad":10000,"licznik":5000},"stored":null,"record":0,"meters":[5000],"action":5000,"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"month":5000,"week":[5000],"history":"[{\"id\":1,\"wersja\":1,\"data\":\"2026-01-10\",\"typ\":\"Interwały\",\"plan\":5000,\"wykonanie\":{\"metry\":5000,\"roznica\":0,\"procent\":100,\"dostawca\":\"fit\",\"id\":\"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87\"}}]","retry":200,"ack":200,"plan":1}
+✔ plan F20 (3044.512529ms)
+PLAN {"n":21,"hash":"ef134fb43ca6fb4fd7964d4642a7417ec6fe6b8fc406a73d10c8243e2ca48ebd","stored":null,"record":1,"meters":[5000],"action":5000,"badges":["pierwsza_5tka","pierwszy_krok","zimowy_wojownik"],"month":5000,"week":[5000],"history":"[{\"id\":1,\"wersja\":1,\"data\":\"2026-01-10\",\"typ\":\"Interwały\",\"plan\":5000,\"wykonanie\":{\"metry\":5000,\"roznica\":0,\"procent\":100,\"dostawca\":\"fit\",\"id\":\"469d251f38254c029e5526b3c167bd258e5183a8c513ad163aa13efd11ef4a87\"}}]","retry":200,"ack":200,"plan":1}
+✔ plan F21 (2998.96322ms)
+(node:35121) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ F16-PLAN: plik przypisany do planu niesie znak, trzyma go po zmianie przypisania i oddaje po potwierdzeniu (4290.08214ms)
+✔ znak nie ginie przy tych samych liczbach ani przy ponownym imporcie pliku sprzed sprawdzania śladu (7198.897413ms)
+✔ luka nie wyłącza porównania śladu z licznikiem, a zgodny zapis z luką dalej jest zgodny (118.634738ms)
+(node:35123) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ udostępniony trening pokazuje czas biegu, a nie znacznik chwili (4093.921969ms)
+✔ Wiesław opowiada trening jak trener na stadionie: odcinki, tempo, jutro i dzień tygodnia, a słowa trenera podaje osobno (5668.654898ms)
+✔ Wiesław zna też następny tydzień: jutro w niedzielę, poniedziałek w piątek, cały plan i weekend (5206.649058ms)
+✔ trener pyta o jednego zawodnika tak zwyczajnie jak o siebie i dostaje prostą odpowiedź w trzeciej osobie (2669.603135ms)
+✔ właściciel i recepcja pytają o grafik: dzień z datami, wolne miejsca i najbliższe zajęcia, bez wzorów cyklu i bez minionych terminów (5.331213ms)
+✔ reguły rozmowy czyta też World w przeglądarce, więc ten plik nie sięga po inne moduły (0.521011ms)
+✔ zmiana w następnym tygodniu: Wiesław nie mówi, że dzień jest wolny, dopóki tego nie sprawdzi (2217.225028ms)
+✔ zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dniu, ile w miesiącu i czy dam radę (12841.465018ms)
+✔ słowa trenera widzi tylko okno w One: lustro, World i Wiesław Next dostają odpowiedź bez nich (2682.662401ms)
+✔ ból i nagłe objawy: Wiesław nie ocenia, odsyła do ludzi, niczego nie zapisuje i nie przygotowuje zmian w planie (3392.481864ms)
+✔ zwykła rozmowa: powitanie, podziękowanie, kim jesteś i po co ten trening; o niewiadomej Wiesław nadal mówi „nie wiem” (3030.184423ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42686.959345

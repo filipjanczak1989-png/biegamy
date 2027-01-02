@@ -1,0 +1,18 @@
+(node:37019) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+CONTROL 1 run 5000 -> 5020, peer 0
+✔ hook panelu, odmowa i spóźniona odpowiedź (3160.197313ms)
+(node:37020) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+RUN {"phase":"restart","started":24,"recovered":24,"rows":24,"duplicates":0,"total":175836}
+REPLAY { '200': 69, '409': 3 }
+RUN {"phase":"week","started":24,"recovered":24,"rows":23,"duplicates":0,"total":168605}
+✔ dwa urządzenia, godzina i tydzień (5948.305872ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6673.152288

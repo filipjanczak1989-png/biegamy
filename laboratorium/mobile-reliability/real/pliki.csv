@@ -1,0 +1,15 @@
+plik,okrażenia,alert_rozbieznosci,wynik
+zegarek-pauza.fit,2,false,odczyt
+zegarek-pauza.gpx,2,false,odczyt
+zegarek-pauza.tcx,2,false,odczyt
+telefon-luka.fit,2,false,odczyt
+telefon-luka.gpx,1,false,odczyt
+telefon-luka.tcx,2,false,odczyt
+stala-pozycja.fit,2,true,odczyt
+stala-pozycja.gpx,0,false,odmowa Brak mierzalnego dystansu segmentu.
+stala-pozycja.tcx,0,false,odmowa Brak mierzalnego dystansu segmentu.
+podwojny-gps.fit,2,true,odczyt
+podwojny-gps.gpx,1,false,odczyt
+podwojny-gps.tcx,1,false,odczyt
+pas-bez-gps.fit,2,false,odczyt
+pas-bez-gps.tcx,0,false,odmowa Ten plik TCX nie ma śladu trasy. Bieg z bieżni dopisz ręcznie.

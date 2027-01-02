@@ -1,0 +1,90 @@
+✔ JAN-003 • właściciel odzyska po 30 minutach i następnego dnia, po 48 godzinach odmowa (18.977136ms)
+✔ JAN-003 • zły kod, inne konto, organizacja, rola, podmiana treści (10.504129ms)
+✔ JAN-003 • konflikt kart, brak miejsca i usunięcie (4.490372ms)
+✔ Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy (24.981235ms)
+✔ kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy błędnej konfiguracji (3.797853ms)
+✔ bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta (0.638747ms)
+✔ ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania (81.83819ms)
+✔ urządzenie wspólne: zapis, który był w toku, nie zostawia kopii (20.105905ms)
+✔ klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji (9.34424ms)
+✔ 1.3.3 • pełny szkic Kasi z oceną, źródłem i wyłączonymi nagrodami (22.862201ms)
+(node:35276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ zabity serwer, urwane połączenia i praca na kilku urządzeniach: nic się nie gubi i nic nie liczy się dwa razy (41611.379879ms)
+✔ zginęła odpowiedź i urządzenie pyta drugi raz: jedna wiadomość, jeden trening, jeden bieg, jedna rezerwacja, a ostatnie miejsce ma jedna osoba (3236.255237ms)
+(node:35278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ kalendarz zawodów: dodaje trener, widzą wszyscy z organizacji, a powtórka i stara wersja niczego nie psują (4400.199248ms)
+✔ zapis na zawody tworzy zwykły start: jeden na zawody, na dystansie z kalendarza i tylko przed terminem (1639.90522ms)
+✔ trener widzi zapisy tylko swoich podopiecznych z bieżącej zgody, a zawodnik nie widzi zapisów innych (1823.773544ms)
+✔ zmiana terminu nie przestawia startu sama, a odwołanie widać przy starcie (3114.077298ms)
+✔ wynik: po dniu startu, z możliwym czasem, tylko własny. Ukończenie bez czasu nie udaje wyniku (4326.628754ms)
+✔ rekord życiowy bierze wynik z zawodów, obok dziennika, i zasila przewidywany czas. DNF i zły dystans się nie liczą (2929.837225ms)
+✔ statystyki startów: dystans, rok po roku i cele, bez przeliczania między dystansami (1912.994355ms)
+✔ porównanie dwóch startów i lat: czego dziennik nie obejmuje, tego nie pokazujemy jako zera (2474.836686ms)
+✔ dawne zawody stoją w tym samym kalendarzu, a czas potwierdzony przez organizatora ma osobne źródło (1754.795599ms)
+✔ wynik jest w kopii danych osoby, a kalendarz zawodów nie przechowuje żadnej osoby (2447.438899ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45238.377162
+
+✖ failing tests:
+
+test at one/niezawodnosc.test.mjs:9:1
+✖ zabity serwer, urwane połączenia i praca na kilku urządzeniach: nic się nie gubi i nic nie liczy się dwa razy (41611.379879ms)
+  AssertionError [ERR_ASSERTION]: Sprawdzono składniki 42 Błędy 18
+  ok  studio gotowe · zajęć 9, stanowisk 4
+  Sprawdź wpływ na reguły {"plik":"css/styl-biegamy.css","stara":"ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742","nowa":null}
+  Sprawdź wpływ na reguły {"plik":"kalendarz.html","stara":"f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f","nowa":null}
+  Sprawdź wpływ na reguły {"plik":"logo_transparent.png","stara":"688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09","nowa":null}
+  Brak lub inna wersja składnika world/node_modules/three/build/three.module.js
+  Brak lub inna wersja składnika world/node_modules/three/build/three.core.js
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next.html
+  Brak lub inna wersja składnika next-lokalny/js/cwiczenia-nazwy.mjs
+  Brak lub inna wersja składnika next-lokalny/js/czeslaw-trening.mjs
+  Brak lub inna wersja składnika next-lokalny/css/czeslaw-demo.css
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/alive/index.html
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/alive/alive.js
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/alive/alive.css
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/body/biblioteka.mjs
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/body/sesja.mjs
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/body/oddech641.js
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/vision/poza.js
+  Brak lub inna wersja składnika next-lokalny/czeslaw-next/vision/js/czeslaw-kamera.mjs
+  Brak zgodnego Three.js 0.180.0 lub licencji MIT.
+  Sprawdź pliki przez node one/przypiecia.mjs.
+  file:///tmp/real/one/hosting/proba-niezawodnosci.mjs:106
+        throw Error('nie udało się po 400 próbach: '+konto+' '+typ)
+              ^
+
+  Error: nie udało się po 400 próbach: bartek wynikGry
+      at Object.wyslij (file:///tmp/real/one/hosting/proba-niezawodnosci.mjs:106:13)
+      at runNextTicks (node:internal/process/task_queues:64:5)
+      at listOnTimeout (node:internal/timers:567:9)
+      at process.processTimers (node:internal/timers:541:7)
+      at async pracuj (file:///tmp/real/one/hosting/proba-niezawodnosci.mjs:168:17)
+      at async Promise.all (index 5)
+
+  Node.js v24.12.0
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///tmp/real/one/niezawodnosc.test.mjs:11:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

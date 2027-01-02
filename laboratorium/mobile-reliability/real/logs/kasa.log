@@ -1,0 +1,16 @@
+(node:36589) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ zabity proces zostawia rezerwację: po starcie jest niepotwierdzona, liczy się w swoim dniu, a operator zamyka ją raz kwotą z panelu (378.437233ms)
+✔ niepotwierdzona rezerwacja nie blokuje na stałe: następnego dnia limit dzienny wraca bez niczyjej decyzji (234.341052ms)
+✔ limity: osobisty nie zjada cudzego, globalny zatrzymuje wszystkich, a część drugiego czytnika jest nietykalna dla rozmowy (10.485227ms)
+✔ całkowite wyłączenie AI przeżywa restart i zatrzymuje rozmowę i czytnik; włączenie jest jawne (34.385951ms)
+✔ cofnięty zegar komputera nie odnawia limitu; różne rodzaje kosztów stoją osobno (5.099164ms)
+✔ jeden silnik: rozmowa i drugi czytnik płacą z tej samej kasy, każde na konto osoby, która mówi; wyłączone AI nie dopuszcza żadnego (471.835187ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1986.574966

@@ -1,0 +1,14 @@
+(node:35782) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+RUN {"phase":"restart","started":24,"recovered":24,"rows":24,"duplicates":0,"total":175836}
+REPLAY { '200': 69, '409': 3 }
+RUN {"phase":"week","started":24,"recovered":24,"rows":23,"duplicates":0,"total":168605}
+✔ dwa urządzenia, godzina i tydzień (4725.4552ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4734.650952

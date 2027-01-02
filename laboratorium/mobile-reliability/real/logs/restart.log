@@ -1,0 +1,12 @@
+(node:35627) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ zabity serwer, urwane połączenia i praca na kilku urządzeniach: nic się nie gubi i nic nie liczy się dwa razy (32611.281465ms)
+✔ zginęła odpowiedź i urządzenie pyta drugi raz: jedna wiadomość, jeden trening, jeden bieg, jedna rezerwacja, a ostatnie miejsce ma jedna osoba (3238.13652ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36439.598495
