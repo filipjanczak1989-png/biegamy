@@ -40,7 +40,10 @@ def unpack(p):
     validate(cel);return cel
 def link(nazwa,cel):
     t=BASE/('.'+nazwa);t.unlink(missing_ok=True);t.symlink_to(cel);os.replace(t,BASE/nazwa)
-def svc(op):sp.run(['systemctl',op,UNIT],check=True)
+def svc(op):
+    # Systemd liczy szybkie starty i po kilku odmawia, także dobrej wersji, do której wracamy. Licznik dotyczy awarii, a nie naszych przełączeń.
+    if op!='stop':sp.run(['systemctl','reset-failed',UNIT],check=False)
+    sp.run(['systemctl',op,UNIT],check=True)
 def dziala():return sp.run(['systemctl','is-active','--quiet',UNIT]).returncode==0
 def ready(r,prob=45):
     for _ in range(prob):
