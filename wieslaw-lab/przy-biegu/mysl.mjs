@@ -51,7 +51,7 @@ export function mysl({dane,dzis,zdrowie=true,ujmij=null,historia=true}){
   async function policz(b){
     if(b.analiza)return b.analiza
     const [przebieg,d,plan]=await Promise.all([dane.przebieg(b.ref),historia?dane.dziennik(b.w.dzien):null,dane.plan(b.w)])
-    b.dziennik=d;b.bezPliku=!przebieg
+    b.dziennik=d;b.bezPliku=!przebieg;b.metryPliku=przebieg?.metry??null
     const a=calaAnaliza({wpis:b.w,przebieg,wersjePlanu:plan??[],dziennik:d?.wpisy??null,dziennikOd:d?.od??null})
     return b.analiza=zdrowie?a:bezZdrowia(a)
   }
@@ -67,7 +67,10 @@ export function mysl({dane,dzis,zdrowie=true,ujmij=null,historia=true}){
     znane.delete(teraz.klucz);if(tamten===teraz)tamten=null;teraz=await otworz(teraz.ref,s);dane.odswiez?.();return 'Ten bieg został przed chwilą poprawiony, więc liczę go od nowa. '
   }
   // Silnik bywa bez słów, choć rozpoznał temat. Pusta odpowiedź to brak odpowiedzi.
-  const surowa=(b,pytanie,watek=b.watek)=>odpowiedzBiegu({...b.analiza,pytanie,watek,zgody:{zdrowie}})
+  // „Trzy odcinki z rzędu” to słowa silnika, a jego własny walidator liczy „trzy” jako liczbę bez źródła.
+  const surowa=(b,pytanie,watek=b.watek)=>{const o=odpowiedzBiegu({...b.analiza,pytanie,watek,zgody:{zdrowie}});return o.czesci?{...o,czesci:o.czesci.map(c=>({...c,tekst:c.tekst.replace('Najrówniejsze trzy odcinki z rzędu:','Najrówniej było na odcinkach')}))}:o}
+  // Dystans poprawiony w dzienniku: średnia i odcinki z pliku mają wtedy różne podstawy, więc mówimy to od razu.
+  const inny=b=>{const p=b.metryPliku;return p&&b.w.metry&&Math.abs(p-b.w.metry)/b.w.metry>.01?[czesc('uwaga','Dystans w dzienniku różni się od pliku: średnia liczy się z dziennika, a odcinki i połowy z pliku.')]:[]}
   const silnik=(b,pytanie,watek=b.watek)=>{const o=surowa(b,pytanie,watek);return o?.czesci.length?o:null}
   // ── Składanie odpowiedzi ──
   const czesc=(rodzaj,tekst)=>({rodzaj,tekst})
@@ -83,6 +86,8 @@ export function mysl({dane,dzis,zdrowie=true,ujmij=null,historia=true}){
   const LUDZKO={zwolnienie:b=>b.analiza.raport.tempo.zwolnienie&&!b.analiza.raport.powtorzenia?'Najpierw szło, a potem każdy kolejny kawałek był wolniejszy.':null,historia:(b,o)=>{const f=o.fakty.find(x=>x.id==='roznica-podobne'||x.id==='roznica-miesiac'||x.id==='roznica-ostatni-podobny');return !f?null:Math.abs(f.wartosc)<3?'Biegniesz tak samo jak ostatnio.':'Biegniesz '+(f.wartosc<0?'szybciej':'wolniej')+' niż wcześniej na podobnych biegach.'},'hip-dystans':()=>'Mnożę tempo przez dystans i tyle. Nogi mogą mieć inne zdanie.',ogolne:b=>{const f=b.analiza.historia?.fakty?.find(x=>x.id==='roznica-podobne');return wrazenie(b.analiza)+(f&&!b.analiza.raport.powtorzenia?' Na tle podobnych biegów: '+(Math.abs(f.wartosc)<3?'tak jak zwykle.':f.wartosc<0?'szybciej niż zwykle.':'wolniej niż zwykle.'):'')}}
   const prosciej=(b,o)=>{const k=krotko(o,o.temat==='ogolne'?1:2),z=LUDZKO[o.temat]?.(b,o);return {...k,czesci:[...(z?[czesc('wstep',z)]:[]),...k.czesci.filter(x=>x.rodzaj!=='wstep').map(x=>({...x,tekst:SLOWA.reduce((t,[a,c])=>t.replace(a,c),x.tekst).replace(/\s+/g,' ').trim()})).filter(x=>x.tekst)]}}
   const wStylu=(b,o,s)=>s==='krotko'?krotko(o):s==='prosto'?prosciej(b,o):s==='dokladnie'?dokladniej(b,o):o
+  // Stan ochrony liczy się tylko wtedy, gdy jest w nim wprost prawda lub fałsz. Wszystko inne to brak odpowiedzi.
+  const ochrona=async()=>{const o=await dane.ochrona?.().catch(()=>null);return typeof o?.wstrzymane==='boolean'?o:undefined}
   // Ostatnia kontrola przed ekranem.
   function kontrola(o,goly){
     const ok=x=>sprawdzOdpowiedz(x.czesci.map(c=>c.tekst).join(' '),x.fakty).zgodne
@@ -115,8 +120,8 @@ export function mysl({dane,dzis,zdrowie=true,ujmij=null,historia=true}){
   }
   const przyciski=o=>{const m=o.momenty[0];return m?[...(m.dzialania.wykres?[{rodzaj:'wykres',nazwa:'Pokaż na wykresie',moment:m}]:[]),...(m.dzialania.mapa?[{rodzaj:'mapa',nazwa:'Pokaż na mapie',moment:m}]:[]),...(m.dzialania.powtorka?[{rodzaj:'powtorka',nazwa:'Odtwórz fragment',moment:m}]:[])]:[]}
   // ── Odpowiedzi ──
-  function ogolna(b){const o=silnik(b,'co sądzisz o tym biegu');b.watek=o.watek;const ch=b.analiza.raport.charakter;return {...o,czesci:[czesc('wstep',wrazenie(b.analiza)),...o.czesci.filter(x=>x.tekst!==ch.zdanie||ch.skad==='przypuszczenie')]}}
-  function zwykla(b,pytanie,wstep=null){const o=silnik(b,pytanie);if(!o)return null;if(o.temat==='ogolne')return ogolna(b);b.watek=o.watek;return wstep?{...o,czesci:[czesc('wstep',wstep),...o.czesci]}:o}
+  function ogolna(b){const o=silnik(b,'co sądzisz o tym biegu');b.watek=o.watek;const ch=b.analiza.raport.charakter;return {...o,czesci:[czesc('wstep',wrazenie(b.analiza)),...o.czesci.filter(x=>x.tekst!==ch.zdanie||ch.skad==='przypuszczenie'),...inny(b)]}}
+  function zwykla(b,pytanie,wstep=null){const o=silnik(b,pytanie);if(!o)return null;if(o.temat==='ogolne')return ogolna(b);b.watek=o.watek;if(/^(?:rowno|koncowka|poczatek|kilometr|hip-poczatek)$/.test(o.temat))o.czesci=[...o.czesci,...inny(b)];return wstep?{...o,czesci:[czesc('wstep',wstep),...o.czesci]}:o}
   // Najwolniejszy odcinek razem z porównaniem do zwykłego kilometra tego biegu.
   function najwolniejszy(b){
     const P=b.analiza.raport.powtorzenia,o=zwykla(b,P?'najwolniejsze powtórzenie':'najwolniejszy kilometr'),n=o?.fakty.find(f=>f.id==='najwolniejszy-nr')?.wartosc
@@ -141,7 +146,7 @@ export function mysl({dane,dzis,zdrowie=true,ujmij=null,historia=true}){
   }
   async function gdyby(b,i){
     const P=b.analiza.raport.powtorzenia
-    const och=await dane.ochrona?.().catch(()=>undefined)
+    const och=await ochrona()
     if(och===undefined&&dane.ochrona)return samo('Nie mogę teraz sprawdzić, czy treningi nie są wstrzymane, więc nie będę gdybać o starcie. Spróbuj za chwilę.',{temat:'hip-dystans'})
     if(och?.wstrzymane)return samo('Treningi są teraz wstrzymane w One, więc o starcie pogdybamy, gdy to się wyjaśni. Ekran „Dzisiaj” mówi, co trzeba zrobić.',{temat:'hip-dystans'})
     if(P)return samo('To były powtórzenia z przerwami. Średnie tempo całości nic tu nie znaczy, więc nie przeliczę go na '+i.nazwa.replace(/^(?:10|5) km$/,'inny dystans')+'. Do tego lepszy jest bieg ciągły.',{temat:'hip-dystans'})
@@ -191,7 +196,7 @@ export function mysl({dane,dzis,zdrowie=true,ujmij=null,historia=true}){
   async function jutro(){
     const nie='Nie układam treningów i nie radzę, co biegać dalej. To jest w Twoim planie.'
     if(!dane.planDnia)return samo(nie+' Mogę powiedzieć, jak wyszedł ten bieg.')
-    const och=await dane.ochrona?.().catch(()=>undefined);if(dane.ochrona&&(och===undefined||och?.wstrzymane))return samo(och?'Treningi są teraz wstrzymane w One. Ekran „Dzisiaj” mówi, co trzeba zrobić.':'Nie mogę teraz sprawdzić, czy treningi nie są wstrzymane. Zajrzyj na ekran „Dzisiaj”.')
+    const och=await ochrona();if(dane.ochrona&&(och===undefined||och?.wstrzymane))return samo(och?'Treningi są teraz wstrzymane w One. Ekran „Dzisiaj” mówi, co trzeba zrobić.':'Nie mogę teraz sprawdzić, czy treningi nie są wstrzymane. Zajrzyj na ekran „Dzisiaj”.')
     const l=(await dane.planDnia(przesun(dzien(),1))).filter(j=>j.stan!=='odpoczynek'),f=[],z=l.map((j,i)=>{const m=j.metry?metry('jutro-'+i,'dystans z planu na jutro',j.metry):null;if(m)f.push(m);return j.typ+(m?', '+m.zapis:'')})
     return wynik({czesci:[czesc('fakt',z.length?'Nie doradzam, co biegać. Jutro w planie: '+z.join('; ')+'.':'Nie doradzam, co biegać, a na jutro plan nic nie mówi.')],fakty:f,temat:'plan-jutro'})
   }
@@ -264,7 +269,7 @@ export function mysl({dane,dzis,zdrowie=true,ujmij=null,historia=true}){
     async powiedz(tekst,{sygnal}={}){const moj=++nr,r=await odpowiedz(tekst,sygnal);r.ruch=ostatniRuch;if(sygnal?.aborted||moj!==nr)throw blad('przerwane');return r},
     async wybierz(n){return this.powiedz(['ten pierwszy','ten drugi','ten trzeci','ten czwarty'][n])},
     // Działa od razu i bez sieci: bieg zostaje wybrany, a wszystko policzone wcześniej znika.
-    ustawZdrowie(tak){zdrowie=tak===true;znane.clear();tamten=wspomniany=null;if(teraz){teraz={...teraz,kontekst:nowyKontekst({osoba:kto.osoba,relacja:kto.relacja,wpis:teraz.w,zgody:{zdrowie}}),analiza:null,watek:null,ostatnie:null,momenty:[]};znane.set(teraz.klucz,teraz)}},
+    ustawZdrowie(tak){nr++;zdrowie=tak===true;znane.clear();tamten=wspomniany=null;if(teraz){teraz={...teraz,kontekst:nowyKontekst({osoba:kto.osoba,relacja:kto.relacja,wpis:teraz.w,zgody:{zdrowie}}),analiza:null,watek:null,ostatnie:null,momenty:[]};znane.set(teraz.klucz,teraz)}},
     zamknij(){nr++;zapomnij();kto=null},
     stan:()=>({bieg:teraz?.klucz??null,wersja:teraz?.w.wersja??null,tamten:tamten?.klucz??null,temat:teraz?.ostatnie?.temat??null,styl,znane:znane.size,wstrzymana:!!wstrzymana,bezPliku:teraz?.bezPliku??null,sam:teraz?.sam??false})}
 }

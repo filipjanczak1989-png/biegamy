@@ -79,7 +79,7 @@ def komputer(b,s):
   o=Okno(b,s,1280,860);p=o.p;o.wejdz('Julia');d=o.wczytaj('interwaly.fit');przed=0
   for n in ['Analizuj na urządzeniu']:
     if p.get_by_role('button',name=n,exact=True).filter(visible=True).count():krok('tryb zawodów dostępny')
-  p.wait_for_timeout(800);o.c.set_offline(True);d.get_by_role('button',name='Zapytaj Wiesława o ten bieg').click();o.otwarte();a=o.box.locator('.wl-log>div').last.inner_text();assert 'powtórzeń' in a or 'Seria' in a or 'Odcinki' in a,a
+  p.evaluate("()=>import('/wiechu/wiechu.mjs').then(()=>1)");p.wait_for_timeout(300);o.c.set_offline(True);d.get_by_role('button',name='Zapytaj Wiesława o ten bieg').click();o.otwarte();a=o.box.locator('.wl-log>div').last.inner_text();assert 'powtórzeń' in a or 'Seria' in a or 'Odcinki' in a,a
   krok('Sam plik bez internetu → '+a.replace('\n',' '));o.foto('05-plik-offline')
   a=o.mow('które było najwolniejsze?');assert 'powtórzenie' in a.lower(),a;o.mow('pokaż');p.wait_for_timeout(600);assert o.box.get_attribute('data-zwiniete') is None;o.foto('06-komputer-pokaz')
   a=o.mow('miesiąc temu?');assert 'tylko ten jeden plik' in a,a;assert p.evaluate('()=>window.__wf')==0;krok('Poziom A: zero zapytań, historia uczciwie niedostępna')
