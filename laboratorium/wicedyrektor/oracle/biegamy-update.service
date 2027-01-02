@@ -1,0 +1,11 @@
+[Unit]
+Description=Sprawdź podpisane wydanie BiegaMy
+After=network-online.target biegamy-live.service
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/biegamy-live.conf
+Environment=TZ=Europe/Warsaw
+ExecStart=/usr/bin/python3 /opt/biegamy-live/live.py update
+TimeoutStartSec=10min
+PrivateTmp=yes
+ProtectHome=yes

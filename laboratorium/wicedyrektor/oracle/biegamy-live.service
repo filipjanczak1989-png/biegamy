@@ -1,0 +1,28 @@
+[Unit]
+Description=BiegaMy LIVE
+After=network.target
+[Service]
+User=biegamy-live
+Group=biegamy-live
+StateDirectory=biegamy-live
+StateDirectoryMode=0700
+WorkingDirectory=/opt/biegamy-live/current
+EnvironmentFile=/etc/biegamy-live.conf
+Environment=ONE_DATA=/var/lib/biegamy-live TZ=Europe/Warsaw
+ExecStart=/usr/bin/node --max-old-space-size=384 oracle.mjs
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+MemoryMax=1G
+TasksMax=64
+[Install]
+WantedBy=multi-user.target

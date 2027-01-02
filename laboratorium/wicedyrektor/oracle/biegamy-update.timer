@@ -1,0 +1,8 @@
+[Unit]
+Description=BiegaMy LIVE co minutę
+[Timer]
+OnBootSec=60s
+OnUnitInactiveSec=60s
+AccuracySec=3s
+[Install]
+WantedBy=timers.target
