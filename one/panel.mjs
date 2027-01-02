@@ -1,0 +1,857 @@
+import {celTygodnia} from '/cele.mjs'
+async function sekcja(typ,cel=null){
+  const {widok}=await import('/widok.mjs')
+  async function uruchom(nazwa,d){
+    const a=await api('wlasne')
+    const stan=await api('seria')
+    const i=stan.dzien
+    if(stan.data!==d.data||stan.wersja!==d.tydzien.wersja||
+       a.plan.some((t,j)=>t!==d.tydzien.plan[j])||
+       (nazwa==='Mobilność'&&(a.plan[i]!=='Mobilność'||stan.serie[i]!==d.tydzien.serie[i])))throw Error('409')
+    await pokazModul(nazwa,a,stan,i)
+  }
+  zamknijModul()
+  otwarty=new AbortController()
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal})
+}
+let otwarty
+function zamknijModul(){
+  otwarty?.abort()
+  otwarty=null
+  root.classList.remove('modul')
+}
+async function pokazModul(nazwa,a,postep,dzien){
+  zamknijModul()
+  const sterowanie=new AbortController()
+  otwarty=sterowanie
+  const sygnal=sterowanie.signal
+  root.replaceChildren()
+  root.classList.add('modul')
+  const gora=el(root,'div','','wiersz')
+  const wroc=()=>wykonaj(pokaz)
+  przycisk(gora,'Wróć do tygodnia',pokaz)
+  el(gora,'small',a.nazwa+' · '+nazwa+' · próba lokalna')
+  if(nazwa==='Mobilność'){
+    const panel=el(root,'section','','prowadzenie')
+    el(panel,'small','Czesław · bez kamery')
+    const {prowadz}=await import('/prowadzenie.mjs')
+    const pomoc=lokalny?(await import('./asysta.mjs')).asysta:null
+    if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,pomoc,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
+    return
+  }
+  const gra=nazwa==='World'
+  const tydzien=nazwa==='Kalendarz'
+  let biegi
+  if(tydzien){
+    const d=await api('dzien')
+    if(sygnal.aborted)return
+    if(d.data!==postep.data||d.tydzien.wersja!==postep.wersja||d.tydzien.plan.some((t,i)=>t!==a.plan[i]))throw Error('409')
+    const {czasPlanu}=await import('./odcinki.mjs')
+    if(sygnal.aborted)return
+    biegi=d.tydzien.biegowy.map(lista=>lista.map(w=>({typ:w.typ,metry:w.metry,sekundy:czasPlanu(w)})))
+  }
+  const opis=el(root,'p',gra?'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
+    tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':
+    'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
+  opis.setAttribute('role','status')
+  const okno=el(root,'iframe')
+  okno.title=nazwa
+  okno.setAttribute('sandbox','allow-scripts')
+  const strona=gra?'/world/index.html':tydzien?'/tydzien.html':'/next.html'
+  const sprawdz=await fetch(strona,{method:'HEAD',signal:sygnal})
+  if(!sprawdz.ok){
+    okno.remove()
+    opis.textContent='Brak zgodnej wersji modułu. Sprawdź lokalną instalację.'
+    return
+  }
+  let kolejnosc=0
+  const kanal=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+  const aktualna=sesja
+  window.addEventListener('message',async e=>{
+    if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
+    const w=e.data
+    if(tydzien&&w?.typ==='gotowy'){
+      okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
+    }
+    if(tydzien&&w?.typ==='tydzien'&&w.dni===7)okno.dataset.gotowy='tak'
+    if(gra&&w?.typ==='wynik'){
+      try{
+        const r=await api('wynikGry',{kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo})
+        if(!sygnal.aborted)opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
+      }catch{opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.'}
+    }
+  },{signal:sygnal})
+  okno.src=strona
+}
+async function sciezki(a){
+  const stan=await api('seria')
+  el(root,'p','Dziś · '+a.plan[stan.dzien]+' · '+stan.data)
+  const menu=el(root,'div','','wiersz')
+  if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
+    przycisk(menu,typ,()=>sekcja(typ))
+  }
+  if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
+  if(!lokalny&&a.zgoda){
+    const info=await api('powiadomienia').catch(e=>{
+      if(['401','403'].includes(e.message))throw e
+      return null
+    })
+    if(!info)el(root,'p','Nie udało się odczytać powiadomień. Spróbuj ponownie po powrocie do tygodnia.')
+    else if(info.dostepne){
+      przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
+      if(info.odpowiedzi)el(root,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi,'uwaga')
+      if(info.nowe)el(root,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe,'uwaga')
+    }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
+  }
+  if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
+  for(const [i,t] of a.plan.entries()){
+    if(t!=='Mobilność')continue
+    const n=stan.serie[i]
+    const dzien=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'][i]
+    const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
+    przycisk(menu,akcja+' · '+dzien+' · '+n+'/16',()=>pokazModul(t,a,stan,i),'glowny')
+  }
+  if(lokalny){
+    el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
+    return
+  }
+  el(root,'p',stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
+  const w=await api('historiaGry')
+  if(w.length){
+    const historia=el(root,'details')
+    const opis=r=>(r.zrodlo==='gra'?'gra':'symulator')+' · '+r.metry+' m · '+r.punkty+' pkt'
+    el(historia,'summary','World · '+opis(w.at(-1)))
+    el(historia,'p','Ostatnie rozgrywki · do 30 wyników. Bez wpływu na sport i zbiórki.')
+    const lista=el(historia,'ol')
+    for(const r of w.reverse())el(lista,'li',opis(r))
+  }
+}
+const root=document.querySelector('main')
+const pasek=document.querySelector('nav')
+const stan=document.querySelector('[role=status]')
+const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
+const nazwy={demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
+let sesja,wybrany,blokada=false,rewizja=0,generacja=0
+function el(p,t,v='',c=''){
+  const n=document.createElement(t)
+  n.textContent=v
+  if(c)n.className=c
+  p.append(n)
+  return n
+}
+function przycisk(p,v,akcja,c=''){
+  const b=el(p,'button',v,c)
+  b.onclick=()=>wykonaj(akcja)
+  return b
+}
+function lista(p,nazwa,opcje,v){
+  const opis=el(p,'label',nazwa)
+  const s=el(opis,'select')
+  for(const [id,t] of opcje)el(s,'option',t).value=id
+  if(v!==undefined)s.value=v
+  return s
+}
+async function api(typ,q){
+  if(lokalny){
+    const {lokalnie}=await import('./lokalnie.mjs')
+    return lokalnie(typ,q)
+  }
+  const start={sesja,rewizja,generacja}
+  const r=await fetch('/v1',{signal:AbortSignal.timeout(4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  if(!r.ok)throw Error(String(r.status))
+  const dane=await r.json()
+  // Podczas pobierania danych inna karta mogła wycofać zgodę.
+  if(['podgladFit','heritage','rozstrzygnijFit','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','porownaj','raportSerii','plan'].includes(typ)){
+    const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
+    if(!aktualny())throw Error('409')
+    const k=await api('kontekst')
+    if(!aktualny()||k.rewizja!==start.rewizja)throw Error('409')
+  }
+  return dane
+}
+const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie')??false
+function wyczysc(){
+  nasluch?.abort()
+  nasluch=null
+  zamknijModul()
+  generacja++
+  root.replaceChildren()
+  pasek.replaceChildren()
+  document.documentElement.style.removeProperty('--marka')
+}
+async function wykonaj(akcja){
+  if(blokada)return
+  blokada=true
+  stan.textContent='Aktualizuję…'
+  root.inert=pasek.inert=true
+  try{
+    const komunikat=await akcja()
+    stan.textContent=typeof komunikat==='string'?komunikat:''
+  }catch(e){
+    wyczysc()
+    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.'})[e.message]??'Serwer lokalny nie odpowiada. Sprawdź stan przed ponowieniem.'
+    if(e.message==='401')sesja=null
+    przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
+    if(!lokalny)przycisk(root,'Wybierz konto',wejscie)
+  }finally{blokada=false;root.inert=pasek.inert=false}
+}
+async function wejscie(){
+  if(lokalny)return pokaz()
+  wyczysc()
+  if(sesja)await api('wyjdz')
+  sesja=null
+  wybrany=null
+  wyzerujTrenera()
+  // Publiczne są tylko stałe fikcyjne persony próby, niezależne od listy kont serwera.
+  const konta=Object.keys(nazwy)
+  el(root,'small','Środowisko testowe')
+  el(root,'h1','Wybierz perspektywę')
+  el(root,'a','Centrum odbioru','centrum-link').href='/odbior'
+  el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
+  const chronione=await api('czyKod')
+  if(chronione){
+    const formularz=el(root,'form','','logowanie')
+    const wybor=lista(formularz,'Konto testowe',konta.map(k=>[k,nazwy[k]+' ('+k+')']))
+    wybor.name='konto'
+    const instrukcja=el(formularz,'p')
+    const kod=el(el(formularz,'label','Kod jednorazowy'),'input')
+    kod.type='password'
+    kod.autocomplete='off'
+    kod.spellcheck=false
+    kod.required=true
+    kod.setAttribute('aria-describedby','waznosc')
+    const czas=el(formularz,'span','Kod działa przez 2 minuty od wydania i tylko przy jednym logowaniu.')
+    czas.id='waznosc'
+    const przycisk=el(formularz,'button','Zaloguj się','glowny')
+    przycisk.type='submit'
+    const komunikat=el(formularz,'div','','uwaga')
+    komunikat.setAttribute('role','alert')
+    wybor.onchange=()=>{
+      kod.value=''
+      komunikat.textContent=''
+      instrukcja.textContent='Wpisz w oknie startowym „'+wybor.value+'” i naciśnij Enter. Wklej otrzymany kod tutaj.'
+    }
+    wybor.onchange()
+    formularz.onsubmit=e=>{
+      e.preventDefault()
+      if(blokada)return
+      const wartosc=kod.value.trim()
+      kod.value=''
+      komunikat.textContent=''
+      const konto=wybor.value
+      wykonaj(async()=>{
+        try{sesja=await api('demo',{konto,kod:wartosc})}
+        catch(e){
+          if(e.message!=='401')throw e
+          komunikat.textContent='Kod jest nieprawidłowy, wykorzystany lub wygasł. Poproś o nowy kod dla wybranego konta.'
+          setTimeout(()=>{if(kod.isConnected)kod.focus()})
+          return
+        }
+        await pokaz()
+      })
+    }
+    return
+  }
+  const grid=el(root,'div','','konta')
+  for(const konto of konta)przycisk(grid,nazwy[konto],async()=>{
+    sesja=await api('demo',{konto})
+    await pokaz()
+  })
+}
+async function zmien(typ,q,tekst){
+  await api(typ,q)
+  await pokaz()
+  return tekst
+}
+function miara(p,opis,w){
+  const d=el(p,'div')
+  el(d,'span',opis)
+  el(d,'strong',w)
+}
+const km=m=>(m/1000).toLocaleString('pl-PL')+' km'
+const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /km'
+function karta(a){
+  const cel=celTygodnia(a)
+  if(!cel){
+    el(root,'p','Brak pełnych danych do obliczenia celu.')
+    return
+  }
+  const metry=cel.suma
+  const miary=el(root,'div','','miary')
+  miara(miary,'Ten tydzień',km(metry))
+  miara(miary,'Cel tygodnia',km(a.cel))
+  miara(miary,'Tempo docelowe',tempo(a.tempo))
+  miara(miary,'Ostatnie tętno',a.tetno===null?'Brak danych':a.tetno+' ud./min')
+  const postep=el(root,'progress')
+  postep.max=a.cel
+  postep.value=metry
+  postep.setAttribute('aria-label','Realizacja celu tygodniowego')
+  el(root,'p',a.metry.length+' treningi · '+cel.procent+'% celu · '+a.metry.map(km).join(' + '),'sub')
+}
+function tydzien(a,dni,zmienDzien,zamien){
+  let wybrany=null,przeciagany=null
+  const wybierz=i=>{
+    const z=wybrany
+    wybrany=z===null?i:null
+    dniWidok.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===wybrany)))
+    if(z===null)return dni[i]+' · wybierz drugi dzień do zamiany albo ponownie ten sam, aby anulować.'
+    if(z===i)return 'Anulowano wybór.'
+    wykonaj(()=>zamien(z,i))
+  }
+  const dniWidok=el(root,'div','','tydzien')
+  const plan=a.szkic?.plan??a.plan
+  for(const [i,t] of plan.entries()){
+    const d=el(dniWidok,'div','',t===a.plan[i]?'':'zmiana')
+    const pole=zamien?el(d,'button'):d
+    el(pole,'small',dni[i])
+    el(pole,'b',t)
+    if(zamien){
+      pole.type='button'
+      pole.setAttribute('aria-label',dni[i]+' · '+t+' · wybierz do zamiany')
+      pole.setAttribute('aria-pressed','false')
+      pole.onclick=()=>{
+        if(blokada)return
+        const tekst=wybierz(i)
+        if(tekst)stan.textContent=tekst
+      }
+      pole.draggable=true
+      pole.ondragstart=e=>{
+        przeciagany=i
+        e.dataTransfer.effectAllowed='move'
+        e.dataTransfer.setData('application/x-biegamy-dzien',String(i))
+      }
+      pole.ondragend=()=>{przeciagany=null}
+    }
+    if(t!==a.plan[i])el(d,'del',a.plan[i])
+    if(zmienDzien){
+      d.ondragover=e=>e.preventDefault()
+      d.ondrop=e=>{
+        e.preventDefault()
+        if(przeciagany!==null){
+          const z=przeciagany
+          przeciagany=null
+          if(e.dataTransfer.getData('application/x-biegamy-dzien')===String(z)&&i!==z)wykonaj(()=>zamien(z,i))
+          return
+        }
+        const nazwa=e.dataTransfer.getData('application/x-biegamy-biblioteka')
+        if(!nazwa)return
+        wykonaj(()=>zmienDzien(i,nazwa))
+      }
+    }
+  }
+}
+let filtr='',strona=0,wskazany=null
+function wyzerujTrenera(){
+  filtr=''
+  strona=0
+  wskazany=null
+}
+async function trener(){
+  const wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})
+  const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
+  strona=wynik.strona
+  if(stron>1||filtr){
+    const pasek=el(root,'div','','wiersz filtr')
+    const pole=el(pasek,'input')
+    pole.type='search'
+    pole.maxLength=60
+    pole.placeholder='Nazwa zawodnika'
+    pole.setAttribute('aria-label','Szukaj zawodnika')
+    pole.value=filtr
+    const szukaj=()=>{filtr=pole.value.trim();strona=0;wskazany=null;return pokaz()}
+    pole.onkeydown=e=>{if(e.key==='Enter')wykonaj(szukaj)}
+    przycisk(pasek,'Szukaj',szukaj)
+    if(filtr)przycisk(pasek,'Pokaż wszystkich',()=>{wyzerujTrenera();return pokaz()})
+    el(pasek,'span','Wyniki · '+liczba)
+    if(strona>0)przycisk(pasek,'Poprzednia',()=>{strona--;wskazany=null;return pokaz()})
+    if(stron>1)el(pasek,'span',(strona+1)+' / '+stron)
+    if(strona+1<stron)przycisk(pasek,'Następna',()=>{strona++;wskazany=null;return pokaz()})
+  }
+  if(!a){
+    el(root,'p',filtr?'Nie znaleziono zawodnika.':'Nie ma aktywnych zgód na analizę.')
+    return
+  }
+  wskazany=a.id
+  const zawodnicy=el(root,'div','','zakladki')
+  for(const x of osoby){
+    const b=przycisk(zawodnicy,x.nazwa,()=>{wskazany=x.id;return pokaz()})
+    b.setAttribute('aria-pressed',String(x.id===a.id))
+  }
+  karta(a)
+  if(raport){
+    const biegi=await api('raportBiegu',{cel:a.id})
+    if(biegi.wersja)podsumowanieBiegu(root,biegi)
+  }
+  if(raport)przycisk(root,'Raport sezonu',()=>sekcja('Raport sezonu',a.id))
+  if(raport)przycisk(root,'Analiza serii',()=>sekcja('Historia',a.id))
+  if(raport)przycisk(root,'Wiadomości',()=>sekcja('Wiadomości',a.id))
+  const wpisy=raport?.serie.flatMap((n,i)=>n?[dni[i]+' '+n+'/16']:[])??[]
+  if(wpisy.length)el(root,'p','Mobilność · ręczne potwierdzenia · '+wpisy.join(', '))
+  const h=el(root,'div','','wiersz')
+  el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
+  el(h,'span','Wersja '+a.wersja)
+  const baza={cel:a.id,wersja:a.wersja}
+  const szkic=(dzien,trening)=>a.plan[dzien]===trening?'Ten trening jest już w planie.':zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien,trening},'Szkic czeka na decyzję. Plan zawodnika bez zmian.')
+  const zamien=(i,j)=>{
+    if(a.plan[i]===a.plan[j])return 'Wybierz dwa dni z różnymi treningami.'
+    return zmien('szkic',{...baza,z:a.id,wersjaZ:a.wersja,dzien:i,przenies:j},'Sprawdź zamianę w szkicu.')
+  }
+  if(!a.szkic)el(root,'p','Wybierz dwa dni lub przeciągnij trening na inny dzień. Zamianę zobaczysz w szkicu.','sub')
+  tydzien(a,dni,a.szkic?null:szkic,a.szkic?null:zamien)
+  const r=el(root,'div','','wiersz')
+  if(a.szkic){
+    przycisk(r,'Zatwierdź zmianę',()=>zmien('zatwierdz',baza,'Plan zatwierdzony.'),'glowny')
+    przycisk(r,'Odrzuć',()=>zmien('odrzuc',baza,'Odrzucono szkic.'))
+  }else{
+    const dzien=lista(r,'Dzień',dni.map((x,i)=>[i,x]))
+    const trening=lista(r,'Trening',biblioteka.map(x=>[x,x]),'Mobilność')
+    przycisk(r,'Przygotuj szkic',()=>szkic(+dzien.value,trening.value),'glowny')
+    const przenies=lista(r,'Zamień z',dni.map((x,i)=>[i,x]),'1')
+    przycisk(r,'Zamień dni',()=>zamien(+dzien.value,+przenies.value))
+    const wyborZrodla=(kontener,inne)=>{
+      if(!inne.length)return
+      const z=lista(kontener,'Kopiuj tydzień od',inne.map(x=>[x.id,x.nazwa]))
+      przycisk(kontener,'Kopiuj do szkicu',()=>zmien('szkic',{...baza,z:z.value,wersjaZ:inne.find(x=>x.id===z.value).wersja,caly:true},'Skopiowano układ tygodnia. Tempo i cel bez zmian.'))
+    }
+    if(stron>1||filtr){
+      const blok=el(root,'details')
+      el(blok,'summary','Kopiuj tydzień od innego zawodnika')
+      const szukaj=el(blok,'div','','wiersz')
+      const tekst=el(el(szukaj,'label','Szukaj źródła planu'),'input')
+      tekst.type='search'
+      tekst.maxLength=60
+      const opcje=el(blok,'div','','wiersz')
+      const wyniki=async nr=>{
+        const w=await api('pulpit',{tekst:tekst.value.trim(),strona:nr})
+        opcje.replaceChildren()
+        const inne=w.osoby.filter(x=>x.id!==a.id)
+        wyborZrodla(opcje,inne)
+        if(!inne.length)el(opcje,'p','Na tej stronie nie ma innego zawodnika.')
+        if(w.strona>0)przycisk(opcje,'Poprzednie źródła',()=>wyniki(w.strona-1))
+        if(w.strona+1<w.stron)przycisk(opcje,'Kolejne źródła',()=>wyniki(w.strona+1))
+      }
+      tekst.oninput=()=>opcje.replaceChildren()
+      tekst.onkeydown=e=>{if(e.key==='Enter')wykonaj(()=>wyniki(0))}
+      przycisk(szukaj,'Znajdź tydzień',()=>wyniki(0))
+    }else wyborZrodla(r,osoby.filter(x=>x.id!==a.id))
+    const polka=el(root,'div','','biblioteka')
+    el(polka,'span','Przeciągnij na dzień')
+    for(const t of biblioteka){
+      const n=el(polka,'b',t)
+      n.draggable=true
+      n.ondragstart=e=>e.dataTransfer.setData('application/x-biegamy-biblioteka',t)
+    }
+  }
+  const realizacja=celTygodnia(a)
+  const uwaga=!realizacja?'Nie można obliczyć postępu.':a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':realizacja.pozostalo===0?'Cel tygodnia osiągnięty.':'W tym tygodniu do celu brakuje '+km(realizacja.pozostalo)+'. To podsumowanie, nie dodatkowe zadanie.'
+  el(root,'p','Czesław  /  '+uwaga,'uwaga')
+  for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
+}
+async function studio(k){
+  const s=await api('studio')
+  const wl=k.rola==='wlasciciel'
+  if(s.obsluga)przycisk(root,'Oprowadź gościa',async()=>{
+    zamknijModul()
+    const kontrola=otwarty=new AbortController()
+    const {prezentacja}=await import('/pokaz.mjs')
+    if(!kontrola.signal.aborted)prezentacja({root,el,lista,api,powrot:()=>wykonaj(pokaz),
+      sygnal:kontrola.signal,stanowiska:s.stanowiska.map(w=>w.id)})
+  })
+  if(wl)przycisk(root,'Podcast Studio',async()=>{
+    zamknijModul()
+    const {podcast}=await import('/podcast.mjs')
+    otwarty=new AbortController()
+    await podcast({root,el,przycisk,lista,api,pokaz,sygnal:otwarty.signal})
+  })
+  const m=el(root,'div','','miary')
+  if(s.obsluga)miara(m,'Karnety',s.klienci.length)
+  if(s.obsluga)miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
+  miara(m,'Urządzenia w symulacji',s.sprzet.length)
+  if(s.stanowiska.length)miara(m,'Wolne maszyny',s.stanowiska.filter(x=>x.wolne).length+' z '+s.stanowiska.length)
+  miara(m,'Pakiet',s.pakiet)
+  if(s.obsluga&&s.klienci.length){
+    const kto=lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia]))
+    if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
+    kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
+    el(root,'h2','Grafik zajęć')
+    el(root,'p',s.trwale?'Rezerwacje, wejścia i raporty wizyt zostają na tym serwerze.':'Rezerwacje i raporty próbne są dostępne do restartu serwera.')
+    if(wl&&s.trwale){
+      const cykl=el(root,'details','','cykl-grafiku')
+      el(cykl,'summary','Dodaj cotygodniowe zajęcia')
+      el(cykl,'p','Wybierz wzór i pierwszą datę. Godzina obowiązuje w Polsce, także po zmianie czasu. Wyłącz pojedyncze dni przed zapisem.')
+      const r=el(cykl,'div','','wiersz')
+      const wzor=lista(r,'Wzór',s.zajecia.filter(x=>!x.data).map(x=>[x.id,x.nazwa+' · '+x.godzina+' · miejsc '+x.limit]))
+      const data=el(el(r,'label','Pierwszy termin'),'input')
+      data.type='date'
+      data.min=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+      data.max='2099-12-31'
+      data.required=true
+      const ile=el(el(r,'label','Liczba tygodni (1–12)'),'input')
+      ile.type='number'
+      ile.min=1
+      ile.max=12
+      ile.value=4
+      ile.required=true
+      const decyzja=el(cykl,'div')
+      r.oninput=()=>decyzja.replaceChildren()
+      przycisk(r,'Pokaż terminy',()=>{
+        decyzja.replaceChildren()
+        if(!data.value||data.value<data.min||data.value>data.max||!ile.validity.valid)return 'Sprawdź datę i liczbę tygodni.'
+        const q={od:data.value,wzor:wzor.value,tygodnie:ile.valueAsNumber}
+        const pola=el(decyzja,'div','','wiersz')
+        const terminy=[]
+        for(let i=0;i<q.tygodnie;i++){
+          const dzien=new Date(data.valueAsNumber+i*7*86400000).toISOString().slice(0,10)
+          if(dzien>data.max){decyzja.replaceChildren();return 'Cykl wykracza poza rok 2099.'}
+          const l=el(pola,'label','','termin-cyklu')
+          const pole=el(l,'input')
+          pole.type='checkbox'
+          pole.checked=true
+          l.append(new Date(dzien+'T12:00Z').toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short'})+' · '+dzien)
+          terminy.push([dzien,pole])
+        }
+        przycisk(decyzja,'Zapisz wybrane terminy',async()=>{
+          const wyjatki=terminy.filter(([,p])=>!p.checked).map(([data])=>data)
+          if(wyjatki.length===q.tygodnie)return 'Wybierz co najmniej jeden termin.'
+          try{
+            const wynik=await api('cyklGrafiku',{...q,wyjatki})
+            await pokaz()
+            return wynik.dodano?'Dodano do grafiku · '+wynik.dodano:'Ten cykl został już zapisany.'
+          }catch(e){
+            if(e.message!=='409')throw e
+            return 'Sprawdź zajęte daty, początek cyklu i limit grafiku. Nie dodano terminów.'
+          }
+        },'glowny')
+      })
+    }
+    for(const z of s.zajecia){
+      const d=el(root,'div','','linia')
+      el(d,'b',(z.data?z.data+' · ':'')+z.godzina+'   '+z.nazwa)
+      if(z.odwolany){el(d,'span','Termin odwołany');continue}
+      const poTerminie=z.data&&z.data<z.dzis
+      if(poTerminie)el(d,'span','Termin minął')
+      if(wl&&z.data&&!poTerminie&&!z.lista.length&&!z.kolejka?.length){
+        const odwolaj=el(d,'details')
+        el(odwolaj,'summary','Odwołaj pusty termin')
+        przycisk(odwolaj,'Potwierdź odwołanie · '+z.data,()=>zmien('odwolajTermin',{zajecia:z.id},'Termin odwołany.'))
+      }
+      el(d,'span','Zajęte miejsca · '+z.lista.length+'/'+z.limit)
+      if(z.kolejka?.length){
+        el(d,'span','Oczekujący · '+z.kolejka.length)
+        if(z.kolejka.includes(kto.value))el(d,'strong','Pozycja na liście · '+(z.kolejka.indexOf(kto.value)+1))
+      }
+      const dane={klient:kto.value,zajecia:z.id,cykl:Object.hasOwn(z.cykle,kto.value)?z.cykle[kto.value]:0}
+      if(z.obecni.includes(kto.value)){
+        el(d,'strong','Obecność zapisana')
+        const sesja=z.sesje?.find(w=>w.klient===kto.value)
+        const wybor=s.stanowiska.filter(x=>x.miejsce===z.miejsce)
+        if(sesja?.stanowisko)el(d,'span','Stanowisko · '+wybor.find(x=>x.id===sesja.stanowisko).nazwa)
+        if(!sesja&&poTerminie){el(d,'span','Bez rozpoczętej sesji');continue}
+        if(!sesja){
+          let pole
+          if(wybor.length){
+            const menu=el(d,'div')
+            pole=lista(menu,'Miejsce na czas wizyty',[['','Bez stanowiska'],...wybor.map(x=>[x.id,x.nazwa+(x.wolne?'':' · zajęte')])])
+            wybor.forEach((x,i)=>pole.options[i+1].disabled=!x.wolne)
+            el(menu,'p','Tylko rezerwacja miejsca. Urządzenie pozostaje wyłączone.','sub')
+          }
+          przycisk(d,'Rozpocznij sesję',()=>{
+            const stanowisko=pole?.value
+            return zmien('rozpocznij',stanowisko?{...dane,stanowisko}:dane,'Sesja trwa.')
+          })
+        }
+        else if(sesja.koniec===null)przycisk(d,'Zakończ sesję',()=>zmien('zakoncz',dane,'Sesja zakończona.'))
+        else el(d,'strong','Raport wizyty · '+Math.floor((sesja.koniec-sesja.start)/1000)+' s · 1 wejście')
+      }
+      else if(z.lista.includes(kto.value)){
+        if(!z.data||z.data===z.dzis)przycisk(d,'Potwierdź wejście',()=>zmien('obecnosc',dane,'Zapisano wizytę i odjęto jedno wejście.'),'glowny')
+        if(z.data&&z.data>z.dzis)el(d,'span','Wejście w dniu wizyty')
+        const rezygnacja=el(d,'details')
+        el(rezygnacja,'summary','Odwołaj rezerwację')
+        rezygnacja.ontoggle=()=>{
+          if(rezygnacja.open&&stan.textContent==='Rezerwacja zapisana.')stan.textContent=''
+        }
+        el(rezygnacja,'p',kto.selectedOptions[0].textContent+' · '+z.nazwa+' · '+(z.data?z.data+' · ':'')+z.godzina)
+        przycisk(rezygnacja,'Zwolnij miejsce',()=>zmien('zwolnij',dane,'Miejsce zwolnione. Stan karnetu bez zmian.'))
+      }
+      else if(poTerminie)continue
+      else if(z.lista.length<z.limit)przycisk(d,'Zarezerwuj',()=>zmien('rezerwuj',dane,'Rezerwacja zapisana.'))
+      else el(d,'span','Brak miejsc')
+    }
+  }else if(s.obsluga)el(root,'p','Brak klientów w tej lokalizacji.')
+  else el(root,'p','Zarządzanie stanowiskami · rezerwacje i obsługę klientów prowadzi recepcja.')
+  el(root,'h2','Stanowiska')
+  for(const u of s.sprzet){
+    const d=el(root,'div','','linia')
+    el(d,'b',u.typ)
+    el(d,'span',s.miejsca.find(m=>m.id===u.miejsce).nazwa+' · v'+u.wersja+' · '+(u.online?'Połączono w symulacji':'Odłączone'))
+    if(k.rola!=='pracownik')przycisk(d,u.online?'Odłącz':'Symuluj parowanie',()=>zmien(u.online?'uniewaznij':'symuluj',{id:u.id},'Zmieniono status symulatora. Sprzęt pozostaje wyłączony.'))
+  }
+  if(s.personalizacja&&k.rola!=='pracownik'){
+    const d=el(root,'div','','wiersz')
+    const napis=el(el(d,'label','Powitanie'),'input')
+    napis.value=s.marka.powitanie
+    napis.maxLength=60
+    const kolor=el(el(d,'label','Akcent'),'input')
+    kolor.type='color'
+    kolor.value=s.marka.kolor
+    przycisk(d,'Zapisz wygląd',()=>zmien('branding',{kolor:kolor.value,powitanie:napis.value,wersja:s.wersja},'Zapisano wygląd organizacji.'))
+  }
+  if(wl){
+    const d=el(root,'div','','wiersz')
+    przycisk(d,'Wykorzystanie pakietu',async()=>{
+      const v=await api('rozlicz')
+      return 'Symulacja bez płatności · '+Object.keys(v.limity).map(x=>x+' '+v.wykorzystanie[x]+'/'+v.limity[x]).join(' · ')
+    })
+    for(const konto of s.wstrzymane){
+      przycisk(d,'Przywróć członkostwo · '+nazwy[konto],()=>confirm('Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.')?
+        zmien('przywrocDemo',{konto},'Przywrócono członkostwo testowe.'):null)
+    }
+    if(s.czlonkowie.length){
+      const kto=lista(d,'Członkostwo',s.czlonkowie.map(x=>[x,nazwy[x]]))
+      przycisk(d,'Odbierz dostęp',()=>confirm(s.trwale?'Odebrać dostęp w tym studiu również po restarcie?':'Odebrać dostęp w tym studiu do restartu próby?')?zmien('odwolaj',{konto:kto.value},'Dostęp odwołany.'):null)
+    }
+  }
+}
+async function operator(){
+  const {organizacje,katalog,dziennik}=await api('platforma')
+  el(root,'p','Pakiety testowe. Zmiana kończy sesje organizacji. Nie pobieramy opłat.')
+  for(const o of organizacje){
+    const d=el(root,'div','','linia')
+    el(d,'b',o.nazwa)
+    el(d,'span','Stanowiska · '+o.zuzycie.urzadzenia+'   /   Trenerzy · '+o.zuzycie.trenerzy)
+    const p=lista(d,'Pakiet',katalog.map(x=>[x.id,x.nazwa]),o.pakiet)
+    const b=przycisk(d,'Zastosuj',()=>zmien('pakiet',{org:o.id,pakiet:p.value,wersja:o.wersja},'Zmieniono pakiet testowy.'))
+    b.disabled=true
+    p.onchange=()=>b.disabled=p.value===o.pakiet
+  }
+  el(root,'h2','Dziennik operatora')
+  for(const e of dziennik.reverse()) el(root,'p',new Date(e.kiedy).toLocaleTimeString('pl-PL')+' · '+(e.typ==='otwarcie'?'Otwarcie panelu':e.typ))
+}
+function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
+  const wynik=celTygodnia({cel,metry:wpisy.filter(w=>!w.wersja).map(w=>w.metry)})
+  const opis=el(kontener,'section','','uwaga')
+  el(opis,'b',wpisy.some(w=>w.wersja)?'Dziennik lokalny · wszystkie daty':'Import próbny · 1 stycznia 2026')
+  if(para){
+    el(opis,'p','Porównanie źródeł wymaga decyzji zawodnika.')
+    return
+  }
+  el(opis,'p','Dystans · '+km(raport.metry)+'   /   Tempo w ruchu · '+(raport.tempo===null?'brak danych':tempo(Math.round(raport.tempo))))
+  for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+w.czas+' s łącznie · '+(w.ruch===null?'brak czasu ruchu':w.ruch+' s ruchu'))
+  if(wynik)el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
+}
+function edytujImport(d,{historia,wersja}){
+  for(const w of historia){
+    const stan=w.wersje.at(-1)
+    const blok=el(d,'details')
+    if(w.dostawca==='fit'){
+      el(blok,'summary','FIT · '+w.dzien+' · '+(stan.aktywny?km(stan.metry):'wycofano'))
+      for(const z of w.wersje)el(blok,'p',z.wersja+'. '+z.typ+' · '+km(z.metry)+' · '+z.czas+' s · plan '+z.bieg+' · wersja '+z.plan)
+      el(blok,'p','Korektę lub wycofanie przypisania wykonasz w historii, w odcinkach biegu.')
+      continue
+    }
+    const nazwa=w.dostawca==='telefon'?'Telefon':'Zegarek'
+    el(blok,'summary',nazwa+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
+    el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
+    for(const z of w.wersje){
+      const opis={import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta',opis:'Nazwa i czas'}
+      el(blok,'p',z.wersja+'. '+opis[z.typ]+' · '+km(z.metry)+(z.nazwa?' · '+z.nazwa:'')+
+        ' · '+z.czas+' s łącznie · '+(z.ruch===null?'brak czasu ruchu':z.ruch+' s ruchu'))
+    }
+    const wiersz=el(blok,'div','','wiersz')
+    const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,id:w.id,dostawca:w.dostawca,operacja,...dane},'Zaktualizowano raport i ocenę odznak próbnych.')
+    if(stan.aktywny){
+      const metry=el(el(wiersz,'label','Dystans (m)'),'input')
+      metry.type='number'
+      metry.required=true
+      metry.min='1'
+      metry.max='10000000'
+      metry.value=stan.metry
+      przycisk(wiersz,'Zapisz korektę',()=>{
+        if(!metry.reportValidity())return 'Podaj dystans w pełnych metrach.'
+        if(metry.valueAsNumber===stan.metry)return 'Dystans bez zmian.'
+        return popraw('dystans',{metry:metry.valueAsNumber})
+      })
+      const pola=el(blok,'div','','wiersz')
+      const nazwa=el(el(pola,'label','Nazwa biegu'),'input')
+      nazwa.maxLength=80
+      nazwa.value=stan.nazwa
+      const sekundy=(etykieta,wartosc,min)=>{
+        const pole=el(el(pola,'label',etykieta),'input')
+        pole.type='number'
+        pole.min=String(min)
+        pole.max=String(366*86400)
+        pole.required=min===1
+        pole.value=wartosc??''
+        return pole
+      }
+      const czas=sekundy('Czas całkowity (s)',stan.czas,1)
+      const ruch=sekundy('Czas ruchu (s, opcjonalnie)',stan.ruch,0)
+      el(blok,'p','Przy udostępnianiu raportu trener widzi też historię nazw. Puste pole czasu ruchu oznacza brak pomiaru.')
+      przycisk(blok,'Zapisz nazwę i czas',()=>{
+        if(!czas.reportValidity()||!ruch.reportValidity())return 'Sprawdź liczbę sekund.'
+        const opis={nazwa:nazwa.value.trim(),czas:czas.valueAsNumber,ruch:ruch.value===''?null:ruch.valueAsNumber}
+        if(opis.ruch>opis.czas)return 'Czas ruchu przekracza czas całkowity.'
+        if(Object.keys(opis).every(k=>stan[k]===opis[k]))return 'Nazwa i czas bez zmian.'
+        return popraw('opis',{opis})
+      })
+    }
+    przycisk(wiersz,stan.aktywny?'Wycofaj z raportu':'Przywróć do raportu',()=>popraw(stan.aktywny?'wycofaj':'przywroc'))
+  }
+}
+async function importy(){
+  const wynik=await api('porownaj')
+  const {raport,para,wersja,trwale}=wynik
+  const d=el(root,'section','','importy')
+  el(d,'h2','Porównanie importów')
+  if(wynik.historia.some(x=>x.wersje[0].dostawca)){
+    if(wynik.historia.every(x=>x.wersje[0].dostawca)){
+      podsumowanieBiegu(d,wynik)
+      edytujImport(d,wynik)
+      return
+    }
+  }
+  el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')
+  el(d,'p',trwale?'Decyzja zostanie na tym komputerze po restarcie serwera.':'Decyzja wygaśnie po restarcie serwera.')
+  if(!wersja){
+    przycisk(d,'Wczytaj dwie próbki',()=>zmien('importuj',{},'Sprawdź, czy to ten sam wysiłek.'))
+    return
+  }
+  el(d,'strong','Suma próby · '+km(raport.metry)+' · wpisy: '+raport.liczba)
+  if(!para){
+    el(d,'p','Wszystkie wpisy rozpatrzone.')
+    podsumowanieBiegu(d,wynik)
+    edytujImport(d,wynik)
+    przycisk(d,'Sprawdź odznaki próbne',async()=>{
+      const wynik=await api('medale',{wersja})
+      await sekcja('Odznaki')
+      return 'Nowe odznaki próbne · '+wynik.nowe.length
+    })
+    przycisk(d,'Cofnij decyzję',()=>zmien('rozstrzygnij',{wersja,decyzja:'cofnij'},'Porównaj wpisy ponownie.'))
+    return
+  }
+  el(d,'p','Czas aktywności się pokrywa. Wpis z zegarka czeka poza sumą.')
+  for(const w of [...para.podobne,para.wpis]){
+    const r=el(d,'div','','linia')
+    const godzina=new Date(w.utc).toLocaleTimeString('pl-PL',{timeZone:w.strefa})
+    el(r,'b',w.dostawca==='telefon'?'Telefon':'Zegarek')
+    el(r,'span',godzina+' · '+Math.floor(w.czas/60)+' min '+w.czas%60+' s')
+    el(r,'span','Z importu · '+km(w.metry))
+    if(w.stan.metry!==w.metry)el(r,'strong','Po korekcie · '+km(w.stan.metry))
+    if(w.stan.nazwa)el(r,'span',w.stan.nazwa)
+    if(w.stan.czas!==w.czas||w.stan.ruch!==w.ruch)el(r,'span','Po korekcie czasu · '+w.stan.czas+' s łącznie · '+(w.stan.ruch===null?'brak czasu ruchu':w.stan.ruch+' s ruchu'))
+    if(!w.stan.aktywny)el(r,'strong','Wycofano z raportu. Dystans nie będzie doliczony.')
+
+  }
+  const r=el(d,'div','','wiersz')
+  przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
+  przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
+}
+async function pokaz(){
+  wyczysc()
+  if(lokalny){
+    const {telefon}=await import('./telefon.mjs')
+    return telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzien})
+  }
+  const k=await api('kontekst')
+  rewizja=k.rewizja
+  nasluch=new AbortController()
+  void obserwuj(nasluch.signal)
+  if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)
+  const rola=lista(pasek,'Kontekst',k.role.map((x,i)=>[i,x.nazwa+' / '+role[x.rola]]),k.role.findIndex(x=>x.rola===k.rola&&x.org===k.org))
+  rola.onchange=()=>wykonaj(async()=>{
+    wyczysc()
+    sesja=await api('zmien',k.role[rola.value])
+    if(k.org!==k.role[rola.value].org){wybrany=null;wyzerujTrenera()}
+    await pokaz()
+  })
+  przycisk(pasek,'Zmień konto',wejscie)
+  el(root,'small',k.nazwa+'   /   '+role[k.rola])
+  const t=k.rola
+  el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
+  if(t==='trener')await trener()
+  else if(t==='operator')await operator()
+  else if(t==='zawodnik'){
+    const a=await api('wlasne')
+    karta(a)
+    tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
+    przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},'Zaktualizowano zgodę testową.'))
+    await sciezki(a)
+    await importy()
+  }else if(t==='klub')for(const e of await api('wydarzenia'))el(root,'p',e)
+  else await studio(k)
+}
+let nasluch
+async function obserwuj(sygnal){
+  while(!sygnal.aborted){
+    try{
+      const odpowiedz=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},
+        signal:AbortSignal.any([sygnal,AbortSignal.timeout(30000)]),
+        body:JSON.stringify({typ:'obserwuj',sesja,rewizja})})
+      if(odpowiedz.ok&&await odpowiedz.json()===false)continue
+    }catch{
+      if(sygnal.aborted)return
+    }
+    if(sygnal.aborted)return
+    // Nie czekaj na zakończenie zapisu, gdy inna karta odwołała dostęp.
+    zamknijModul()
+    // Natychmiast zasłoń również widok, którego pobieranie jeszcze trwa.
+    document.body.classList.add('ukryte')
+    const odswiez=()=>{
+      if(sygnal.aborted){
+        if(!document.hidden)document.body.classList.remove('ukryte')
+        return
+      }
+      if(blokada){setTimeout(odswiez,50);return}
+      wyczysc()
+      if(!document.hidden)document.body.classList.remove('ukryte')
+      wykonaj(async()=>{
+        await pokaz()
+        return 'Zmieniono dostęp. Lista została odświeżona.'
+      })
+    }
+    odswiez()
+    return
+  }
+}
+// Jedno zapytanie naraz. Nie przywracamy odpowiedzi starego kontekstu.
+let trwaKontrola=false
+async function kontrola(){
+  if(!sesja || blokada || trwaKontrola || document.hidden || !pasek.children.length)return
+  const nr=generacja
+  trwaKontrola=true
+  try{
+    const k=await api('kontekst')
+    if(nr===generacja && !blokada && k.rewizja!==rewizja){
+      await wykonaj(async()=>{
+        await pokaz()
+        return 'Zmieniono dostęp. Lista została odświeżona.'
+      })
+    }
+  }catch{
+    if(nr===generacja && !blokada){
+      wyczysc()
+      stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
+      przycisk(root,'Sprawdź dostęp',pokaz)
+      przycisk(root,'Wybierz konto',wejscie)
+    }
+  }finally{trwaKontrola=false}
+}
+if(!lokalny)setInterval(kontrola,2000)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)document.body.classList.add('ukryte')
+  if(!document.hidden){
+    const wznow=()=>{
+      if(blokada){setTimeout(wznow,100);return}
+      if(document.hidden)return
+      wyczysc()
+      stan.textContent=''
+      document.body.classList.remove('ukryte')
+      wykonaj(()=>sesja?pokaz():wejscie())
+    }
+    wznow()
+  }
+})
+window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+wykonaj(wejscie)

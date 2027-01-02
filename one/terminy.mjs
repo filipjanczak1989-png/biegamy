@@ -1,0 +1,332 @@
+import {dziennikOdcinkow} from './pomiar-biegu.mjs'
+import {rozpisz,czasPlanu} from './odcinki.mjs'
+import {biblioteka} from './platforma.mjs'
+const limit=30
+const biegi=[...new Set([...biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x)),'Interwały','Progresja','Podbiegi','Fartlek','Trening mieszany'])]
+function wymagaj(ok,kod=400){
+  if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
+}
+function sprawdz(q){
+  wymagaj(q&&['cel,data,id,metry,typ,wersja','cel,data,id,metry,odcinki,typ,wersja'].includes(Object.keys(q).sort().join(',')))
+  wymagaj(typeof q.cel==='string'&&q.cel.length>0)
+  wymagaj(Number.isSafeInteger(q.wersja)&&q.wersja>=0)
+  wymagaj(q.id===null||Number.isSafeInteger(q.id)&&q.id>0&&q.id<=q.wersja)
+  wymagaj(typeof q.data==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(q.data))
+  const czas=Date.parse(q.data+'T12:00Z')
+  wymagaj(Number.isFinite(czas)&&new Date(czas).toISOString().slice(0,10)===q.data)
+  if(Object.hasOwn(q,'odcinki'))wymagaj(rozpisz(q.odcinki).metry===q.metry)
+  wymagaj(biegi.includes(q.typ)&&((q.metry===null&&!!q.odcinki)||(Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)))
+}
+
+// Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
+export function terminy(db,wycofajImport,wlasnyFit){
+  db.exec(`CREATE TABLE IF NOT EXISTS plan_biegow(
+    org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,
+    wersja INTEGER NOT NULL,id INTEGER NOT NULL,data TEXT NOT NULL,
+    typ TEXT NOT NULL,metry INTEGER NOT NULL,czas INTEGER NOT NULL,
+    PRIMARY KEY(org,konto,trener,wersja)
+  ) STRICT`)
+  // Lokalna baza One. Poprzednie wersje to zwykłe zlecenia.
+  db.exec('BEGIN IMMEDIATE')
+  try{
+    if(!db.prepare('PRAGMA table_info(plan_biegow)').all().some(x=>x.name==='decyzja')){
+      db.exec("ALTER TABLE plan_biegow ADD COLUMN decyzja TEXT NOT NULL DEFAULT 'zapis' CHECK(decyzja IN ('zapis','odwołano','przywrócono'))")
+    }
+    db.exec('COMMIT')
+  }catch(e){
+    db.exec('ROLLBACK')
+    throw e
+  }
+  db.exec(`CREATE TABLE IF NOT EXISTS odcinki_biegu(
+    org TEXT,konto TEXT,trener TEXT,wersja INTEGER,plan TEXT NOT NULL,
+    PRIMARY KEY(org,konto,trener,wersja)
+  ) STRICT`)
+  const zapiszBlok=db.prepare('INSERT INTO odcinki_biegu VALUES(?,?,?,?,?)')
+  const dodatkowe='(SELECT o.plan FROM odcinki_biegu o WHERE o.org=b.org AND o.konto=b.konto AND o.trener=b.trener AND o.wersja=b.wersja) AS daneOdcinkow'
+  function zapytanie(sql){
+    const stmt=db.prepare(sql)
+    function odczytaj(w){
+      if(!w)return w
+      const {daneOdcinkow,...reszta}=w
+      wymagaj(daneOdcinkow!==null||w.metry>0,503)
+      if(daneOdcinkow!==null){
+        reszta.odcinki=JSON.parse(daneOdcinkow)
+        // Kolumna NOT NULL zawiera sumę tylko części metrycznych.
+        const wynik=rozpisz(reszta.odcinki)
+        wymagaj((wynik.metry??0)===w.metry,503)
+        reszta.metry=wynik.metry
+      }
+      return reszta
+    }
+    return {get:(...q)=>odczytaj(stmt.get(...q)),all:(...q)=>stmt.all(...q).map(odczytaj)}
+  }
+  const lista=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? ORDER BY wersja DESC LIMIT 1`)
+  const archiwum=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND wersja<=? ORDER BY wersja DESC LIMIT ?`)
+  // Wersja aktualna każdego biegu jest niezależna od oglądanej strony.
+  const aktualny=`NOT EXISTS(SELECT 1 FROM plan_biegow AS n WHERE n.org=b.org AND n.konto=b.konto
+      AND n.trener=b.trener AND n.id=b.id AND n.wersja>b.wersja)`
+  const aktywne=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND ${aktualny} ORDER BY data,id`)
+  db.exec('CREATE INDEX IF NOT EXISTS historia_biegu ON plan_biegow(org,konto,trener,id,wersja)')
+  const wTygodniu=zapytanie(`SELECT id,data,typ,metry, ${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND data BETWEEN ? AND date(?, '+6 days')
+    AND ${aktualny} AND decyzja<>'odwołano' ORDER BY id`)
+  const poNumerze=zapytanie(`SELECT id,data,typ,metry,decyzja, ${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
+  const dopisz=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?,?)')
+  function zakres(p,s,cel){
+    const k=p.kontekst(s)
+    const trener=k.rola==='trener'
+    wymagaj(trener||k.rola==='zawodnik',403)
+    wymagaj(trener?typeof cel==='string':cel===undefined,403)
+    const konto=trener?cel:k.konto
+    const autor=p.rozmowa(s,konto)
+    if(trener)wymagaj(autor===k.konto,403)
+    return autor?[k.org,konto,autor]:null
+  }
+  // Odczyt jest prywatny. Trener nie dostaje potwierdzeń przeczytania.
+  const ostatniOdczyt=db.prepare(`SELECT MAX(wartosc) AS nr FROM zdarzenia
+    WHERE org=? AND konto=? AND autor=? AND rodzaj='odczytBiegow'`)
+  const odnotuj=db.prepare(`INSERT INTO zdarzenia(org,konto,autor,rodzaj,data,klucz,wartosc)
+    SELECT org,konto,?,'odczytBiegow',?,? ,wersja FROM plan_biegow
+    WHERE org=? AND konto=? AND trener=? AND wersja=?
+    ON CONFLICT(org,konto,autor,klucz) DO NOTHING`)
+  function stanOdczytu(klucz,wersja){
+    const [org,konto,trener]=klucz
+    const nr=ostatniOdczyt.get(org,konto,'plan/'+trener).nr??0
+    return {wersja,nieprzeczytane:wersja-nr}
+  }
+  function powiadomienie(p,s){
+    const klucz=zakres(p,s)
+    if(!klucz)return null
+    return stanOdczytu(klucz,lista.get(...klucz)?.wersja??0)
+  }
+  function odczytano(p,s,q){
+    const klucz=zakres(p,s)
+    wymagaj(klucz,403)
+    wymagaj(q&&Object.keys(q).join()==='wersja'&&Number.isSafeInteger(q.wersja)&&q.wersja>0)
+    const autor='plan/'+klucz[2]
+    const zmiana=odnotuj.run(autor,p.wykonaj(s,'seria').data,'wersja/'+q.wersja,...klucz,q.wersja)
+    if(!zmiana.changes)wymagaj(q.wersja<=(lista.get(...klucz)?.wersja??0),409)
+    return {powtorzenie:!zmiana.changes}
+  }
+  function czytaj(p,s,cel){
+    const klucz=zakres(p,s,cel)
+    if(!klucz)return null
+    const wersja=lista.get(...klucz)?.wersja??0
+    const obecne=aktywne.all(...klucz)
+    const plan=obecne.filter(w=>w.decyzja!=='odwołano')
+    const odwolane=obecne.filter(w=>w.decyzja==='odwołano')
+    const kopia=cel&&kopiaDoCofniecia(p,s,klucz)
+    return {wersja,plan,odwolane,...(kopia?{kopia}:{}),...strona(klucz,wersja,wersja),biegi:[...biegi]}
+  }
+  function ostatniaWersja(p,s,cel){
+    const klucz=zakres(p,s,cel)
+    if(klucz)return lista.get(...klucz)?.wersja??0
+  }
+  function strona(klucz,wersja,od){
+    const historia=archiwum.all(...klucz,od,limit)
+    return {historia,starsze:od>limit?od-limit:null,nowsze:od<wersja?od+limit:null}
+  }
+  function historiaBiegow(p,s,q){
+    const trener=p.kontekst(s).rola==='trener'
+    wymagaj(q&&Object.keys(q).sort().join()===(trener?'cel,od,wersja':'od,wersja'))
+    const klucz=zakres(p,s,q.cel)
+    wymagaj(klucz,403)
+    const {od,wersja}=q
+    wymagaj(Number.isSafeInteger(od)&&od>0&&Number.isSafeInteger(wersja)&&od<=wersja&&(wersja-od)%limit===0)
+    wymagaj(wersja===lista.get(...klucz)?.wersja,409)
+    return strona(klucz,wersja,od)
+  }
+  function zapisz(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    sprawdz(q)
+    return zmiana(p,s,q,'zapis')
+  }
+  function decyzjaBiegu(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    wymagaj(q&&Object.keys(q).sort().join()==='cel,decyzja,id,wersja')
+    wymagaj(Number.isSafeInteger(q.id)&&q.id>0&&Number.isSafeInteger(q.wersja)&&q.wersja>=q.id)
+    wymagaj(['odwołano','przywrócono'].includes(q.decyzja))
+    return zmiana(p,s,q,q.decyzja)
+  }
+  function zmiana(p,s,q,decyzja){
+    const klucz=zakres(p,s,q.cel)
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const ostatni=lista.get(...klucz)
+      const wersja=ostatni?.wersja??0
+      const id=q.id??q.wersja+1
+      const porownaj=w=>w.odcinki?rozpisz(w.odcinki).opis:null
+      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data&&porownaj(w)===porownaj(q)
+      const ponowienie=wersja===q.wersja+1&&ostatni.id===id&&ostatni.decyzja===decyzja&&
+        (decyzja!=='zapis'||tenSam(ostatni))
+      if(!ponowienie){
+        wymagaj(wersja===q.wersja,409)
+        const stary=q.id===null?null:poNumerze.get(...klucz,id)
+        if(q.id!==null){
+          wymagaj(stary,409)
+          wymagaj((stary.decyzja==='odwołano')===(decyzja==='przywrócono'),409)
+          if(decyzja==='zapis')wymagaj(!tenSam(stary),409)
+        }
+        const wpis=decyzja==='zapis'?q:stary
+        dopisz.run(...klucz,wersja+1,id,wpis.data,wpis.typ,wpis.metry??0,Date.now(),decyzja)
+        if(wpis.odcinki)zapiszBlok.run(...klucz,wersja+1,JSON.stringify(wpis.odcinki))
+      }
+      db.exec('COMMIT')
+      return {id,wersja:ponowienie?wersja:wersja+1,ponowienie}
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  // Kopie oraz ich cofnięcie są dodatkowymi wersjami w tym samym planie.
+  db.exec(`CREATE TABLE IF NOT EXISTS kopie_planow(
+    nr INTEGER PRIMARY KEY, org TEXT NOT NULL, trener TEXT NOT NULL, zrodlo TEXT NOT NULL,
+    parametry TEXT NOT NULL, cofnieto INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(org,trener,zrodlo,parametry)
+  ) STRICT`)
+  const ostatniaKopia=db.prepare('SELECT nr,parametry,cofnieto FROM kopie_planow WHERE org=? AND trener=? AND zrodlo=? ORDER BY nr DESC LIMIT 1')
+  function uczestnicy(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    wymagaj(q&&Object.keys(q).sort().join()==='cel,dni,doKogo,id,wersja')
+    const {cel,wersja,id,dni,doKogo}=q
+    wymagaj(typeof cel==='string'&&Number.isSafeInteger(wersja)&&wersja>0)
+    wymagaj(Number.isInteger(dni)&&Math.abs(dni)<=366)
+    wymagaj(Array.isArray(id)&&id.length>0&&id.length<=31&&new Set(id).size===id.length)
+    wymagaj(id.every(n=>Number.isSafeInteger(n)&&n>0&&n<=wersja))
+    wymagaj(Array.isArray(doKogo)&&doKogo.length>0&&doKogo.length<=12)
+    wymagaj(doKogo.every(a=>a&&Object.keys(a).sort().join()==='cel,wersja'&&typeof a.cel==='string'&&Number.isSafeInteger(a.wersja)&&a.wersja>=0))
+    wymagaj(new Set(doKogo.map(a=>a.cel)).size===doKogo.length)
+    const klucz=zakres(p,s,cel)
+    const cele=doKogo.map(a=>({...a,klucz:zakres(p,s,a.cel)}))
+    return {klucz,cele}
+  }
+  function transakcja(fn){
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const wynik=fn()
+      db.exec('COMMIT')
+      return wynik
+    }catch(e){
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  function przesun(data,dni){
+    const po=new Date(Date.parse(data)+dni*86400000).toISOString().slice(0,10)
+    wymagaj(po.startsWith('20'))
+    return po
+  }
+  function kopiuj(p,s,q){
+    const {klucz,cele}=uczestnicy(p,s,q)
+    const [org,cel,trener]=klucz
+    const parametry=JSON.stringify({cel,wersja:q.wersja,id:q.id,dni:q.dni,
+      doKogo:cele.map(({cel,wersja})=>({cel,wersja}))})
+    return transakcja(()=>{
+      const poprzednia=ostatniaKopia.get(org,trener,cel)
+      if(poprzednia?.parametry===parametry){
+        wymagaj(!poprzednia.cofnieto,409)
+        return {nr:poprzednia.nr,ponowienie:true}
+      }
+      wymagaj(lista.get(...klucz)?.wersja===q.wersja,409)
+      const wpisy=q.id.map(id=>{
+        const w=poNumerze.get(...klucz,id)
+        wymagaj(w&&w.decyzja!=='odwołano',409)
+        return {...w,data:przesun(w.data,q.dni)}
+      })
+      // Nie dubluj jednostek przy nakładaniu się bloków.
+      const sygnatura=w=>[w.data,w.typ,w.metry,czasPlanu(w)].join('/')
+      const czas=Date.now()
+      for(const a of cele){
+        wymagaj((lista.get(...a.klucz)?.wersja??0)===a.wersja,409)
+        const zajete=new Set(aktywne.all(...a.klucz).filter(w=>w.decyzja!=='odwołano').map(sygnatura))
+        let nr=a.wersja
+        for(const w of wpisy){
+          wymagaj(!zajete.has(sygnatura(w)),409)
+          zajete.add(sygnatura(w))
+          nr++
+          dopisz.run(...a.klucz,nr,nr,w.data,w.typ,w.metry??0,czas,'zapis')
+          if(w.odcinki)zapiszBlok.run(...a.klucz,nr,JSON.stringify(w.odcinki))
+        }
+      }
+      const wynik=db.prepare('INSERT INTO kopie_planow(org,trener,zrodlo,parametry) VALUES(?,?,?,?)').run(org,trener,cel,parametry)
+      return {nr:wynik.lastInsertRowid,ponowienie:false}
+    })
+  }
+  function cofnij(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    wymagaj(q&&Object.keys(q).sort().join()==='cel,nr'&&Number.isSafeInteger(q.nr)&&q.nr>0)
+    const [org,cel,trener]=zakres(p,s,q.cel)
+    return transakcja(()=>{
+      const kopia=ostatniaKopia.get(org,trener,cel)
+      wymagaj(kopia?.nr===q.nr,409)
+      const parametry=JSON.parse(kopia.parametry)
+      const {cele}=uczestnicy(p,s,parametry)
+      if(kopia.cofnieto)return {ponowienie:true}
+      const czas=Date.now()
+      for(const a of cele){
+        let wersja=a.wersja+parametry.id.length
+        wymagaj(lista.get(...a.klucz)?.wersja===wersja,409)
+        for(let i=1;i<=parametry.id.length;i++){
+          const w=poNumerze.get(...a.klucz,a.wersja+i)
+          wymagaj(w?.decyzja==='zapis',409)
+          wersja++
+          dopisz.run(...a.klucz,wersja,w.id,w.data,w.typ,w.metry??0,czas,'odwołano')
+          if(w.odcinki)zapiszBlok.run(...a.klucz,wersja,JSON.stringify(w.odcinki))
+        }
+      }
+      db.prepare('UPDATE kopie_planow SET cofnieto=1 WHERE nr=?').run(q.nr)
+      return {ponowienie:false}
+    })
+  }
+  function grupa(p,s,q){
+    wymagaj(p.kontekst(s).rola==='trener',403)
+    const {osoby,stron,strona}=p.wykonaj(s,'pulpit',q)
+    return {stron,strona,osoby:osoby.map(({id,nazwa})=>({id,nazwa,wersja:ostatniaWersja(p,s,id)}))}
+  }
+  function kopiaDoCofniecia(p,s,klucz){
+    const [org,cel,trener]=klucz
+    const k=ostatniaKopia.get(org,trener,cel)
+    if(!k||k.cofnieto)return null
+    const q=JSON.parse(k.parametry)
+    try{
+      const {cele}=uczestnicy(p,s,q)
+      if(cele.some(a=>lista.get(...a.klucz)?.wersja!==a.wersja+q.id.length))return null
+      const wpisy=q.id.map((_,i)=>poNumerze.get(...cele[0].klucz,cele[0].wersja+i+1))
+      const odbiorcy=cele.map(a=>p.nazwaPodopiecznego(s,a.cel))
+      return {nr:k.nr,osoby:cele.length,odbiorcy,biegi:q.id.length,wpisy}
+    }catch(e){
+      if(e.kod===403)return null
+      throw e
+    }
+  }
+  function tydzien(p,s,poniedzialek){
+    const klucz=zakres(p,s)
+    const dni=Array.from({length:7},()=>[])
+    if(klucz)for(const {data,id,typ,metry,odcinki} of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
+      const indeks=(Date.parse(data)-Date.parse(poniedzialek))/86400000
+      dni[indeks].push({id,typ,metry,...(odcinki?{odcinki}:{})})
+    }
+    return dni
+  }
+  const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND wersja=?`)
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+}
+
+// Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.
+export function kalendarzBiegow(stan){
+  return ({org,konto,daty})=>{
+    if(!stan?.plan.length)return null
+    const zawodnik='profil-lokalny'
+    // Nie dopasowuj importu do innej jednostki w niejednoznacznym dniu.
+    const mieszane=new Set(stan.plan.filter(czasPlanu).map(w=>w.data))
+    const plany=stan.plan.filter(w=>daty.includes(w.data)&&!mieszane.has(w.data)).map(w=>({
+      id:'bieg-'+w.id,wersja:w.wersja,athlete_id:zawodnik,date:w.data,type:w.typ,status:'planned',distance_km:w.metry/1000
+    }))
+    return {org,konto,zawodnik,plany}
+  }
+}

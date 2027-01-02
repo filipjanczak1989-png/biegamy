@@ -1,0 +1,7 @@
+.gradle/
+.cache/
+.kotlin/
+local.properties
+build/
+app/build/
+gradle/wrapper/gradle-wrapper.jar
