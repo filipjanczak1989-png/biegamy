@@ -68,7 +68,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d,sync_playwrigh
       p=baza/'prywatnie/dane'/(f+'.sqlite');x=bytearray(p.read_bytes());x[:4096]=b'\0'*4096;p.write_bytes(x)
     klik('Uruchom BiegaMy');widac('Dane na dysku są uszkodzone');foto(m,'c05-uszkodzone');krok('Uszkodzone dane: jasny komunikat i droga do kopii')
     dzial('Kopia i przywracanie');m.get_by_role('button',name='Przywróć',exact=True).first.click();m.locator('dialog').get_by_role('button',name='Tak, przywróć').click();widac('Dane przywrócone z');foto(m,'c06-przywrocone');klik('Uruchom BiegaMy');widac('działa')
-    o.goto('http://127.0.0.1:47311/');o.locator('.osoba').get_by_text('Marek',exact=True).click();o.get_by_label('Hasło',exact=True).fill('sosnowy las 77');o.keyboard.press('Enter');o.wait_for_selector('main h1');o.wait_for_timeout(800);t=o.locator('main').inner_text();assert 'km' in t and 'Nie masz jeszcze treningów' not in t,t[:400];krok('Po przywróceniu: to samo hasło i ten sam trening')
+    # Otwarta karta po powrocie serwera wraca sama i ściga się z adresem wpisanym przez próbę.
+    o.goto('about:blank');o.goto('http://127.0.0.1:47311/');o.locator('.osoba').get_by_text('Marek',exact=True).click();o.get_by_label('Hasło',exact=True).fill('sosnowy las 77');o.keyboard.press('Enter');o.wait_for_selector('main h1');o.wait_for_timeout(800);t=o.locator('main').inner_text();assert 'km' in t and 'Nie masz jeszcze treningów' not in t,t[:400];krok('Po przywróceniu: to samo hasło i ten sam trening')
     if NOWSZA:
       m.bring_to_front();dzial('Aktualizacja');stara=m.locator('dd').first.inner_text()
       zla=d/'zla.zip';zla.write_bytes(NOWSZA.read_bytes()[:-3000]);m.locator('input[type=file]').set_input_files(str(zla));widac('niepełn');foto(m,'c07-zla-aktualizacja');krok('Niepełna paczka aktualizacji zostaje odrzucona')

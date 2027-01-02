@@ -203,6 +203,17 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
+ // Opcjonalny Wiesław na prywatnym serwerze (prywatne/wieslaw-sport.mjs). Domyślnie wyłączony: bez włącznika w ustawieniach nie ma go na żadnym ekranie.
+ const naSerwerze=document.querySelector('meta[name="one-serwer"]')!==null&&k.rola==='zawodnik',wieslaw=()=>{try{return naSerwerze&&localStorage.getItem('one-wieslaw-'+k.konto)==='tak'}catch{return false}}
+ const otworzWieslawa=async wybrany=>{
+   try{(await import('/wieslaw-sport.mjs')).rozmowa({api,k,signal,wybrany,idz})}
+   catch{if(!signal.aborted)komunikatWieslawa()}
+ }
+ const komunikatWieslawa=()=>{const p=el(root,'p','Wiesław jest chwilowo niedostępny. Dziennik działa dalej.','sub');p.setAttribute('role','status');setTimeout(()=>p.remove(),8000)}
+ const znakWieslawa=()=>{if(naSerwerze)document.documentElement.dataset.wieslaw=wieslaw()?'tak':'nie'}
+ znakWieslawa()
+ addEventListener('one-wieslaw-ustawienie',znakWieslawa,{signal})
+ if(naSerwerze)document.addEventListener('one-wieslaw-pytanie',e=>{if(wieslaw())void otworzWieslawa(e.detail)},{signal})
  const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki',...(document.documentElement.hasAttribute('data-dom')?[]:['Miasto Dobra']),LUDZIE,
   'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
   ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
@@ -403,9 +414,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
- const nazwy=[DOM,'Trening',...(trasy.includes(CHAT)?[CHAT]:[]),LUDZIE,'Ja']
+ const nazwy=[DOM,'Trening',...(trasy.includes(CHAT)||wieslaw()?[CHAT]:[]),LUDZIE,'Ja']
  for(const n of nazwy){
-   const b=btn(nav,'',()=>idz(n==='Trening'?PLAN:n))
+   const b=btn(nav,'',()=>n===CHAT&&!trasy.includes(CHAT)?otworzWieslawa():idz(n==='Trening'?PLAN:n))
+   if(n===CHAT&&!trasy.includes(CHAT))addEventListener('one-wieslaw-ustawienie',()=>{if(!wieslaw()&&b.isConnected){nazwy.splice(nazwy.indexOf(CHAT),1);b.remove()}},{signal})
    ikona(b,({Dzisiaj:'bieg',Trening:'tydzien',Wiesław:'wiadomosc',Społeczność:'ludzie',Ja:'cel'})[n])
    b.append(n)
  }

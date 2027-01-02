@@ -26,6 +26,8 @@ export function wersjeZPlanu(tydzien,w){
   const jedna=(j,kiedy)=>({wersja:j.wersja,kiedy,decyzja:j.decyzja??'zapis',data:j.data,typ:j.typ,metry:j.metry||null,sekundy:j.minuty?j.minuty*60:null,odcinki:j.odcinki??[],autor:j.autor??'trener'})
   return moja.historia?.length?moja.historia.map(h=>jedna(h,h.czas??0)):[jedna(moja,0)]
 }
+// Czy osoba, której dziennik jest otwarty, włączyła Wiesława (prywatne/wieslaw-sport.mjs). Bez prywatnego serwera i bez zgody odpowiedź brzmi „nie”.
+const wlaczonyWieslaw=()=>{const k=globalThis.document?.documentElement?.dataset?.wieslaw;return k==='tak'}
 // ── Ekran ──
 // pokaz(moment,'mapa'?) zaznacza fragment na wykresie i mapie, odtworz(t) przesuwa powtórkę. Gdy ich nie ma, nie ma też przycisków.
 // przebieg: gotowy, null albo funkcja, która poda go później. zDziennika=false: sam plik, bez wpisu, więc nie ma czego sprawdzać w dzienniku.
@@ -36,9 +38,9 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
   const kontekst=nowyKontekst({osoba,wpis:w,zgody:{}})
   async function policz(){
     if(typeof przebieg==='function')przebieg=await przebieg().catch(()=>null)
-    if(plan===null)plan=await api('tydzienPlanu',{...zakres,od:dodaj(w.dzien,-((new Date(w.dzien+'T00:00:00Z').getUTCDay()+6)%7))}).then(t=>wersjeZPlanu(t,w)).catch(()=>[])
-    if(dziennik===null){dziennik=await dziennikDo(api,zakres,w.dzien).catch(()=>null);analiza=null}
-    if(!analiza)analiza=calaAnaliza({wpis:w,przebieg,wersjePlanu:plan,dziennik:dziennik?.wpisy??null,dziennikOd:dziennik?.od??null})
+    if(api&&plan===null)plan=await api('tydzienPlanu',{...zakres,od:dodaj(w.dzien,-((new Date(w.dzien+'T00:00:00Z').getUTCDay()+6)%7))}).then(t=>wersjeZPlanu(t,w)).catch(()=>[])
+    if(api&&dziennik===null){dziennik=await dziennikDo(api,zakres,w.dzien).catch(()=>null);analiza=null}
+    if(!analiza)analiza=calaAnaliza({wpis:w,przebieg,wersjePlanu:plan??[],dziennik:dziennik?.wpisy??null,dziennikOd:dziennik?.od??null})
     return analiza
   }
   // Trening mógł się zmienić w innej karcie. Przed każdą odpowiedzią pytamy dziennik o ten jeden wpis.
@@ -79,7 +81,7 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
       if(!przebieg&&['najszybszy','najwolniejszy','kilometr','zakres','koncowka','poczatek','zwolnienie','rowno','powt','gory','powrot','tetno','kadencja','ogolne'].some(t=>o.temat.startsWith(t))){el(miejsce,'p','Kilometry, tętno, wykresy i mapa są w pliku z zegarka.','sub');if(plik)przycisk(miejsce,'Otwórz plik tego biegu',plik)}
     }
     const r=el(miejsce,'div','','wiersz'),s=a.raport.powtorzenia?['Jak wyglądały moje powtórzenia?','Jakie były przerwy?']:przebieg?['Czy biegłem równo?','Który kilometr był najszybszy?']:['Czy robię postępy?']
-    if(a.plan?.fakty?.length)s.push('Czy wykonałem plan?');else if(przebieg)s.push('Czy robię postępy?')
+    if(a.plan?.fakty?.length)s.push('Czy wykonałem plan?');else if(api&&przebieg)s.push('Czy robię postępy?')
     for(const q of s)if(q!==pytanie)przycisk(r,q,()=>zapytaj(q))
     const f=el(miejsce,'div','','wiersz'),pole=Object.assign(el(el(f,'label','Zapytaj o ten bieg'),'input'),{type:'text',maxLength:200,autocomplete:'off'})
     const wyslij=()=>{if(pole.value.trim())return zapytaj(pole.value.trim())}
@@ -87,6 +89,10 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
     przycisk(f,'Zapytaj',wyslij)
   }
   przycisk(naglowek,PYTANIE,()=>zapytaj(PYTANIE),'glowny')
+  // Opcjonalny Wiesław na prywatnym serwerze. Przycisk jest tylko u osoby, która go włączyła, i tylko przy jej własnym zapisanym biegu.
+  if(zDziennika&&api&&!zakres.cel&&w.grupa==='bieg'&&wlaczonyWieslaw())przycisk(naglowek,'Zapytaj Wiesława o ten bieg',async()=>{
+    document.dispatchEvent(new CustomEvent('one-wieslaw-pytanie',{detail:{wpis,pokaz,odtworz,plik:async()=>typeof przebieg==='function'?przebieg():przebieg??trzymanyPrzebieg(api,wpis)}}))
+  })
   const gotowe=otwarty?zapytaj(PYTANIE):null
   // Plik wczytany później: ten sam panel liczy od nowa i odpowiada jeszcze raz na ostatnie pytanie.
   const ustawPrzebieg=p=>{przebieg=p;analiza=null;return ostatnie?zapytaj(ostatnie):null}

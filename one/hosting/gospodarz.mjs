@@ -68,14 +68,14 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')
   wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miejsca<=MIEJSCA,503,'Zamknięta Beta ma od 1 do '+MIEJSCA+' miejsc')
   const bledy=diagnostyka({katalog:dziennikBledow,wydanie:commit,zegar,pisz:log})
-  const dokumenty=prywatny?dokumentyOne(fileURLToPath(new URL('../prywatne/dokumenty/',import.meta.url)),{bez:['regulamin']}):laboratorium&&!zDokumentami?null:dokumentyOne()
+  const dokumenty=prywatny?dokumentyOne(fileURLToPath(new URL(logowanie.publiczny?'../prywatne/dokumenty-serwera/':'../prywatne/dokumenty/',import.meta.url)),{bez:['regulamin']}):laboratorium&&!zDokumentami?null:dokumentyOne()
   wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,'Beta czeka na zatwierdzony regulamin, politykę prywatności i zgody na dane o zdrowiu. Miejsc do uzupełnienia: '+dokumenty?.braki.length)
   const klucz=kluczKopii===null?null:odczytajKlucz(kluczKopii)
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog)
   // Prawdziwość żetonu potwierdza wydawca (domyślnie) albo lokalnie klucz publiczny. Jedno i drugie sprawdzamy przed
   // otwarciem portu. Bez tego nikt by się nie zalogował, a błąd byłby niewidoczny.
-  const {wydawca,klucz:kluczPubliczny=null,sprawdzanie='wydawca',zmianaHasla=null,noweKonto=null}=logowanie
+  const {wydawca,klucz:kluczPubliczny=null,sprawdzanie='wydawca',zmianaHasla=null,noweKonto=null,publiczny=null}=logowanie
   wymagaj(['wydawca','klucz'].includes(sprawdzanie),503,'Nieznany sposób sprawdzania logowania')
   const pytaj=sprawdzanie==='wydawca'?pytanieWydawcy(wydawca,{kluczPubliczny,laboratorium,zegar}):null
   const zrodlo=pytaj?null:zrodloKluczy({pobierz:pobieranieKluczy(wydawca,{laboratorium}),zegar,zglos:powod=>log('klucze-niedostepne',{powod})})
@@ -151,7 +151,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   const pakiety=pakietyOrganizacji(heritage,dane.katalog)
   const wspolna=tozsamosc(g,dane,{demo:false,dom:prywatny?dom(g,{katalog,zegar,fit,pakiet:org=>pakiety.przydziel(org,'trener')}):null,beta,trybFit:fit,dokumenty,offline,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
-    pakiety,uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla,noweKonto,komputer:prywatny})]})})
+    pakiety,uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla,noweKonto,komputer:prywatny,publiczny})]})})
   // Brak katalogu z treścią nie zatrzymuje One: strony pokazują wtedy treść z wydania, a powód jest w dzienniku.
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium&&!prywatny,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})

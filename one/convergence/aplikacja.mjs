@@ -27,10 +27,10 @@ export function aplikacja(srodowisko,dokumenty=null,{offline=true}={}){
   const dokument=adres=>{const tresc=dokumenty?.strona(adres);return tresc?{typ:HTML,tresc}:null}
   if(!srodowisko)return {plik:dokument,strona:html=>html,przygotuj:()=>null,planBezInternetu:false}
   // Beta i środowisko testowe mogą leżeć na jednym telefonie. Muszą się różnić nazwą.
-  const nazwa=srodowisko==='Zamknięta Beta'?'BiegaMy One':srodowisko==='Na tym komputerze'?'BiegaMy':srodowisko==='Demonstracja'?'BiegaMy · demonstracja':'One · test'
+  const nazwa=srodowisko==='Zamknięta Beta'?'BiegaMy One':['Na tym komputerze','Prywatny serwer'].includes(srodowisko)?'BiegaMy':srodowisko==='Demonstracja'?'BiegaMy · demonstracja':'One · test'
   const manifest=JSON.stringify({id:'/',name:nazwa,short_name:nazwa,lang:'pl',start_url:'/',scope:'/',display:'standalone',background_color:KOLOR,theme_color:KOLOR,
     icons:[ikona('/ikona-192.png',192,'any'),ikona('/ikona-512.png',512,'any'),ikona('/ikona-maska-192.png',192,'maskable'),ikona('/ikona-maska-512.png',512,'maskable')]})
-  const znaczniki=`<link rel="manifest" href="/aplikacja.webmanifest">\n<meta name="theme-color" content="${KOLOR}">\n<link rel="apple-touch-icon" href="/ikona-ios.png">`
+  const znaczniki=`<link rel="manifest" href="/aplikacja.webmanifest">\n<meta name="theme-color" content="${KOLOR}">\n<link rel="apple-touch-icon" href="/ikona-ios.png">`+(srodowisko==='Prywatny serwer'?'\n<meta name="one-serwer" content="tak">':'')
   let zapas=czytaj('bez-internetu.html').toString().replace('<title>',`<meta name="theme-color" content="${KOLOR}">\n<title>`)
   let trybPlanu="",wydanie=null,pracownik=null,tryb=null
   return {

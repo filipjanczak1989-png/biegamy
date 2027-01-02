@@ -6,7 +6,7 @@ async function pytaj(d,sciezka,{metoda='GET',tresc,zeton}={}){
   let r
   try{r=await fetch(d.wydawca+sciezka,{method:metoda,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000),
     headers:{'content-type':'application/json',apikey:d.klucz,...(zeton?{authorization:'Bearer '+zeton}:{})},...(tresc?{body:JSON.stringify(tresc)}:{})})}
-  catch{throw blad('BiegaMy na tym komputerze nie odpowiada. Otwórz BiegaMy Centrum i uruchom je ponownie.')}
+  catch{throw blad(d.serwer?'Nie mogę połączyć się z BiegaMy. Sprawdź internet i połączenie z siecią prywatną.':'BiegaMy na tym komputerze nie odpowiada. Otwórz BiegaMy Centrum i uruchom je ponownie.')}
   const w=r.status===204?null:await r.json().catch(()=>null)
   if(!r.ok)throw blad(w?.msg||'Nie udało się. Spróbuj ponownie.',{powod:w?.error_code,kod:r.status})
   return w
@@ -40,6 +40,15 @@ function pokazKod(n,rodzic,kod,dalej){
   return s
 }
 const enter=(s,b)=>s.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();b.click()}})
+// Własny telefon: jedna ikona i bez hasła przy każdym otwarciu. Z ikony pytanie jest od razu zaznaczone, w zwykłej przeglądarce nie.
+function zostanTu(n,s,d){
+  if(!d.serwer)return ()=>false
+  const l=n.el(s,'label','Nie wylogowuj mnie na tym urządzeniu'),t=n.el(l,'input')
+  t.type='checkbox'
+  t.checked=matchMedia('(display-mode: standalone)').matches
+  n.el(s,'p','Tylko na Twoim telefonie albo komputerze. Logowanie działa 30 dni od ostatniego użycia, a „Wyloguj” kończy je od razu.','cichy')
+  return ()=>t.checked
+}
 let wybrana=null,widokOsob='lista',doZapisania=null
 // n: el, pole, przycisk, komunikat, zaloguj(d, dowód), zarejestruj(nazwa). Nic tutaj nie mówi, kto jest trenerem ani kiedy kto był.
 export async function ekranOsob(n,widok,dostawca){
@@ -47,11 +56,11 @@ export async function ekranOsob(n,widok,dostawca){
   if(doZapisania){const x=doZapisania;pokazKod(n,widok,x.kod,async()=>{doZapisania=null;await x.dalej()});return}
   if(wybrana&&!stan.konta.some(k=>k.id===wybrana))wybrana=null
   if(!stan.konta.length)widokOsob='nowa'
-  const wejdz=async(login,haslo,kod)=>{
+  const wejdz=async(login,haslo,kod,zapamietaj=false)=>{
     const {dowodBiegaMy,pamiec}=await import('/logowanie.mjs')
-    const w=await dowodBiegaMy(d,{email:login,haslo,kod})
+    const w=await dowodBiegaMy(d,{email:login,haslo,kod,zapamietaj})
     try{await n.zaloguj(dostawca,w)}catch(e){await w.zakoncz();throw e}
-    await pamiec.zapisz(w.odswiezenie,false)
+    await pamiec.zapisz(w.odswiezenie,zapamietaj)
     try{localStorage.setItem(OSTATNI,login.split('@')[0])}catch{}
     wybrana=null;widokOsob='lista'
     await n.otworz()
@@ -71,12 +80,12 @@ export async function ekranOsob(n,widok,dostawca){
   }
   if(widokOsob==='nowa'){
     n.el(s,'h2',stan.konta.length?'Nowe konto':'Załóż pierwsze konto')
-    n.el(s,'p','Konto jest tylko na tym komputerze. Nie potrzebujesz e-maila ani internetu.','cichy')
-    const nazwa=n.pole(s,'Imię'),haslo=dwaRazy(n,s,stan.haslo)
+    n.el(s,'p',d.serwer?'Konto jest tylko na Waszym prywatnym serwerze. Nie potrzebujesz e-maila, a kont może być najwyżej dwa.':'Konto jest tylko na tym komputerze. Nie potrzebujesz e-maila ani internetu.','cichy')
+    const nazwa=n.pole(s,'Imię'),haslo=dwaRazy(n,s,stan.haslo),zostan=zostanTu(n,s,d)
     nazwa.maxLength=40;nazwa.autocomplete='off'
     const b=n.przycisk(s,'Załóż konto',async()=>{
       const h=haslo(),w=await pytaj(d,'/konta',{metoda:'POST',tresc:{nazwa:nazwa.value,haslo:h}})
-      doZapisania={kod:w.kod,dalej:()=>wejdz(w.login,h,'')}
+      doZapisania={kod:w.kod,dalej:()=>wejdz(w.login,h,'',zostan())}
     })
     enter(s,b)
     if(stan.konta.length)n.przycisk(s,'Wróć',async()=>{widokOsob='lista'},'drugi')
@@ -100,7 +109,7 @@ export async function ekranOsob(n,widok,dostawca){
       doZapisania={kod:w.kod,dalej:()=>wejdz(osoba.login,h,'')}
     })
     enter(s,b)
-    n.el(s,'p','Nie masz kodu? W BiegaMy Centrum, w części „Diagnostyka techniczna”, jest „Nie pamiętam hasła i nie mam kodu”. Kod wydany w ten sposób zaczyna działać po dobie, a właściciel konta zobaczy o nim ślad.','cichy')
+    n.el(s,'p',d.serwer?'Nie masz kodu? Nowy może wydać tylko osoba, która opiekuje się serwerem. Zaczyna działać po dobie, a właściciel konta zobaczy o nim ślad.':'Nie masz kodu? W BiegaMy Centrum, w części „Diagnostyka techniczna”, jest „Nie pamiętam hasła i nie mam kodu”. Kod wydany w ten sposób zaczyna działać po dobie, a właściciel konta zobaczy o nim ślad.','cichy')
     n.przycisk(s,'Wróć',async()=>{widokOsob='lista'},'drugi')
     return
   }
@@ -108,8 +117,9 @@ export async function ekranOsob(n,widok,dostawca){
   const haslo=poleHasla(n,s,'Hasło'),lk=n.el(s,'details'),kod=(n.el(lk,'summary','Mam też kod z aplikacji w telefonie'),n.pole(lk,'Kod z aplikacji'))
   lk.className='kod-z-telefonu'
   Object.assign(kod,{inputMode:'numeric',autocomplete:'one-time-code'})
+  const zostan=zostanTu(n,s,d)
   const b=n.przycisk(s,'Wejdź',async()=>{
-    try{await wejdz(osoba.login,haslo.value,kod.value)}
+    try{await wejdz(osoba.login,haslo.value,kod.value,zostan())}
     catch(e){
       if(e.kodPotrzebny){lk.open=true;kod.focus();throw blad('To konto pyta też o kod z aplikacji w telefonie.')}
       haslo.value='';haslo.focus()
@@ -168,7 +178,7 @@ export async function sekcjaDom(n,s,ja){
     n.el(k,'span',moj.nazwa)
     n.przycisk(k,'Wybierz, co trener widzi',async()=>{n.zakladka('Zgody')})
     n.pewny(s,'Zakończ współpracę',moj.nazwa+' od razu przestanie widzieć Twoje dane. Dziennik zostaje u Ciebie.','Tak, kończę',async()=>{await n.wejscie({typ:'domZakoncz',druga:moj.konto});return 'Współpraca zakończona.'})
-  }else if(!inni.length)n.el(s,'p','Na tym komputerze nie ma jeszcze drugiego konta. Biegasz samodzielnie i wszystko działa.')
+  }else if(!inni.length)n.el(s,'p','Nie ma tu jeszcze drugiego konta. Biegasz samodzielnie i wszystko działa.')
   else{
     n.el(s,'p','Biegasz samodzielnie. Możesz poprosić drugą osobę, żeby układała Twoje treningi. Zobaczy tylko to, na co pozwolisz.')
     for(const o of inni){

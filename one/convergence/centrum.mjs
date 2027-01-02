@@ -144,7 +144,7 @@ const wydanie=document.querySelector('meta[name="one-wydanie"]')?.content,planNa
 const zapamietaj=w=>{zeton=w.zeton;pierwsze=null;odnowiono=Date.now()}
 const kontoweLogowanie=()=>srodowisko.dostawcy.find(d=>d.publiczne)
 const wyloguj=async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc();await zamknijKonto()}
-const naKomputerze=()=>!!srodowisko&&kontoweLogowanie()?.publiczne.komputer===true,prywatne=()=>import('/komputer.mjs')
+const naKomputerze=()=>!!srodowisko&&kontoweLogowanie()?.publiczne.komputer===true,prywatne=()=>import('/komputer.mjs'),naSerwerze=()=>naKomputerze()&&kontoweLogowanie().publiczne.serwer===true
 const narzedzia=()=>({el,pole,przycisk,pewny,kiedy,wejscie,zaloguj,komunikat:t=>{komunikat.textContent=t},zakladka:z=>{aktywna=z},
   // Po haśle od razu One, nie strona konta. Rola trenera wraca tylko z kodem z aplikacji.
   async otworz(){
@@ -191,7 +191,13 @@ async function odnow(){
   try{
     const w=await swiezyDowod(d.publiczne)
     if(!w)throw Object.assign(Error(),{kod:401})
-    await wejscie({typ:'odnow',dostawca:d.nazwa,dowod:w.dowod})
+    await wejscie({typ:'odnow',dostawca:d.nazwa,dowod:w.dowod}).catch(async e=>{
+      // Sesja One wygasła w kieszeni, a zapamiętane logowanie nie. Otwieramy nową sesję tej samej osoby.
+      if(e.kod!==401||!pamiec.naStale())throw e
+      const nowy=await swiezyDowod(d.publiczne)
+      if(!nowy)throw e
+      await zaloguj(d,nowy)
+    })
   }catch(e){
     if(e.kod!==401){odnowiono=poprzednio;return}
     wyczysc()
@@ -488,7 +494,7 @@ async function logowanie(){
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
   const docelowi=srodowisko.dostawcy.filter(d=>!d.laboratoryjny),operator=srodowisko.dostawcy.some(d=>d.nazwa==='operator')
   if(srodowisko.osobyProbne&&!pierwsze)return kimJestes(srodowisko.osobyProbne)
-  if(naKomputerze()){kto.textContent='Na tym komputerze';return (await prywatne()).ekranOsob(narzedzia(),widok,kontoweLogowanie())}
+  if(naKomputerze()){kto.textContent=naSerwerze()?'Wasze prywatne BiegaMy':'Na tym komputerze';return (await prywatne()).ekranOsob(narzedzia(),widok,kontoweLogowanie())}
   if(srodowisko.laboratorium)el(widok,'p','Tryb laboratoryjny. Dane syntetyczne, logowanie próbne.','cichy')
   if(wyborStartu())drogaStartu(el(widok,'section'))
   if(pierwsze){
@@ -613,6 +619,8 @@ const sekcje={
     przycisk(s,naKomputerze()?'Wyloguj i zmień osobę':'Wyloguj',wyloguj,'drugi')
     if(!naKomputerze())await naUrzadzeniu()
   },
+  // Prywatny serwer: wersja, aktualizacje, ikona na telefonie, plan bez internetu i opcjonalny Wiesław.
+  async Aplikacja(s){await (await import('/na-serwerze.mjs')).sekcjaAplikacja(narzedzia(),s,{ja,zawodnik:kontekst?.rola==='zawodnik'});await naUrzadzeniu()},
   async Dom(s){await (await prywatne()).sekcjaDom(narzedzia(),s,ja)},
   async Hasło(s){await (await prywatne()).sekcjaHaslo(narzedzia(),s,kontoweLogowanie())},
   // Urządzenia obsługuje ten sam moduł co w BiegaMy.run. Tam karta jest tylko u trenerów, a tutaj potrzebuje jej każdy, kto zarządza.
@@ -1090,7 +1098,7 @@ const sekcje={
 function dostepne(){
   if(naKomputerze()){
     // Dom zamiast organizacji: nie ma kogo zapraszać ani czym zarządzać, a telefon i zegarek łączą się inną drogą.
-    const l=['Konto','Dom',...(kontekst?.rola==='zawodnik'?['Zgody','Telefon']:[]),...(ja.zdrowie?['Dane o zdrowiu']:[]),'Hasło',...(ja.wzmocnione||rolaZKodem()?['Kod z aplikacji']:[]),'Moje dane']
+    const l=['Konto',...(naSerwerze()?['Aplikacja']:[]),'Dom',...(kontekst?.rola==='zawodnik'?['Zgody','Telefon']:[]),...(ja.zdrowie?['Dane o zdrowiu']:[]),'Hasło',...(ja.wzmocnione||rolaZKodem()?['Kod z aplikacji']:[]),'Moje dane']
     return kontekst?[...l,'Historia','Powiadomienia']:l
   }
   const lista=['Konto','Zaproszenia','Nowa organizacja',...(ja.zdrowie?['Dane o zdrowiu']:[]),'Moje dane',...(kontoweLogowanie()&&!kontoweLogowanie().publiczne.parowanie&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
@@ -1109,18 +1117,18 @@ addEventListener('one-instalacja',()=>poInstalacji?.())
 async function naUrzadzeniu(){
   if(!wydanie)return
   if(document.querySelector('meta[name=one-alpha]'))return
-  const [aplikacja,plan]=await Promise.all([import('/pwa.mjs'),import('/bez-internetu.mjs')]),r=el(widok,'section'),miejsce=(el(r,'h2','One na tym urządzeniu'),el(r,'div'))
+  const [aplikacja,plan]=await Promise.all([import('/pwa.mjs'),import('/bez-internetu.mjs')]),ONE=naSerwerze()?'BiegaMy':'One',r=el(widok,'section'),miejsce=(el(r,'h2',ONE+' na tym urządzeniu'),el(r,'div'))
   poInstalacji=()=>{
     if(!miejsce.isConnected)return
     miejsce.replaceChildren()
-    if(aplikacja.zainstalowana())el(miejsce,'p','One działa tu jak aplikacja.')
+    if(aplikacja.zainstalowana())el(miejsce,'p',ONE+' działa tu jak aplikacja.')
     else if(aplikacja.mozeInstalowac()){
-      el(miejsce,'p','Możesz mieć One na ekranie z aplikacjami. Otwiera się wtedy na całym ekranie.')
-      przycisk(miejsce,'Zainstaluj One',async()=>await aplikacja.zainstaluj()?'One jest już wśród Twoich aplikacji.':'Nie zainstalowano. Możesz to zrobić później.')
+      el(miejsce,'p','Możesz mieć '+ONE+' na ekranie z aplikacjami. Otwiera się wtedy na całym ekranie.')
+      przycisk(miejsce,'Zainstaluj '+ONE,async()=>await aplikacja.zainstaluj()?ONE+' jest już wśród Twoich aplikacji.':'Nie zainstalowano. Możesz to zrobić później.')
     // iPad przedstawia się jak Mac, ale ma ekran dotykowy.
     }else el(miejsce,'p',/iPhone|iPad/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1?
-      'Żeby mieć One jak aplikację, otwórz je w Safari, stuknij „Udostępnij”, a potem „Do ekranu początkowego”. Po otwarciu z ikony zaloguj się jeszcze raz.':
-      'Żeby mieć One jak aplikację, otwórz menu przeglądarki i wybierz „Zainstaluj” albo „Dodaj do ekranu głównego”.')
+      'Żeby mieć '+ONE+' jak aplikację, otwórz je w Safari, stuknij „Udostępnij”, a potem „Do ekranu początkowego”. Po otwarciu z ikony zaloguj się jeszcze raz.':
+      'Żeby mieć '+ONE+' jak aplikację, otwórz menu przeglądarki i wybierz „Zainstaluj” albo „Dodaj do ekranu głównego”.')
   }
   poInstalacji()
   if(!srodowisko.planBezInternetu)plan.usunPlan()
@@ -1133,10 +1141,10 @@ async function naUrzadzeniu(){
     }else{
       el(r,'p','Możesz trzymać tu swój plan na dwa tygodnie i przeczytać go bez zasięgu. Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nie ma tam Twoich wyników, ocen, pomiarów tętna, posiłków, wiadomości ani słów trenera. Po wylogowaniu znika.')
       if(!kontoweLogowanie()||(await import('/logowanie.mjs')).pamiec.naStale())przycisk(r,'Włącz plan bez internetu',async()=>plan.wlacz(ja.konto)?'Włączono. Plan zapisze się, gdy otworzysz swój tydzień w One.':'Ta przeglądarka nie pozwala niczego zapisać.')
-      else el(r,'p','Dostępne, gdy przy logowaniu zaznaczysz „Zapamiętaj mnie”. Nie rób tego na wspólnym komputerze.','cichy')
+      else el(r,'p','Dostępne, gdy przy logowaniu zaznaczysz „'+(naSerwerze()?'Nie wylogowuj mnie na tym urządzeniu':'Zapamiętaj mnie')+'”. Nie rób tego na wspólnym komputerze.','cichy')
     }
   }
-  el(r,'p','Wydanie '+wydanie,'cichy')
+  if(!naSerwerze())el(r,'p','Wydanie '+wydanie,'cichy')
   przycisk(r,'Sprawdź, czy jest nowsze',async()=>{
     if(!await aplikacja.jestInne())return 'To jest najnowsze wydanie.'
     location.reload()
@@ -1179,19 +1187,20 @@ async function start(){
   // Z ekranu One, który potrzebuje zgody na dane o zdrowiu, link prowadzi od razu do tych pytań.
   const poPrzerwie=location.hash==='#przerwa'
   if(poPrzerwie)history.replaceState(null,'',location.pathname)
-  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',oTelefon=location.hash==='#telefon',oDom=location.hash==='#dom',zOne=oDom||doOne||oZdrowie||oZgody||oZegarek||oTelefon||location.hash==='#konto'
+  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',oTelefon=location.hash==='#telefon',oDom=location.hash==='#dom',oAplikacja=location.hash==='#aplikacja',zOne=oAplikacja||oDom||doOne||oZdrowie||oZgody||oZegarek||oTelefon||location.hash==='#konto'
   if(zapamietajStart(location.hash)||zOne)history.replaceState(null,'',location.pathname)
   if(oZdrowie)aktywna='Dane o zdrowiu'
   if(oZgody)aktywna='Zgody'
   if(oZegarek)aktywna='Zegarek'
   if(oTelefon)aktywna='Telefon'
   if(oDom)aktywna='Dom'
+  if(oAplikacja)aktywna='Aplikacja'
   await wznow()
   if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola')??localStorage.getItem(ROLA_TELEFONU))}catch{}
   await rysuj()
   if(doOne&&zeton&&kontekst)await otworzOne()
   if(poPrzerwie)komunikat.textContent='Kwadrans bez ruchu, więc konto się zamknęło. Wpisane pola czekają na swojego właściciela.'
-  if(naKomputerze())(await prywatne()).pilnujPrzerwy(async()=>{if(zeton){await wyloguj();await rysuj();komunikat.textContent='Kwadrans bez ruchu, więc konto się zamknęło.'}},{raz:false})
+  if(naKomputerze()&&!(await import('/logowanie.mjs')).pamiec.naStale())(await prywatne()).pilnujPrzerwy(async()=>{if(zeton){await wyloguj();await rysuj();komunikat.textContent='Kwadrans bez ruchu, więc konto się zamknęło.'}},{raz:false})
 }
 widok.setAttribute('aria-busy','true')
 start().catch(async e=>{if(!widok.childElementCount)await rysuj().catch(()=>{});komunikat.textContent=e.message}).finally(()=>widok.setAttribute('aria-busy','false'))
