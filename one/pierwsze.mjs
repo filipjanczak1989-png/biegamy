@@ -203,6 +203,28 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
+ // Wyłączenie opcjonalnego interfejsu w karcie nigdy nie wyłącza ochrony One.
+ const html=document.documentElement
+ const kluczModulu='pf-bez-wieslawa'
+ if(html.hasAttribute('data-czeslaw')){
+   try{if(sessionStorage.getItem(kluczModulu)==='1'){
+     html.removeAttribute('data-czeslaw')
+     html.dataset.pfBezWieslawa=''
+   }}catch{}
+ }
+ const przelaczWieslawa=gdzie=>{
+   const bez=html.hasAttribute('data-pf-bez-wieslawa')
+   if(!bez&&!html.hasAttribute('data-czeslaw'))return
+   const d=rozwin(gdzie,bez?'Włącz Wiesława w tej karcie':'Wyłącz Wiesława w tej karcie')
+   el(d,'p','Strona otworzy się ponownie. Niewysłany tekst zniknie. Ochrona i lokalna analiza biegu pozostają dostępne. Zmiana dotyczy tej karty do jej zamknięcia.')
+   btn(d,bez?'Włącz i odśwież':'Wyłącz i odśwież',()=>{
+     try{
+       if(bez)sessionStorage.removeItem(kluczModulu)
+       else sessionStorage.setItem(kluczModulu,'1')
+     }catch{return el(d,'p','Przeglądarka nie pozwala zapisać ustawienia tej karty.')}
+     location.reload()
+   })
+ }
  const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki',...(document.documentElement.hasAttribute('data-dom')?[]:['Miasto Dobra']),LUDZIE,
   'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
   ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
@@ -399,7 +421,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
    }
  }
- root.pf={dzis:()=>dzien,trasy,idz,dodaj,signal,montuj,wroc,przejdz,sekcja,dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
+ root.pf={przelaczWieslawa,dzis:()=>dzien,trasy,idz,dodaj,signal,montuj,wroc,przejdz,sekcja,dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
@@ -459,6 +481,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  },{signal})
  signal.addEventListener('abort',()=>{aktywny?.abort();nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
  const siec=()=>{
+   for(const karta of root.querySelectorAll('.pf-bieg'))karta.dispatchEvent(new Event('stan-sieci'))
    const zapis=document.querySelector('body>aside')
    if(root.querySelector('.pf-odzysk'))return
    if(!navigator.onLine)zapis.textContent=offline
@@ -489,6 +512,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      btn(skr,'Starty i rekordy',()=>idz('Starty'))
      btn(skr,'Znajomi',()=>idz('Profil'))
      const ustawienia=rozwin(widok,'Konto i prywatność')
+     przelaczWieslawa(ustawienia)
      for(const [id,nazwa] of [['one-mobile','Wydanie i aktualizacje'],['one-plan','Plan bez internetu']]){
        const panel=document.getElementById(id)
        if(panel&&!panel.hidden)btn(ustawienia,nazwa,()=>{panel.open=true;cel(panel)})
