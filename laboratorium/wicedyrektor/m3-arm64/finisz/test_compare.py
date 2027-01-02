@@ -5,7 +5,7 @@ from compare import parse
 
 class TestEvidence(unittest.TestCase):
     def test_complete(self):
-        for path in ('shared.txt', 'separate.txt'):
+        for path in ('shared.txt', 'separate.txt', 'telefon.txt'):
             with self.subTest(path=path):
                 data=Path(path).read_text()
                 names,rows,writes=parse(data)

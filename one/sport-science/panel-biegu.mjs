@@ -36,9 +36,9 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
   const kontekst=nowyKontekst({osoba,wpis:w,zgody:{}})
   async function policz(){
     if(typeof przebieg==='function')przebieg=await przebieg().catch(()=>null)
-    if(plan===null)plan=await api('tydzienPlanu',{...zakres,od:dodaj(w.dzien,-((new Date(w.dzien+'T00:00:00Z').getUTCDay()+6)%7))}).then(t=>wersjeZPlanu(t,w)).catch(()=>[])
-    if(dziennik===null){dziennik=await dziennikDo(api,zakres,w.dzien).catch(()=>null);analiza=null}
-    if(!analiza)analiza=calaAnaliza({wpis:w,przebieg,wersjePlanu:plan,dziennik:dziennik?.wpisy??null,dziennikOd:dziennik?.od??null})
+    if(api&&plan===null)plan=await api('tydzienPlanu',{...zakres,od:dodaj(w.dzien,-((new Date(w.dzien+'T00:00:00Z').getUTCDay()+6)%7))}).then(t=>wersjeZPlanu(t,w)).catch(()=>[])
+    if(api&&dziennik===null){dziennik=await dziennikDo(api,zakres,w.dzien).catch(()=>null);analiza=null}
+    if(!analiza)analiza=calaAnaliza({wpis:w,przebieg,wersjePlanu:plan??[],dziennik:dziennik?.wpisy??null,dziennikOd:dziennik?.od??null})
     return analiza
   }
   // Trening mógł się zmienić w innej karcie. Przed każdą odpowiedzią pytamy dziennik o ten jeden wpis.
@@ -79,7 +79,7 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
       if(!przebieg&&['najszybszy','najwolniejszy','kilometr','zakres','koncowka','poczatek','zwolnienie','rowno','powt','gory','powrot','tetno','kadencja','ogolne'].some(t=>o.temat.startsWith(t))){el(miejsce,'p','Kilometry, tętno, wykresy i mapa są w pliku z zegarka.','sub');if(plik)przycisk(miejsce,'Otwórz plik tego biegu',plik)}
     }
     const r=el(miejsce,'div','','wiersz'),s=a.raport.powtorzenia?['Jak wyglądały moje powtórzenia?','Jakie były przerwy?']:przebieg?['Czy biegłem równo?','Który kilometr był najszybszy?']:['Czy robię postępy?']
-    if(a.plan?.fakty?.length)s.push('Czy wykonałem plan?');else if(przebieg)s.push('Czy robię postępy?')
+    if(a.plan?.fakty?.length)s.push('Czy wykonałem plan?');else if(api&&przebieg)s.push('Czy robię postępy?')
     for(const q of s)if(q!==pytanie)przycisk(r,q,()=>zapytaj(q))
     const f=el(miejsce,'div','','wiersz'),pole=Object.assign(el(el(f,'label','Zapytaj o ten bieg'),'input'),{type:'text',maxLength:200,autocomplete:'off'})
     const wyslij=()=>{if(pole.value.trim())return zapytaj(pole.value.trim())}

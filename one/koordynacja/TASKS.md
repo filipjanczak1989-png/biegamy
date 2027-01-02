@@ -7,6 +7,7 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 
 | ID | Kto | Waga | Stan | Co ma być prawdą na końcu | Czeka na |
 |---|---|---|---|---|---|
+| M3-F | Wicedyrektor | P1 | czeka na odbiór | Analiza na telefonie bez obciążenia One podczas zawodów, baza be6b264d (1.4.11) | Astra IV |
 | B2B-01 | Astra Cloud I | P1 | w pracy, potwierdzone: 020f33bc | Spis funkcji pierwszego BiegaMy z dowodem. Każdy błąd z testem, który go pokazuje | |
 | B2B-02 | Astra Cloud II | P1 | w pracy, potwierdzone: 4fab268a, włączone | Codzienne ekrany Filipa i Kasi. Kontekst ekranu po odświeżeniu, krótkie Planowanie i Zespół, pole na odnośnik i lista „niezapisane” według kontraktu treningu | |
 | B2B-03 | Astra Cloud III | P1 | w pracy, potwierdzone: 5dc883ed, włączone | Skan i import oddają `podglad` wersja 1, a zapis idzie przez `rozszerzony-trening.mjs`. Szkic pamięta też tempo i odcinki | |

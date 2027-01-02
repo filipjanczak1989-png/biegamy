@@ -1,0 +1,24 @@
+lokalnie False POST 8 razem 17 błędy 0
+lokalnie True POST 2 razem 2 błędy 0
+Tło sesji ['kontekst', 'kontekst']
+Zapis po powrocie do dziennika OK
+360 .fit odpowiedź 4:54, API 0, sieć 0
+360 .gpx odpowiedź 4:54, API 0, sieć 0
+360 .tcx odpowiedź 4:54, API 0, sieć 0
+360 po decyzji odczyt wersji, bez ponownego wyboru pliku
+1280 .fit odpowiedź 4:54, API 0, sieć 0
+1280 .gpx odpowiedź 4:54, API 0, sieć 0
+1280 .tcx odpowiedź 4:54, API 0, sieć 0
+1280 po decyzji odczyt wersji, bez ponownego wyboru pliku
+  analiza
+  komentarz
+  odcinek
+OK · analiza treningu z pliku: trasa, wykresy, fragmenty, interwały, multisport, bieżnia i komentarz
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15869.978774

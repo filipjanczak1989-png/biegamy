@@ -1,5 +1,7 @@
 # Finisz z otwartym One
 
+[Wbudowany tryb zawodów w One · pomiary dwóch sesji i instrukcja](TELEFON.md)
+
 Laboratorium dla One 1.4.11, sekwencja 28, obraz ARM64 z [testu M3](../README.md). Bez połączenia z Oracle, zmiany limitów usług gospodarza, publicznego portu, zmian w kalendarzu lub w bramce startowej. Zasada RACE pozostaje w sile.
 
 **Werdykt dla równoczesnej pracy podczas zawodów — HOLD.** Żaden profil z zapisami nie spełnił celu poniżej 10% w każdej rundzie. Na czas finiszu rekomenduję [analizę lokalną](#lokalna-analiza-w-czasie-zawodów). Zachować oryginał do późniejszego importu. Nie wyłączać zabezpieczeń M3.

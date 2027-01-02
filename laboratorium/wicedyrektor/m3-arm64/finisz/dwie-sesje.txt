@@ -1,0 +1,11 @@
+RESULT idle1 records=500 p95_us=3336 p99_us=4637 worst_us=22917 frames=3200 max_delay_us=3255 late250=0 session 0
+RESULT view1 records=500 p95_us=4506 p99_us=6651 worst_us=15647 frames=3200 max_delay_us=6191 late250=0 session 3
+RESULT view2 records=500 p95_us=4428 p99_us=6069 worst_us=17758 frames=3200 max_delay_us=6024 late250=0 session 3
+RESULT idle2 records=500 p95_us=5700 p99_us=40040 worst_us=99294 frames=3200 max_delay_us=86621 late250=0 session 0
+RESULT idle3 records=500 p95_us=5398 p99_us=10148 worst_us=34881 frames=3200 max_delay_us=9533 late250=0 session 4
+RESULT view3 records=500 p95_us=4334 p99_us=7506 worst_us=14967 frames=3200 max_delay_us=6536 late250=0 session 2
+RESULT view4 records=500 p95_us=3665 p99_us=5411 worst_us=9981 frames=3200 max_delay_us=3477 late250=0 session 1
+RESULT idle4 records=500 p95_us=4747 p99_us=8961 worst_us=19153 frames=3200 max_delay_us=14573 late250=0 session 3
+RESULT idle5 records=500 p95_us=4015 p99_us=6771 worst_us=25870 frames=3200 max_delay_us=2432 late250=0 session 1
+RESULT view5 records=500 p95_us=4402 p99_us=7505 worst_us=15041 frames=3200 max_delay_us=3810 late250=0 session 3
+paired % 35.07 -22.32 -19.71 -22.79 9.64 median -19.71 below 10% 4

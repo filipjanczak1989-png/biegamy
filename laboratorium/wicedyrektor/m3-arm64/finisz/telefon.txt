@@ -1,0 +1,81 @@
+385903 blocks
+cpuset cpu io memory hugetlb pids rdma misc
+50000 100000
+536870912
+64
+254:0 rbps=8388608 wbps=2097152 riops=max wiops=max
+RESULT warm records=500 p95_us=14108 p99_us=25511 worst_us=44160 frames=3200 max_delay_us=16179 late250=0
+RESULT offBefore records=500 p95_us=14483 p99_us=23605 worst_us=41191 frames=3200 max_delay_us=20153 late250=0
+One gotowe lokalnie
+RESULT off1 records=500 p95_us=14411 p99_us=23304 worst_us=36744 frames=3200 max_delay_us=14215 late250=0
+PROFILE read1 1 5000 10000 10
+RESULT read1 records=500 p95_us=18032 p99_us=50632 worst_us=75824 frames=3200 max_delay_us=19340 late250=0
+ONE read1 elapsed_ms 7564 times_ms 2295,2061
+PROFILE pin1 1 5000 10000 10
+RESULT pin1 records=500 p95_us=33960 p99_us=166085 worst_us=225233 frames=3200 max_delay_us=53325 late250=0
+ONE pin1 elapsed_ms 16064 times_ms 3482,3774,1220,1560,1620,2037,2302,2667,2339,2770,1843,2654
+PROFILE local1 1 5000 10000 10
+RESULT local1 records=500 p95_us=772908 p99_us=836796 worst_us=844065 frames=3200 max_delay_us=109910 late250=0
+ONE local1 elapsed_ms 10011 times_ms
+PROFILE read2 1 5000 10000 10
+RESULT read2 records=500 p95_us=31915 p99_us=114539 worst_us=142370 frames=3200 max_delay_us=68640 late250=0
+ONE read2 elapsed_ms 7788 times_ms 2089,2287
+PROFILE local2 1 5000 10000 10
+RESULT local2 records=500 p95_us=313364 p99_us=353392 worst_us=370089 frames=3200 max_delay_us=171866 late250=0
+ONE local2 elapsed_ms 10008 times_ms
+RESULT off2 records=500 p95_us=19115 p99_us=32766 worst_us=60048 frames=3200 max_delay_us=43542 late250=0
+PROFILE pin2 1 5000 10000 10
+RESULT pin2 records=500 p95_us=592719 p99_us=628204 worst_us=658742 frames=3200 max_delay_us=217402 late250=0
+ONE pin2 elapsed_ms 15668 times_ms 2101,3061,2986,3352,1806,2495,2236,2281,1643,2207,1246,1620
+PROFILE pin3 1 5000 10000 10
+RESULT pin3 records=500 p95_us=152602 p99_us=197161 worst_us=201822 frames=3200 max_delay_us=54324 late250=0
+ONE pin3 elapsed_ms 11114 times_ms 3116,3410,1238,1481,1174,1419,1121,1494,1325,1599,814,1102
+RESULT off3 records=500 p95_us=14398 p99_us=21628 worst_us=43042 frames=3200 max_delay_us=40228 late250=0
+PROFILE local3 1 5000 10000 10
+RESULT local3 records=500 p95_us=13254 p99_us=94269 worst_us=175526 frames=3200 max_delay_us=111549 late250=0
+ONE local3 elapsed_ms 10019 times_ms
+PROFILE read3 1 5000 10000 10
+RESULT read3 records=500 p95_us=15989 p99_us=18906 worst_us=25301 frames=3200 max_delay_us=18170 late250=0
+ONE read3 elapsed_ms 7540 times_ms 1203,2038
+PROFILE local4 1 5000 10000 10
+RESULT local4 records=500 p95_us=14802 p99_us=22505 worst_us=30403 frames=3200 max_delay_us=16832 late250=0
+ONE local4 elapsed_ms 10010 times_ms
+PROFILE pin4 1 5000 10000 10
+RESULT pin4 records=500 p95_us=18062 p99_us=25166 worst_us=47149 frames=3200 max_delay_us=26330 late250=0
+ONE pin4 elapsed_ms 9693 times_ms 1000,1287,1009,1273,1661,1968,1630,1860,1370,1585,807,1016
+PROFILE read4 1 5000 10000 10
+RESULT read4 records=500 p95_us=14945 p99_us=18997 worst_us=32333 frames=3200 max_delay_us=25105 late250=0
+ONE read4 elapsed_ms 6891 times_ms 1691,1388
+RESULT off4 records=500 p95_us=52465 p99_us=79807 worst_us=86986 frames=3200 max_delay_us=25374 late250=0
+RESULT off5 records=500 p95_us=17770 p99_us=75611 worst_us=148735 frames=3200 max_delay_us=107766 late250=0
+PROFILE local5 1 5000 10000 10
+RESULT local5 records=500 p95_us=16419 p99_us=28783 worst_us=49335 frames=3200 max_delay_us=20638 late250=0
+ONE local5 elapsed_ms 10010 times_ms
+PROFILE pin5 1 5000 10000 10
+RESULT pin5 records=500 p95_us=21513 p99_us=51686 worst_us=85742 frames=3200 max_delay_us=70405 late250=0
+ONE pin5 elapsed_ms 10080 times_ms 1234,1498,1286,1602,1459,1804,1525,1939,1003,1251,1084,1423
+PROFILE read5 1 5000 10000 10
+RESULT read5 records=500 p95_us=19129 p99_us=52045 worst_us=90124 frames=3200 max_delay_us=60464 late250=0
+ONE read5 elapsed_ms 7189 times_ms 1723,1688
+additional runs verified 60
+131481600
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+usage_usec 81322791
+user_usec 67422480
+system_usec 13900310
+nice_usec 0
+nr_periods 13168
+nr_throttled 7750
+throttled_usec 88856547
+nr_bursts 0
+burst_usec 0
+254:0 rbytes=0 wbytes=17858560 rios=0 wios=2266 dbytes=0 dios=0
+RESULT offAfter records=500 p95_us=12529 p99_us=15728 worst_us=21214 frames=3200 max_delay_us=12754 late250=0
+DONE
+END
+[  338.858887] reboot: Power down

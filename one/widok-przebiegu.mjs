@@ -29,11 +29,45 @@ export function zgodnyZWpisem(p,w){
 
 // Jeden wybór pliku na całą drogę: podsumowanie, zapis do dziennika, trasa, wykresy, odtwarzanie i odcinki. zapis(miejsce,plik,nr): panel zapisu od gospodarza.
 // zapamietany: {bajty,nazwa} ze śladu trzymanego na tym urządzeniu. poOdczycie: gospodarz dowiaduje się, co właśnie otwarto.
-export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null,zapis=null,zapamietany=null,poOdczycie=()=>{},panel:wspolny=null}={}){
+export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawodow=false,wpis=null,zapis=null,zapamietany=null,poOdczycie=()=>{},panel:wspolny=null}={}){
   const zakres=cel?{cel}:{},dol=el(root,'section')
   dol.dataset.blok='przebieg-pliku'
   dol.dataset.tylkoWidok=''
   const wstep=el(dol,'p',zapis?'Wybierz raz plik FIT, GPX albo TCX z zegarka albo plik z aplikacji BiegaMy Bieg. Zobaczysz podsumowanie, trasę, wykresy i odcinki, a potem zdecydujesz, czy zapisać trening. Trasa, tętno i moc zostają w tej przeglądarce.':'Wybierz plik FIT, GPX albo TCX z zegarka. Policzy go Twoja przeglądarka: trasa i tętno nie wychodzą z tego urządzenia i nic się nie zapisuje w dzienniku.')
+  // Wyłącznie nowy plik. Karta istniejącego wpisu zawsze sprawdza jego wersję i właściciela.
+  let lokalnie=false,wyborTrybu
+  const zwyklyPrzycisk=przycisk,opisDziennika=wstep.textContent
+  function lokalnyPrzycisk(gdzie,tekst,akcja,klasa){
+    const b=el(gdzie,'button',tekst,klasa)
+    b.type='button'
+    b.onclick=async()=>{
+      b.disabled=true
+      try{
+        const opis=await akcja()
+        if(typeof opis==='string'&&b.isConnected)stan.textContent=opis
+      }catch{if(b.isConnected)stan.textContent='Nie udało się wykonać tej czynności na urządzeniu.'}
+      finally{b.disabled=false}
+    }
+    return b
+  }
+  if(trybZawodow&&!cel&&!wpis&&!zapamietany&&!wspolny){
+    wyborTrybu=lokalnyPrzycisk(dol,'Analizuj na urządzeniu',async()=>{
+      lokalnie=!lokalnie
+      przycisk=lokalnie?lokalnyPrzycisk:zwyklyPrzycisk
+      wyborTrybu.textContent=lokalnie?'Wróć do zwykłego podglądu':'Analizuj na urządzeniu'
+      wstep.textContent=lokalnie?'Tryb zawodów · tylko dane z pliku. Bez historii, planu i zapisu. Zachowaj oryginał.':opisDziennika
+      if(!lokalnie){
+        delete dol.dataset.lokalnie
+        stan.textContent=''
+        return
+      }
+      stan.textContent='Przygotowuję analizę na urządzeniu…'
+      const m=await wczytajMapy()
+      if(!lokalnie)return
+      if(!pliki.length)stan.textContent=m?'Gotowe. Wybierz plik treningu.':'Mapa jest niedostępna. Wykresy działają.'
+      dol.dataset.lokalnie='gotowe'
+    })
+  }
   const wybor=Object.assign(el(el(dol,'label','Plik z treningiem'),'input'),{type:'file',accept:'.fit,.gpx,.tcx,.json',multiple:true}),stan=el(dol,'p'),miejsce=el(dol,'div')
   stan.setAttribute('role','status')
   const pliki=[]
@@ -72,9 +106,30 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
   const klatka=()=>new Promise(r=>document.hidden?setTimeout(r,0):requestAnimationFrame(()=>setTimeout(r,0)))
   const znacznik=co=>{miejsce.dataset.gotowe=co;performance.mark('one-plik-'+co)}
   async function pokaz(ktory){
+    if(wyborTrybu)wyborTrybu.hidden=true
     ocen=null
     const moja=++odslona,{p,wejscie,nr:czesc}=pliki[ktory],aktualna=()=>moja===odslona&&miejsce.isConnected
     miejsce.replaceChildren()
+    delete miejsce.dataset.gotowe
+    if(lokalnie){
+      const opcje=el(miejsce,'div','','wiersz')
+      if(zapis)zwyklyPrzycisk(opcje,'Połącz z dziennikiem',async()=>{
+        if(!aktualna())return
+        try{await api('kontekst')}catch{
+          if(aktualna())stan.textContent='Brak połączenia z dziennikiem. Podgląd pozostał na urządzeniu. Spróbuj ponownie później.'
+          return
+        }
+        if(!aktualna())return
+        lokalnie=false
+        wyborTrybu.textContent='Analizuj na urządzeniu'
+        przycisk=zwyklyPrzycisk
+        delete dol.dataset.lokalnie
+        wstep.textContent='Tryb dziennika. Sprawdź trening i potwierdź zapis.'
+        stan.textContent=''
+        await pokaz(ktory)
+      })
+      lokalnyPrzycisk(opcje,'Zamknij podgląd',()=>zamknij(ktory))
+    }
     if(pliki.length>1){
       const w=lista(miejsce,'Otwarty trening',pliki.map((x,i)=>[i,opisPliku(x)]),ktory)
       w.onchange=()=>pokaz(+w.value)
@@ -96,13 +151,13 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
     for(const u of p.uwagi)el(miejsce,'p',u,'sub')
     if(!p.slad)el(miejsce,'p','W tym pliku nie ma trasy, tak jest na przykład po bieżni albo hali. Mapy nie pokazujemy, a wykresy i odcinki są niżej.','sub')
     // Najpierw liczby i decyzja o zapisie. Mapa i wykresy dużego pliku liczą się dłużej, więc dochodzą pod spodem.
-    if(zapis){const z=el(miejsce,'section');z.dataset.blok='zapis-treningu';void zapis(z,wejscie,czesc,()=>zamknij(ktory))}
+    if(zapis&&!lokalnie){const z=el(miejsce,'section');z.dataset.blok='zapis-treningu';void zapis(z,wejscie,czesc,()=>zamknij(ktory))}
     znacznik('podsumowanie')
     poOdczycie(wejscie,p)
     const czekaj=el(miejsce,'p','Przygotowuję trasę i wykresy…','sub')
     h.focus({preventScroll:true})
     await klatka()
-    szczegoly=cel?null:await wczytajMapy()
+    szczegoly=cel?null:lokalnie?await mapy:await wczytajMapy()
     if(!aktualna())return
     czekaj.remove()
     // Wykresy i mapa mają jedną wspólną oś próbek, więc wskazanie punktu działa wszędzie naraz.
@@ -217,7 +272,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
     interwalyPliku(ktory,dzien)
     tabele(p,dzien)
     if(p.ma.tetno)obciazenieTetna(p)
-    if(!cel&&dzien)komentarz(dzien,()=>[zOd,zDo],p)
+    if(!lokalnie&&!cel&&dzien)komentarz(dzien,()=>[zOd,zDo],p)
     const przewin=gdzie=>(obraz.querySelector(gdzie==='mapa'?'[data-blok="mapa"]':'.sig-wykres')??obraz).scrollIntoView({block:'center'})
     Object.assign(sterowanie,{pokaz(m,gdzie){zaznacz(m.odS,Math.max(m.doS,m.odS+5));przewin(gdzie)},odtworz(t){powtorka?.seek(t);przewin('mapa')}})
     if(!cel&&dzien&&p.dyscyplina==='bieg'){ocen=()=>ocena(rozmowa,p,dzien,zgodnosc,aktualna);await ocen()}
@@ -226,18 +281,30 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
   // „Co sądzisz o tym biegu?”. Otwarty plik szuka swojego wpisu w dzienniku. Bez wpisu analiza dotyczy samego pliku.
   async function ocena(gdzie,p,dzien,zgodnosc,aktualna){
     let w=wpis&&zgodnosc==='zgodny'?wpis:null
-    if(!wpis&&p.utc!==null)w=(await api('treningi').catch(()=>null))?.wpisy.find(x=>x.grupa==='bieg'&&x.utc&&zgodnyZWpisem(p,x)==='zgodny')??null
+    if(!lokalnie&&!wpis&&p.utc!==null)w=(await api('treningi').catch(()=>null))?.wpisy.find(x=>x.grupa==='bieg'&&x.utc&&zgodnyZWpisem(p,x)==='zgodny')??null
     if(w)await trzymajPrzebieg(api,w,p)
     if(!aktualna())return
     if(wspolny)return w&&wspolny.ustawPrzebieg(p)
     const m=miary(p)
     gdzie.replaceChildren()
-    panelBiegu(gdzie,{el,przycisk,api,zakres},{wpis:w??{dostawca:'plik',id:String(p.utc),dzien,utc:p.utc,grupa:'bieg',metry:p.metry===null?null:Math.round(p.metry),czas:Math.round(p.czas),ruch:Math.round(m.ruch),rodzaj:null},przebieg:p,pokaz:sterowanie.pokaz,odtworz:p.slad&&powtorka?sterowanie.odtworz:null,zDziennika:!!w})
+    panelBiegu(gdzie,{el,przycisk,api:lokalnie?null:api,zakres},{wpis:w??{dostawca:'plik',id:String(p.utc),dzien,utc:p.utc,grupa:'bieg',metry:p.metry===null?null:Math.round(p.metry),czas:Math.round(p.czas),ruch:Math.round(m.ruch),rodzaj:null},przebieg:p,pokaz:sterowanie.pokaz,odtworz:p.slad&&powtorka?sterowanie.odtworz:null,zDziennika:!!w})
   }
   // Ten sam bieg właśnie trafił do dziennika: panel zna od teraz jego plan i historię.
   miejsce.addEventListener('zapisano',()=>void ocen?.())
   // Rezygnacja z zapisu: podgląd znika, a ten sam plik można potem wczytać od nowa.
-  function zamknij(ktory){odslona++;ocen=null;delete wybor.dataset.wczytany;wybor.value='';const {skrot}=pliki[ktory];for(let i=pliki.length-1;i>=0;i--)if(pliki[i].skrot===skrot)pliki.splice(i,1);miejsce.replaceChildren();stan.textContent='Podgląd zamknięty. Nic nie zapisano.'}
+  function zamknij(ktory){
+    odslona++
+    ocen=null
+    delete wybor.dataset.wczytany
+    wybor.value=''
+    const {skrot}=pliki[ktory]
+    for(let i=pliki.length-1;i>=0;i--)if(pliki[i].skrot===skrot)pliki.splice(i,1)
+    miejsce.replaceChildren()
+    delete miejsce.dataset.gotowe
+    stan.textContent='Podgląd zamknięty. Nic nie zapisano.'
+    if(lokalnie&&pliki.length)return pokaz(pliki.length-1)
+    if(wyborTrybu&&!pliki.length)wyborTrybu.hidden=false
+  }
   // Plik bez próbek, na przykład podsumowanie z telefonu bez trasy.
   function samoPodsumowanie(wejscie,ktory){
     const t=wejscie.telefon??wejscie.podsumowanie,dzien=new Date(t.utc).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),h=el(miejsce,'h3',dzienZRokiem(dzien)+' · bieg · '+km(t.metry)),k=plytki(miejsce)
@@ -246,7 +313,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
     if(t.metry&&(t.ruch||t.czas))kafel(k,{nazwa:'Tempo',wartosc:zegar((t.ruch||t.czas)*1000/t.metry),jednostka:'/km'})
     el(miejsce,'p','Ten plik zawiera samo podsumowanie, bez trasy i próbek. Mapy, wykresów ani odtwarzania nie da się z niego zrobić.'+(wejscie.telefon?' W aplikacji BiegaMy Bieg możesz zapisać ten sam trening „Z trasą”.':''),'sub').dataset.samoPodsumowanie=''
     if(t.szacowane>0)el(miejsce,'p','W tym '+ile(t.szacowane)+' m oszacowanych bez sygnału GPS.','sub')
-    if(zapis){const z=el(miejsce,'section');z.dataset.blok='zapis-treningu';void zapis(z,wejscie,0,()=>zamknij(ktory))}
+    if(zapis&&!lokalnie){const z=el(miejsce,'section');z.dataset.blok='zapis-treningu';void zapis(z,wejscie,0,()=>zamknij(ktory))}
     znacznik('calosc')
     poOdczycie(wejscie,null)
     h.focus({preventScroll:true})
@@ -289,7 +356,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
         const d=tabela(miejsceT,'Najszybsze odcinki tego treningu',['Dystans','Czas','Tempo','Od'],n.map(x=>[DYSTANSE.find(y=>y[0]===x.metry)[1],zegar(x.czas),tempo(x.czas/x.metry*1000),zegar(x.od)]))
         // Wynik z odcinka zapisuje się tylko na wyraźne kliknięcie i idzie do rekordów treningowych, nigdy do zawodów.
         const zapisz=n.filter(x=>x.metry>=400)
-        if(!cel&&zapisz.length&&dzien&&p.dyscyplina==='bieg'){
+        if(!lokalnie&&!cel&&zapisz.length&&dzien&&p.dyscyplina==='bieg'){
           const w=lista(d,'Odcinek do rekordów',zapisz.map(x=>[String(x.metry),DYSTANSE.find(y=>y[0]===x.metry)[1]+' · '+zegar(x.czas)]),String(zapisz.at(-1).metry))
           przycisk(d,'Zapisz odcinek w rekordach treningowych',async()=>{const x=zapisz.find(x=>String(x.metry)===w.value);try{await api('zapiszTeczke',{rodzaj:'wynik',id:klucz(),wersja:0,dane:{metry:x.metry,setne:Math.round(x.czas*100),dzien,zrodlo:'odcinek',nazwa:'z pliku'}})}catch(e){if(e.message!=='400')throw e;return 'Tego odcinka nie zapisuję: czas nie pasuje do dystansu.'}return 'Zapisano wynik na '+DYSTANSE.find(y=>y[0]===x.metry)[1]+' w rekordach treningowych.'})
         }
@@ -329,7 +396,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{wpis=null
     przycisk(r,'Porównaj z założeniem',rys)
     if(poprz)poprz.onchange=rys
     rys()
-    if(dzien)dniaZPlanu(dzien).then(j=>{
+    if(!lokalnie&&dzien)dniaZPlanu(dzien).then(j=>{
       if(!j||!wynik.isConnected)return
       plan=j
       const t=j.odcinki.find(o=>['Interwał','Podbieg','Fartlek'].includes(o.rodzaj)&&o.tempo)
