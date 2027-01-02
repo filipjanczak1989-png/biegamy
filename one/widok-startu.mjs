@@ -243,6 +243,7 @@ export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spocz
         if(skrot){
           el(wiecej,'p',lead.textContent)
           lead.textContent=o.czesci[1].tekst
+          if(/^W tym tygodniu masz już [0-9,.]+ km z [0-9,.]+ km celu\.$/.test(lead.textContent)&&p.querySelector('.pf-week progress'))wiecej.append(lead)
         }else wiecej.append(lead)
       }
       for(const x of o.czesci.slice(skrot?2:1))el(wiecej,'p',x.tekst)

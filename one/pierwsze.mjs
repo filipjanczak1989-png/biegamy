@@ -585,7 +585,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        formularz.querySelector('[data-pole=minuty]').focus()
      },'pf-primary')
      przyciski.prepend(spacer)
-   }else btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
+   }
    celZawodnika(a,widok)
    const celKm=widok.querySelector('.cel-tygodnia')
    if(poczatek){
@@ -725,6 +725,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      await idz('Wiadomości')
      if(stan()==='Wiadomości')root.querySelector('textarea[maxlength="1000"]')?.focus()
    })
+   if(w)grid.append(jutroBtn)
    if(!ostatnie.childElementCount)ostatnie.remove()
    else if(!w)ostatnie.classList.remove('pf-last')
    if(wynik&&w?.dzien===dzien&&w.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
@@ -744,7 +745,24 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
-   if(zTelefonu&&n!=='Pomoc i bezpieczeństwo')btn(akcja==='Otwórz trening'?przyciski:szybkie,'Pomiar biegu na Androidzie',()=>location.assign('/genesis#telefon'))
+   if(!poczatek)btn(szybkie,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
+   if(zTelefonu&&n!=='Pomoc i bezpieczeństwo'){
+     const plan=akcja==='Otwórz trening'
+     const pomiar=btn(plan?przyciski:szybkie,'Pomiar biegu na Androidzie',()=>location.assign('/genesis#telefon'),'pf-pomiar')
+     if(plan){
+       const opis=el(hero,'small','Start w aplikacji BiegaMy Bieg · zobacz jak','pf-instrukcja')
+       opis.id='start-telefon'
+       pomiar.setAttribute('aria-describedby',opis.id)
+     }
+   }
+   if(!poczatek){
+     const skroty=el(grid,'div','','pf-po-biegu')
+     btn(skroty,'Regeneracja · sen i tętno',async()=>{
+       await idz('Forma i analiza')
+       const dane=root.querySelector('[data-regeneracja]')
+       if(dane)cel(dane.previousElementSibling??dane)
+     })
+   }
    // W domu nie ma wspólnych akcji ani ich licznika.
    if(trasy.includes('Miasto Dobra'))btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
