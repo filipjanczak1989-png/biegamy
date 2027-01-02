@@ -61,7 +61,7 @@ export async function serwerPrywatny(dom,{host,osoby,port=PORT_SERWERA,gniazdo=n
     res.end(req.method==='HEAD'?undefined:gz?z.gzip:z.bajty)
   }
   const serwer=http.createServer((req,res)=>{
-    const h=req.headers,odmow=kod=>{if(res.headersSent)return res.destroy();res.writeHead(kod,{'cache-control':'no-store'}).end()}
+    const h=req.headers,odmow=kod=>{if(res.headersSent)return res.destroy();req.resume();res.writeHead(kod,{'cache-control':'no-store'}).end()}
     const json=(t,n={})=>{res.writeHead(200,{'content-type':'application/json;charset=utf-8','cache-control':'no-store',...n});res.end(JSON.stringify(t))}
     // Kto przyszedł, mówi wyłącznie Tailscale Serve. Nazwa spoza listy i obca strona odpadają, zanim dotkną One.
     if(h.host!==host||!wolno.includes(h['tailscale-user-login'])){
