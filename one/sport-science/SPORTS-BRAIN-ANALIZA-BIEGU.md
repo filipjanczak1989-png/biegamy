@@ -95,5 +95,5 @@ Plan: ocenia go wersja, która obowiązywała, gdy bieg się zaczął. Później
 - nie mówi o zdrowiu, chorobie, odwodnieniu ani przetrenowaniu;
 - nie zgaduje przyczyny zwolnienia;
 - nie podaje „spokojny” ani „tempowy” z samego pliku, gdy nie zna tempa osoby;
-- nie działa w widoku trenera, bo zgody na to trzeba uzgodnić;
+- w widoku trenera działa po łatce 21, bez tętna; kilometry dopiero z pliku, który przekaże zawodnik;
 - nie zmienia dziennika, rekordów, klasyfikacji ani odznak.

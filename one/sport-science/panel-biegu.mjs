@@ -2,7 +2,7 @@
 // Przebieg wczytany raz zostaje w tej karcie przeglądarki przy swoim treningu. Gdy zmieni się konto, klub albo rola, znika.
 import {calaAnaliza,kluczBiegu,poprzednikZ} from './calosc-biegu.mjs'
 import {odpowiedzBiegu} from './odpowiedzi-biegu.mjs'
-import {nowyKontekst,sprawdzKontekst} from './kontekst-biegu.mjs'
+import {bezZdrowia,nowyKontekst,sprawdzKontekst} from './kontekst-biegu.mjs'
 import {zegar} from './fakty-biegu.mjs'
 export const PYTANIE='Co sądzisz o tym biegu?'
 const ETYKIETY={hipoteza:'Przypuszczenie',brak:'Brak danych',uwaga:'Uwaga',granica:'Granica'},DNI=400,TRZYMAJ=4
@@ -28,10 +28,13 @@ export function wersjeZPlanu(tydzien,w){
 }
 // Czy osoba, której dziennik jest otwarty, włączyła Wiesława (prywatne/wieslaw-sport.mjs). Bez prywatnego serwera i bez zgody odpowiedź brzmi „nie”.
 const wlaczonyWieslaw=()=>{const k=globalThis.document?.documentElement?.dataset?.wieslaw;return k==='tak'}
+// Trener czyta tę samą odpowiedź o cudzym biegu, więc zwroty do zawodnika zmieniają się w zdania o zawodniku. Liczb ta zamiana nie dotyka.
+const DLA_TRENERA=[['Nie mam zgody na dane o tętnie, więc o nim nie mówię','Ta analiza nie pokazuje trenerowi tętna'],['na Twoim urządzeniu, z plików, które ma','na urządzeniu zawodnika'],['Nie znam Twoich stref tętna, a cudzych nie zakładam','Nie znam stref tętna zawodnika'],['nie znam Twoich stref tętna','nie znam stref tętna zawodnika'],['od Twoich zwykłych','od zwykłych biegów zawodnika'],['w Twoich biegach','w biegach zawodnika'],['od Twoich spokojnych','od spokojnych biegów zawodnika'],['Obowiązuje Twoja poprawka','Obowiązuje poprawka zawodnika']]
+export const dlaTrenera=t=>DLA_TRENERA.reduce((x,[a,b])=>x.replaceAll(a,b),t)
 // Pytania do stuknięcia. Zależą od treningu: w serii o powtórzenia, przy górkach o podbiegi, a o historię tylko wtedy, gdy jest dziennik.
-const pytaniaDo=(a,{plik,api})=>{
-  const r=a.raport,s=!plik?[]:r.powtorzenia?['Jak wyglądały moje powtórzenia?','Czy ostatnie powtórzenia były słabsze?','Jakie były przerwy?']:['Gdzie uciekło najwięcej czasu?','Jak wyglądała końcówka?',(r.trasa.podbiegi??[]).length?'Jak było na podbiegach?':'Czy biegłem równo?']
-  if(a.plan?.fakty?.length)s.push('Czy wykonałem plan?');if(api)s.push(...(plik?['Co poszło lepiej niż poprzednio?']:[]),'Czy robię postępy?');return s.slice(0,4)
+const pytaniaDo=(a,{plik,api,trener})=>{
+  const r=a.raport,s=!plik?[]:r.powtorzenia?[trener?'Jak wyglądały powtórzenia?':'Jak wyglądały moje powtórzenia?','Czy ostatnie powtórzenia były słabsze?','Jakie były przerwy?']:['Gdzie uciekło najwięcej czasu?','Jak wyglądała końcówka?',(r.trasa.podbiegi??[]).length?'Jak było na podbiegach?':trener?'Czy bieg był równy?':'Czy biegłem równo?']
+  if(a.plan?.fakty?.length)s.push(trener?'Czy plan został wykonany?':'Czy wykonałem plan?');if(api)s.push(...(plik?['Co poszło lepiej niż poprzednio?']:[]),trener?'Czy są postępy?':'Czy robię postępy?');return s.slice(0,4)
 }
 // ── Ekran ──
 // pokaz(moment,'mapa'?) zaznacza fragment na wykresie i mapie, odtworz(t) przesuwa powtórkę. Gdy ich nie ma, nie ma też przycisków.
@@ -40,8 +43,11 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
   const b=el(cel,'section'),w=zWpisu(wpis),naglowek=el(b,'div','','wiersz'),skrot=el(b,'div'),miejsce=el(b,'div')
   b.dataset.blok='co-sadzisz';skrot.dataset.blok='najwazniejsze';miejsce.setAttribute('aria-live','polite')
   let analiza=null,watek=null,ostatnie=null,dziennik=dane.dziennik??null,plan=dane.wersjePlanu??null,trwa=false
-  const kontekst=nowyKontekst({osoba,wpis:w,zgody:{}})
-  const podpowiedzi=a=>pytaniaDo(a,{plik:!!przebieg&&typeof przebieg!=='function',api})
+  // Trener (zakres.cel) widzi tylko to, co daje mu serwer. Zgoda na tętno jest osobna i ten ekran jej nie zna, więc z tętna nic tu dla niego nie liczymy.
+  const trener=!!zakres.cel,tr=trener?dlaTrenera:t=>t,kto=trener?String(zakres.cel):osoba
+  const odpowiedz=(a,pytanie)=>odpowiedzBiegu({...a,...(trener?bezZdrowia({raport:a.raport,plan:a.plan,historia:a.historia,watek}):{watek}),pytanie,zgody:{zdrowie:!trener}})
+  const kontekst=nowyKontekst({osoba:kto,widz:osoba,wpis:w,zgody:{}})
+  const podpowiedzi=a=>pytaniaDo(a,{plik:!!przebieg&&typeof przebieg!=='function',api,trener})
   async function policz(){
     if(typeof przebieg==='function')przebieg=await przebieg().catch(()=>null)
     if(api&&plan===null)plan=await api('tydzienPlanu',{...zakres,od:dodaj(w.dzien,-((new Date(w.dzien+'T00:00:00Z').getUTCDay()+6)%7))}).then(t=>wersjeZPlanu(t,w)).catch(()=>[])
@@ -52,9 +58,10 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
   // Trening mógł się zmienić w innej karcie. Przed każdą odpowiedzią pytamy dziennik o ten jeden wpis.
   async function aktualny(){
     if(!api||!zDziennika)return null
-    const r=await api('treningi',{...zakres,dostawca:wpis.dostawca,id:wpis.id}).catch(e=>e.message==='404'?{wpisy:[]}:null)
+    const r=await api('treningi',{...zakres,dostawca:wpis.dostawca,id:wpis.id}).catch(e=>e.message==='404'?{wpisy:[]}:trener&&e.message==='403'?{odmowa:true}:null)
+    if(r?.odmowa){analiza=null;watek=null;dziennik=null;plan=null;skrot.replaceChildren();return 'Zawodnik nie udostępnia Ci już tych treningów.'}
     if(r===null)return 'Nie udało się sprawdzić dziennika. Spróbuj jeszcze raz.'
-    const s=sprawdzKontekst(kontekst,{osoba,widz:osoba,relacja:null,zgody:{},wpis:r.wpisy[0]?zWpisu(r.wpisy[0]):null});return s.wazny?null:s.zdanie+(s.powod==='wersja'?' Otwórz go ponownie.':'')
+    const s=sprawdzKontekst(kontekst,{osoba:kto,widz:osoba,relacja:null,zgody:{},wpis:r.wpisy[0]?zWpisu(r.wpisy[0]):null});return s.wazny?null:s.zdanie+(s.powod==='wersja'?' Otwórz go ponownie.':'')
   }
   async function zapytaj(pytanie){
     if(trwa)return
@@ -63,9 +70,9 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
       const stare=await aktualny()
       if(!b.isConnected)return
       if(stare){miejsce.replaceChildren();return void el(miejsce,'p',stare,'uwaga')}
-      const a=await policz();let o=odpowiedzBiegu({...a,pytanie,watek,zgody:{zdrowie:true}})
+      const a=await policz();let o=odpowiedz(a,pytanie)
       // „Co poszło lepiej niż poprzednio”: plik poprzedniego biegu otwieramy dopiero przy tym pytaniu i tylko wtedy, gdy jest na tym urządzeniu.
-      if(o?.temat==='lepiej'&&!a.poprzednik&&a.historia?.poprzedni&&api){const pop=a.historia.poprzedni.wpis,p=await (znany??(x=>trzymanyPrzebieg(api,x)))(pop).catch(()=>null);if(p){a.poprzednik=poprzednikZ(pop,p);o=odpowiedzBiegu({...a,pytanie,watek,zgody:{zdrowie:true}})}}
+      if(!trener&&o?.temat==='lepiej'&&!a.poprzednik&&a.historia?.poprzedni&&api){const pop=a.historia.poprzedni.wpis,p=await (znany??(x=>trzymanyPrzebieg(api,x)))(pop).catch(()=>null);if(p){a.poprzednik=poprzednikZ(pop,p);o=odpowiedz(a,pytanie)}}
       if(b.isConnected)rysuj(pytanie,o,a)
     }finally{trwa=false}
   }
@@ -75,7 +82,7 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
     if(!o)el(miejsce,'p','Nie wiem, o co pytasz w tym biegu. Zapytaj o tempo, tętno, kilometr, powtórzenia, plan, trasę albo wcześniejsze biegi.').dataset.czesc='brak'
     else{
       watek=o.watek
-      for(const c of o.czesci){const p=el(miejsce,'p');p.dataset.czesc=c.rodzaj;if(ETYKIETY[c.rodzaj])el(p,'b',ETYKIETY[c.rodzaj]+': ');el(p,'span',c.tekst)}
+      for(const c of o.czesci){const p=el(miejsce,'p');p.dataset.czesc=c.rodzaj;if(ETYKIETY[c.rodzaj])el(p,'b',ETYKIETY[c.rodzaj]+': ');el(p,'span',tr(c.tekst))}
       const mom=o.momenty.slice(0,3)
       for(const m of mom){
         const r=el(miejsce,'div','','wiersz');r.dataset.moment=m.id
@@ -85,8 +92,8 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
         if(odtworz&&m.dzialania.powtorka)przycisk(r,'Odtwórz ten fragment',async()=>{await odtworz(m.dzialania.powtorka.od)})
       }
       const f=o.fakty.filter(x=>x.wartosc!==null)
-      if(f.length){const d=el(miejsce,'details','','sig-tabela');el(d,'summary','Skąd te liczby · '+f.length);const u=el(d,'ul');for(const x of f)el(u,'li',x.nazwa+': '+x.zapis+'. Źródło: '+x.zrodlo+'. Sposób: '+x.metoda+'.'+(x.jakosc==='dobra'?'':' Jakość: '+x.jakosc+'.'))}
-      if(!przebieg&&['najszybszy','najwolniejszy','kilometr','strata','ciagle','po-podbiegu','zakres','koncowka','poczatek','zwolnienie','rowno','powt','gory','powrot','tetno','kadencja','ogolne'].some(t=>o.temat.startsWith(t))){el(miejsce,'p','Kilometry, tętno, wykresy i mapa są w pliku z zegarka.','sub');if(plik)przycisk(miejsce,'Otwórz plik tego biegu',plik)}
+      if(f.length){const d=el(miejsce,'details','','sig-tabela');el(d,'summary','Skąd te liczby · '+f.length);const u=el(d,'ul');for(const x of f)el(u,'li',tr(x.nazwa+': '+x.zapis+'. Źródło: '+x.zrodlo+'. Sposób: '+x.metoda+'.'+(x.jakosc==='dobra'?'':' Jakość: '+x.jakosc+'.')))}
+      if(!przebieg&&['najszybszy','najwolniejszy','kilometr','strata','ciagle','po-podbiegu','zakres','koncowka','poczatek','zwolnienie','rowno','powt','gory','powrot','tetno','kadencja','ogolne'].some(t=>o.temat.startsWith(t))){el(miejsce,'p',trener?'Kilometry i powtórzenia są w pliku z zegarka. Plik zostaje u zawodnika. Gdy Ci go przekaże, otworzysz go na górze tego dziennika.':'Kilometry, tętno, wykresy i mapa są w pliku z zegarka.','sub');if(plik)przycisk(miejsce,'Otwórz plik tego biegu',plik)}
     }
     const r=el(miejsce,'div','','wiersz'),s=podpowiedzi(a)
     for(const q of s)if(q!==pytanie)przycisk(r,q,()=>zapytaj(q))
@@ -106,10 +113,10 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
     const nr=++kolejny;skrot.replaceChildren();if(!przebieg||typeof przebieg==='function')return
     setTimeout(()=>{
       if(!b.isConnected||nr!==kolejny)return
-      let o,a;try{a=calaAnaliza({wpis:w,przebieg});o=odpowiedzBiegu({...a,pytanie:'Najważniejsze',zgody:{zdrowie:true}})}catch{return}
+      let o,a;try{a=calaAnaliza({wpis:w,przebieg});o=odpowiedz(a,'Najważniejsze')}catch{return}
       const l=o.czesci.filter(c=>c.rodzaj!=='brak'&&c.rodzaj!=='granica').slice(0,5);if(!l.length)return
       el(el(skrot,'p'),'b','Najważniejsze z tego biegu')
-      for(const c of l)el(skrot,'p',(ETYKIETY[c.rodzaj]?ETYKIETY[c.rodzaj]+': ':'')+c.tekst).dataset.czesc=c.rodzaj
+      for(const c of l)el(skrot,'p',(ETYKIETY[c.rodzaj]?ETYKIETY[c.rodzaj]+': ':'')+tr(c.tekst)).dataset.czesc=c.rodzaj
       if(!ostatnie){const r=el(skrot,'div','','wiersz');r.dataset.podpowiedzi='';for(const q of podpowiedzi(a))przycisk(r,q,()=>zapytaj(q))}
     },0)
   }

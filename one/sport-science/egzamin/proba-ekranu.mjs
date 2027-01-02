@@ -83,7 +83,7 @@ try{
   await k3.getByLabel('Zapytaj o ten bieg').fill('najszybszy kilometr');await k3.getByRole('button',{name:'Zapytaj',exact:true}).click();await k3.locator('h4',{hasText:'najszybszy'}).waitFor();await k3.getByRole('button',{name:'Pokaż na mapie'}).first().click();await a.locator('[data-trening]').first().locator('[data-blok="fragment"] h4').waitFor();ok('i do pokazania miejsca na mapie')
   // 5. Nic o trasie i tętnie nie wyszło.
   const ruch=wyslane.join('\n');ok('współrzędne i tętno nie wyszły do serwera',!/51[.,]1\d|17[.,]0\d|"tetno"|"lat"|"lon"|"slad":\[/.test(ruch))
-  const tr=await konto('Studio • trzy role',390);ok('trener nie dostał nowego panelu',await tr.locator('[data-blok="co-sadzisz"]').count()===0)
+  const tr=await konto('Studio • trzy role',390);ok('ekran startowy trenera jest bez zmian',await tr.locator('[data-blok="co-sadzisz"]').count()===0)
   assert.deepEqual(bledy,[]);ok('bez błędów strony, odmów i żądań na zewnątrz')
   console.log(wyniki.length+' sprawdzeń, wszystkie zaliczone')
 }catch(e){console.error(e.message);for(const k of przegladarka.contexts())for(const p of k.pages()){console.error((await p.locator('main').innerText().catch(()=>'')).slice(0,2500));if(ZRZUTY)await p.screenshot({path:join(ZRZUTY,'blad.png')})}console.error(bledy);process.exitCode=1}

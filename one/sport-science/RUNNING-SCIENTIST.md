@@ -2,11 +2,11 @@
 
 Po otwarciu pliku z biegiem One samo pokazuje „Najważniejsze z tego biegu”: dystans, tempo i to, co w tym biegu było inne niż reszta. Pod spodem są pytania do stuknięcia. Wszystko liczy telefon, bez internetu, konta AI i Wiesława.
 
-Podstawa: integrator `d6f50083` (1.5.0 robocze). Sprawdzone też na `wicedyrektor/m3-arm64` `02023e90` (następca `4ea4f9fa`, kod One ten sam).
+Podstawa: integrator `d6f50083` (1.5.0 robocze). Łatki 18–21 wchodzą też na `0f3beae1` (1.5.1). Sprawdzone też na `wicedyrektor/m3-arm64` `02023e90` (następca `4ea4f9fa`, kod One ten sam).
 
 ## Dla integratora
 
-Nałóż po kolei. Łatki nie zależą od siebie, więc każdą można pominąć.
+Nałóż po kolei. Łatki 18, 19 i 20 nie zależą od siebie. Łatka 21 wymaga 18.
 
 ```bash
 git apply one/sport-science/dostawa-scientist/18-running-scientist.patch
@@ -20,13 +20,20 @@ git apply one/sport-science/dostawa-scientist/19-najszybsze-odcinki-szybciej.pat
 git apply one/sport-science/dostawa-scientist/20-decyzja-13-14.patch
 ```
 
+```bash
+git apply one/sport-science/dostawa-scientist/21-analiza-dla-trenera.patch
+```
+
 | Łatka | Co robi | Ryzyko |
 |---|---|---|
 | 18 | rozszerza istniejący silnik o trzy moduły, skrót na ekranie i pytania; `serwer.mjs` podaje trzy pliki więcej, `widok-treningow.mjs` oddaje panelowi zapamiętany plik poprzedniego biegu | bez zmian w bazie, zgodach i wydaniu |
 | 19 | `najlepsze` w `przebieg.mjs` przechodzi zapis raz zamiast szukać od nowa dla każdej próbki | ten sam wynik: 4024 porównania, w tym 3519 z lukami |
 | 20 | `niepewnyPomiar` ma domyślnie wartość `czeka` | zmienia zachowanie poza trybem domowym, zgodnie z decyzją; zmienia dwa oczekiwania w testach, które opisywały starą zasadę |
+| 21 | trener widzi analizę biegu zawodnika, zgodnie z decyzją Dyrektora z 2 stycznia 2027 | bez zmian na serwerze i bez nowej zgody; opis niżej |
 
 Na 1.4.11 z gałęzi Wicedyrektora zamiast 18 użyj `18-wariant-dla-m3-1.4.11.patch`. Różni się tylko brakiem przycisku Wiesława.
+
+Łatka 21 nie ma wariantu dla 1.4.11.
 
 Jeśli manifest wydania wylicza pliki, dopisz `zakresy-biegu`, `fragmenty-biegu`, `porownanie-biegow`. Cofnięcie: to samo polecenie z `-R`.
 
@@ -54,11 +61,18 @@ Jeśli manifest wydania wylicza pliki, dopisz `zakresy-biegu`, `fragmenty-biegu`
 
 Poprawione przy okazji dwa fałszywe rozpoznania: bieg ze słabszym środkiem był brany za serię „2 razy”, a nierówny bieg tempowy za interwały (27 z 180 prób, teraz 1).
 
+## Co widzi trener (łatka 21)
+
+- **W dzienniku zawodnika**, pod biegiem: dystans, czas, tempo, porównanie z biegami z okresu zgody i plan, jeśli zawodnik go udostępnia. Są to dane, które serwer i tak mu dziś daje.
+- **Kilometry, powtórzenia i przerwy** dopiero wtedy, gdy zawodnik przekaże mu plik, a trener otworzy go w dzienniku. One nie wysyła plików na serwer i łatka tego nie zmienia.
+- **Tętna analiza trenerowi nie pokazuje**, także z otwartego pliku. Zgoda na tętno jest osobna, a ten ekran jej nie zna. Wykres tętna w podglądzie pliku działa jak dotąd.
+- Po cofnięciu zgody liczby znikają. One zamyka sesję trenera, a panel ma też własną odmowę.
+- Treningi, których serwer trenerowi nie daje, nie mają analizy. `przedZgoda` zostaje bez zmian.
+
 ## 3. Co wymaga decyzji
 
 1. **Trening sprzed zgody, zapisany po niej** (`przedZgoda`). Poza domem trener go widzi. Nie ruszałem.
-2. **Czy trener ma widzieć tę analizę.** Teraz nie widzi.
-3. **Zdanie zgody na zapamiętanie trasy.** Analiza czyta ten sam plik. Czy dopisać „i analizy”?
+2. **Zdanie zgody na zapamiętanie trasy.** Analiza czyta ten sam plik. Czy dopisać „i analizy”?
 
 Progi (3% i 5 s dla straty, 8% dla części głównej, 15 s przerwy) są umową produktową, a nie wynikiem badań. Stoją w jednym miejscu: `fragmenty-biegu.mjs` i `powtorzenia-biegu.mjs`.
 
@@ -78,6 +92,7 @@ Progi (3% i 5 s dla straty, 8% dla części głównej, 15 s przerwy) są umową 
 | Niezależny wzorzec w Pythonie, 322 biegi | 22 268 liczb zgodnych, 5 różnych (opisane wyżej) |
 | Ten sam plik w Node i w Chromium bez sieci | 29 z 29 identycznych co do bitu |
 | Próba na ekranie | 24 z 24 na 1.5.0 i na 1.4.11 |
+| Trener na ekranie, z cofnięciem zgody | `proba-trenera.mjs`: 11 z 11 na 1.5.1 |
 | Te same pytania innymi słowami | pierwszy pomiar 50 z 60; po dopisaniu sformułowań 60 z 60, więc to już nie jest niezależny wynik |
 | Dawne trzy zestawy pytań | bez zmian: 236/240, 290/300, 175/200 |
 | Cały zestaw One na 1.5.0 z łatkami | 373 z 376 plików przechodzi; 3 pozostałe są czerwone także bez łatek. `privacy-odbior` przekroczył limit 7 minut i przeszedł w powtórce, `fit-calosc` opisywał zasadę sprzed decyzji i jest poprawiony w łatce 20, a `universe-podstawy` trzeba uruchamiać z katalogu głównego |

@@ -47,7 +47,7 @@ Oczekiwane: 21 sprawdzeń zaliczonych.
 
 ## Decyzje, których nie podjąłem
 
-1. **Trener.** Czy ma widzieć analizę zawodnika. Teraz nie widzi. Potrzebna jest zgoda obejmująca tętno i historię.
+1. **Trener.** Dyrektor zdecydował 2 stycznia 2027: trener widzi analizę. Zakres i łatka 21 są w `RUNNING-SCIENTIST.md`. Tętna analiza mu nie pokazuje.
 2. **Zapamiętana trasa.** Twoja zgoda mówi o powrocie do trasy i wykresów. Analiza czyta ten sam plik, też tylko na urządzeniu. Oceń, czy w zdaniu zgody dopisać „i analizy”.
 3. **„Czas ruchu” przy zgubionym wznowieniu stopera.** Poprawka należy do `przebieg.mjs`. Zmieni liczby w innych miejscach, dlatego jej nie robię sam.
 4. **Zdanie o dokładności GPS 1–2%.** Propozycja w `WIARYGODNOSC-POMIAROW.md`.

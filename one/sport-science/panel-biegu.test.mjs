@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PRZYKLADY,zbudujPrzyklad} from './przyklady-biegu.mjs'
-import {PYTANIE,panelBiegu,zWpisu,dziennikDo,wersjeZPlanu,trzymajPrzebieg,trzymanyPrzebieg,zapomnijPrzebiegi} from './panel-biegu.mjs'
+import {PYTANIE,dlaTrenera,panelBiegu,zWpisu,dziennikDo,wersjeZPlanu,trzymajPrzebieg,trzymanyPrzebieg,zapomnijPrzebiegi} from './panel-biegu.mjs'
 // Najmniejszy możliwy ekran: tyle elementów, ile potrzebuje panel. Prawdziwą przeglądarkę sprawdza egzamin/proba-ekranu.mjs.
 class Wezel{constructor(t,v=''){this.t=t;this.v=v;this.dzieci=[];this.dataset={};this.atr={};this.isConnected=true}append(...x){this.dzieci.push(...x)}replaceChildren(){this.dzieci=[]}setAttribute(k,v){this.atr[k]=v}get tekst(){return [this.v,...this.dzieci.map(x=>x.tekst)].join(' ')}szukaj(f){return [...(f(this)?[this]:[]),...this.dzieci.flatMap(x=>x.szukaj(f))]}}
 const el=(p,t,v='')=>{const n=new Wezel(t,v);p.append(n);return n},przycisk=(p,v,a)=>{const b=el(p,'button',v);b.klik=a;return b}
@@ -26,4 +26,32 @@ test('tryb zawodów odpowiada z pliku bez dziennika i planu',async()=>{
   await klik(r,PYTANIE)
   assert.match(r.tekst,/6 powtórzeń/)
   assert.doesNotMatch(r.tekst,/Czy robię postępy|Czy wykonałem plan/)
+})
+// ── Trener ──
+const uTrenera=(w,o,a)=>{const r=new Wezel('div');return {r,p:panelBiegu(r,{el,przycisk,api:a,zakres:{cel:'ania'}},{wpis:w,...o})}}
+const PYTANIA_TRENERA=[PYTANIE,'Jakie było tętno?','Czy był dryf tętna?','Czy na podbiegach trzymał wysiłek?','Jakie były przerwy?','Jak wyglądały powtórzenia?','Czy ostatnie powtórzenia były słabsze?','Czy plan został wykonany?','Czy są postępy?','Czy bieg był równy?','Gdzie uciekło najwięcej czasu?','Co poszło lepiej niż poprzednio?','Najważniejsze','Jaki to był trening?']
+test('trener pyta serwer tylko o swojego zawodnika, a każde polecenie ma cel',async()=>{
+  const q=[],zwykle=api(),a=async(t,x)=>{q.push([t,x]);return zwykle(t,x)},{p}=uTrenera(wpis,{przebieg:x.przebieg},a)
+  for(const y of PYTANIA_TRENERA)await p.zapytaj(y)
+  assert.ok(q.length>5);assert.ok(q.every(([t,y])=>['treningi','tydzienPlanu'].includes(t)&&y.cel==='ania'),JSON.stringify(q.find(([,y])=>y?.cel!=='ania')))
+})
+test('trener nie dostaje żadnej liczby z tętna, także z otwartego pliku, a zawodnik dostaje ją nadal',async()=>{
+  let sprawdzone=0
+  for(const id of Object.keys(X)){const y=X[id],{wersja,klucz:_k,...w}=y.wpis,wp={...w,rewizja:wersja},a=api({treningi:q=>({wpisy:q.id?[wp]:(y.dziennik??[]).map(z=>({...z,rewizja:1}))})}),t=uTrenera(wp,{przebieg:y.przebieg},a)
+    for(const z of PYTANIA_TRENERA){await t.p.zapytaj(z);assert.doesNotMatch(t.r.tekst,/\d[\s\u00a0]*(ud\.?\/min|uderze)/,id+': '+z);sprawdzone++}}
+  assert.equal(sprawdzone,12*PYTANIA_TRENERA.length)
+  const z=panel(wpis,{przebieg:x.przebieg});await z.p.zapytaj('Jakie było tętno?');assert.match(z.r.tekst,/\d[\s\u00a0]*(ud\.?\/min|uderze)/)
+})
+test('trener nie czyta zwrotów do zawodnika',async()=>{
+  for(const id of Object.keys(X)){const y=X[id],{wersja,klucz:_k,...w}=y.wpis,wp={...w,rewizja:wersja}
+    for(const przebieg of [y.przebieg,null]){const t=uTrenera(wp,{przebieg},api({treningi:q=>({wpisy:q.id?[wp]:(y.dziennik??[]).map(z=>({...z,rewizja:1}))})}))
+      for(const z of [...PYTANIA_TRENERA,'Czy byłem już na tej trasie?','W jakiej strefie?']){await t.p.zapytaj(z);assert.doesNotMatch(t.r.tekst,/Tw(ój|oj)|moje|wykonałem|robię|biegłem równo/,id+': '+z+' '+t.r.tekst.slice(0,300))}}}
+  assert.equal(dlaTrenera('10,9 km'),'10,9 km')
+})
+test('zawodnik cofa zgodę przy otwartym panelu: następne pytanie nie pokazuje żadnej liczby',async()=>{
+  let zgoda=true;const zwykle=api(),a=async(t,q)=>{if(!zgoda)throw Error('403');return zwykle(t,q)},{r,p}=uTrenera(wpis,{},a)
+  await p.zapytaj(PYTANIE);assert.match(r.tekst,/10,9/);zgoda=false;await p.zapytaj('Czy są postępy?');assert.match(r.tekst,/nie udostępnia Ci już/);assert.doesNotMatch(r.tekst,/10,9|\d:\d\d/)
+})
+test('bez zgody na plan trener widzi bieg, ale nic o planie',async()=>{
+  const {r,p}=uTrenera(wpis,{przebieg:x.przebieg},api({tydzienPlanu:()=>{throw Error('403')}}));await p.zapytaj('Czy plan został wykonany?');assert.doesNotMatch(r.tekst,/Plan miał/);await p.zapytaj(PYTANIE);assert.match(r.tekst,/6 powtórzeń/)
 })
