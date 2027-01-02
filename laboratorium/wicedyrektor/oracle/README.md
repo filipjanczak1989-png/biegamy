@@ -1,4 +1,5 @@
 # BiegaMy LIVE · przekazanie Astrze Lokalnej
+**Pierwsza instalacja na Oracle.** Zacznij od [host/README.md](host/README.md), aby dołączyć kontrolę manifestów i odraczanie aktualizacji podczas edycji.
 
 **Aktualizacja instrukcji.** [Kanał podpisany jest dostępny. W kroku 7 użyj procedury KANAL.md, a do publikacji wydaj.py](KANAL.md).
 
