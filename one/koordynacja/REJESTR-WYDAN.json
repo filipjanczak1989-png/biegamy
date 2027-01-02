@@ -6,14 +6,28 @@
   "kandydat": "c93432821928fc604b80aa902c8b082ca67629ef",
   "wydania": [
     {
+      "sha": "a1470702f3254e52e7adea29d4da28c8311a8a46",
+      "wersja": "1.5.0",
+      "sekwencja": 30,
+      "stan": "kandydat",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.5.0",
+      "odbior": null,
+      "uwagi": "Dostawa A zlecenia BIEGAMY LIVE: prywatny serwer i telefon, nie Centrum. Przekazana do próby na prawdziwym M3, bez niezależnego odbioru. Pole kandydat zostaje przy 1.4.11, bo Centrum na Windows uruchamia tamto wydanie. Dowody i braki: LIVE-HANDOFF.md."
+    },
+    {
       "sha": "c93432821928fc604b80aa902c8b082ca67629ef",
       "wersja": "1.4.11",
       "sekwencja": 28,
       "stan": "kandydat",
       "integrator": "Klaudiusz I",
       "galaz": "wydanie/one-1.4.11",
-      "odbior": null,
-      "uwagi": "Nominacja podstawowego One z trybem domowym dla dwóch osób, z wyłączonym Wiesławem, do niezależnego odbioru. Dowody autora: regresja za pierwszym razem 11 błędów przez brak miejsca na dysku mojej maszyny, po zwolnieniu miejsca 2688 zaliczonych, 0 błędów, 3 pominięte. Windows 53202661208: 10 z 10. Paczki na Windows 53202665805: zielone. Linux 53202657074: 34 z 36, próba z datą, która wygasa 9 stycznia 2027, i niewyjaśniony test urządzeń studia. Native Run 53203260550: 6 z 6. Niesprawdzone: fizyczny komputer z Windows 10 lub 11, telefon, zegarek. Odbiór i czerwone wyniki: ODBIOR-1.4.11.md. Stan zespołów: MOVE-IN.md."
+      "odbior": {
+        "kto": "Wicedyrektor",
+        "wynik": "PASS w sprawdzonym zakresie kodu domowego",
+        "dowod": "wicedyrektor/odbior-1411 96ec3c8cfc7944dd74ef6b7faedd1d945205c09d, laboratorium/wicedyrektor/odbior-1411/README.md"
+      },
+      "uwagi": "Nominacja podstawowego One z trybem domowym dla dwóch osób, z wyłączonym Wiesławem, do niezależnego odbioru. Dowody autora: regresja za pierwszym razem 11 błędów przez brak miejsca na dysku mojej maszyny, po zwolnieniu miejsca 2688 zaliczonych, 0 błędów, 3 pominięte. Windows 53202661208: 10 z 10. Paczki na Windows 53202665805: zielone. Linux 53202657074: 34 z 36, próba z datą, która wygasa 9 stycznia 2027, i niewyjaśniony test urządzeń studia. Native Run 53203260550: 6 z 6. Niesprawdzone: fizyczny komputer z Windows 10 lub 11, telefon, zegarek. Odbiór i czerwone wyniki: ODBIOR-1.4.11.md. Stan zespołów: MOVE-IN.md. Odbiór Wicedyrektora 2.01.2027: bez P0, bez ZIP-a na Windows, którego tożsamości nie potwierdził."
     },
     {
       "sha": "4a26efa24c374c6832dfd71c248f0777e93240ae",
@@ -172,6 +186,6 @@
   ],
   "robocza": {
     "galaz": "codex/claudius-stabilizacja-133",
-    "uwaga": "Praca po 1.4.11 (1.4.12 robocze). Nie jest wydaniem i nie ma numeru do oceny. Oceniamy tylko pole kandydat."
+    "uwaga": "Praca po 1.5.0 (1.5.1 robocze, bieg z telefonu). Nie jest wydaniem i nie ma numeru do oceny. Oceniamy tylko pole kandydat."
   }
 }

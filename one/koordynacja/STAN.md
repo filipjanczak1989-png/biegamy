@@ -1,11 +1,12 @@
-# Stan na 1 stycznia 2027
+# Stan na 2 stycznia 2027
 
 Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`. Kto nad czym pracuje: `PRZYDZIALY.md`. Głos: `KONTRAKT-GLOSU.md`. Wyniki odbioru całego zespołu: `ODBIOR.md`.
 
 ## Które wydanie
 
 - **Cały zespół, stan dostaw i decyzje:** `FINAL-ASSEMBLY.md`. Uruchomienie i powrót: `WYDANIE-1.4.7.md`.
-- **Nominowane, do niezależnego odbioru:** 1.4.11, `c93432821928fc604b80aa902c8b082ca67629ef`, gałąź `wydanie/one-1.4.11`, One w domu dla dwóch osób, Wiesław wyłączony. Dowody i czerwone wyniki: `ODBIOR-1.4.11.md`. Stan wszystkich zespołów: `MOVE-IN.md`. 1.4.8, 1.4.9 i 1.4.10 nie były nominowane.
+- **BIEGAMY LIVE, prywatny serwer i telefon:** 1.5.0, sekwencja 30, `a1470702f3254e52e7adea29d4da28c8311a8a46`, gałąź `wydanie/one-1.5.0`, paczka na gałęzi `dostawa/live-1.5.0`. Wszystko dla Astry Lokalnej: `LIVE-HANDOFF.md`. Bez niezależnego odbioru.
+- **Nominowane, z pozytywnym odbiorem kodu domowego przez Wicedyrektora** (`96ec3c8c`, bez ZIP-a na Windows)**:** 1.4.11, `c93432821928fc604b80aa902c8b082ca67629ef`, gałąź `wydanie/one-1.4.11`, One w domu dla dwóch osób, Wiesław wyłączony. Dowody i czerwone wyniki: `ODBIOR-1.4.11.md`. Stan wszystkich zespołów: `MOVE-IN.md`. 1.4.8, 1.4.9 i 1.4.10 nie były nominowane.
 - **Nominowane wcześniej, zastąpione przez 1.4.11:** 1.4.7, `4a26efa24c374c6832dfd71c248f0777e93240ae`, gałąź `wydanie/one-1.4.7`, podstawowe One bez Wiesława. Odbiór: `ODBIOR-1.4.7.md`. Wiesław: BLOCK (J17-01), nienominowany.
 - **Wersja robocza:** gałąź `codex/claudius-stabilizacja-133`. Nie jest wydaniem, nie oceniamy jej.
 - **1.4.6, sekwencja 23:** odrzucone, werdykt BLOCK (Janusz XVII, Wicedyrektor, Astra I). Zamrożone `db578595` jako wersja BEFORE.
