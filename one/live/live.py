@@ -72,7 +72,7 @@ def activate(cel,powrot=False):
     if not powrot:
         check(r['sequence']>info(stary)['sequence'],'Starsza wersja')
         if zawody.zywe(naprzod=30*zawody.MIN)!='OPEN':print('Aktualizacja poczeka: zawody albo przygotowania');return False
-    validate(cel);chodzi=dziala()
+    validate(cel);chodzi=dziala();wczesniej=(BASE/'previous').resolve() if (BASE/'previous').is_symlink() else None
     if chodzi and not powrot and ready(info(stary))!='0':print('Aktualizacja poczeka: ktoś właśnie pisze albo zapisuje');return False
     if chodzi:svc('stop')
     try:
@@ -84,6 +84,9 @@ def activate(cel,powrot=False):
         if chodzi:svc('start');ready(r)
     except BaseException:
         link('current',stary)
+        # Nieudane przełączenie nie zabiera drogi do wersji sprzed obecnej.
+        if wczesniej:link('previous',wczesniej)
+        else:(BASE/'previous').unlink(missing_ok=True)
         if chodzi:svc('restart');ready(info(stary))
         raise
     sprzataj();print('Działa',r['version'],r['sha'],flush=True);return True

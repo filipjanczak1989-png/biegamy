@@ -61,6 +61,10 @@ class Aktualizator(unittest.TestCase):
             s.stan.update({'proba':None,'pada':None,k:31})
             with s.assertRaises(RuntimeError):L.activate(s.daj(31))
             s.assertEqual((s.teraz(),s.svc[-1]),(30,'restart'))
+    def test_po_zlej_wersji_zostaje_droga_do_wczesniejszej(s):
+        L.activate(s.daj(31));s.stan['pada']=32
+        with s.assertRaises(RuntimeError):L.activate(s.daj(32))
+        s.stan['pada']=None;L.activate((s.b/'previous').resolve(),True);s.assertEqual(s.teraz(),30)
     def test_paczki_ktorych_nie_wolno_przyjac(s):
         def baza(p,r):r['database']['migration']='nowa'
         def tresc(p,r):p[L.START]=b'zmienione'
