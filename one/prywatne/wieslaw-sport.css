@@ -1,0 +1,15 @@
+#wieslaw-sport{width:min(94vw,35rem);max-width:96vw;max-height:92dvh;background:#15161c;color:#faf9f7;border:1px solid #494950;padding:1rem;border-radius:20px;margin:auto;box-sizing:border-box;overflow:auto;line-height:1.45;color-scheme:dark;font:1rem/1.45 system-ui}
+#wieslaw-sport::backdrop{background:#000b}
+#wieslaw-sport .wl-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
+#wieslaw-sport strong{flex:1;color:#ff995f}
+#wieslaw-sport .wl-note{color:#c6c6d0}
+#wieslaw-sport :is(button,input,select,a){font:inherit;border:1px solid #696973;border-radius:12px;padding:.55rem .7rem;background:#22242d;color:white;min-height:44px;max-width:100%;box-sizing:border-box;cursor:pointer}
+#wieslaw-sport button{font-weight:600;font-size:.92em}
+#wieslaw-sport :focus-visible{outline:3px solid #86dfe7;outline-offset:2px}
+#wieslaw-sport .wl-main{color:#160e0a;background:#ff8848}
+#wieslaw-sport select{width:100%;margin-bottom:.4rem}
+#wieslaw-sport input{flex:1;min-width:9rem;cursor:text}
+#wieslaw-sport .wl-log{max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+#wieslaw-sport .wl-log p{white-space:pre-line;overflow-wrap:anywhere;background:#23252d;border-radius:14px;padding:.8rem;margin:.5rem .6rem .5rem 0}
+#wieslaw-sport .wl-log p.wl-me{margin-left:2rem;margin-right:0;background:#443025}
+#wieslaw-sport .wl-log button{display:block;margin-top:.5rem}

@@ -4,12 +4,12 @@
 const blad=(tekst,dodatek={})=>Object.assign(Error(tekst),dodatek)
 const MAGAZYN='one-konto'
 let ostatni=null
-async function zapytaj({wydawca,klucz,komputer},sciezka,tresc,zeton,metoda='POST'){
+async function zapytaj({wydawca,klucz,komputer,serwer},sciezka,tresc,zeton,metoda='POST'){
   let r
   try{
     r=await fetch(wydawca+sciezka,{method:metoda,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
       headers:{'content-type':'application/json',...(klucz?{apikey:klucz}:{}),...(zeton?{authorization:'Bearer '+zeton}:{})},...(tresc?{body:JSON.stringify(tresc)}:{})})
-  }catch{throw blad(komputer?'BiegaMy na tym komputerze nie odpowiada. Otwórz BiegaMy Centrum i uruchom je ponownie.':'Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')}
+  }catch{throw blad(serwer?'Nie mogę połączyć się z BiegaMy. Sprawdź internet i połączenie z siecią prywatną.':komputer?'BiegaMy na tym komputerze nie odpowiada. Otwórz BiegaMy Centrum i uruchom je ponownie.':'Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')}
   const w=r.status===204?null:await r.json().catch(()=>null)
   // Konta na tym komputerze same mówią po polsku, co się stało, na przykład ile trzeba odczekać.
   if(!r.ok&&komputer)throw blad(w?.msg||'Nie udało się. Spróbuj ponownie.',{odmowa:[400,401,403].includes(r.status),status:r.status,powod:w?.error_code})
@@ -37,14 +37,14 @@ async function dowodTelefonu(){
   if(!r.ok)throw blad('Komputer z BiegaMy nie odpowiada. Spróbuj za chwilę.',{status:r.status})
   return {dowod:(await r.json()).dowod,nazwa:''}
 }
-export async function dowodBiegaMy(d,{email,haslo,kod=''}={}){
+export async function dowodBiegaMy(d,{email,haslo,kod='',zapamietaj=false}={}){
   if(d.parowanie){
     const w=await dowodTelefonu()
     if(!w)throw blad('Ten telefon nie jest już połączony. Połącz go jeszcze raz kodem z komputera.',{odmowa:true})
     return {...w,odswiezenie:'telefon',zakoncz:async()=>{}}
   }
   const przed=ostatni
-  let s=await zapytaj(d,'/token?grant_type=password',{email:email.trim().toLowerCase(),password:haslo})
+  let s=await zapytaj(d,'/token?grant_type=password',{email:email.trim().toLowerCase(),password:haslo,...(zapamietaj?{zapamietaj}:{})})
   const urzadzenia=(s.user?.factors??[]).filter(potwierdzone),nazwa=s.user?.user_metadata?.full_name??''
   // Ta sesja mogła służyć tylko do potwierdzenia osoby. Po jej zamknięciu wraca poprzednia.
   const zakoncz=()=>{const z=s.access_token;if(ostatni?.zeton===z)ostatni=przed;return zapytaj(d,'/logout?scope=local',{},z).catch(()=>{})}

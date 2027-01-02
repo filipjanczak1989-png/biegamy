@@ -1,11 +1,13 @@
 // Konta na tym komputerze: hasło, drugi składnik i kod odzyskania. To nie jest drugi system tożsamości. Wydaje żetony w tym samym kształcie co logowanie
 // BiegaMy.run (convergence/wydawca-probny.mjs), sprawdza je ten sam adapter (genesis/dostawca-biegamy.mjs), a o profilu, rolach i zgodach dalej decyduje Genesis.
 //
-// Na dysku leży skrót hasła (scrypt), nigdy hasło. Sesje są tylko w pamięci, więc po zatrzymaniu BiegaMy każdy loguje się od nowa.
+// Na dysku leży skrót hasła (scrypt), nigdy hasło. Na komputerze w domu sesje są tylko w pamięci, więc po zatrzymaniu BiegaMy każdy loguje się od nowa.
+// Na prywatnym serwerze (plikSesji) przeżywają aktualizację: inaczej każda nowa wersja wylogowałaby telefon. Zapisujemy skróty żetonów, nigdy żetony.
 // Hasło chroni w aplikacji. Kto ma dostęp do plików tego konta Windows, przeczyta bazy bez niego. Mówi o tym instrukcja.
 import http from 'node:http'
-import {generateKeyPairSync,randomBytes,randomUUID,scrypt,sign,timingSafeEqual,verify} from 'node:crypto'
+import {createHash,generateKeyPairSync,randomBytes,randomUUID,scrypt,sign,timingSafeEqual,verify} from 'node:crypto'
 import {closeSync,existsSync,fsyncSync,openSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
+import {zapisSesji} from './sesje-serwera.mjs'
 import {promisify} from 'node:util'
 import {nowySekret,totp} from '../convergence/wydawca-probny.mjs'
 import {qrSvg} from './qr.mjs'
@@ -55,10 +57,12 @@ export async function noweOdzyskanie(plik,id,{zegar=Date.now}={}){
   return w
 }
 
+// plikSesji: gdzie serwer pamięta otwarte logowania. gdzie: jak nazywać to miejsce w zdaniach dla człowieka.
 // plik: konta na dysku. miejsca: ile osób może mieć tu konto. dozwolone(origin): strona One, która może się logować.
-export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demonstracja=false,dozwolone=()=>false,kluczPubliczny='ten-komputer'}={}){
+export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demonstracja=false,dozwolone=()=>false,kluczPubliczny='ten-komputer',plikSesji=null,gdzie='Na tym komputerze'}={}){
   const dane=czytajKonta(plik),zapisz=()=>zapiszKonta(plik,dane),para=generateKeyPairSync('ec',{namedCurve:'P-256'}),kid=randomUUID()
-  const sesje=new Map(),odswiezenia=new Map(),wyzwania=new Map(),proby=new Map()
+  const sesje=new Map(),odswiezenia=new Map(),wyzwania=new Map(),proby=new Map(),skrotZ=z=>createHash('sha256').update(String(z)).digest('hex')
+  const pamiec=plikSesji?zapisSesji(plikSesji,{zegar,sesje,odswiezenia,konto:id=>dane.konta.find(k=>k.id===id)}):null
   let wydawca=null,gospodarz=null,kolejka=Promise.resolve()
   const sekundy=()=>Math.floor(zegar()/1000),poczta=k=>k.id+'@ten.komputer',znajdz=x=>dane.konta.find(k=>k.id===x||poczta(k)===x)
   const zdarzenie=(k,co)=>{k.zdarzenia=[...k.zdarzenia??[],{czas:zegar(),co}].slice(-ZDARZEN)}
@@ -82,12 +86,13 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demons
   }
   function oddaj(s){
     const odswiez=randomBytes(24).toString('base64url')
-    odswiezenia.set(odswiez,{sesja:s.id,uzyty:null})
+    odswiezenia.set(skrotZ(odswiez),{sesja:s.id,uzyty:null,nastepny:null})
+    s.ruch=zegar()
     return {access_token:zeton(s),token_type:'bearer',expires_in:zycie,expires_at:sekundy()+zycie,refresh_token:odswiez,user:osoba(s.konto)}
   }
-  function otworz(k){
+  function otworz(k,trwala=false){
     for(const [t,o] of odswiezenia)if(!sesje.has(o.sesja))odswiezenia.delete(t)
-    const s={id:randomUUID(),konto:k,aal:'aal1',amr:[{method:'password',timestamp:sekundy()}]}
+    const s={id:randomUUID(),konto:k,trwala,aal:'aal1',amr:[{method:'password',timestamp:sekundy()}]}
     sesje.set(s.id,s)
     return oddaj(s)
   }
@@ -100,7 +105,7 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demons
     // Osoby zmyślone: ekran sam podaje hasło i kod, żeby demonstrację dało się obejrzeć bez telefonu. Plik prawdziwych kont nie ma tego pola.
     if(metoda==='GET'&&sciezka==='/przyklady')return demonstracja&&dane.przyklady?{osoby:dane.przyklady.map(({login,nazwa,opis,haslo,sekret})=>({login,nazwa,opis,haslo,kod:sekret?totp(sekret,zegar()+(Math.floor(zegar()/30000)<=(znajdz(login)?.czynniki[0]?.ostatni??0)?30000:0)):''}))}:{osoby:null}
     if(metoda==='POST'&&sciezka==='/konta'){
-      if(dane.konta.length>=miejsca)throw odmow(409,'brak-miejsc','Na tym komputerze są już wszystkie konta.')
+      if(dane.konta.length>=miejsca)throw odmow(409,'brak-miejsc',gdzie+' są już wszystkie konta.')
       if(!nazwaOk(q.nazwa))throw odmow(400,'nazwa','Podaj imię, od 2 do 40 znaków.')
       if(!hasloOk(q.haslo))throw odmow(400,'haslo','Hasło musi mieć co najmniej '+HASLO_MIN+' znaków.')
       const nazwa=q.nazwa.trim()
@@ -135,14 +140,19 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demons
       proby.delete(id)
       // Właściciel zna hasło, więc kod wydany w Centrum nie jest mu potrzebny.
       if(k.czeka){delete k.czeka;zdarzenie(k,'kod-z-centrum-skasowany');zapisz()}
-      return otworz(k)
+      return otworz(k,q.zapamietaj===true)
     }
     if(metoda==='POST'&&sciezka==='/token'&&szukaj.get('grant_type')==='refresh_token'){
-      const o=odswiezenia.get(q.refresh_token),s=sesje.get(o?.sesja)
-      if(!s)throw odmow(400,'refresh_token_not_found','Sesja się skończyła.')
-      if(o.uzyty!==null&&zegar()-o.uzyty>10000){sesje.delete(s.id);throw odmow(400,'refresh_token_already_used','Sesja się skończyła.')}
+      const o=odswiezenia.get(skrotZ(q.refresh_token)),s=sesje.get(o?.sesja)
+      if(!s||pamiec?.przeterminowana(s))throw odmow(400,'refresh_token_not_found','Sesja się skończyła.')
+      // Telefon zgubił zasięg, zanim doszła odpowiedź: ma stary żeton, a następnego nikt jeszcze nie użył. To nie jest kradzież, więc go wymieniamy.
+      const zgubiony=pamiec&&o.nastepny&&odswiezenia.get(o.nastepny)?.uzyty===null
+      if(o.uzyty!==null&&zegar()-o.uzyty>10000&&!zgubiony){sesje.delete(s.id);throw odmow(400,'refresh_token_already_used','Sesja się skończyła.')}
+      if(zgubiony&&zegar()-o.uzyty>10000)odswiezenia.delete(o.nastepny)
       o.uzyty??=zegar()
-      return oddaj(s)
+      const w=oddaj(s)
+      o.nastepny=skrotZ(w.refresh_token)
+      return w
     }
     const s=sesja()
     if(!s)throw odmow(403,'session_not_found','Sesja się skończyła. Zaloguj się ponownie.')
@@ -245,8 +255,10 @@ export function wydawcaPrywatny(plik,{zegar=Date.now,zycie=3600,miejsca=2,demons
       const wynik=kolejka.then(()=>zadanie(req.method,adres.pathname.replace('/auth/v1',''),adres.searchParams,q,()=>z&&sesjaZ(z),odmow))
       kolejka=wynik.catch(()=>{})
       const w=await wynik
+      pamiec?.zapisz()
       wyslij(w===null?204:200,w)
     }catch(e){
+      if(e.http)pamiec?.zapisz()
       if(e.http)return wyslij(e.http,{code:e.http,error_code:e.error_code,msg:e.message})
       wyslij(500,{code:500,error_code:'zapis',msg:'Nie udało się zapisać zmiany na dysku. Nic się nie zmieniło.'})
     }
