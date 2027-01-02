@@ -2,7 +2,9 @@
 
 Stan: laboratorium. Kod telefonu: `native-run/android/wysylka`. Kod One: `one/convergence/bieg-z-telefonu.mjs`. Zgodność sprawdza `native-run/zgodnosc/synchro.mjs`.
 
-Dziś z telefonu na One prowadzi plik zapisany przez człowieka. Wysyłka siecią jest gotowa i sprawdzona na komputerze, ale nie ma jej w aplikacji: czeka na serwer One i na decyzję Dyrektora.
+Od 0.6-lab aplikacja wysyła podsumowanie sama, na prywatny serwer BiegaMy właściciela (zlecenie BIEGAMY LIVE, 2.01.2027). Warunki: telefon połączony kodem z konta tej osoby i jej „Wyślij” przy każdym biegu. Bez połączenia aplikacja nie rozmawia z siecią wcale. Plik zapisany przez człowieka działa dalej, także z trasą.
+
+Ekran aplikacji (WebView) nadal nie ma dostępu do sieci. Wysyła wyłącznie kod natywny (`Wysylka.kt`), na jeden adres HTTPS zapisany przy połączeniu. Usunięcie biegu w telefonie nie kasuje go z dziennika, jeśli BiegaMy już go potwierdziło. Próba całości: `native-run/android/emulator/wysylka.mjs`.
 
 ## Zasady
 
