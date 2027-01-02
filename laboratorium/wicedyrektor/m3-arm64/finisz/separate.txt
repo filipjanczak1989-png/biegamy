@@ -1,0 +1,66 @@
+385901 blocks
+cpuset cpu io memory hugetlb pids rdma misc
+50000 100000
+536870912
+64
+254:16 rbps=8388608 wbps=2097152 riops=max wiops=max
+RESULT warm records=500 p95_us=40602 p99_us=65225 worst_us=73650 frames=3200 max_delay_us=66176 late250=0
+RESULT offBefore records=500 p95_us=19559 p99_us=25862 worst_us=35149 frames=3200 max_delay_us=28185 late250=0
+One gotowe lokalnie
+RESULT off1 records=500 p95_us=18588 p99_us=24876 worst_us=30496 frames=3200 max_delay_us=18911 late250=0
+PROFILE pin1 1 5000 10000 10
+RESULT pin1 records=500 p95_us=21396 p99_us=41290 worst_us=63158 frames=3200 max_delay_us=23616 late250=0
+ONE pin1 elapsed_ms 11100 times_ms 1415,1735,1602,2189,2203,2485,1113,1390,1261,1471,1085,1272
+PROFILE pair1 1 5000 10000 10
+RESULT pair1 records=500 p95_us=18331 p99_us=30584 worst_us=40583 frames=3200 max_delay_us=25281 late250=0
+ONE pair1 elapsed_ms 6273 times_ms 1067,769
+PROFILE pair2 1 5000 10000 10
+RESULT pair2 records=500 p95_us=22410 p99_us=31869 worst_us=44777 frames=3200 max_delay_us=21322 late250=0
+ONE pair2 elapsed_ms 6170 times_ms 1245,666
+RESULT off2 records=500 p95_us=18141 p99_us=34702 worst_us=61178 frames=3200 max_delay_us=18689 late250=0
+PROFILE pin2 1 5000 10000 10
+RESULT pin2 records=500 p95_us=63688 p99_us=98265 worst_us=117507 frames=3200 max_delay_us=70378 late250=0
+ONE pin2 elapsed_ms 13576 times_ms 1226,1506,1697,1704,2337,3090,2239,2513,1481,1931,1927,2239
+PROFILE pin3 1 5000 10000 10
+RESULT pin3 records=500 p95_us=30476 p99_us=44590 worst_us=55808 frames=3200 max_delay_us=44731 late250=0
+ONE pin3 elapsed_ms 12543 times_ms 1384,1672,1410,1789,2740,2780,1573,2366,1475,1751,1180,1540
+PROFILE pair3 1 5000 10000 10
+RESULT pair3 records=500 p95_us=17869 p99_us=43853 worst_us=59271 frames=3200 max_delay_us=19623 late250=0
+ONE pair3 elapsed_ms 6116 times_ms 999,614
+RESULT off3 records=500 p95_us=25157 p99_us=41168 worst_us=63915 frames=3200 max_delay_us=32670 late250=0
+RESULT off4 records=500 p95_us=75219 p99_us=101974 worst_us=117754 frames=3200 max_delay_us=56713 late250=0
+PROFILE pair4 1 5000 10000 10
+RESULT pair4 records=500 p95_us=34310 p99_us=57306 worst_us=64371 frames=3200 max_delay_us=55148 late250=0
+ONE pair4 elapsed_ms 6576 times_ms 1657,1074
+PROFILE pin4 1 5000 10000 10
+RESULT pin4 records=500 p95_us=18440 p99_us=37190 worst_us=56891 frames=3200 max_delay_us=32023 late250=0
+ONE pin4 elapsed_ms 10242 times_ms 1548,1850,1258,1544,1379,1638,1207,1470,1335,1562,1366,1588
+PROFILE pin5 1 5000 10000 10
+RESULT pin5 records=500 p95_us=16622 p99_us=30067 worst_us=47579 frames=3200 max_delay_us=28786 late250=0
+ONE pin5 elapsed_ms 8889 times_ms 866,1162,782,1012,977,1201,969,1151,943,1158,1344,1635
+RESULT off5 records=500 p95_us=24110 p99_us=39306 worst_us=50088 frames=3200 max_delay_us=55389 late250=0
+PROFILE pair5 1 5000 10000 10
+RESULT pair5 records=500 p95_us=29559 p99_us=54632 worst_us=68124 frames=3200 max_delay_us=43143 late250=0
+ONE pair5 elapsed_ms 6401 times_ms 789,899
+additional runs verified 70
+130764800
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+usage_usec 76068165
+user_usec 62525638
+system_usec 13542526
+nice_usec 0
+nr_periods 10166
+nr_throttled 6316
+throttled_usec 85210689
+nr_bursts 1
+burst_usec 14591
+254:16 rbytes=8192 wbytes=18567168 rios=2 wios=2326 dbytes=0 dios=0
+RESULT offAfter records=500 p95_us=20364 p99_us=32204 worst_us=42820 frames=3200 max_delay_us=35306 late250=0
+DONE
+END
+[  288.801391] reboot: Power down

@@ -1,0 +1,44 @@
+360 .fit 5,759 km
+Dystans
+31:00
+Czas (min:s)
+5:23/km
+Z postojami
+Średnie tempo: 5:13 min/km. Z postojami: 5:23 min/km.
+360 .tcx 5,759 km
+Dystans
+31:00
+Czas (min:s)
+5:23/km
+Z postojami
+Średnie tempo: 5:12 min/km. Z postojami: 5:23 min/km.
+360 .gpx 5,759 km
+Dystans
+31:00
+Czas (min:s)
+5:23/km
+Z postojami
+Średnie tempo: 5:13 min/km. Z postojami: 5:23 min/km.
+No network requests or errors
+1280 .fit 5,759 km
+Dystans
+31:00
+Czas (min:s)
+5:23/km
+Z postojami
+Średnie tempo: 5:13 min/km. Z postojami: 5:23 min/km.
+1280 .tcx 5,759 km
+Dystans
+31:00
+Czas (min:s)
+5:23/km
+Z postojami
+Średnie tempo: 5:12 min/km. Z postojami: 5:23 min/km.
+1280 .gpx 5,759 km
+Dystans
+31:00
+Czas (min:s)
+5:23/km
+Z postojami
+Średnie tempo: 5:13 min/km. Z postojami: 5:23 min/km.
+No network requests or errors

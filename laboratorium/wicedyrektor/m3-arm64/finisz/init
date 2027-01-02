@@ -1,0 +1,79 @@
+#!/bin/sh
+export PATH=/bin GOMAXPROCS=2
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+exec >/dev/console 2>&1
+trap 'echo END;poweroff -f' EXIT
+set -e
+ip link set lo up
+insmod /virtio_mmio.ko
+insmod /virtio_blk.ko
+sleep 1
+mount /dev/vda /disk
+mkdir -p /disk/state /one/state /one/run/one /one/proc /one/dev /one/tmp
+mount --bind /disk/state /one/state
+mount --bind /dev /one/dev
+mount -t proc proc /one/proc
+chown 1000:1000 /one/state /one/tmp /one/run/one
+mount -t cgroup2 none /sys/fs/cgroup
+cd /sys/fs/cgroup
+cat cgroup.controllers
+echo '+cpuset +cpu +io +memory +pids' > cgroup.subtree_control
+mkdir one
+cd one
+echo '50000 100000' >cpu.max
+echo 536870912 >memory.max
+echo 64 >pids.max
+echo "$(cat /sys/block/vda/dev) rbps=8388608 wbps=2097152" >io.max
+cat cpu.max memory.max pids.max io.max
+/race warm
+/race offBefore
+sh -c 'echo $$ >cgroup.procs;exec /race one brama.mjs' >/tmp/server 2>&1 & pid=$!
+for i in $(seq 1 150);do grep -q gotowe /tmp/server && break;kill -0 $pid || { head -c500 /tmp/server; exit 1; };sleep 1;done
+grep gotowe /tmp/server
+sh -c 'echo $$ >cgroup.procs;exec /race one client.mjs --finish' >/tmp/client 2>&1 & client=$!
+for i in $(seq 1 180);do test -f /disk/state/ready && break;kill -0 $client || { head -c500 /tmp/client;exit 1; };sleep 1;done
+test -f /disk/state/ready
+signal(){
+ echo "$1" >/disk/state/tmp
+ mv /disk/state/tmp /disk/state/signal
+}
+round=0
+for order in 'off base pin pace' 'base pace off pin' 'pin off pace base' 'pace pin base off' 'off pace pin base';do
+ round=$((round+1))
+ for name in $order;do
+   tag=$name$round
+   if test "$name" = off;then
+     echo 1 >cgroup.freeze
+     until grep -q 'frozen 1' cgroup.events;do sleep 0.1;done
+     /race "$tag"
+     echo 0 >cgroup.freeze
+     continue
+   fi
+   if test "$name" = base;then
+     echo 0-1 >cpuset.cpus
+     echo 100 >cpu.weight
+     echo '50000 100000' >cpu.max
+   else
+     echo 1 >cpuset.cpus
+     echo 10 >cpu.weight
+     echo '5000 10000' >cpu.max
+   fi
+   echo PROFILE "$tag" "$(cat cpuset.cpus.effective cpu.max cpu.weight | tr '\n' ' ')"
+   signal "$tag"
+   /race "$tag"
+   for j in $(seq 1 30);do test -f /disk/state/done && break;kill -0 $client || { tail -c600 /tmp/client;exit 1; };sleep 1;done
+   rm /disk/state/done
+   tail -1 /tmp/client
+ done
+done
+signal end
+wait $client || { tail -c600 /tmp/client; exit 1; }
+tail -1 /tmp/client
+cat memory.peak memory.events cpu.stat io.stat
+kill -TERM $pid
+wait $pid
+/race offAfter
+echo DONE

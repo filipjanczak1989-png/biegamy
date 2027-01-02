@@ -1,5 +1,7 @@
 # M3 · BiegaMy z Wiesławem na ARM64
 
+[Finisz · pomiary pod obciążeniem i lokalna analiza biegu](finisz/README.md)
+
 **Laboratorium. Współdzielenie M3 podczas zawodów pozostaje wstrzymane.** Ten katalog nie uruchamia nic na Oracle. Nie używać M3 do pomiarów obciążeniowych. Priorytet mają radio i wyniki.
 
 ## Wynik dla organizatora

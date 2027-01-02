@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>BiegaMy · Analiza offline</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0e1013;color:#f8f6f2;font:17px/1.5 system-ui,sans-serif;max-width:760px;padding:24px 5vw 64px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #34383e;padding-bottom:18px}strong{font:bold italic 26px Arial;letter-spacing:-1px}i,small{color:#ff945b}small{font-size:13px;font-weight:700;letter-spacing:.07em}header small{color:#79e3bc}h1{font-size:clamp(34px,6vw,52px);line-height:1.04;letter-spacing:-.04em;margin:42px 0 16px}h2{font-size:23px;margin:10px 0}p{color:#c4c7cc}button,label,input{font:inherit;border-radius:12px;border:1px solid #393d44;background:#22262c;padding:11px 15px;color:inherit;max-width:100%}button,label{cursor:pointer;font-size:15px;font-weight:650}label,button.primary{display:inline-block;background:#ff803c;color:#180c05;border:none;font-size:17px}label:focus-within,button:focus-visible,input:focus-visible{outline:3px solid #ffbd92;outline-offset:3px}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}section{border-top:1px solid #383d43;margin-top:24px;padding-top:22px}#summary{font-size:23px;font-weight:750;line-height:1.4;margin:12px 0}#answer{white-space:pre-wrap;padding:18px;border-left:3px solid #ff803c;border-radius:0 12px 12px 0;background:#1a1e23}#answer:empty{display:none}#ask{display:flex;flex-wrap:wrap;gap:8px}#q{width:0;min-width:min(100%,190px);flex:1}#quick{margin:14px 0;display:flex;gap:8px;flex-wrap:wrap}#notice{color:#ffbc93;overflow-wrap:anywhere}footer{margin-top:32px;font-size:14px;color:#acb2bb}.bar{height:9px;border-radius:9px;background:#ff8645}td{padding:7px 0}td:nth-child(2){width:50%;padding:0 10px}td:last-child{text-align:right}table{width:100%;font-variant-numeric:tabular-nums}#route{width:100%;height:auto;background:#181b20;border-radius:18px;display:block}#route[hidden]{display:none}
+#summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:clamp(17px,4.7vw,22px);font-variant-numeric:tabular-nums}#summary span{display:block;color:#aab8c6;font-weight:450;font-size:13px}#answer{color:#f3f5f6}#focus{color:#9fe6d2}#focus:empty{display:none}caption{font-size:14px;text-align:left}td button{font-size:14px;padding:8px;color:#ffaf7c}td button[aria-pressed=true]{background:#ff803c;color:#121212}td:nth-child(2){width:43%}
+</style>
+<header><strong>Biega<i>My</i></strong><small>● BEZ SIECI</small></header>
+<h1>Jak poszedł bieg?</h1>
+<p>Wczytaj jeden trening z zegarka. Wiesław przeanalizuje go tutaj, na Twoim urządzeniu.</p>
+<div class="row"><label><input id="file" type="file" accept=".fit,.gpx,.tcx">Wybierz FIT, GPX lub TCX</label><button id="clear" hidden>Wyczyść</button></div>
+<p role="status" id="notice"></p>
+<main hidden id="report">
+<section><small id="source"></small><div id="summary"></div><canvas id="route" width="920" height="400" aria-label="Kształt trasy bez podkładu mapy"></canvas><p id="focus" role="status"></p></section>
+<section><small>WIESŁAW · ANALIZA BIEGU</small><p style="font-size:14px">W podsumowaniu Wiesław podaje tempo w ruchu. Tabela poniżej uwzględnia postoje.</p><p id="answer" aria-live="polite"></p>
+<div id="quick"><button>Co sądzisz o tym biegu?</button><button>Który kilometr był najszybszy?</button><button>Jakie miałem tempo?</button></div>
+<div id="ask"><input id="q" maxlength="240" aria-label="Pytanie o bieg" placeholder="Zapytaj o ten bieg"><button id="send" class="primary">Zapytaj</button></div></section>
+<section><h2>Tempo z postojami</h2><p>Wybierz kilometr, aby zobaczyć jego czas i dostępny ślad. Dłuższy pasek oznacza szybsze tempo. Ostatni odcinek może mieć mniej niż kilometr.</p><table aria-label="Tempo na odcinkach"><tbody id="splits"></tbody></table></section>
+</main>
+<footer>Bez połączenia z M3. Plik i pytania zostają w tej karcie. Nie zapisuję biegu w dzienniku ani nie wysyłam go po przywróceniu sieci. Zachowaj oryginał. Analiza dotyczy sportu, bez oceny medycznej.</footer>
+<script>/*BUNDLE*/</script></html>
