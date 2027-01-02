@@ -203,6 +203,17 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
+ // Opcjonalny Wiesław na prywatnym serwerze (prywatne/wieslaw-sport.mjs). Domyślnie wyłączony: bez włącznika w ustawieniach nie ma go na żadnym ekranie.
+ const naSerwerze=document.querySelector('meta[name="one-serwer"]')!==null&&k.rola==='zawodnik',wieslaw=()=>{try{return naSerwerze&&localStorage.getItem('one-wieslaw-'+k.konto)==='tak'}catch{return false}}
+ const otworzWieslawa=async wybrany=>{
+   try{(await import('/wieslaw-sport.mjs')).rozmowa({api,k,signal,wybrany,idz})}
+   catch{if(!signal.aborted)komunikatWieslawa()}
+ }
+ const komunikatWieslawa=()=>{const p=el(root,'p','Wiesław jest chwilowo niedostępny. Dziennik działa dalej.','sub');p.setAttribute('role','status');setTimeout(()=>p.remove(),8000)}
+ const znakWieslawa=()=>{if(naSerwerze)document.documentElement.dataset.wieslaw=wieslaw()?'tak':'nie'}
+ znakWieslawa()
+ addEventListener('one-wieslaw-ustawienie',znakWieslawa,{signal})
+ if(naSerwerze)document.addEventListener('one-wieslaw-pytanie',e=>{if(wieslaw())void otworzWieslawa(e.detail)},{signal})
  const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki',...(document.documentElement.hasAttribute('data-dom')?[]:['Miasto Dobra']),LUDZIE,
   'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
   ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
@@ -227,6 +238,9 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  // Pomiar GPS jest w osobnej aplikacji. Przycisk prowadzi do wyjaśnienia i do wczytania biegu, i jest tylko tam, gdzie serwer to przyjmuje.
  // W domu aplikacji na telefon jeszcze nie ma. Plik z niej wchodzi przez „Wczytaj plik”.
  const zTelefonu=document.documentElement.hasAttribute('data-bieg-telefon')&&!document.documentElement.hasAttribute('data-dom')&&!!document.querySelector('header a[href="/genesis#konto"]')
+ // Prywatny serwer i połączony telefon: „Dzisiaj” otwiera aplikację pomiaru. Pomiar rusza dopiero tam, po pytaniu, na które odpowiada człowiek.
+ const bieganie=naSerwerze&&/Android/.test(navigator.userAgent)&&(()=>{try{return localStorage.getItem('one-telefon-'+k.konto)==='tak'}catch{return false}})()
+ const zacznijBieg=()=>location.assign('intent://start#Intent;scheme=biegamy-bieg;package=run.biegamy.bieg.lab;S.browser_fallback_url='+encodeURIComponent(location.origin+'/genesis#telefon')+';end')
  function dodaj(data,przywroc=false){
    if(data>dzien)data=dzien
    const okno=el(root,'dialog','','pf-add')
@@ -403,9 +417,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
- const nazwy=[DOM,'Trening',...(trasy.includes(CHAT)?[CHAT]:[]),LUDZIE,'Ja']
+ const nazwy=[DOM,'Trening',...(trasy.includes(CHAT)||wieslaw()?[CHAT]:[]),LUDZIE,'Ja']
  for(const n of nazwy){
-   const b=btn(nav,'',()=>idz(n==='Trening'?PLAN:n))
+   const b=btn(nav,'',()=>n===CHAT&&!trasy.includes(CHAT)?otworzWieslawa():idz(n==='Trening'?PLAN:n))
+   if(n===CHAT&&!trasy.includes(CHAT))addEventListener('one-wieslaw-ustawienie',()=>{if(!wieslaw()&&b.isConnected){nazwy.splice(nazwy.indexOf(CHAT),1);b.remove()}},{signal})
    ikona(b,({Dzisiaj:'bieg',Trening:'tydzien',Wiesław:'wiadomosc',Społeczność:'ludzie',Ja:'cel'})[n])
    b.append(n)
  }
@@ -585,7 +600,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        formularz.querySelector('[data-pole=minuty]').focus()
      },'pf-primary')
      przyciski.prepend(spacer)
-   }else btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
+   }
    celZawodnika(a,widok)
    const celKm=widok.querySelector('.cel-tygodnia')
    if(poczatek){
@@ -725,6 +740,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      await idz('Wiadomości')
      if(stan()==='Wiadomości')root.querySelector('textarea[maxlength="1000"]')?.focus()
    })
+   if(w)grid.append(jutroBtn)
    if(!ostatnie.childElementCount)ostatnie.remove()
    else if(!w)ostatnie.classList.remove('pf-last')
    if(wynik&&w?.dzien===dzien&&w.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
@@ -744,7 +760,25 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(n!=='Pomoc i bezpieczeństwo')btn(szybkie,'Pomoc i bezpieczeństwo',()=>idz('Pomoc i bezpieczeństwo'))
-   if(zTelefonu&&n!=='Pomoc i bezpieczeństwo')btn(akcja==='Otwórz trening'?przyciski:szybkie,'Pomiar biegu na Androidzie',()=>location.assign('/genesis#telefon'))
+   if(!poczatek)btn(szybkie,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
+   if((zTelefonu||bieganie)&&n!=='Pomoc i bezpieczeństwo'){
+     const plan=akcja==='Otwórz trening'
+     const pomiar=btn(plan||bieganie?przyciski:szybkie,bieganie?'Zacznij bieg':'Pomiar biegu na Androidzie',bieganie?zacznijBieg:()=>location.assign('/genesis#telefon'),'pf-pomiar')
+     if(plan||bieganie){
+       const opis=el(hero,'small',bieganie?'Otworzy się aplikacja BiegaMy Bieg':'Start w aplikacji BiegaMy Bieg · zobacz jak','pf-instrukcja')
+       opis.id='start-telefon'
+       pomiar.setAttribute('aria-describedby',opis.id)
+     }
+   }
+   // Sen i tętno spoczynkowe przychodzą z zegarka. W domu i na prywatnym serwerze zegarek się nie łączy, więc skrót prowadziłby donikąd.
+   if(!poczatek&&!document.documentElement.hasAttribute('data-dom')){
+     const skroty=el(grid,'div','','pf-po-biegu')
+     btn(skroty,'Regeneracja · sen i tętno',async()=>{
+       await idz('Forma i analiza')
+       const dane=root.querySelector('[data-regeneracja]')
+       if(dane)cel(dane.previousElementSibling??dane)
+     })
+   }
    // W domu nie ma wspólnych akcji ani ich licznika.
    if(trasy.includes('Miasto Dobra'))btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)

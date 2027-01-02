@@ -21,7 +21,9 @@ if(navigator.serviceWorker)pracownik(navigator.serviceWorker).catch(()=>{})
 try{if(localStorage.getItem('one-plan-bez-internetu'))import('/bez-internetu.mjs').then(m=>m.czytajPlan()).catch(()=>{})}catch{}
 
 // Otwarta strona może przeżyć aktualizację serwera. Nic nie przeładowuje się samo, bo ktoś może właśnie pisać.
-const CO=900000,ODSTEP=300000
+// Na prywatnym serwerze częściej, bo tam nowa wersja przychodzi sama. O edycji, wersji i zmianach wie na-serwerze.mjs.
+const SERWER=meta('one-serwer')==='tak',CO=SERWER?120000:900000,ODSTEP=SERWER?60000:300000
+if(SERWER)import('/na-serwerze.mjs').catch(()=>{})
 let kiedy=0
 export async function jestInne(){
   const r=await fetch('/wydanie',{cache:'no-store'})
@@ -37,10 +39,14 @@ function pasek(){
   nie.className='drugi'
   tak.textContent='Odśwież'
   nie.textContent='Później'
-  tak.onclick=()=>location.reload()
+  tak.onclick=async()=>{
+    if(SERWER&&(await import('/na-serwerze.mjs')).zajete())return void(p.textContent='Masz na ekranie niezapisaną zmianę. Zapisz ją albo porzuć, a potem odśwież.')
+    location.reload()
+  }
   nie.onclick=()=>d.remove()
   d.append(p,tak,nie)
   document.body.append(d)
+  if(SERWER)import('/na-serwerze.mjs').then(m=>m.opiszNowa(p)).catch(()=>{})
 }
 async function pilnuj(){
   if(meta('one-alpha')||!MOJE||document.hidden||Date.now()-kiedy<ODSTEP||document.getElementById('one-nowe'))return

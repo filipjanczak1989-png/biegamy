@@ -1,0 +1,18 @@
+[Unit]
+Description=BiegaMy: sprawdź podpisane wydanie
+After=network-online.target biegamy-live.service
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/biegamy-live.conf
+Environment=TZ=Europe/Warsaw
+ExecCondition=/usr/bin/python3 -B /opt/biegamy-live/zawody.py wolno-aktualizacja
+ExecStart=/usr/bin/python3 -B /opt/biegamy-live/live.py update
+TimeoutStartSec=10min
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+CPUQuota=50%
+CPUWeight=20
+IOWeight=20
+MemoryMax=512M
+Nice=10

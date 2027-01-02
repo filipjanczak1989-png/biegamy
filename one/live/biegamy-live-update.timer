@@ -1,0 +1,8 @@
+[Unit]
+Description=BiegaMy: aktualizacje co dwie minuty
+[Timer]
+OnBootSec=120s
+OnUnitInactiveSec=120s
+AccuracySec=10s
+[Install]
+WantedBy=timers.target

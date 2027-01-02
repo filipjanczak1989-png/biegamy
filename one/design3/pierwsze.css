@@ -403,3 +403,22 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 .ochrona-urzadzenia p{margin:0;flex:1 1 16rem}
 .ochrona-urzadzenia a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:10px;background:#ffd4bd;color:#301207;font-weight:750}
 .ochrona-urzadzenia a:focus-visible{outline:3px solid #ffe9dd;outline-offset:2px}
+
+/* PHONE FIRST · skróty pod aktualnym tygodniem. */
+.pf .pf-po-biegu{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.pf .pf-po-biegu button{min-block-size:44px;white-space:normal;overflow-wrap:anywhere;flex:1 1 11rem}
+:root body main.pf .pf-hero .pf-instrukcja{font-weight:500;letter-spacing:normal;text-transform:none;font-family:inherit;font-size:.84rem;line-height:1.35}
+@media(max-width:760px){
+ :root body main.pf .pf-screen .pf-grid{gap:9px}
+ :root body main.pf .pf-screen .pf-grid .pf-hero{min-height:0;gap:9px;padding:15px}
+ :root body main.pf .pf-screen .pf-grid .pf-hero .pf-today{display:flex;width:100%;flex-wrap:wrap;gap:8px}
+ :root body main.pf .pf-screen .pf-grid .pf-hero .pf-today button{min-height:48px;flex:1 1 7rem;white-space:normal;padding:9px 7px;line-height:1.2}
+ :root body main.pf .pf-screen .pf-grid .pf-last button:has(b){width:100%;text-align:left}
+ :root body main.pf .pf-screen .pf-grid .pf-last small{margin-inline-end:8px}
+ :root body main.pf .pf-screen .pf-grid .pf-last b{display:block}
+}
+@media(max-width:760px){
+ :root body main.pf .pf-screen .pf-view .pf-grid>.pf-last{grid-row:auto}
+ :root body main.pf .pf-screen .pf-view .pf-grid>.pf-side>.pf-week{padding:12px 15px;min-height:0}
+ :root body main.pf .pf-screen .pf-view .pf-grid>.pf-side>.s4-brief{padding:10px 14px}
+}

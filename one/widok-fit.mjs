@@ -233,7 +233,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,lista,zapis=true,poZapisie=
     przycisk.wykonaj(async()=>{
       const {widokPrzebiegu}=await import('./widok-przebiegu.mjs')
       if(zapis!==true)el(r,'p','Zapis z pliku do dziennika nie jest tutaj włączony. Podgląd działa.','sub')
-      await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{zapis:zapis===true?(z,w,nr,zamknij)=>panelZapisu(z,w,nr,{api,el,przycisk,poZapisie,karta,zamknij}):null})
+      await widokPrzebiegu(null,{root:r,el,przycisk,lista,api},{trybZawodow:true,zapis:zapis===true?(z,w,nr,zamknij)=>panelZapisu(z,w,nr,{api,el,przycisk,poZapisie,karta,zamknij}):null})
     })
   }
   return d
