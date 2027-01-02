@@ -1,0 +1,10 @@
+[Unit]
+Description=BiegaMy: pilnuj zawodów
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/biegamy-live.conf
+StateDirectory=biegamy-live-zawody
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -B /opt/biegamy-live/zawody.py tyk
+ProtectHome=yes
+NoNewPrivileges=yes
