@@ -203,6 +203,28 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
+ // Wyłączenie opcjonalnego interfejsu w karcie nigdy nie wyłącza ochrony One.
+ const html=document.documentElement
+ const kluczModulu='pf-bez-wieslawa'
+ if(html.hasAttribute('data-czeslaw')){
+   try{if(sessionStorage.getItem(kluczModulu)==='1'){
+     html.removeAttribute('data-czeslaw')
+     html.dataset.pfBezWieslawa=''
+   }}catch{}
+ }
+ const przelaczWieslawa=gdzie=>{
+   const bez=html.hasAttribute('data-pf-bez-wieslawa')
+   if(!bez&&!html.hasAttribute('data-czeslaw'))return
+   const d=rozwin(gdzie,bez?'Włącz Wiesława w tej karcie':'Wyłącz Wiesława w tej karcie')
+   el(d,'p','Strona otworzy się ponownie. Niewysłany tekst zniknie. Ochrona i lokalna analiza biegu pozostają dostępne. Zmiana dotyczy tej karty do jej zamknięcia.')
+   btn(d,bez?'Włącz i odśwież':'Wyłącz i odśwież',()=>{
+     try{
+       if(bez)sessionStorage.removeItem(kluczModulu)
+       else sessionStorage.setItem(kluczModulu,'1')
+     }catch{return el(d,'p','Przeglądarka nie pozwala zapisać ustawienia tej karty.')}
+     location.reload()
+   })
+ }
  // Opcjonalny Wiesław na prywatnym serwerze (prywatne/wieslaw-sport.mjs). Domyślnie wyłączony: bez włącznika w ustawieniach nie ma go na żadnym ekranie.
  const naSerwerze=document.querySelector('meta[name="one-serwer"]')!==null&&k.rola==='zawodnik',wieslaw=()=>{try{return naSerwerze&&localStorage.getItem('one-wieslaw-'+k.konto)==='tak'}catch{return false}}
  const otworzWieslawa=async wybrany=>{
@@ -210,7 +232,11 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    catch{if(!signal.aborted)komunikatWieslawa()}
  }
  const komunikatWieslawa=()=>{const p=el(root,'p','Wiesław jest chwilowo niedostępny. Dziennik działa dalej.','sub');p.setAttribute('role','status');setTimeout(()=>p.remove(),8000)}
- const znakWieslawa=()=>{if(naSerwerze)document.documentElement.dataset.wieslaw=wieslaw()?'tak':'nie'}
+ const znakWieslawa=()=>{
+   if(!naSerwerze)return
+   document.documentElement.dataset.wieslaw=wieslaw()?'tak':'nie'
+   if(!wieslaw())for(const b of root.querySelectorAll('[data-pytaj-wieslawa]'))b.remove()
+ }
  znakWieslawa()
  addEventListener('one-wieslaw-ustawienie',znakWieslawa,{signal})
  if(naSerwerze)document.addEventListener('one-wieslaw-pytanie',e=>{if(wieslaw())void otworzWieslawa(e.detail)},{signal})
@@ -413,7 +439,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
    }
  }
- root.pf={dzis:()=>dzien,trasy,idz,dodaj,signal,montuj,wroc,przejdz,sekcja,dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
+ root.pf={przelaczWieslawa,dzis:()=>dzien,trasy,idz,dodaj,signal,montuj,wroc,przejdz,sekcja,dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
@@ -474,6 +500,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  },{signal})
  signal.addEventListener('abort',()=>{aktywny?.abort();nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
  const siec=()=>{
+   for(const karta of root.querySelectorAll('.pf-bieg'))karta.dispatchEvent(new Event('stan-sieci'))
    const zapis=document.querySelector('body>aside')
    if(root.querySelector('.pf-odzysk'))return
    if(!navigator.onLine)zapis.textContent=offline
@@ -504,6 +531,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      btn(skr,'Starty i rekordy',()=>idz('Starty'))
      btn(skr,'Znajomi',()=>idz('Profil'))
      const ustawienia=rozwin(widok,'Konto i prywatność')
+     przelaczWieslawa(ustawienia)
+     if(naSerwerze)btn(ustawienia,'Wiesław · ustawienia',()=>location.assign('/genesis#aplikacja'))
      for(const [id,nazwa] of [['one-mobile','Wydanie i aktualizacje'],['one-plan','Plan bez internetu']]){
        const panel=document.getElementById(id)
        if(panel&&!panel.hidden)btn(ustawienia,nazwa,()=>{panel.open=true;cel(panel)})
@@ -735,7 +764,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
          anuluj.hidden=true
        }else el(ostatnie,'span','W dzienniku nie ma jeszcze biegów.')
      }
-   }else btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
+   }else if(!poczatek)btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
    if(a.maTrenera&&!t.sam&&trasy.includes('Wiadomości'))btn(ostatnie,'Napisz do trenera',async()=>{
      await idz('Wiadomości')
      if(stan()==='Wiadomości')root.querySelector('textarea[maxlength="1000"]')?.focus()
@@ -765,10 +794,21 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      const plan=akcja==='Otwórz trening'
      const pomiar=btn(plan||bieganie?przyciski:szybkie,bieganie?'Zacznij bieg':'Pomiar biegu na Androidzie',bieganie?zacznijBieg:()=>location.assign('/genesis#telefon'),'pf-pomiar')
      if(plan||bieganie){
-       const opis=el(hero,'small',bieganie?'Otworzy się aplikacja BiegaMy Bieg':'Start w aplikacji BiegaMy Bieg · zobacz jak','pf-instrukcja')
+       const opis=el(hero,bieganie?'p':'small',bieganie?'Otworzy się aplikacja BiegaMy Bieg':'Start w aplikacji BiegaMy Bieg · zobacz jak','pf-instrukcja')
        opis.id='start-telefon'
        pomiar.setAttribute('aria-describedby',opis.id)
      }
+   }
+   if(naSerwerze&&!zTelefonu&&!bieganie&&n!=='Pomoc i bezpieczeństwo'){
+     const pomiar=rozwin(hero,'Jak rozpocząć bieg?')
+     pomiar.classList.add('pf-start-biegu')
+     el(pomiar,'p','One w przeglądarce nie mierzy trasy. Włącz pomiar na zegarku lub w aplikacji do biegania. Po powrocie wczytaj plik albo dodaj wynik ręcznie.')
+     btn(pomiar,'Wczytaj trening',async()=>{
+       await idz(HIST)
+       const pole=root.querySelector('.samodzielny-gpx')
+       if(pole){pole.open=true;cel(pole)}
+     })
+     btn(pomiar,'Pomiar na telefonie z Androidem',()=>location.assign('/genesis#telefon'))
    }
    // Sen i tętno spoczynkowe przychodzą z zegarka. W domu i na prywatnym serwerze zegarek się nie łączy, więc skrót prowadziłby donikąd.
    if(!poczatek&&!document.documentElement.hasAttribute('data-dom')){

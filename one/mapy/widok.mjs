@@ -9,7 +9,7 @@ const el=(p,tag,text='',attrs={})=>{
   p.append(n);return n
 }
 const wart=(v,u='')=>Number.isFinite(v)?v.toLocaleString('pl-PL',{maximumFractionDigits:1})+u:'—'
-const tempo=v=>v?zegar(v)+'/km':'—'
+const tempo=v=>v?zegar(v)+' min/km':'—'
 export function szczegoly(host,przebieg,{obraz,x,t,fragment,etapy,recznie,zawody,dostep,signal,oszczedny=false}={}){
   if(!host||dostep?.()!==true||!signal||signal.aborted)throw Error('Brak aktywnego dostępu')
   const m=przygotuj(przebieg,{etapy,recznie,zawody}),p=m.p,o=odtwarzacz(p)
@@ -71,7 +71,7 @@ export function szczegoly(host,przebieg,{obraz,x,t,fragment,etapy,recznie,zawody
     const u=m.w(o.stan().t)
     pos.value=u.t;pos.setAttribute('aria-valuetext',zegar(u.t))
     mapa?.ustaw({wskaz:u.luka?null:u.probka})
-    const parts=[zegar(u.t),wart(u.metry,' m'),tempo(u.tempo),wart(u.kmh,' km/h'),wart(u.podbieg,' m'),wart(u.wys,' m'),wart(u.tetno,' ud./min'),wart(u.kad,'/min'),wart(u.nastepny),wart(u.okraz),tempo(u.tempoOdcinka),
+    const parts=[zegar(u.t),wart(u.metry,' m'),tempo(u.tempo),wart(u.kmh,' km/h'),wart(u.podbieg,' m'),wart(u.wys,' m n.p.m.'),wart(u.tetno,' ud./min'),wart(u.kad,p.dyscyplina==='rower'?' obr./min':' kroków/min'),wart(u.nastepny),wart(u.okraz),tempo(u.tempoOdcinka),
       [u.rola,u.pauza,u.luka?'Brak pozycji':null].filter(Boolean).join(' · ')||'Pomiar']
     values.forEach((v,i)=>{if(v.textContent!==parts[i])v.textContent=parts[i]})
     if(send&&obraz&&x?.length){

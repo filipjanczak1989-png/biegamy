@@ -539,6 +539,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   window.addEventListener('offline',()=>{if(sesja)stop('Rozłączono. Rozpocznij rozmowę ponownie po odzyskaniu sieci.')},opcje)
   void sprawdzStan()
   return {
+    przerwij:()=>stop(),
     trasa(t){
       const k=polecenie(t)
       if(!k?.strona)return

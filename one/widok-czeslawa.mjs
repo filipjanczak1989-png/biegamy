@@ -2,7 +2,7 @@ import {wykres} from './signature.mjs'
 import {share} from './design3/share.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
 import {zapamietaj,zapomnij} from './ochrona-urzadzenia.mjs'
-import {postac,ustawWybor,wybor,wybory} from './widok-postaci.mjs'
+import {postac,portretAlive,ustawWybor,wybor,wybory} from './widok-postaci.mjs'
 import {stanRozmowy} from './czeslaw/stany.mjs'
 import {poLudzku,doPrzeczytania,bezSkrotow,HIPOTEZA,NAZWA_CZESCI} from './odpowiedz.mjs'
 // Okno rozmowy z Wiesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
@@ -47,6 +47,9 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
         figura=portret(ramka,dane,'portret')
       }
     }catch{/* Rozmowa tekstowa pozostaje dostępna bez zastępczej twarzy. */}
+  }
+  if(root.pf&&document.documentElement.hasAttribute('data-director')&&!document.documentElement.dataset.postac){
+    figura=portretAlive(kto)
   }
   const tytul=root.querySelector(':scope>h1')
   if(tytul)kto.append(tytul)
@@ -458,9 +461,9 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const wyglad=el(stopka,'label','','cz-wyglad')
   el(wyglad,'span','Postać na tym urządzeniu')
   const jaka=el(wyglad,'select')
-  for(const [k,n] of wybory())el(jaka,'option',n).value=k
+  for(const [k,n] of wybory())el(jaka,'option',k==='lite'?'Lite · oszczędna mimika':k==='static'?'Bez animacji':n).value=k
   jaka.value=wybor()
-  jaka.onchange=()=>ustawWybor(jaka.value)
+  jaka.onchange=()=>{ustawWybor(jaka.value);figura?.tryb?.()}
   // Pamięć trwała: wszystko, co Wiesław wie o osobie, w pięciu osobnych częściach. Każdy zapis da się tu poprawić i usunąć.
   if(start.osobowosc==='asystent'&&!cel){
     const pamiec=el(czat,'section','','cz-pamiec')
@@ -591,6 +594,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     historia.ok.onclose=()=>historia.ok.querySelector('.cz-archiwum')?.remove()
     const {ok:opcje}=panel('Ustawienia rozmowy','M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0')
     opcje.append(stopka)
+    if(root.pf?.przelaczWieslawa)root.pf.przelaczWieslawa(opcje)
     for(const x of okno.querySelectorAll('.wi-styl,.wi-pamiec,.cz-pamiec'))opcje.append(x)
     const strumien=el(czat,'div','','cz-strumien')
     strumien.tabIndex=0
@@ -667,6 +671,24 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       komunikat.dataset.aktywny=mikrofon.dataset.stop
       status.hidden=!!komunikat.textContent
     }
+    const stop=el(kto,'button','STOP','pf-stop')
+    stop.type='button'
+    stop.setAttribute('aria-label','STOP · zatrzymaj głos Wiesława i mikrofon')
+    stop.hidden=true
+    stop.onclick=()=>{
+      if(lektorOne?.przerwij)lektorOne.przerwij()
+      else if(mikrofon.dataset.stop==='true')mikrofon.click()
+      figura?.mow?.(false)
+    }
+    okno.addEventListener('one-glos',e=>{
+      const faza=e.detail?.faza
+      figura?.mow?.(faza==='synteza')
+      if(e.detail?.mikrofon)figura?.stan('sluchanie')
+      if(faza==='stop'||faza==='blad')figura?.stan('spoczynek')
+    })
+    okno.addEventListener('wieslaw-stan',e=>{
+      if(!e.detail?.stan?.startsWith('Odpowiadam'))figura?.mow?.(false)
+    })
     mikrofon.disabled=true
     const brak=()=>{mikrofon.title='Dyktowanie niedostępne';ustawStan('Brak lokalnego dyktowania PL');el(opcje,'p','W tym widoku mikrofon i odczyt są niedostępne. Możesz pisać.')}
     let glos=globalThis.BM_GLOS_LOKALNY
@@ -677,6 +699,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       try{lektorOne=await glos.zamontuj({bezposrednio:true,miejsce:miejsceGlosu,mikrofon,opcje,pole,rozmowa,signal,ustawStan,wyslij})}
       catch{brak()}
     }else brak()
+    stop.hidden=!lektorOne
     // Przewija się tylko lista. Zmiana wysokości klawiatury nie odbiera miejsca polu.
     const vv=window.visualViewport
     const dopasuj=()=>{

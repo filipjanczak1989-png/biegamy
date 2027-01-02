@@ -16,7 +16,7 @@ const skala=(co,jasny)=>SKALE[jasny?'jasny':'ciemny'][({predkosc:'tempo',kadencj
 const el=(p,t,tekst='',cechy={})=>{const x=document.createElement(t);if(tekst)x.textContent=tekst;for(const [k,v] of Object.entries(cechy))x.setAttribute(k,v);p.append(x);return x}
 export const zegar=s=>{s=Math.round(s);const g=Math.floor(s/3600),m=Math.floor(s%3600/60);return (g?g+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')}
 const ile=(x,n=0)=>x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n})
-export const wartosc=(co,v)=>co==='predkosc'?ile(v,1):co==='kadencja'?ile(v):co==='tempo'?zegar(v)+'/km':co==='nachylenie'?ile(v,1)+'%':ile(v)+(co==='tetno'?'':' m')
+export const wartosc=(co,v)=>co==='predkosc'?ile(v,1):co==='kadencja'?ile(v):co==='tempo'?zegar(v)+' min/km':co==='nachylenie'?ile(v,1)+'%':ile(v)+(co==='tetno'?'':' m')
 const KROKI=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000]
 
 export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednolita',strefy=[],opis='Mapa trasy',pamiec=null,klucz=null}){
@@ -260,8 +260,8 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     while(a<b){const c=(a+b)>>1;if(q[c].t<t)a=c+1;else b=c}
     const x=q[a>0&&q[a].t>t?a-1:a],w=[zegar(t)+(x.d===undefined?'':' · '+ile(x.d/1000,2)+' km')]
     const reszta=[]
-    if(x.v>.8&&!p.przerwy.some(z=>z.od<=t&&t<z.do))reszta.push(zegar(1000/x.v)+'/km')
-    if(x.tetno!==undefined)reszta.push('tętno '+ile(x.tetno))
+    if(x.v>.8&&!p.przerwy.some(z=>z.od<=t&&t<z.do))reszta.push(zegar(1000/x.v)+' min/km')
+    if(x.tetno!==undefined)reszta.push('tętno '+ile(x.tetno)+' ud./min')
     if(x.wys!==undefined)reszta.push(ile(x.wys)+' m n.p.m.')
     if(reszta.length)w.push(reszta.join(' · '))
     return w

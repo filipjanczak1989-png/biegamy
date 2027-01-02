@@ -2,7 +2,8 @@
  {"wersja":"1.5.1","dzien":"2027-01-02","zmiany":[
   "Bieg z aplikacji na telefonie wysyłasz do dziennika jednym przyciskiem. Bez internetu poczeka i wyjdzie sam.",
   "Na połączonym telefonie „Zacznij bieg” jest na ekranie Dzisiaj.",
-  "Ekran Dzisiaj jest krótszy i czytelniejszy na telefonie."]},
+  "Ekran Dzisiaj i karta biegu są krótsze i czytelniejsze na telefonie. Mapa, powtórka, wykresy i kilometry są pod jednym dotknięciem.",
+  "Otwarta analiza zauważa, że dystans biegu poprawiono na innym urządzeniu."]},
  {"wersja":"1.5.0","dzien":"2027-01-02","zmiany":[
   "BiegaMy działa na Waszym prywatnym serwerze i otwiera się jedną ikoną na telefonie.",
   "Aktualizacje przychodzą same i nie wylogowują. Gdy coś piszesz, poczekają.",

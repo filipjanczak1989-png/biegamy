@@ -10,8 +10,8 @@ import {panelBiegu,trzymajPrzebieg,trzymanyPrzebieg} from './sport-science/panel
 // Analiza treningu z pliku. Liczy przebieg.mjs w przeglądarce, plik nigdzie nie wychodzi. Wykresy, kafle i tabele to wspólne komponenty Astry II.
 const ile=(n,m=0)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m,minimumFractionDigits:0}),dwa=n=>String(n).padStart(2,'0')
 export const zegar=s=>{const x=Math.round(s);return (x>=3600?Math.floor(x/3600)+':'+dwa(Math.floor(x%3600/60)):Math.floor(x/60))+':'+dwa(x%60)}
-const tempo=t=>t?zegar(t)+'/km':'—',km=m=>ile(m/1000,3)+' km',znak=(n,f)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n))
-const PARAMETRY=[['tempo','Tempo','/km','v'],['tetno','Tętno','ud./min','tetno'],['wysokosc','Wysokość','m','wys'],['nachylenie','Nachylenie','%','nach'],['moc','Moc','W','moc'],['kadencja','Kadencja','kroków/min','kad'],['krok','Długość kroku','m','krok'],['temperatura','Temperatura','°C','temp'],['oscylacja','Oscylacja pionowa','mm','oscylacja'],['kontakt','Czas kontaktu z podłożem','ms','kontakt']]
+const tempo=t=>t?zegar(t)+' min/km':'—',km=m=>ile(m/1000,3)+' km',znak=(n,f)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n))
+const PARAMETRY=[['tempo','Tempo','min/km','v'],['tetno','Tętno','ud./min','tetno'],['wysokosc','Wysokość','m','wys'],['nachylenie','Nachylenie','%','nach'],['moc','Moc','W','moc'],['kadencja','Kadencja','kroków/min','kad'],['krok','Długość kroku','m','krok'],['temperatura','Temperatura','°C','temp'],['oscylacja','Oscylacja pionowa','mm','oscylacja'],['kontakt','Czas kontaktu z podłożem','ms','kontakt']]
 const DYSTANSE=[[100,'100 m'],[200,'200 m'],[400,'400 m'],[800,'800 m'],[1000,'1 km'],[1500,'1500 m'],[1609.344,'mila'],[3000,'3 km'],[5000,'5 km'],[10000,'10 km'],[15000,'15 km'],[20000,'20 km'],[21097.5,'półmaraton'],[30000,'30 km'],[42195,'maraton'],[50000,'50 km'],[100000,'100 km']]
 const PUNKTOW=360,ZRODLO={telefon:'telefon',gpx:'plik',fit:'plik FIT z planu',intervals:'zegarek',reczny:'wpis ręczny',biegamy:'BiegaMy.run'}
 // Mapa i Replay (one/mapy, Astra Cloud I) wczytują się dopiero przy otwartym pliku. Gdy się nie uda, zostają wykresy i sam kształt trasy.
@@ -33,7 +33,9 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
   const zakres=cel?{cel}:{},dol=el(root,'section')
   dol.dataset.blok='przebieg-pliku'
   dol.dataset.tylkoWidok=''
-  const wstep=el(dol,'p',zapis?'Wybierz raz plik FIT, GPX albo TCX z zegarka albo plik z aplikacji BiegaMy Bieg. Zobaczysz podsumowanie, trasę, wykresy i odcinki, a potem zdecydujesz, czy zapisać trening. Trasa, tętno i moc zostają w tej przeglądarce.':'Wybierz plik FIT, GPX albo TCX z zegarka. Policzy go Twoja przeglądarka: trasa i tętno nie wychodzą z tego urządzenia i nic się nie zapisuje w dzienniku.')
+  const wstep=el(dol,'p',zapis?'FIT, GPX, TCX lub plik z BiegaMy Bieg. Zapis dopiero po potwierdzeniu.':'Podgląd pliku bez zapisu w dzienniku.')
+  const zawod=trybZawodow&&!cel&&!wpis&&!zapamietany&&!wspolny
+  if(zawod)el(dol,'small','Tryb zawodów · bez pobierania planu i historii','pf-tryb')
   // Wyłącznie nowy plik. Karta istniejącego wpisu zawsze sprawdza jego wersję i właściciela.
   let lokalnie=false,wyborTrybu
   const zwyklyPrzycisk=przycisk,opisDziennika=wstep.textContent
@@ -50,7 +52,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
     }
     return b
   }
-  if(trybZawodow&&!cel&&!wpis&&!zapamietany&&!wspolny){
+  if(zawod){
     wyborTrybu=lokalnyPrzycisk(dol,'Analizuj na urządzeniu',async()=>{
       lokalnie=!lokalnie
       przycisk=lokalnie?lokalnyPrzycisk:zwyklyPrzycisk
@@ -98,22 +100,53 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
     if(nowy>=0)wybor.dataset.wczytany=pliki[nowy].nazwa
     wybor.value=''
     stan.textContent=[byly?'Ten sam plik jest już otwarty. Nie dodaję go drugi raz.':'',...zle].filter(Boolean).join(' ')
-    if(nowy>=0)await pokaz(nowy)
+    if(nowy>=0){
+      await pokaz(nowy)
+      if(ktory===nr&&zawod&&!stan.textContent&&stanKarty.isConnected)stanKarty.scrollIntoView({block:'start'})
+    }
   }
   wybor.onchange=()=>wczytaj()
+  miejsce.classList.add('pf-bieg')
+  const stanKarty=el(miejsce,'p','','pf-stan-biegu')
+  stanKarty.setAttribute('role','status')
+  const stanPliku=()=>{
+    if(!stanKarty.isConnected)return
+    if(lokalnie)stanKarty.textContent='Tryb zawodów · tylko na urządzeniu. '+(navigator.onLine===false?'Bez sieci. ':'')+'Zachowaj plik przed zamknięciem.'
+    else if(wpis)stanKarty.textContent='Wpis w dzienniku · podgląd pomiarów z pliku'
+    else if(pliki[indeks]?.zapisany)stanKarty.textContent='Zapisano w dzienniku · zachowaj plik z trasą.'
+    else stanKarty.textContent='Podgląd · '+(navigator.onLine===false?'bez sieci. Brak automatycznego zapisu. ':'')+'Po zamknięciu możesz stracić podgląd. Zachowaj plik.'
+  }
+  stanKarty.remove()
+  miejsce.addEventListener('stan-sieci',stanPliku)
+  let indeks=-1
+  miejsce.addEventListener('potwierdzenie-wpisu',()=>{
+    if(pliki[indeks])pliki[indeks].zapisany=true
+    stanPliku()
+  })
   let odslona=0
   // Oddaje ekran przeglądarce: to, co już narysowane, widać, zanim zacznie się liczenie reszty.
   const klatka=()=>new Promise(r=>document.hidden?setTimeout(r,0):requestAnimationFrame(()=>setTimeout(r,0)))
   const znacznik=co=>{miejsce.dataset.gotowe=co;performance.mark('one-plik-'+co)}
   async function pokaz(ktory){
-    if(wyborTrybu)wyborTrybu.hidden=true
+    indeks=ktory
+    wstep.hidden=true
+    if(wyborTrybu){
+      wyborTrybu.hidden=true
+      dol.querySelector('.pf-tryb').hidden=true
+    }
     ocen=null
     const moja=++odslona,{p,wejscie,nr:czesc}=pliki[ktory],aktualna=()=>moja===odslona&&miejsce.isConnected
     miejsce.replaceChildren()
     delete miejsce.dataset.gotowe
+    miejsce.append(stanKarty)
+    stanPliku()
     if(lokalnie){
       const opcje=el(miejsce,'div','','wiersz')
-      if(zapis)zwyklyPrzycisk(opcje,'Połącz z dziennikiem',async()=>{
+      if(zapis)lokalnyPrzycisk(opcje,'Połącz z dziennikiem',async()=>{
+        if(navigator.onLine===false){
+          stan.textContent='Brak sieci. Podgląd pozostaje otwarty. Po odzyskaniu połączenia wybierz ponownie „Połącz z dziennikiem”.'
+          return
+        }
         if(!aktualna())return
         try{await api('kontekst')}catch{
           if(aktualna())stan.textContent='Brak połączenia z dziennikiem. Podgląd pozostał na urządzeniu. Spróbuj ponownie później.'
@@ -141,13 +174,21 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
     const zgodnosc=zgodnyZWpisem(p,wpis)
     if(zgodnosc==='start')el(miejsce,'p','Uwaga, ten plik ma inną godzinę startu niż trening w dzienniku. To może być inny bieg.','uwaga')
     else if(wpis)roznicaDystansu(miejsce,wpis,p)
+    const skroty=el(miejsce,'div','','pf-do-biegu')
     const k=plytki(miejsce)
+    k.classList.add('pf-miary')
+    k.after(skroty)
     kafel(k,{nazwa:'Czas ruchu',wartosc:zegar(m.ruch),opis:p.przerwy.length?'z postojami '+zegar(m.czas):'bez postojów'})
-    if(m.tempo)kafel(k,{nazwa:p.dyscyplina==='rower'?'Prędkość':'Tempo',wartosc:p.dyscyplina==='rower'?ile(m.predkosc,1):zegar(m.tempo),jednostka:p.dyscyplina==='rower'?'km/h':'/km',opis:p.dyscyplina==='rower'?'':(p.przerwy.length?'z postojami '+tempo(m.tempoCalkowite)+' · ':'')+ile(m.predkosc,1)+' km/h'})
-    if(m.tetno)kafel(k,{nazwa:'Tętno',wartosc:ile(m.tetno.srednia),jednostka:'ud./min',opis:'najwyższe '+m.tetno.max+(m.tetno.pokrycie<.95?' · pomiar z '+Math.round(m.tetno.pokrycie*100)+'% czasu':'')})
-    if(m.wGore!==null)kafel(k,{nazwa:'W górę',wartosc:ile(m.wGore),jednostka:'m',opis:'w dół '+ile(m.wDol)+' m'})
-    if(m.kadencja&&Math.round(m.kadencja.srednia)>0)kafel(k,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
-    if(m.moc)kafel(k,{nazwa:'Moc',wartosc:ile(m.moc.srednia),jednostka:'W'})
+    if(m.tempo)kafel(k,{nazwa:p.dyscyplina==='rower'?'Prędkość':'Śr. tempo',wartosc:p.dyscyplina==='rower'?ile(m.predkosc,1):zegar(m.tempo),jednostka:p.dyscyplina==='rower'?'km/h':' min/km',opis:p.dyscyplina==='rower'?'':(p.przerwy.length?'z postojami '+tempo(m.tempoCalkowite)+' · ':'')+ile(m.predkosc,1)+' km/h'})
+    const reszta=el(miejsce,'details','','pf-inne-miary')
+    el(reszta,'summary','Więcej pomiarów')
+    const dodatkowe=plytki(reszta)
+    dodatkowe.classList.add('pf-miary')
+    if(m.tetno)kafel(dodatkowe,{nazwa:'Tętno',wartosc:ile(m.tetno.srednia),jednostka:'ud./min',opis:'najwyższe '+m.tetno.max+(m.tetno.pokrycie<.95?' · pomiar z '+Math.round(m.tetno.pokrycie*100)+'% czasu':'')})
+    if(m.wGore!==null)kafel(dodatkowe,{nazwa:'W górę',wartosc:ile(m.wGore),jednostka:'m',opis:'w dół '+ile(m.wDol)+' m'})
+    if(m.kadencja&&Math.round(m.kadencja.srednia)>0)kafel(dodatkowe,{nazwa:'Kadencja',wartosc:ile(m.kadencja.srednia),jednostka:p.dyscyplina==='rower'?'obr./min':'kroków/min'})
+    if(m.moc)kafel(dodatkowe,{nazwa:'Moc',wartosc:ile(m.moc.srednia),jednostka:'W'})
+    if(!dodatkowe.childElementCount)reszta.remove()
     for(const u of p.uwagi)el(miejsce,'p',u,'sub')
     if(!p.slad)el(miejsce,'p','W tym pliku nie ma trasy, tak jest na przykład po bieżni albo hali. Mapy nie pokazujemy, a wykresy i odcinki są niżej.','sub')
     // Najpierw liczby i decyzja o zapisie. Mapa i wykresy dużego pliku liczą się dłużej, więc dochodzą pod spodem.
@@ -219,7 +260,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
         if(nazwa==='tempo')w=w.map(v=>v===null?null:rower?v*3.6:v<.8?null:1000/v)
         if(!w.some(v=>v!==null))continue
         const f=nazwa==='tempo'&&!rower?zegar:v=>ile(v,['krok'].includes(nazwa)?2:['nachylenie','temperatura','oscylacja'].includes(nazwa)||rower?1:0)
-        const k=wykres(obraz,{tytul:rower?'Prędkość':opis,opis:rower?'km/h':jednostka,x,etykieta,krotko:i=>zegar(t(i)),serie:[{nazwa:opis,wartosci:w,kolor:[KOLORY.forma,KOLORY.druga,KOLORY.reszta][nr%3]}],wartosc:v=>f(v)+(nazwa==='tempo'&&!rower?'/km':' '+(rower?'km/h':jednostka)),osY:f,wysokosc:170,odwrotnie:nazwa==='tempo'&&!rower})
+        const k=wykres(obraz,{tytul:rower?'Prędkość':opis,opis:rower?'km/h':jednostka,x,etykieta,krotko:i=>zegar(t(i)),serie:[{nazwa:opis,wartosci:w,kolor:[KOLORY.forma,KOLORY.druga,KOLORY.reszta][nr%3]}],wartosc:v=>f(v)+(nazwa==='tempo'&&!rower?' min/km':' '+(rower?'km/h':jednostka)),osY:f,wysokosc:170,odwrotnie:nazwa==='tempo'&&!rower})
         zaznaczanie(k,x,t)
       }
     }
@@ -265,12 +306,57 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
       el(frag,'p','Różnica drugiego wobec pierwszego · '+([r.tempo===null?'':'tempo '+znak(Math.round(r.tempo),v=>v+' s/km'),r.tetno===null?'':'tętno '+znak(Math.round(r.tetno),v=>v+' ud./min'),r.moc===null?'':'moc '+znak(Math.round(r.moc),v=>v+' W'),r.kadencja===null?'':'kadencja '+znak(Math.round(r.kadencja),String)].filter(Boolean).join(' · ')||'brak wspólnych pomiarów')).dataset.roznica=''
     }
     wykresy()
+    // Przełączanie wykresów buduje ponownie mapę, dlatego szukamy celu dopiero po dotknięciu.
+    const doCelu=(nazwa,szukaj)=>{
+      const b=el(skroty,'button',nazwa)
+      b.type='button'
+      b.onclick=()=>{
+        const x=szukaj()
+        if(!x)return
+        if(!x.matches('button,input,select,summary'))x.tabIndex=-1
+        x.focus({preventScroll:true})
+        x.scrollIntoView({block:'center'})
+      }
+    }
+    const odtwarzanie=()=>obraz.querySelector('.bm-trasa .bm-pasek button')
+    if(p.slad&&obraz.querySelector('[data-blok=mapa]'))doCelu('Mapa',()=>obraz.querySelector('canvas')??obraz)
+    if(odtwarzanie())doCelu('Powtórka',odtwarzanie)
+    if(jest.length)doCelu('Wykresy',()=>obraz.querySelector('.sig-wykres')??wybory)
     znacznik('wykresy')
     await klatka()
     if(!aktualna())return
     fragment()
     interwalyPliku(ktory,dzien)
     tabele(p,dzien)
+    const podzial=miejsce.querySelector('[data-blok=odcinki]')
+    if(podzial?.children.length>1)doCelu(p.metry?'Kilometry i odcinki':'Odcinki',()=>podzial.querySelector('select,summary')??podzial)
+    if(rozmowa&&dzien&&p.dyscyplina==='bieg'){
+      skroty.after(rozmowa)
+      const kontakt=miejsce.closest('.pf-screen')?.querySelector('.s4-kontakt')
+      if(!lokalnie&&kontakt&&document.documentElement.hasAttribute('data-czeslaw')){
+        const otworz=el(miejsce,'button','Rozmowa z Wiesławem','pf-zapytaj')
+        otworz.type='button'
+        rozmowa.after(otworz)
+        otworz.onclick=()=>{
+          if(!kontakt.isConnected)return
+          const decyzja=el(miejsce,'div','','pf-decyzja')
+          otworz.after(decyzja)
+          otworz.hidden=true
+          el(decyzja,'p','Otwierasz osobną rozmowę bez przekazania trasy. Podgląd zniknie. Zachowaj plik.')
+          const zostan=el(decyzja,'button','Zostań przy biegu')
+          const dalej=el(decyzja,'button','Otwórz rozmowę')
+          zostan.type=dalej.type='button'
+          zostan.onclick=()=>{decyzja.remove();otworz.hidden=false;otworz.focus()}
+          dalej.onclick=()=>{zostan.onclick();kontakt.click()}
+          zostan.focus()
+        }
+        if(document.documentElement.hasAttribute('data-director')&&!document.documentElement.dataset.postac){
+          void import('./widok-postaci.mjs').then(({portretAlive})=>{
+            if(otworz.isConnected)portretAlive(otworz,true)
+          }).catch(()=>{})
+        }
+      }
+    }
     if(p.ma.tetno)obciazenieTetna(p)
     if(!lokalnie&&!cel&&dzien)komentarz(dzien,()=>[zOd,zDo],p)
     const przewin=gdzie=>(obraz.querySelector(gdzie==='mapa'?'[data-blok="mapa"]':'.sig-wykres')??obraz).scrollIntoView({block:'center'})
@@ -303,14 +389,20 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
     delete miejsce.dataset.gotowe
     stan.textContent='Podgląd zamknięty. Nic nie zapisano.'
     if(lokalnie&&pliki.length)return pokaz(pliki.length-1)
-    if(wyborTrybu&&!pliki.length)wyborTrybu.hidden=false
+    if(!pliki.length){
+      wstep.hidden=false
+      if(wyborTrybu){
+        wyborTrybu.hidden=false
+        dol.querySelector('.pf-tryb').hidden=false
+      }
+    }
   }
   // Plik bez próbek, na przykład podsumowanie z telefonu bez trasy.
   function samoPodsumowanie(wejscie,ktory){
     const t=wejscie.telefon??wejscie.podsumowanie,dzien=new Date(t.utc).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),h=el(miejsce,'h3',dzienZRokiem(dzien)+' · bieg · '+km(t.metry)),k=plytki(miejsce)
     h.tabIndex=-1
     kafel(k,{nazwa:'Czas',wartosc:zegar(t.czas),opis:t.ruch?'w ruchu '+zegar(t.ruch):''})
-    if(t.metry&&(t.ruch||t.czas))kafel(k,{nazwa:'Tempo',wartosc:zegar((t.ruch||t.czas)*1000/t.metry),jednostka:'/km'})
+    if(t.metry&&(t.ruch||t.czas))kafel(k,{nazwa:'Tempo',wartosc:zegar((t.ruch||t.czas)*1000/t.metry),jednostka:' min/km'})
     el(miejsce,'p','Ten plik zawiera samo podsumowanie, bez trasy i próbek. Mapy, wykresów ani odtwarzania nie da się z niego zrobić.'+(wejscie.telefon?' W aplikacji BiegaMy Bieg możesz zapisać ten sam trening „Z trasą”.':''),'sub').dataset.samoPodsumowanie=''
     if(t.szacowane>0)el(miejsce,'p','W tym '+ile(t.szacowane)+' m oszacowanych bez sygnału GPS.','sub')
     if(zapis&&!lokalnie){const z=el(miejsce,'section');z.dataset.blok='zapis-treningu';void zapis(z,wejscie,0,()=>zamknij(ktory))}
@@ -412,7 +504,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api},{trybZawod
     const x=planIWykonanie(j.odcinki,w)
     if(!x)return
     if(!x.zgodne)return el(r,'p','W planie na ten dzień powtórzeń jest '+x.plan+', a w pliku '+x.jest+'. Nie zgaduję, które ominięto.').dataset.plan=''
-    tabela(r,'Plan i wykonanie · '+j.typ,['Nr','Plan','Wykonanie','Różnica długości'],x.pary.map(y=>[String(y.nr),(y.metry?y.metry+' m':zegar(y.sekundy))+(y.tempo?' · '+zegar(y.tempo)+(y.tempoDo>y.tempo?'–'+zegar(y.tempoDo):'')+'/km':''),ile(y.wykonano.metry)+' m · '+zegar(y.wykonano.czas)+' · '+tempo(y.wykonano.tempo),y.dlugosc===null?'—':znak(Math.round(y.dlugosc*100),v=>v+'%')])).dataset.plan=''
+    tabela(r,'Plan i wykonanie · '+j.typ,['Nr','Plan','Wykonanie','Różnica długości'],x.pary.map(y=>[String(y.nr),(y.metry?y.metry+' m':zegar(y.sekundy))+(y.tempo?' · '+zegar(y.tempo)+(y.tempoDo>y.tempo?'–'+zegar(y.tempoDo):'')+' min/km':''),ile(y.wykonano.metry)+' m · '+zegar(y.wykonano.czas)+' · '+tempo(y.wykonano.tempo),y.dlugosc===null?'—':znak(Math.round(y.dlugosc*100),v=>v+'%')])).dataset.plan=''
   }
   // Tętno maksymalne i spoczynkowe wpisuje osoba, tylko do tego rachunku. Nie zapisujemy ich, bo to dane o zdrowiu.
   function obciazenieTetna(p){
