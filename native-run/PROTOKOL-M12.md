@@ -39,6 +39,9 @@ Gdy pomiar stanie: zapisz godzinę, zrób zdjęcie ekranu, **niczego nie usuwaj*
 2. Komputer: „Dodaj aktywność” → „Wczytaj plik”. Ma być karta, mapa, wykresy, odtwarzanie i te same kilometry co w telefonie.
 3. Plik z zegarka z tego samego biegu: One ma zapytać, który pomiar zostaje. W dzienniku jest jeden trening.
 
+4. Gdy telefon jest połączony z prywatnym serwerem (`INSTALACJA.md`): „Wyślij do BiegaMy”. Podsumowanie ma być w dzienniku, bez trasy. Drugie wysłanie i plik z punktu 2 nie tworzą drugiego treningu.
+5. Następny krótki bieg wyślij w trybie samolotowym i zamknij aplikację. Wyłącz tryb samolotowy, włącz Tailscale i zapisz, po ilu minutach bieg pojawi się w dzienniku. Samsung może to opóźnić: wynik jest ważny, jaki by nie był.
+
 ## 5. Co oddać
 
 Tabela S1–S9 i bieg: wynik, wartości, zdjęcia ekranu **bez mapy**. Bez pliku trasy, daty, numeru seryjnego i konta. Nieudana próba jest tak samo potrzebna.

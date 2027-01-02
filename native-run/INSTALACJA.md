@@ -7,7 +7,7 @@ Aplikacja „BiegaMy Bieg • Próba”, identyfikator `run.biegamy.bieg.lab`. I
 Paczki nigdzie nie publikujemy. Podpisany plik przekazuje jego właściciel:
 
 1. Podpisz paczkę według `podpis/PODPIS.md`.
-2. Włóż `biegamy-bieg-0.5-lab.apk` do prywatnego folderu na swoim dysku w chmurze, na przykład na Dysku Google. Folder udostępnij tylko Kasi. Poczta często odrzuca pliki APK.
+2. Włóż `biegamy-bieg-0.6-lab.apk` do prywatnego folderu na swoim dysku w chmurze, na przykład na Dysku Google. Folder udostępnij tylko Kasi. Poczta często odrzuca pliki APK.
 3. W telefonie włącz Wi-Fi, otwórz folder i dotknij pliku.
 4. Telefon zapyta o zgodę na instalowanie z tego źródła. Zezwól tylko tej jednej aplikacji, a po instalacji cofnij zgodę.
 5. Play Protect może zaproponować sprawdzenie pliku. To normalne, potrzebuje internetu.
@@ -52,7 +52,18 @@ Treningi są tylko w telefonie i zaszyfrowane jego kluczem. Odinstalowanie albo 
 - „Przywróć z kopii” niczego nie skraca i nie przywraca treningów usuniętych w tym telefonie.
 - Kopia zawiera trasy. Nie wkładaj jej do repozytorium, które jest publiczne.
 
-## Bieg w BiegaMy One
+## Połączenie z BiegaMy na prywatnym serwerze
+
+Potrzebne: One 1.5.1 albo nowsze na serwerze, Tailscale włączony w telefonie i zalogowane konto.
+
+1. W BiegaMy: „Moje konto” → „Telefon”. Przeczytaj, co trafi do dziennika, i dotknij „Zgadzam się, pokaż kod”.
+2. Dotknij „Połącz aplikację na tym telefonie”. Otworzy się „BiegaMy Bieg” z adresem i kodem. Kod działa raz i przez kilka minut.
+3. Od teraz na ekranie Dzisiaj jest „Zacznij bieg”. Pomiar zaczyna się dopiero po potwierdzeniu w „BiegaMy Bieg”.
+4. Po biegu: „Wyślij do BiegaMy”, a potem „Wyślij”. Bez internetu bieg poczeka i wyjdzie sam, także przy zamkniętej aplikacji.
+
+Idzie samo podsumowanie, bez trasy. Podobny bieg, który już jest w dzienniku, czeka na Twoją decyzję w zakładce „Telefon”. Połączenie kończysz w BiegaMy albo w „BiegaMy Bieg” przyciskiem „Odłącz”, biegi zostają.
+
+## Bieg w BiegaMy One przez plik
 
 1. W aplikacji otwórz zakończony trening i dotknij „Zapisz do pliku”.
 2. Wybierz „Bez trasy” albo „Z trasą”. Plik „Bez trasy” przyjmuje One 1.4.7 i nowsze. Plik „Z trasą” wymaga One 1.4.8.
