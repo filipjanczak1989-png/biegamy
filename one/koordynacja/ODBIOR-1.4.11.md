@@ -15,7 +15,7 @@ Zasady wyniku jak w `ODBIOR-1.4.7.md`: pełny numer, pierwszy przebieg zostaje, 
 | Windows, 10 zadań | 10 z 10, pierwszy przebieg | Actions 53202661208 |
 | Paczki na Windows, bez Node i Git | start z ikony, 17 kroków Centrum, 24 testy, 47 kroków dwóch osób | Actions 53202665805 |
 | Paczka prywatna rozpakowana na Linuksie | pierwszy raz błąd w kroku 10, drugi raz 14 kroków bez błędu | niżej |
-| Linux, 36 zadań | **34 z 36**, pierwszy przebieg | Actions 53202657074 |
+| Linux, 36 zadań | **34 z 36**, pierwszy przebieg. Jedyna powtórka dwóch czerwonych: `usterki 17` zielone, `proby +174 h` znów czerwone, ta sama jedna próba, pozostałe 83 zielone | Actions 53202657074 |
 | Aktualizacja 1.4.7, 1.4.8, 1.4.11, powrót do 1.4.8 | wpisy zostały, dwa profile | `proba-wydan.py` |
 | Native Run z tym numerem w środku | 6 z 6 zadań. Emulator: odbiór 30, pomiar 29, aktualizacja 20, zakłócenia 27, zero błędów | Actions 53203260550, `984142d08a89c7f8d41d0df3a773c7ad6a8d0a9c` |
 | Celowo popsuty kod trybu domowego | 15 z 15 usterek wykrytych | `one/mutacje.mjs` |
@@ -25,7 +25,7 @@ Zasady wyniku jak w `ODBIOR-1.4.7.md`: pełny numer, pierwszy przebieg zostaje, 
 | Gdzie | Co padło | Przyczyna |
 |---|---|---|
 | Linux, `proby +174 h` | próba `atleta`, `0 !== 3` | próba ma na sztywno datę 8 stycznia 2027, a to zadanie przesuwa zegar na 9 stycznia. Formularz słusznie odrzuca przeszłość. Przyczyna dowiedziona: zielona przy +145 h, czerwona przy +190 h. **Od 9 stycznia ta próba na tym numerze zawsze będzie czerwona.** Poprawiona w 1.4.12, `d586d7c62011bb5738822fc718a6b61b2d561491` |
-| Linux, `usterki 17` | test urządzeń studia nie przeszedł na niezmienionym kodzie, zanim cokolwiek podłożono | **niewyjaśniona**. U mnie ten sam test cztery razy po 6 z 6. Dotyczy studia, którego w trybie domowym nie widać. Jedna powtórka zlecona, wynik dopiszę |
+| Linux, `usterki 17` | test urządzeń studia nie przeszedł na niezmienionym kodzie, zanim cokolwiek podłożono | **niewyjaśniona**. U mnie ten sam test cztery razy po 6 z 6. Dotyczy studia, którego w trybie domowym nie widać. Jedyna powtórka: zielona. Przyczyny pierwszego błędu nie znamy |
 | Paczka na Linuksie, krok 10 | przerwana nawigacja | próba wpisywała adres w chwili, gdy otwarta karta sama wracała do aplikacji. Dane były już przywrócone. Poprawiona w 1.4.12 |
 | Native Run, zadanie `apk` | serwer bibliotek odmówił: 429, za dużo zapytań | zewnętrzna. Powtórka zielona |
 
