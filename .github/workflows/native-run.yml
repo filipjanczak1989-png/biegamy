@@ -76,8 +76,6 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - uses: actions/download-artifact@v4
         with: {name: native-run-tylko-emulator, path: native-run/android/build/proby}
-      - if: matrix.proba == 'wysylka'
-        run: node one/przygotuj.mjs
       - name: Emulator
         env: {OBRAZ: 'system-images;android-${{ matrix.api }};google_apis;x86_64'}
         run: |
