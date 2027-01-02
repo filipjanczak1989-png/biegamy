@@ -74,3 +74,15 @@ Dwie osoby na jednym komputerze. Wejść na cudze konto, podejrzeć cudze dane, 
 ## Kiedy Filip i Kasia zakładają prawdziwe konta
 
 Gdy Wicedyrektor i Janusz nie mają P0 na tym numerze, Astra Lokalna przeszła punkty 1–5, a Dyrektor powiedział „tak”. Konta i hasła zakładają sami, według „CZYTAJ NAJPIERW” w paczce.
+
+## Inna suma ZIP-a u Wicedyrektora: wyjaśnione 2 stycznia 2027
+
+Zawartość programu jest ta sama. Różnią się dwie rzeczy w budowie, sprawdzone odtworzeniem obu sum z tego samego commitu i tego samego `node.exe`:
+
+| Licencja Node | Biblioteka kompresji | Suma prywatnego ZIP-a |
+|---|---|---|
+| końce linii LF | zlib-ng 1.3.1 (moja maszyna) | `11226b932c72…`, czyli karta |
+| LF | zwykły zlib 1.3.1 | `1f18f2ddad12…` |
+| CRLF, tak jak w ZIP-ie dla Windows z nodejs.org | zwykły zlib 1.3.1 | `c0515e012196…`, czyli suma Wicedyrektora |
+
+Demonstracyjny ZIP odtworzyłem tylko do sumy z karty. Zapewnienie w skrypcie, że te same dane dają ten sam plik, jest prawdziwe tylko przy tej samej bibliotece kompresji. Paczki LIVE buduję zwykłym zlibem i porównuję z budową na GitHubie. Zamrożonej 1.4.11 nie zmieniam.
