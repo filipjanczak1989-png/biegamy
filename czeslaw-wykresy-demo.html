@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Analiza treningu | BiegaMy</title>
+    <link rel="stylesheet" href="css/styl-biegamy.css">
+    <link rel="stylesheet" href="css/czeslaw-wykresy.css">
+    <script src="js/czeslaw-wykresy.mjs"></script>
+  </head>
+  <body class="demo-wykresow">
+    <main>
+      <header>
+        <div>
+          <p>BiegaMy <span>/</span> Analiza treningu</p>
+          <h1>Ostatnie 4 tygodnie</h1>
+        </div>
+        <div class="opis">
+          <strong>Bieg spokojny</strong>
+          <p>Tempo i tętno <span>/</span> Dane przykładowe</p>
+        </div>
+      </header>
+      <section id="wykresy" aria-label="Wykresy treningowe"></section>
+    </main>
+    <script>
+      'use strict';
+      const wykresy = globalThis.BM_CZESLAW_WYKRESY;
+      const rodzaj = 'Bieg spokojny';
+      // Kilometry, sekundy na kilometr i średnie uderzenia na minutę.
+      const tygodnie = [
+        [[8, 345, 148], [10, 340, 144], [12, 335, 146]],
+        [[10, 337, 145], [11, 330, 142], [15, 332, 143]],
+        [[8, 334, 146], [10, 328, 142], [10, 324, 140]],
+        [[12, 326, 141], [14, 320, 138], [12.5, 318, 139]],
+      ].map((tydzien) => tydzien.map(([km, tempo, tetno]) => ({
+        rodzaj, km, tempo, tetno,
+      })));
+      const sumy = tygodnie.map((lista) => lista.reduce((suma, bieg) => suma + bieg.km, 0));
+      const serie = wykresy.treningi(document, tygodnie, rodzaj);
+      const plan = { km: 12, tempo: 330 };
+      const ostatni = tygodnie.at(-1).at(-1);
+      const widoki = [
+        wykresy.kilometry(document, sumy),
+        wykresy.porownanie(document, plan, ostatni),
+        serie.tempo,
+        serie.tetno,
+      ];
+      document.getElementById('wykresy').append(...widoki.filter(Boolean));
+    </script>
+  </body>
+</html>

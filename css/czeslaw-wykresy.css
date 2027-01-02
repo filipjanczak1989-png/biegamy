@@ -1,0 +1,134 @@
+.demo-wykresow * {
+  box-sizing: border-box;
+}
+
+body.demo-wykresow {
+  margin: 0;
+  background: var(--st-tlo);
+  color: var(--st-tekst);
+  font-family: var(--st-font-tekst);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-wykresow main {
+  width: min(96vw, 170vh);
+  margin: 2vh auto;
+}
+
+.demo-wykresow header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 2vh;
+}
+
+.demo-wykresow p, .demo-wykresow h1 {
+  margin: 0;
+}
+
+.demo-wykresow h1 {
+  font-size: clamp(32px, 5.4vh, 68px);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.demo-wykresow p {
+  font-size: clamp(18px, 2.5vh, 32px);
+  color: var(--st-tekst2);
+  line-height: 1.5;
+}
+
+.demo-wykresow strong, .demo-wykresow span {
+  color: var(--st-akcent3);
+}
+
+.demo-wykresow strong {
+  font-size: clamp(24px, 3.6vh, 44px);
+}
+
+.demo-wykresow .opis {
+  text-align: right;
+}
+
+.demo-wykresow #wykresy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2vh;
+}
+
+.czeslaw-wykres {
+  display: block;
+  width: 100%;
+  border-radius: var(--st-r-3);
+  border: 1px solid var(--st-linia2);
+  background: var(--st-karta2);
+  font: 20px var(--st-font-tekst);
+  fill: var(--st-tekst);
+}
+
+.czeslaw-wykres .tytul, .czeslaw-wykres .wartosc {
+  font-weight: 700;
+  font-size: 26px;
+}
+
+.czeslaw-wykres .tytul {
+  font-size: 28px;
+}
+
+.czeslaw-wykres .os, .czeslaw-wykres .jednostka {
+  fill: var(--st-tekst2);
+}
+
+.czeslaw-wykres .jednostka {
+  font-size: 22px;
+}
+
+.czeslaw-wykres .siatka {
+  stroke: var(--st-linia2);
+}
+
+.czeslaw-wykres .slupek {
+  fill: var(--st-akcent);
+}
+
+.czeslaw-wykres .ostatni {
+  fill: var(--st-akcent3);
+}
+
+.czeslaw-wykres .plan {
+  fill: var(--st-tekst2);
+}
+
+.czeslaw-wykres .tempo {
+  color: var(--st-ok);
+}
+
+.czeslaw-wykres .tetno {
+  color: var(--st-akcent2);
+}
+
+.czeslaw-wykres .odcinek {
+  stroke: currentColor;
+  stroke-width: 4;
+}
+
+.czeslaw-wykres circle {
+  fill: currentColor;
+  stroke: var(--st-karta2);
+  stroke-width: 2;
+}
+
+@media (max-aspect-ratio: 6/5), (max-width: 900px) {
+  .demo-wykresow #wykresy {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-wykresow header {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .demo-wykresow .opis {
+    text-align: left;
+  }
+}
