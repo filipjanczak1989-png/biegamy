@@ -1,0 +1,17 @@
+(node:64155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ brak miejsca na drugą kopię i uszkodzenie pierwszej (1360.727401ms)
+(node:64156) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ prywatne (2168.262798ms)
+✔ widoczne (1771.491825ms)
+✔ 90 dni, dwa konta, powtórzona godzina i starsza kopia (20910.05101ms)
+ℹ [[92,374006],[92,650006]]
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25434.268853

@@ -1,0 +1,39 @@
+✔ start: wielokrotne kliknięcie to jeden serwer, a drugie Centrum tylko otwiera istniejące okno (192.734274ms)
+✔ start: zajęte miejsce, zły zegar, mało pamięci, brak dysku i zepsuty program mówią po polsku, co zrobić (1705.953396ms)
+✔ oszczędny start: ikona otwiera od razu BiegaMy, drugie kliknięcie Centrum, a przy kłopocie Centrum otwiera się samo (1403.73653ms)
+✔ nagłe zatrzymanie serwera widać w Centrum, a ponowny start działa. Po zniknięciu Centrum serwer kończy się sam (463.453615ms)
+✔ poprzedni serwer jeszcze kończy pracę: start czeka na zwolnione miejsce, zamiast straszyć obcym programem (2209.622875ms)
+✔ Centrum słucha tylko własnego okna (9.933655ms)
+✔ aktualizacja: dobra wchodzi, a zepsuta, niepełna, starsza, wycofana i niewstająca zostawiają działającą wersję (586.379343ms)
+✔ ZIP: wyjście poza katalog, zła suma i bomba zostają zatrzymane, zanim cokolwiek powstanie obok (3.857988ms)
+✔ wydanie z dołożonym albo zmienionym plikiem nie przechodzi, a przerwane rozpakowanie nie myli następnego (6.444523ms)
+✔ kopia domu: cofnięta zgoda, nowe hasło i nowszy trening przeżywają powrót do starszej kopii na tym samym komputerze (2729.209037ms)
+✔ kopia domu po stracie dysku: wracają dane i hasła, a zgody dla trenera nie, bo nikt nie wie, czy kopia jest najnowsza (1664.950822ms)
+✔ uszkodzona, niekompletna i przerwana kopia nie udaje dobrej i niczego nie nadpisuje (1282.803666ms)
+✔ prąd znika w dowolnej chwili podmiany: następny start kończy ją i dane są całe (2820.58663ms)
+✔ na nośniku zostaje dziesięć ostatnich kopii (2161.027097ms)
+✔ spis odzyskanych danych: treningi, poprawki, plan, wiadomości, zgody, odznaki, alarm bieżący i zamknięty, zmiana trenera (3153.692463ms)
+✔ konta: hasła nie ma na dysku, kod odzyskania działa raz, a miejsc jest dokładnie dwa (2753.88829ms)
+✔ konta: obca strona i obca nazwa komputera nie rozmawiają z logowaniem, a kod z telefonu działa raz (360.635506ms)
+✔ kod QR: macierz zgodna z odczytem niezależnego czytnika (OpenCV 5.0, 01.01.2027) (8.592187ms)
+✔ dwie osoby: osobne dane, trener tylko za zgodą, wszystko po ponownym starcie i z kopii (1799.371348ms)
+✔ 90 dni: dwie osoby, trener, restarty, zmiana czasu, kopie i cofnięta zgoda, a każdy ekran zgadza się z zeszytem próby (21477.026517ms)
+ℹ {"biegi":115,"plan":10,"kopie":3,"zdarzenia":19}
+✔ nagłówek bezpieczeństwa: każda reguła raz, obrazy tylko stąd i z danych strony, połączenia tylko z tym komputerem (468.16622ms)
+✔ kwadrans bez ruchu i przerwa w połączeniu to dwa różne zdarzenia: brak sieci nie zamyka konta (0.668541ms)
+✔ zgoda a historia, wariant „widoczne”: dla każdego treningu wiadomo, kto go widzi, a ekran zawodnika mówi to samo (1195.273692ms)
+✔ zgoda a historia, wariant „prywatne”: dla każdego treningu wiadomo, kto go widzi, a ekran zawodnika mówi to samo (799.455301ms)
+✔ zgoda a historia, wariant „prywatne”: plik, poprawka dystansu i zamiana pomiaru nie otwierają dawnego biegu trenerowi (803.125739ms)
+✔ pomiar do wyjaśnienia, wariant „liczy”: dziennik i tydzień od razu, rekord po wyjaśnieniu, odznaka i akcja według wariantu, zdobyta odznaka zostaje (796.025544ms)
+✔ pomiar do wyjaśnienia, wariant „czeka”: dziennik i tydzień od razu, rekord po wyjaśnieniu, odznaka i akcja według wariantu, zdobyta odznaka zostaje (696.283359ms)
+✔ pomiar do wyjaśnienia, wariant „czeka”: wątpliwość dopisana później nie zabiera zdobytej odznaki, a wkład do akcji czeka (681.25524ms)
+✔ trzy zegarki, jeden bieg: pytanie przy każdym następnym pliku, jeden trening w tygodniu, a przesunięta godzina, podróż i późny import niczego nie dublują ani nie gubią (887.515222ms)
+✔ bez podania zasad wszystko działa jak w 1.4.8, tryb domowy ma obie ochrony, a literówka zatrzymuje start (10.669807ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27502.196566

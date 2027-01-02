@@ -1,0 +1,48 @@
+  3.8 s  Marek: pierwsze uruchomienie, własne hasło, kod odzyskania, od razu „Mój tydzień”
+  4.9 s  Marek: profil sportowy i preferencje
+  6.0 s  Marek: buty, domyślne dla biegów
+  7.6 s  Marek: bieg wpisany ręcznie, z przecinkiem
+  8.3 s  Marek: cel tygodnia
+ 11.7 s  Marek: trening w planie na dziś, a na ekranach nie ma ślepych przycisków
+ 13.4 s  Marek: plik FIT, mapa i zapis
+ 15.0 s  Marek: wykresy, międzyczasy, odtwarzanie i trasa zachowana na tym komputerze
+ 15.8 s  Marek: „Co sądzisz o tym biegu?” liczy bez Wiesława i pokazuje fragment na wykresie
+ 19.4 s  Marek: pliki GPX i TCX
+ 25.9 s  Marek: bieg z telefonu i wpis z ręki to jeden trening, decyzja w jednym miejscu
+ 26.5 s  Marek: trening z telefonu w jednym pliku, z trasą, wykresami i rekordem
+ 27.7 s  Marek: poprawiony dystans
+ 30.7 s  Marek: notatka przy biegu
+ 31.8 s  Marek: tydzień i miesiąc
+ 34.0 s  Marek: zamknięta karta, ponowne wejście, trening i trasa na miejscu
+ 36.4 s  Marek na drugim urządzeniu: trening jest, trasa wraca po wskazaniu pliku
+ 37.1 s  Marek: usunięta trasa nie zabiera treningu
+ 38.9 s  Julia: własne konto, pusty dziennik, nic z konta Marka
+ 39.9 s  Julia: własny profil
+ 41.9 s  Julia: samodzielny bieg i cel, bez trenera
+ 42.6 s  Julia: prosi Marka o prowadzenie
+ 46.2 s  Marek: zgoda, kod z telefonu, otwarta rola trenera
+ 47.0 s  Marek jako trener: bez zgody nie widzi niczego
+ 51.2 s  Julia: wybrane zgody, każda osobno
+ 56.6 s  Marek jako trener: układa bieg, a wpisu sprzed zgody nie widzi
+ 58.1 s  Julia: widzi trening od trenera
+ 58.8 s  Julia: wiadomość do trenera
+ 60.8 s  Julia: wykonanie samo łączy się z planem
+ 62.0 s  Julia: ocena i notatka, pokazane trenerowi
+ 67.4 s  Marek jako trener: wiadomość, bieg po zgodzie i udostępniona ocena
+ 69.8 s  Julia: cofa dwie zgody
+ 72.8 s  Marek jako trener: po cofnięciu nie widzi treningów ani oceny
+ 74.9 s  Julia: własna historia została
+ 77.5 s  Przycisk wstecz po wyjściu niczego nie pokazuje
+ 79.3 s  Pięć złych haseł zatrzymuje próby, nawet dobre hasło czeka
+ 80.3 s  Blokada Marka nie zamyka konta Julii
+ 82.2 s  Kwadrans bez ruchu zamyka konto
+ 83.1 s  Marek po Julii: nie widzi jej szkicu ani śladu po nim
+ 89.7 s  Julia po przerwie odzyskuje własny szkic
+ 95.6 s  Zmiana hasła wymaga obecnego
+ 95.7 s  Drugie okno z dawnym hasłem jest wylogowane
+ 98.6 s  Marek: nowe hasło kodem odzyskania, dziennik na miejscu
+ 99.1 s  Historia konta mówi, co się z nim działo
+100.1 s  Program się zatrzymał: ekran zostaje i mówi, że nie ma połączenia
+100.9 s  Po zabiciu serwera i starcie trzeba zalogować się od nowa
+103.2 s  Dane po nagłym zatrzymaniu są całe
+KROKI 47 · BŁĘDY 0
