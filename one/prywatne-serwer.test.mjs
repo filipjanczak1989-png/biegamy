@@ -5,7 +5,7 @@ import {existsSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {serwerPrywatny,zmiany} from './prywatne/serwer.mjs'
 import {wydawcaPrywatny} from './prywatne/konta.mjs'
-import {domowy,miejsce} from './prywatne/swiat-domu.mjs'
+import {domowy,miejsce,osoba} from './prywatne/swiat-domu.mjs'
 const HOST='one.test.ts.net',HASLO='sosnowy las 77',DZIEN=86400000
 // Wejście takie, jakie daje Tailscale Serve: nazwa hosta i osoba. Cookie i obce nagłówki dokłada ten, kto sprawdza.
 const pytaj=(port,sciezka,{metoda='GET',tresc,kto='filip@test',host=HOST,...n}={})=>new Promise((ok,nie)=>{
@@ -71,6 +71,19 @@ test('zgubiona odpowiedź w słabym zasięgu nie wylogowuje, a ukradziony stary 
   const zgubiona=(await odswiez(z)).j;teraz+=600000;const nowa=await odswiez(z);assert.equal(nowa.s,200,'telefon ponawia starym żetonem')
   assert.equal((await odswiez(zgubiona)).s,400,'odpowiedź, która nie doszła, traci ważność')
   const dalej=(await odswiez(nowa.j)).j;const jeszcze=(await odswiez(dalej)).j;teraz+=600000;assert.equal((await odswiez(nowa.j)).s,400,'stary żeton po użyciu następnego to kradzież');assert.equal((await odswiez(jeszcze)).s,400,'i zamyka całą sesję')
+})
+
+test('bieg z telefonu wchodzi przez prywatny adres: kod raz, zgoda, jeden wpis mimo powtórki, bez obcych stron',async t=>{
+  const s=await start(t,miejsce(t)),o=osoba({adres:s.adres,adresLogowania:s.adresLogowania,zegar:Date.now},s.wydawca);await o.zaloz('Filip',HASLO)
+  const stan=await o.ok('telefonBiegu',{typ:'stan'});assert.equal(stan.laczenie,true);const kod=(await o.ok('telefonBiegu',{typ:'kod',ujawnienie:stan.ujawnienie.wersja})).kod
+  const bez=x=>Object.fromEntries(Object.entries(x).filter(([,v])=>v!==undefined))
+  const wyslij=(tresc,n={})=>new Promise((ok,nie)=>{const b=JSON.stringify(tresc),q=http.request({host:'127.0.0.1',port:s.port,path:'/v1/bieg-z-telefonu',method:'POST',headers:bez({host:HOST,'tailscale-user-login':'filip@test','content-type':'application/json','content-length':Buffer.byteLength(b),...n})},r=>{let w='';r.on('data',x=>w+=x).on('end',()=>ok({s:r.statusCode,j:w?JSON.parse(w):null}))});q.on('error',nie);q.end(b)})
+  const polacz={v:1,typ:'polacz',kod,nazwa:'Samsung M12'};assert.equal((await wyslij(polacz,{origin:'https://zly.example.test'})).s,403);assert.equal((await wyslij(polacz,{'tailscale-user-login':'obcy@test'})).s,403)
+  const k=await wyslij(polacz);assert.equal(k.s,200,JSON.stringify(k.j));assert.equal((await wyslij(polacz)).s,401,'kod działa raz')
+  const trening={sesja:'5b1f0c52-7c2e-4a70-9a55-0a4c1d3f7e10',utc:Date.now()-7200000,strefa:'Europe/Warsaw',rodzaj:'Bieg',metry:5200,szacowaneM:0,czas:1800,aktywny:1800,ruch:1790,przerw:0,przerwyS:0,jakosc:'pełna',aplikacja:'0.6-lab'},w={v:1,typ:'wyslij',konto:k.j.konto,trening},a={authorization:'Bearer '+k.j.klucz}
+  assert.equal((await wyslij(w)).s,401,'bez klucza telefonu');const r1=await wyslij(w,a),r2=await wyslij(w,a);assert.deepEqual([r1.j.stan,r2.j.stan,r2.j.powtorzenie],['zapisany','zapisany',true])
+  const l=(await o.ok('treningi')).wpisy;assert.deepEqual(l.map(x=>x.metry),[5200]);assert.equal((await pytaj(s.port,'/wersja-live')).n['x-one-busy'],'0')
+  assert.equal((await wyslij({...w,trening:{...trening,slad:[]}},a)).s,400,'trasa siecią nie przechodzi')
 })
 
 test('na komputerze w domu nic się nie zmienia: bez pamięci sesji, bez Wiesława i bez adresu aktualizacji',async t=>{

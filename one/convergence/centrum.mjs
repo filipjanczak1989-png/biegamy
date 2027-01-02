@@ -1004,9 +1004,16 @@ const sekcje={
     const z=await one('telefonBiegu',{typ:'stan'})
     el(s,'h2','Telefon do biegania')
     // Droga bez domysłów: One nie mierzy biegu, robi to osobna aplikacja (BRING EVERYONE HOME).
-    el(s,'p','Bieg mierzy osobna aplikacja na telefon z Androidem: „BiegaMy Bieg”. Strona w przeglądarce nie utrzyma pomiaru przy zgaszonym ekranie, dlatego nie ma tu przycisku startu.')
-    el(s,'p','Na telefonie otwórz „BiegaMy Bieg” i rozpocznij trening. Internet nie jest potrzebny.')
-    el(s,'p','To wersja próbna. Plik do instalacji daje osoba, która prowadzi próby. Na iPhone jej nie ma. Bez niej dodasz bieg z zegarka, z pliku FIT albo ręcznie.','cichy')
+    if(naSerwerze()){
+      el(s,'p','Bieg mierzy aplikacja „BiegaMy Bieg” na telefonie z Androidem, także przy zgaszonym ekranie i bez internetu. Po biegu wysyłasz go tutaj jednym przyciskiem.')
+      el(s,'p',z.telefony.length?'Telefon jest połączony. Na nim „Zacznij bieg” masz na ekranie Dzisiaj.':'Najpierw zainstaluj aplikację. To wersja próbna, plik daje osoba, która prowadzi próby. Potem połącz telefon poniżej. Bez niej dodasz bieg z pliku albo ręcznie.','cichy')
+    }else{
+      el(s,'p','Bieg mierzy osobna aplikacja na telefon z Androidem: „BiegaMy Bieg”. Strona w przeglądarce nie utrzyma pomiaru przy zgaszonym ekranie, dlatego nie ma tu przycisku startu.')
+      el(s,'p','Na telefonie otwórz „BiegaMy Bieg” i rozpocznij trening. Internet nie jest potrzebny.')
+      el(s,'p','To wersja próbna. Plik do instalacji daje osoba, która prowadzi próby. Na iPhone jej nie ma. Bez niej dodasz bieg z zegarka, z pliku FIT albo ręcznie.','cichy')
+    }
+    // Ekran Dzisiaj pokazuje start biegu tylko tam, gdzie telefon jest połączony (pierwsze.mjs).
+    if(naSerwerze())try{z.telefony.length?localStorage.setItem('one-telefon-'+ja.konto,'tak'):localStorage.removeItem('one-telefon-'+ja.konto)}catch{}
     przycisk(s,'Wróć do One',otworzOne,'drugi')
     if(!z.wlaczone){el(s,'p','Wysyłanie biegów z aplikacji pomiaru nie jest jeszcze włączone.');return}
     const km=w=>(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km',dwie=n=>String(n).padStart(2,'0'),zegar=t=>t>=3600?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):Math.floor(t/60)+':'+dwie(t%60)
@@ -1047,7 +1054,13 @@ const sekcje={
       b.type='button'
       b.addEventListener('click',async()=>{
         b.disabled=true
-        try{const k=await one('telefonBiegu',{typ:'kod',ujawnienie:z.ujawnienie.wersja});miejsce.textContent='Kod: '+k.kod+'. Wpisz go w aplikacji na telefonie. Działa raz, do '+new Date(k.wygasa).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.'}
+        try{const k=await one('telefonBiegu',{typ:'kod',ujawnienie:z.ujawnienie.wersja})
+          // Na tym samym telefonie nikt nie przepisuje kodu: aplikacja dostaje adres i kod, pyta o zgodę i dopiero wtedy się łączy.
+          if(naSerwerze()&&/Android/.test(navigator.userAgent)){
+            const a=el(miejsce.parentElement,'a','Połącz aplikację na tym telefonie','centrum-link');miejsce.before(a)
+            a.href='intent://polacz?adres='+encodeURIComponent(location.origin)+'&kod='+encodeURIComponent(k.kod)+'#Intent;scheme=biegamy-bieg;package=run.biegamy.bieg.lab;end'
+          }
+          miejsce.textContent='Kod: '+k.kod+(naSerwerze()?'. Adres: '+location.origin+'. Wpisz oba w aplikacji na telefonie. Kod działa raz, do ':'. Wpisz go w aplikacji na telefonie. Działa raz, do ')+new Date(k.wygasa).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.'}
         catch{miejsce.textContent='Nie udało się utworzyć kodu. Odśwież stronę i spróbuj ponownie.'}
         b.disabled=false
       })

@@ -156,8 +156,8 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium&&!prywatny,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
   const uslugi=klub(pliki.klub,{swiadek:g.swiadek,poTerminieOchrony,przedZgoda,niepewnyPomiar,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
-    // W domu bieg z telefonu wchodzi plikiem. Łączenie kodem wymagałoby otwarcia komputera na sieć, więc go tu nie ma.
-    ...(prywatny?{biegZTelefonu:biegZTelefonu({zegar,laczenie:false})}:{}),
+    // Na komputerze w domu bieg z telefonu wchodzi plikiem: łączenie kodem wymagałoby otwarcia go na sieć. Prywatny serwer ma już bezpieczne wejście HTTPS.
+    ...(prywatny?{biegZTelefonu:biegZTelefonu({zegar,laczenie:!!logowanie.publiczny})}:{}),
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})})
   const wpisy=uslugi.wrociloWpisow
   if(wpisy?.blad)log('swiadek-wpisow',{powod:'Świadek treningów i wiadomości nie działa. One pracuje, ale starsza kopia nie odda wpisów z ostatnich godzin.'})

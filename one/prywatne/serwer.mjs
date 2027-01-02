@@ -70,12 +70,14 @@ export async function serwerPrywatny(dom,{host,osoby,port=PORT_SERWERA,gniazdo=n
       return res.end('<!doctype html><html lang="pl"><meta name="viewport" content="width=device-width"><title>Prywatny adres</title><body style="font:18px/1.5 system-ui;margin:2rem;background:#07070a;color:#f4f4f6"><h1>To prywatny adres</h1><p>Konto sieci prywatnej na tym urządzeniu nie jest na liście osób. Poproś opiekuna serwera o dopisanie.</p>')
     }
     const odczyt=['GET','HEAD'].includes(req.method)
-    if((h.origin!==undefined||!odczyt)&&h.origin!==adres)return odmow(403)
+    // Aplikacja pomiaru na telefonie: bez przeglądarki, więc bez Origin. Ma własny klucz, a One przyjmuje tu wyłącznie podsumowanie biegu (bieg-z-telefonu.mjs).
+    const telefon=req.method==='POST'&&req.url==='/v1/bieg-z-telefonu'&&h.origin===undefined&&h['sec-fetch-site']===undefined
+    if(!telefon&&(h.origin!==undefined||!odczyt)&&h.origin!==adres)return odmow(403)
     if(!odczyt&&h['sec-fetch-site']&&!['same-origin','none'].includes(h['sec-fetch-site']))return odmow(403)
     if(req.url==='/wersja-live'&&req.method==='GET')return json(wersja(),{'x-one-busy':zajete()?'1':'0'})
     if(req.url==='/edycja-live'&&req.method==='POST'){edycja=zegar();req.resume();return res.writeHead(204,{'cache-control':'no-store'}).end()}
     const konto=req.url.startsWith('/konto-one/'),sciezka=konto?req.url.slice('/konto-one'.length):req.url
-    if(!/^\/(?!\/)/.test(sciezka)||!konto&&!odczyt&&!(req.method==='POST'&&sciezka==='/v1'))return odmow(403)
+    if(!/^\/(?!\/)/.test(sciezka)||!konto&&!odczyt&&!telefon&&!(req.method==='POST'&&sciezka==='/v1'))return odmow(403)
     if(odczyt&&!konto&&stale.has(req.url))return oddajStaly(req,res,{},200)
     const naglowki=Object.fromEntries(NAGLOWKI.filter(k=>h[k]).map(k=>[k,h[k]])),cel=new URL(konto?app.adresLogowania:app.adres)
     if(h.origin)naglowki.origin=app.adres
