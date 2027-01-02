@@ -16,7 +16,9 @@ export async function trzymajPrzebieg(api,wpis,p){const z=znakKonta(await api('k
 export async function trzymanyPrzebieg(api,wpis){const z=znakKonta(await api('kontekst').catch(()=>null));if(z!==wlasciciel){zapomnijPrzebiegi();return null}return trzymane.get(kluczBiegu(wpis))??null}
 // ── Dane z One ──
 // Wpis z ekranu na postać, którą czyta silnik. Wpis bez godziny dostaje koniec swojego dnia, żeby plan z tego dnia był wcześniejszy.
-export const zWpisu=w=>({dostawca:w.dostawca,id:w.id,wersja:w.rewizja??1,dzien:w.dzien,utc:w.utc??Date.parse(w.dzien+'T20:00:00Z'),grupa:w.grupa,metry:w.metry,czas:w.czas,...(w.ruch?{ruch:w.ruch}:{}),rodzaj:w.skad==='plan'?null:w.rodzaj??null,...(w.doWyjasnienia?{doWyjasnienia:true}:{}),...(w.szczegoly?{szczegoly:w.szczegoly}:{})})
+// `rewizja` z dziennika rośnie przy zmianie rodzaju, a nie po poprawce dystansu albo czasu (uwaga Cloud III). Wersję do sprawdzania liczymy więc z treści.
+const wersjaTresci=w=>{let h=2166136261;for(const c of JSON.stringify([w.rewizja??1,w.dzien,w.metry??null,w.czas??null,w.ruch??null]))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)+1}
+export const zWpisu=w=>({dostawca:w.dostawca,id:w.id,wersja:wersjaTresci(w),dzien:w.dzien,utc:w.utc??Date.parse(w.dzien+'T20:00:00Z'),grupa:w.grupa,metry:w.metry,czas:w.czas,...(w.ruch?{ruch:w.ruch}:{}),rodzaj:w.skad==='plan'?null:w.rodzaj??null,...(w.doWyjasnienia?{doWyjasnienia:true}:{}),...(w.szczegoly?{szczegoly:w.szczegoly}:{})})
 // Dziennik stronami, najwyżej tyle, ile trzeba do porównania z rokiem temu.
 export async function dziennikDo(api,zakres,dzien,dni=DNI){const l=[],granica=dodaj(dzien,-dni);let od=0,caly=false;for(let i=0;i<80;i++){const r=await api('treningi',{...zakres,...(od?{od}:{})});l.push(...r.wpisy);if(!r.dalej){caly=true;break}if(r.wpisy.at(-1)?.dzien<granica)break;od=r.dalej}return {wpisy:l.filter(w=>caly||w.dzien>=granica).map(zWpisu),od:caly?null:granica}}
 // Jednostka planu tego biegu i jej wersje, każda ze swoimi odcinkami. Która obowiązywała w chwili biegu, rozstrzyga plan-biegu.mjs.
@@ -90,9 +92,16 @@ export function panelBiegu(cel,{el,przycisk,api,zakres={},osoba='ja'},{wpis,prze
   }
   przycisk(naglowek,PYTANIE,()=>zapytaj(PYTANIE),'glowny')
   // Opcjonalny Wiesław na prywatnym serwerze. Przycisk jest tylko u osoby, która go włączyła, i tylko przy jej własnym zapisanym biegu.
-  if(zDziennika&&api&&!zakres.cel&&w.grupa==='bieg'&&wlaczonyWieslaw())przycisk(naglowek,'Zapytaj Wiesława o ten bieg',async()=>{
+  if(zDziennika&&api&&!zakres.cel&&w.grupa==='bieg'&&wlaczonyWieslaw()){
+    const pytaj=przycisk(naglowek,'Zapytaj Wiesława o ten bieg',async()=>{
     document.dispatchEvent(new CustomEvent('one-wieslaw-pytanie',{detail:{wpis,pokaz,odtworz,plik:async()=>typeof przebieg==='function'?przebieg():przebieg??trzymanyPrzebieg(api,wpis)}}))
-  })
+    })
+    pytaj.dataset.pytajWieslawa=''
+    pytaj.classList.add('pf-zapytaj')
+    void import('/widok-postaci.mjs').then(({portretAlive})=>{
+      if(pytaj.isConnected&&wlaczonyWieslaw())portretAlive(pytaj,true)
+    }).catch(()=>{})
+  }
   const gotowe=otwarty?zapytaj(PYTANIE):null
   // Plik wczytany później: ten sam panel liczy od nowa i odpowiada jeszcze raz na ostatnie pytanie.
   const ustawPrzebieg=p=>{przebieg=p;analiza=null;return ostatnie?zapytaj(ostatnie):null}

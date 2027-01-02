@@ -262,6 +262,7 @@ export async function panelZapisu(panel,wejscie,nr,{api,el,przycisk,poZapisie=()
   const gotowe=async(tekst,wpis)=>{
     panel.replaceChildren()
     el(panel,'strong',tekst)
+    panel.dispatchEvent(new Event('potwierdzenie-wpisu',{bubbles:true}))
     await poZapisie(wpis)
     // Od razu pełna karta: odczucia, rozmowa, poprawki. Trasa i wykresy z tego samego pliku są tuż pod nią.
     if(karta&&wpis&&sledzi())await karta(panel,wpis,wejscie)

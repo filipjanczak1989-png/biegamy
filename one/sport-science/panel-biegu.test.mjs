@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {PRZYKLADY,zbudujPrzyklad} from './przyklady-biegu.mjs'
+import {nowyKontekst,sprawdzKontekst} from './kontekst-biegu.mjs'
 import {PYTANIE,panelBiegu,zWpisu,dziennikDo,wersjeZPlanu,trzymajPrzebieg,trzymanyPrzebieg,zapomnijPrzebiegi} from './panel-biegu.mjs'
 // Najmniejszy możliwy ekran: tyle elementów, ile potrzebuje panel. Prawdziwą przeglądarkę sprawdza egzamin/proba-ekranu.mjs.
 class Wezel{constructor(t,v=''){this.t=t;this.v=v;this.dzieci=[];this.dataset={};this.atr={};this.isConnected=true}append(...x){this.dzieci.push(...x)}replaceChildren(){this.dzieci=[]}setAttribute(k,v){this.atr[k]=v}get tekst(){return [this.v,...this.dzieci.map(x=>x.tekst)].join(' ')}szukaj(f){return [...(f(this)?[this]:[]),...this.dzieci.flatMap(x=>x.szukaj(f))]}}
@@ -26,4 +27,12 @@ test('tryb zawodów odpowiada z pliku bez dziennika i planu',async()=>{
   await klik(r,PYTANIE)
   assert.match(r.tekst,/6 powtórzeń/)
   assert.doesNotMatch(r.tekst,/Czy robię postępy|Czy wykonałem plan/)
+})
+
+test('bieg poprawiony w innej karcie: sama zmiana dystansu też unieważnia otwartą analizę',()=>{
+  const w={dostawca:'fit',id:'1',rewizja:2,dzien:'2027-01-02',metry:10000,czas:3000,ruch:2990,grupa:'bieg',rodzaj:'spokojny'},v=x=>zWpisu({...w,...x}).wersja
+  assert.equal(v({}),v({nazwa:'inna nazwa'}));assert.ok(Number.isSafeInteger(v({})))
+  for(const x of [{metry:9800},{czas:3001},{ruch:2980},{rewizja:3},{dzien:'2027-01-01'}])assert.notEqual(v(x),v({}),JSON.stringify(x))
+  const k=nowyKontekst({osoba:'a',wpis:zWpisu(w)})
+  assert.equal(sprawdzKontekst(k,{osoba:'a',widz:'a',wpis:zWpisu(w)}).wazny,true);assert.equal(sprawdzKontekst(k,{osoba:'a',widz:'a',wpis:zWpisu({...w,metry:9800})}).powod,'wersja')
 })

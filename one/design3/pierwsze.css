@@ -422,3 +422,50 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
  :root body main.pf .pf-screen .pf-view .pf-grid>.pf-side>.pf-week{padding:12px 15px;min-height:0}
  :root body main.pf .pf-screen .pf-view .pf-grid>.pf-side>.s4-brief{padding:10px 14px}
 }
+
+/* Jedna karta pomiaru · skróty nie wymagają połączenia. */
+:root body main .pf-stan-biegu{border-inline-start:3px solid var(--ds-pop);padding-inline-start:10px;font-size:.94rem;line-height:1.35;scroll-margin-top:5rem;color:var(--ds-ink)}
+:root body main .pf-tryb{display:block;color:var(--cichy);font-size:.92rem;margin:10px 0 4px}
+:root body main .pf-tryb[hidden]{display:none}
+.pf-do-biegu{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+:root body main .pf-do-biegu button{flex:1 1 7rem;min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+:root body main .pf-bieg [data-blok=co-sadzisz] [data-czesc]{line-height:1.55;max-width:65ch}
+:root body main .pf-bieg [data-blok=co-sadzisz] [data-czesc]:first-of-type{font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ :root body main .pf-bieg .pf-miary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.3rem),1fr));gap:7px}
+ :root body main .pf-bieg .pf-miary>*{min-width:0;padding:10px;overflow-wrap:anywhere;min-height:0}
+ :root body main .pf-bieg .pf-miary>* small{text-transform:none}
+ :root body main .pf-bieg :is(input,select,button){max-width:100%;min-width:0}
+ :root body main .pf-bieg>[data-blok=zapis-treningu] button{min-height:44px;white-space:normal}
+ :root body main .pf-bieg>.pf-do-biegu button{font-size:.94rem}
+}
+:root body main .pf-bieg .pf-zapytaj{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 10px;margin-block:8px;white-space:normal}
+:root body main .pf-bieg .pf-inne-miary{margin:8px 0}
+:root body main .pf-bieg [data-blok=co-sadzisz] [data-moment]{margin-block:14px}
+:root body main .pf-bieg [data-blok=co-sadzisz] [data-moment] button{min-height:44px}
+.pf-alive{display:block;flex:0 0 auto;width:46px;height:46px;overflow:hidden;border-radius:50%;background:#ff9044}
+.pf-alive[hidden],.pf-stop[hidden]{display:none!important}
+.pf-zapytaj .pf-alive{width:36px;height:36px}
+.pf-alive svg{display:block;width:100%;height:100%}
+:root body main .cz-kto .pf-stop{color:var(--ds-ink);font-weight:bold;font-size:.88rem;min-height:44px;padding:6px;border:2px solid var(--ds-pop);background:var(--papier)}
+@media(max-width:440px){
+ :root body main.pf .pf-screen .rozmowa-one .cz-kto{display:flex;flex-wrap:wrap;gap:3px;padding:3px}
+ :root body main.pf .pf-screen .rozmowa-one .cz-kto .cz-imie{min-width:0;flex:1 1 4rem;overflow-wrap:anywhere}
+ :root body main.pf .pf-screen .rozmowa-one .cz-kto .pf-alive{width:38px;height:38px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pf-alive[data-ruch=true] :is(.eyes,.brows,.mouth){transform-box:fill-box;transform-origin:center;transition:transform .2s ease-out}
+ .pf-alive[data-ruch=true][data-stan=namysl] .eyes{transform:translate(3px,-3px)}
+ .pf-alive[data-ruch=true][data-stan=sluchanie] .brows{transform:translateY(-5px)}
+ .pf-alive[data-ruch=true][data-mowi=true] .mouth{animation:pf-mowa .32s ease-in-out infinite alternate}
+ .pf-alive[data-ruch=true] .eyes{animation:pf-oczy 8.9s infinite}
+}
+@keyframes pf-oczy{0%,74%,76%,100%{scale:1}75%{scale:1 .11}}
+@keyframes pf-mowa{from{scale:1 .32}to{scale:.95 1.1}}
+:root body main .pf-bieg .pf-zapytaj[hidden]{display:none}
+:root body main .pf-bieg .pf-decyzja button{margin:4px;min-height:44px}
+:root body main.pf .pf-screen .rozmowa-one .cz-kto{padding-block-start:13px}
+:root body main.pf .pf-hero .pf-start-biegu{background:#16181ee8;padding:0 12px;color:#fff;border:0;border-radius:12px;width:100%;box-sizing:border-box}
+:root body main.pf .pf-hero .pf-start-biegu summary{color:#ffb281;min-height:44px;padding-block:12px;box-sizing:border-box}
+:root body main.pf .pf-hero .pf-start-biegu button{margin:10px 0}
+:root body main [data-pytaj-wieslawa]{display:flex;align-items:center;gap:8px;white-space:normal;text-align:start}
