@@ -517,7 +517,7 @@ let celEkranu=null
 // Zapis, którego odpowiedź zginęła. Ponowiony bez zmian idzie z tym samym numerem, także po nowym logowaniu.
 const NUMER_ZAPISU={wiadomosc:'klucz',zapiszBol:'id'},podpisZapisu=(typ,q)=>JSON.stringify([typ,{...q,[NUMER_ZAPISU[typ]]:null,wersja:null}])
 let niepewnyZapis=null
-if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
+if(mobilneAPI||globalThis.document?.querySelector?.('meta[name="one-serwer"]'))addEventListener('one-przed-aktualizacja',e=>{
   const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
   if(powod){e.preventDefault();e.powod=powod}
 })
@@ -557,7 +557,21 @@ async function zapytaj(typ,q){
     throw e
   }finally{if(praca)trwaAPI--}
 }
-async function wywolajOne(typ,q){
+// Nowa sesja tej samej osoby w tej samej roli, bez zamykania ekranu. Odmowa 401 przyszła przed wykonaniem polecenia, więc powtórzenie niczego nie zdubluje.
+// Inna osoba, inna rola albo odebrany dostęp: null, i widok zamyka się tak jak dotąd.
+let kimJestem=null,cicho=null
+const odnowCicho=stara=>{
+  if(stara!==sesja)return Promise.resolve(!!sesja)
+  return cicho??=(async()=>{
+    const nr=generacja,nowa=await globalThis.oneOdnow?.()
+    if(!nowa||!kimJestem||nr!==generacja)return false
+    const r=await fetch('/v1',{signal:AbortSignal.timeout(8000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'kontekst',sesja:nowa})}).catch(()=>null),k=r?.ok?await r.json():null
+    if(!k||nr!==generacja||[k.konto,k.org,k.rola].join()!==kimJestem)return false
+    sesja=nowa;rewizja=k.rewizja
+    return true
+  })().finally(()=>{cicho=null})
+}
+async function wywolajOne(typ,q,drugi=false){
   if(lokalny){
     const {lokalnie}=await import('./lokalnie.mjs')
     return lokalnie(typ,q)
@@ -565,6 +579,7 @@ async function wywolajOne(typ,q){
   const start={sesja,rewizja,generacja}
   const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia','zapiszPlanSily','kreatorKlubu'].includes(q?.typ)
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json',...(mobilneAPI?{'X-One-API':mobilneAPI}:{})},body:JSON.stringify({typ,q,sesja,rewizja})})
+  if(r.status===401&&!drugi&&start.sesja&&typ!=='wyjdz'&&await odnowCicho(start.sesja))return wywolajOne(typ,q,true)
   // Odmowa może przyjść z automatycznego zapisu przed kontrolą okresową.
   // Nie zamykaj nowego konta po spóźnionej odpowiedzi z poprzedniej sesji.
   if(r.status===401&&start.sesja===sesja&&start.generacja===generacja&&!blokada&&czyWorld(root.dataset.ekran)){
@@ -582,6 +597,7 @@ async function wywolajOne(typ,q){
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
+  if(typ==='kontekst'&&start.sesja===sesja)kimJestem=[dane.konto,dane.org,dane.rola].join()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
   if(['kluczSzkicu','teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
@@ -1990,11 +2006,13 @@ let nasluch
 async function obserwuj(sygnal){
   const karta=crypto.randomUUID()
   while(!sygnal.aborted){
+    const ta=sesja
     try{
       const odpowiedz=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},
         signal:AbortSignal.any([sygnal,AbortSignal.timeout(30000)]),
         body:JSON.stringify({typ:'obserwuj',sesja,rewizja,karta})})
       if(odpowiedz.status===429){await new Promise(ok=>setTimeout(ok,3000));continue}
+      if(odpowiedz.status===401&&await odnowCicho(ta))continue
       // Przerwa serwera, na przykład aktualizacja, nic nie mówi o dostępie. O zamknięciu widoku decyduje kontrola.
       // Tak samo jednorazowy błąd serwera: brany za odebrany dostęp usuwał otwarty formularz z wpisanym biegiem (odbiór 1.3.7, 29.12.2026).
       if(przerwa(odpowiedz.status)||odpowiedz.status===500){slucha=false;await new Promise(ok=>setTimeout(ok,1000));continue}
@@ -2044,7 +2062,8 @@ const CIERPLIWOSC=300000,OSTATNI='Brak połączenia. Widzisz ostatni odczyt. Zap
 // Zapis zaczyna się od odczytu wersji. Gdy padł już on, nic nie wyszło z urządzenia i formularz zostaje na miejscu, bez karty „zapis niepotwierdzony”.
 const NIEWYSLANE='Brak odpowiedzi serwera. Nic nie zostało wysłane, a formularz czeka tutaj. Zapisz jeszcze raz za chwilę.'
 let potwierdzony=0,slucha=false
-const wCierpliwosci=()=>Date.now()-potwierdzony<CIERPLIWOSC&&Date.now()>=potwierdzony
+// Tryb zawodów: serwer jest wyłączony na godziny, a osoba ogląda plik z własnego telefonu. Wtedy tyle samo czasu, co na niezapisany formularz.
+const wCierpliwosci=()=>Date.now()-potwierdzony<(root.querySelector('[data-lokalnie=gotowe]')?43200000:CIERPLIWOSC)&&Date.now()>=potwierdzony
 const wlasnyWidok=()=>beta&&root.dataset.rola==='zawodnik'&&!wspolneUrzadzenie()&&wCierpliwosci()
 // Strona osobistej Alfy nie przeładowuje się sama, bo przeładowanie wgrałoby nowe wydanie bez pytania. Zamknięty widok otwiera się więc w miejscu.
 let powrotSieci=null

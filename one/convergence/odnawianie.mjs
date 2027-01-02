@@ -32,6 +32,20 @@ async function wroc(){
     throw e
   }
 }
+// Prywatny serwer po aktualizacji albo telefon po godzinie w kieszeni: sesja One przepadła, a logowanie osoby na jej urządzeniu nie. Panel prosi o nową
+// i zostaje na tym samym ekranie, z tym samym formularzem. Czy to nadal ta sama osoba i rola, sprawdza panel (panel.mjs, odnowCicho).
+let odnawiam=null,probaCicha=0
+globalThis.oneOdnow=()=>{
+  if(!t?.dostawca?.publiczne?.serwer||!pamiec.naStale())return null
+  if(odnawiam)return odnawiam
+  if(Date.now()-probaCicha<5000)return null
+  probaCicha=Date.now()
+  return odnawiam=wroc().then(ok=>{
+    const s=ok?sessionStorage.getItem('one-wejscie'):null
+    sessionStorage.removeItem('one-wejscie')
+    return s
+  },()=>null).finally(()=>{odnawiam=null})
+}
 function pilnuj(){
   let kiedy=Date.now(),trwa=false
   async function odnow(){
@@ -41,6 +55,8 @@ function pilnuj(){
       const w=await swiezyDowod(t.dostawca.publiczne)
       const r=w&&await wejscie({typ:'odnow',zeton:t.zeton,dostawca:t.dostawca.nazwa,dowod:w.dowod})
       if(r?.ok)kiedy=Date.now()
+      // Telefon leżał w kieszeni dłużej niż pół godziny: sesja One wygasła, ale logowanie, które osoba kazała zapamiętać, nadal działa. Wracamy, zamiast je kasować.
+      else if(r?.status===401&&pamiec.naStale()){if(!t.dostawca.publiczne.serwer)dispatchEvent(new Event('one-wygasla'))}
       else if(!w||r.status===401)await wyjdz()
     }catch{}
     finally{trwa=false}
@@ -53,7 +69,8 @@ function pilnuj(){
     if(d)await zakonczSesje(d)
   }
   setInterval(odnow,30000)
-  if(t?.dostawca?.publiczne?.komputer)void import('/komputer.mjs').then(m=>m.pilnujPrzerwy(async()=>{
+  // Kto na swoim telefonie kazał się nie wylogowywać, tego kwadrans przerwy nie zamyka. Ekran telefonu ma własną blokadę.
+  if(t?.dostawca?.publiczne?.komputer&&!pamiec.naStale())void import('/komputer.mjs').then(m=>m.pilnujPrzerwy(async()=>{
     dispatchEvent(new Event('one-kwadrans'))
     await wyjdz()
   }))

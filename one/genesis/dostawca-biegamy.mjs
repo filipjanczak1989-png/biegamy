@@ -150,8 +150,10 @@ const sekundy=x=>Number.isSafeInteger(x)&&x>0&&x<1e11
 // zrodlo: {zestaw(), brakuje()} albo stały zestaw JWKS. pytaj: wynik pytanieWydawcy(). Dokładnie jedno z dwóch.
 // swiezosc: od wystawienia żetonu może minąć najwyżej tyle. Dawno przechwycony żeton nie otworzy sesji One.
 // maksZycie: dłużej ważny żeton oznacza inną konfigurację niż uzgodniona.
-export function dostawcaBiegaMy({wydawca,zrodlo,pytaj=null,zegar=Date.now,laboratorium=false,nazwa='biegamy',tolerancja=30000,swiezosc=300000,maksZycie=3600000,kluczPubliczny=null,zmianaHasla=null,noweKonto=null,komputer=false}){
+export function dostawcaBiegaMy({wydawca,zrodlo,pytaj=null,zegar=Date.now,laboratorium=false,nazwa='biegamy',tolerancja=30000,swiezosc=300000,maksZycie=3600000,kluczPubliczny=null,zmianaHasla=null,noweKonto=null,komputer=false,publiczny=null}){
   sprawdzWydawce(wydawca,{laboratorium})
+  // Prywatny serwer: przeglądarka rozmawia z logowaniem przez ten sam adres HTTPS co z One, a wydawca zostaje na 127.0.0.1.
+  if(publiczny!==null)wymagaj(komputer&&/^https:\/\/[a-z0-9.-]+(:\d{2,5})?\/konto-one\/auth\/v1$/.test(publiczny),503,'Niepoprawny publiczny adres logowania')
   if(kluczPubliczny!==null)sprawdzKluczPubliczny(kluczPubliczny)
   // Hasło zmienia się i konto zakłada tam, gdzie dotąd. One tylko pokazuje odnośniki.
   for(const adres of [zmianaHasla,noweKonto])wymagaj(adres===null||typeof adres==='string'&&new RegExp(laboratorium?'^https?://':'^https://').test(adres),503,'Niepoprawny adres strony konta')
@@ -205,5 +207,5 @@ export function dostawcaBiegaMy({wydawca,zrodlo,pytaj=null,zegar=Date.now,labora
     for(const [k,t] of potwierdzone)if(t<=teraz)potwierdzone.delete(k)
     potwierdzone.set(dowod,teraz+60000)
   }
-  return {nazwa,laboratoryjny:false,sprawdz,...(pytaj?{potwierdz}:{}),publiczne:{wydawca,klucz:kluczPubliczny,...(zmianaHasla?{zmianaHasla}:{}),...(noweKonto?{noweKonto}:{}),...(komputer?{komputer:true}:{})}}
+  return {nazwa,laboratoryjny:false,sprawdz,...(pytaj?{potwierdz}:{}),publiczne:{wydawca:publiczny??wydawca,klucz:kluczPubliczny,...(zmianaHasla?{zmianaHasla}:{}),...(noweKonto?{noweKonto}:{}),...(komputer?{komputer:true}:{}),...(publiczny?{serwer:true}:{})}}
 }
