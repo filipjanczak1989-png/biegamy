@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Tylko wysyłka podsumowania na własny serwer BiegaMy, po połączeniu kodem i zgodzie przy każdym biegu (Wysylka.kt). Ekran dalej nie ma sieci. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="true"/>
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
     <application android:label="BiegaMy Bieg • Próba" android:icon="@mipmap/biegamy" android:allowBackup="false"
@@ -17,7 +20,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="biegamy-bieg"/>
+            </intent-filter>
         </activity>
+        <service android:name=".Poczta" android:process=":ekran" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <service android:name=".Pomiar" android:exported="false" android:foregroundServiceType="location"/>
     </application>
 </manifest>

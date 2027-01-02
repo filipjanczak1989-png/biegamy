@@ -41,7 +41,8 @@ let kod=1
 try{
   await spokoj()
   adb('install','-r',apk)
-  zapisz('aplikacja nie prosi o internet, mikrofon ani lokalizację w tle',!/INTERNET|RECORD_AUDIO|ACCESS_BACKGROUND_LOCATION/.test((sh('dumpsys','package',P).match(/requested permissions:[\s\S]*?install permissions:/)??[''])[0]))
+  // Od 0.6 aplikacja ma dostęp do sieci: tylko po połączeniu kodem i tylko do serwera BiegaMy właściciela (Wysylka.kt).
+  zapisz('aplikacja nie prosi o mikrofon ani lokalizację w tle',!/RECORD_AUDIO|ACCESS_BACKGROUND_LOCATION/.test((sh('dumpsys','package',P).match(/requested permissions:[\s\S]*?install permissions:/)??[''])[0]))
   for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)
   sh('settings','put','secure','location_mode','3');sh('svc','power','stayon','false');sh('settings','put','system','screen_off_timeout','600000')
   sh('logcat','-c');await naWierzchu(P,async()=>{console.log(sh('am','start','-W','-n',P+'/.Ekran').trim());await spij(6000)},{pilnuj:12});zdjecie('1-start')

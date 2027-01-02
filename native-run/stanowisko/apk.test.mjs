@@ -24,7 +24,7 @@ for(const [n,[kod,i,v]] of [
   ['PAKIET',0,{...m,pakiet:'run.biegamy.one.lab'}],['IDENTYFIKACJA',5,info.replace("'1'","'11'")],
   ['PAKIET',0,{...m,pakiet:'run.biegamy.app'}],['KONTRAKT',0,{...m,etap:'B'}],['BACKUP',6,xml.replace('0x0\n','0xffffffff\n')],
   ['USLUGA',6,xml.replace('0x8','0x4')],['USLUGA',6,xml.replace('exported','x')],
-  ['UPRAWNIENIA',6,xml.replace('FINE','BACKGROUND')],['UPRAWNIENIA',6,p('INTERNET')+xml],
+  ['UPRAWNIENIA',6,xml.replace('FINE','BACKGROUND')],['UPRAWNIENIA',6,p('RECORD_AUDIO')+xml],
   ['UPRAWNIENIA',6,p('RECORD_AUDIO').replace('permission (','permission-sdk-23 (')+xml]
 ].entries())test('odrzuć '+kod+' '+n,()=>{
   const wejscie=[...dane];wejscie[i]=v

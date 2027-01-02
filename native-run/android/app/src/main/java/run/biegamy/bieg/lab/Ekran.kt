@@ -23,6 +23,7 @@ class Ekran : Activity() {
     private lateinit var okno: WebView
     private val sesje by lazy { Sesje(this) }
     private val pliki by lazy { Pliki(this, sesje) }
+    private val wysylka by lazy { OknaWysylki(this) }
     @Volatile private var widoczny = false
     private var poZgodzie: (() -> Unit)? = null
     private val lokacja by lazy { getSystemService(LocationManager::class.java) }
@@ -64,8 +65,11 @@ class Ekran : Activity() {
         okno.addJavascriptInterface(Most(), "NativeRun")
         setContentView(okno)
         okno.loadUrl("https://$HOST/")
+        if (stan == null) wysylka.zOdnosnika(intent?.data)
     }
-    override fun onResume() { super.onResume(); widoczny = true; okno.onResume() }
+    // „Zacznij bieg” w BiegaMy tylko otwiera tę aplikację. Pomiar i tak rusza dopiero po pytaniu, na które odpowiada człowiek.
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); wysylka.zOdnosnika(i.data) }
+    override fun onResume() { super.onResume(); widoczny = true; okno.onResume(); Wysylka.z(this).wTle() }
     override fun onPause() { widoczny = false; pytanie?.dismiss(); koniecRozgrzewki(); okno.onPause(); super.onPause() }
     override fun onDestroy() { proba?.zamknij(); okno.removeJavascriptInterface("NativeRun"); okno.destroy(); super.onDestroy() }
 
@@ -82,7 +86,7 @@ class Ekran : Activity() {
 
     private fun wykonaj(q: Map<*, *>): Map<String, Any?> {
         val typ = q["typ"] as? String
-        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening", "przebieg", "podsumowanie" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
+        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening", "przebieg", "podsumowanie", "wyslij" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
         if (q["v"] != 1L || q.keys != pola) throw BladKontraktu("koperta")
         val sesja = q["sesja"] as? String
         val p = puls()
@@ -102,6 +106,14 @@ class Ekran : Activity() {
             "przebieg" -> return ok("przebieg" to sesje.przebieg(sesja!!))
             // Wersja, podpis i telefon: do sprawdzenia aktualizacji i do karty próby. Bez numerów seryjnych.
             "oAplikacji" -> return ok("aplikacja" to linkedMapOf("wersja" to BuildConfig.VERSION_NAME, "kod" to BuildConfig.VERSION_CODE, "podpis" to podpis(), "android" to Build.VERSION.RELEASE, "telefon" to "${Build.MANUFACTURER} ${Build.MODEL}"))
+            "wysylka" -> return ok("wysylka" to Wysylka.z(this).opis())
+            // Wysyła i łączy człowiek, w oknie systemu, przy aplikacji na ekranie.
+            "polacz", "rozlacz", "wyslij", "otworzOne" -> {
+                if (!widoczny) throw BladKontraktu("ekran-niewidoczny")
+                if (typ == "wyslij" && sesje.opis(sesja!!, null)["stan"] != "zakonczona") throw BladKontraktu("niezakonczony")
+                if (typ != "polacz" && Wysylka.z(this).kolejka.polaczenie() == null) throw BladKontraktu("brak-polaczenia")
+                runOnUiThread { when (typ) { "polacz" -> wysylka.polacz(); "rozlacz" -> wysylka.rozlacz(); "otworzOne" -> runCatching { wysylka.otworz() }; else -> runCatching { wysylka.wyslij(sesja!!) } } }
+            }
             "kopia", "przywroc", "podsumowanie" -> {
                 if (p.zajeta != null) throw BladKontraktu("trwa-inny")
                 if (!widoczny) throw BladKontraktu("ekran-niewidoczny")
@@ -127,7 +139,12 @@ class Ekran : Activity() {
             }
             "wznowPrzerwana" -> { if (p.zajeta != null) throw BladKontraktu("trwa-inny"); zacznij(intencja(Pomiar.KONTYNUUJ).putExtra("sesja", sesja)) }
             "zakonczPrzerwana" -> sesje.zakoncz(sesja!!)
-            "wycofaj" -> sesje.wycofaj(sesja!!)
+            "wycofaj" -> {
+                sesje.wycofaj(sesja!!)
+                // Bieg potwierdzony w BiegaMy zostaje w dzienniku, tam usuwa się go osobno. Ten w drodze trzeba odwołać, bo mógł dojść.
+                val w = Wysylka.z(this)
+                if (w.kolejka.stan(sesja)?.stan in setOf(run.biegamy.bieg.wysylka.StanWysylki.oczekuje, run.biegamy.bieg.wysylka.StanWysylki.decyzja) && w.kolejka.wycofaj(sesja)) { w.zaplanuj(System.currentTimeMillis()); w.wTle() }
+            }
             else -> throw BladKontraktu("polecenie")
         }
         return ok()

@@ -13,8 +13,15 @@ const dystans=m=>m>=1000?liczba(m/1000,m%1000?1:0)+' km':Math.round(m)+' m'
 const razem=s=>s.metryZmierzone+s.metrySzacowane
 const ODCINEK={rozgrzewka:'Rozgrzewka',praca:'Szybko',przerwa:'Przerwa',bieg:'Bieg',schlodzenie:'Schłodzenie'}
 const ile=o=>o.metry!==undefined?dystans(o.metry):zegar(o.sekundy*1000)
-const POWOD={'jest-przerwana':'Najpierw zdecyduj, co z przerwanym treningiem.','trwa-inny':'Trening już trwa.','ekran-niewidoczny':'Otwórz aplikację na ekranie i spróbuj ponownie.','brak-miejsca':'W telefonie brakuje miejsca na zapis. Zwolnij trochę pamięci.','nowsza-wersja':'Ten zapis pochodzi z nowszej wersji aplikacji. Zaktualizuj ją, żeby go otworzyć.','brak-klucza':'Telefon nie oddał klucza do zaszyfrowanego zapisu. Uruchom telefon ponownie i spróbuj jeszcze raz. Jeśli to nie pomoże, przywróć treningi z kopii.','pliki-zajete':'Trwa zapisywanie albo wczytywanie pliku. Poczekaj chwilę.','nie-ma-czego':'Nie ma jeszcze żadnego treningu do skopiowania.','niezakonczony':'Najpierw zakończ ten trening.','brak-mostu':'Ten ekran działa w aplikacji na telefonie.'}
+const POWOD={'brak-polaczenia':'Najpierw połącz telefon z BiegaMy. Kod jest w BiegaMy: Moje konto, Telefon.','jest-przerwana':'Najpierw zdecyduj, co z przerwanym treningiem.','trwa-inny':'Trening już trwa.','ekran-niewidoczny':'Otwórz aplikację na ekranie i spróbuj ponownie.','brak-miejsca':'W telefonie brakuje miejsca na zapis. Zwolnij trochę pamięci.','nowsza-wersja':'Ten zapis pochodzi z nowszej wersji aplikacji. Zaktualizuj ją, żeby go otworzyć.','brak-klucza':'Telefon nie oddał klucza do zaszyfrowanego zapisu. Uruchom telefon ponownie i spróbuj jeszcze raz. Jeśli to nie pomoże, przywróć treningi z kopii.','pliki-zajete':'Trwa zapisywanie albo wczytywanie pliku. Poczekaj chwilę.','nie-ma-czego':'Nie ma jeszcze żadnego treningu do skopiowania.','niezakonczony':'Najpierw zakończ ten trening.','brak-mostu':'Ten ekran działa w aplikacji na telefonie.'}
 const BLAD={'brak-zapisu':'Telefon nie przyjął zapisu, na przykład z braku miejsca. Pomiar stanął, a to, co zapisane, czeka poniżej.','brak-klucza':'Telefon nie oddał klucza do zaszyfrowanego zapisu, więc pomiar stanął. To, co zapisane, zostaje w telefonie.','pomiar-zatrzymany':'Pomiar zatrzymał się przez błąd. To, co zapisane, jest bezpieczne.','system-odmowil':'System nie pozwolił zacząć pomiaru. Otwórz aplikację na ekranie i spróbuj ponownie.'}
+// Droga do BiegaMy. Stan podaje kolejka w telefonie (Wysylka.kt), ekran tylko mówi, co z niego wynika.
+const WYSYLKA={oczekuje:{'':'Wysyłam do BiegaMy…','brak-polaczenia-z-one':'Czeka na internet. Wyjdzie sam, gdy wróci połączenie.','one-zajete':'BiegaMy chwilowo nie odpowiada. Wyślę sam trochę później.','dziwna-odpowiedz':'BiegaMy odpowiedziało niezrozumiale. Spróbuję jeszcze raz.','polacz-ponownie':'BiegaMy nie zna już tego telefonu. Połącz go jeszcze raz.','brak-roli':'Konto w BiegaMy nie przyjmuje teraz biegów.','starsze-one':'BiegaMy na serwerze jest starsze niż ta aplikacja. Bieg poczeka na aktualizację.'},
+  potwierdzony:{'':'Bieg jest w BiegaMy.',duplikat:'Ten bieg był już w BiegaMy, więc nie liczy się drugi raz.'},
+  decyzja:{'czeka-w-one':'W BiegaMy jest podobny bieg z tej pory. Zdecyduj tam, który zostaje.','inne-konto':'Ten bieg był wysyłany na inne konto. Nie przenoszę go.','nowe-liczby':'Nowsza wersja policzyła ten bieg inaczej. Wyślij go jeszcze raz, jeśli liczby się zgadzają.','zla-data':'Data biegu jest z przyszłości. Sprawdź zegar telefonu.','odrzucony':'BiegaMy nie przyjęło tego biegu. Oryginał jest w telefonie.','inna-tresc':'W BiegaMy jest już inny zapis tego biegu.','brak-zapisu':'Nie mogę odczytać zapisu tego biegu.'},
+  wycofanie:{'':'Odwołuję wysłany bieg.'},wycofany:{'':'Ten bieg został usunięty w BiegaMy.'}}
+const PONOW=['nowe-liczby','odrzucony','zla-data']
+const wysylka=()=>wyslij('wysylka').wysylka??{polaczenie:null,sesje:{}}
 const GLOS={gotowy:'polski głos gotowy','przygotowuje':'sprawdzam głos','brak-polskiego-glosu':'brak polskiego głosu w telefonie','sluchawki-odlaczone':'cicho po odłączeniu słuchawek'}
 const IKONY={pauza:'M8 5v14M16 5v14',start:'M6 4v16l13-8Z',okrazenie:'M5 21V4h14l-3 5 3 5H5',klodka:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',glos:'M3 16v-5a9 9 0 0 1 18 0v5M3 13h4v8H3ZM17 13h4v8h-4Z',slonce:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0'}
 const ikona=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='pauza'?4:2)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+IKONY[k]+'"/></svg>'
@@ -113,8 +120,8 @@ function widokPrzerwany(r){
 const data=utc=>utc?new Date(utc).toLocaleString('pl-PL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''
 const OCENA={'pełna':'Dobra. Dystans pochodzi z ciągłego pomiaru.','ograniczona':'Ograniczona. Część dystansu jest mniej pewna: słabszy sygnał, luka, przerwa albo pływanie odbiornika w czasie postoju.','słaba':'Słaba. Ponad piąta część treningu jest bez pewnego pomiaru.','brak':'Brak pomiaru dystansu.'}
 function widokWynik(){
-  const t=otwarty.t,s=t?.stan,x=s?.szczegoly,p=t?.proba??{}
-  szkielet('wynik|'+otwarty.sesja,()=>{
+  const t=otwarty.t,s=t?.stan,x=s?.szczegoly,p=t?.proba??{},d=wysylka(),w=d.sesje[otwarty.sesja],opis=w?WYSYLKA[w.stan]?.[w.powod??'']??'Sprawdzam wysyłkę.':'',mozna=!!d.polaczenie&&(!w||w.stan==='decyzja'&&PONOW.includes(w.powod))
+  szkielet('wynik|'+otwarty.sesja+'|'+!!d.polaczenie+'|'+mozna+'|'+(w?.stan==='potwierdzony'),()=>{
     if(t?.zapis==='brak-klucza')return '<section class="stage"><h1>Zapis bez klucza</h1><p>'+POWOD['brak-klucza']+'</p></section><footer class="dwa">'+b('gotowe','Gotowe','cta')+b('przywroc','Przywróć z kopii')+'</footer>'
     if(!t||!s||t.zapis!=='zakonczona')return '<section class="stage"><h1>'+(t?.zapis==='nowsza-wersja'?'Zapis z nowszej wersji':'Uszkodzony zapis')+'</h1><p>'+(t?.zapis==='nowsza-wersja'?POWOD['nowsza-wersja']:'Plik tego treningu ma błąd. Odczytałem '+(s?km(razem(s))+' km i '+zegar(s.czasAktywnyMs):'0 km')+' sprzed uszkodzenia. Pliku nie zmieniam.')+'</p></section><footer class="dwa">'+b('gotowe','Gotowe','cta')+(t?.zapis==='nowsza-wersja'?'':b('usun','Usuń'))+'</footer>'
     return '<section class="stage"><h1>'+e(t.rodzaj)+'</h1><p class="sub">'+e(data(t.utc))+'</p></section>'+para('dystans','Dystans · km','czas','Czas aktywny')+para('srednie','Średnie · min/km','ruchu','W ruchu · min/km')+
@@ -125,16 +132,19 @@ function widokWynik(){
         ['Pierwszy odczyt GPS po starcie',p.pierwszyOdczytMs==null?'brak':liczba(p.pierwszyOdczytMs/1000,1)+' s'],['Najdłuższa luka GPS',p.lukaGpsMs==null?'brak':liczba(p.lukaGpsMs/1000,1)+' s'],['Najdłuższa cisza dziennika',liczba((p.ciszaDziennikaMs??0)/1000,1)+' s'],
         ['Odczyty GPS',p.odczytow],['Odczyty słabe i skoki',x.jakosc.slabe+' i '+x.jakosc.skoki],['Przerwy procesu',p.przerw],['Metry zmierzone',liczba(s.metryZmierzone,0)],['Metry oszacowane',liczba(s.metrySzacowane,0)],
         ['Czas od startu, ms',s.czasCalkowityMs],['Bateria na starcie i na końcu',(p.bateriaStart??'?')+' % i '+(p.bateriaKoniec??'?')+' %'],['Zdania zlecone i wypowiedziane',(p.komunikatow??0)+' i '+(p.wypowiedzianych??0)]])+'</details>'+
-      '<footer class="dwa">'+b('gotowe','Gotowe','cta')+b('podsumowanie','Zapisz do pliku')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
+      '<p class="notice" data-p="wysylka"></p>'+
+      '<footer class="dwa">'+(mozna?b('wyslij','Wyślij do BiegaMy','cta')+b('gotowe','Gotowe'):w?.stan==='potwierdzony'?b('otworzOne','Otwórz BiegaMy','cta')+b('gotowe','Gotowe'):b('gotowe','Gotowe','cta')+(d.polaczenie?'':b('polacz','Połącz z BiegaMy')))+b('podsumowanie','Zapisz do pliku')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
   })
-  if(s)wpisz({dystans:km(razem(s)),czas:zegar(s.czasAktywnyMs),srednie:tempo(s.tempoSrednie),ruchu:tempo(x?.tempo.wRuchu)})
+  if(s)wpisz({wysylka:opis,dystans:km(razem(s)),czas:zegar(s.czasAktywnyMs),srednie:tempo(s.tempoSrednie),ruchu:tempo(x?.tempo.wRuchu)})
 }
 function widokHistoria(){
-  szkielet('historia',()=>{
+  const d=wysylka()
+  szkielet('historia|'+(d.polaczenie?.adres??''),()=>{
     const a=wyslij('oAplikacji').aplikacja,l=(wyslij('sesje').sesje??[]),STAN={'brak-klucza':'zapis bez klucza',uszkodzona:'uszkodzony zapis','nowsza-wersja':'zapis z nowszej wersji',przerwana:'przerwany'}
     return '<section class="stage"><h1>Zapisane treningi</h1></section>'+(l.length?'<ul class="lista">'+l.map(o=>'<li>'+b('otworz:'+o.sesja,'<span>'+e(o.rodzaj??'Trening')+'<small>'+e(STAN[o.stan]??data(o.utc))+'</small></span><span>'+km((o.metryZmierzone??0)+(o.metrySzacowane??0))+' km<small>'+zegar(o.czasAktywnyMs)+'</small></span>')+'</li>').join('')+'</ul>':'<p class="puste">Nie ma jeszcze żadnego treningu.</p>')+
       '<section class="stage"><h2>Kopia treningów</h2><p class="sub">Treningi są tylko w tym telefonie. Kopia z hasłem chroni je przed zgubieniem telefonu i odinstalowaniem aplikacji.</p></section>'+
       '<div class="pair">'+(l.length?b('kopia','Zapisz kopię'):'')+b('przywroc','Przywróć z kopii')+'</div>'+
+      '<section class="stage"><h2>BiegaMy</h2><p class="sub">'+(d.polaczenie?'Połączone: '+e(d.polaczenie.nazwa)+', '+e(d.polaczenie.adres.replace('https://',''))+'. Wysyłasz każdy bieg sam, po treningu.':'Po połączeniu wyślesz bieg do swojego dziennika jednym przyciskiem. Kod jest w BiegaMy: Moje konto, Telefon.')+'</p></section><div class="pair">'+(d.polaczenie?b('otworzOne','Otwórz BiegaMy')+b('rozlacz','Odłącz'):b('polacz','Połącz z BiegaMy'))+'</div>'+
       (a?'<details><summary>O aplikacji</summary>'+tabela(['Co','Wartość'],[['Wersja',a.wersja+' ('+a.kod+')'],['Podpis',(a.podpis??'brak').slice(0,16).replace(/(.{4})(?=.)/g,'$1 ')],['Telefon',a.telefon],['Android',a.android]])+'</details>':'')+
       '<footer>'+b('gotowe','Wróć do startu','cta')+'</footer>'
   })
@@ -150,7 +160,7 @@ function pokaz(){
   else if(r.przerwana)widokPrzerwany(r)
   else widokStart(r)
 }
-const PYTANIE_USUN='<p>Zniknie zapis razem z trasą. Tego nie da się cofnąć.</p>'
+const PYTANIE_USUN='<p>Zniknie zapis razem z trasą. Tego nie da się cofnąć. Bieg, który jest już w BiegaMy, tam zostanie.</p>'
 const CZYNNOSCI={
   start:()=>{const t=TRENINGI[wybor];wynikPolecenia(wyslij('start',{rodzaj:t.nazwa,plan:t.plan}))},
   plan:()=>{const t=TRENINGI[wybor];okno(e(t.skrot),tabela(['Odcinek','Ile','Tempo'],t.plan.odcinki.map(o=>[ODCINEK[o.rodzaj],ile(o),o.tempo?tempo(o.tempo[0])+'–'+tempo(o.tempo[1]):'dowolne'])))},
@@ -162,6 +172,7 @@ const CZYNNOSCI={
   zakonczPrzerwana:()=>{const s=otwarty.sesja;if(wynikPolecenia(wyslij('zakonczPrzerwana',{sesja:s})))otwarty={sesja:s,t:wyslij('trening',{sesja:s}).trening}},
   usun:()=>okno('Usunąć ten trening?',PYTANIE_USUN+b('takUsun','Tak, usuń','danger'),'Zostaw'),takUsun:()=>{if(wynikPolecenia(wyslij('wycofaj',{sesja:otwarty.sesja}))){otwarty=null;klucz=''}},
   kopia:()=>wynikPolecenia(wyslij('kopia')),przywroc:()=>{if(wynikPolecenia(wyslij('przywroc')))klucz=''},podsumowanie:()=>wynikPolecenia(wyslij('podsumowanie',{sesja:otwarty.sesja})),
+  polacz:()=>wynikPolecenia(wyslij('polacz')),rozlacz:()=>wynikPolecenia(wyslij('rozlacz')),otworzOne:()=>wynikPolecenia(wyslij('otworzOne')),wyslij:()=>wynikPolecenia(wyslij('wyslij',{sesja:otwarty.sesja})),
   gotowe:()=>{otwarty=null;historia=false},historia:()=>{otwarty=null;historia=true;klucz=''},
   motyw:()=>okno('Wygląd',b('styl','Ciemny')+b('stylday','Jasny')+b('stylsun','Słońce, wysoki kontrast')),styl:()=>motyw(''),stylday:()=>motyw('day'),stylsun:()=>motyw('sun'),
 }

@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url'
 const wymagaj=(v,kod)=>{if(!v)throw Error(kod)}
 const hex64=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x)
 const dozwolone=['ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION','FOREGROUND_SERVICE',
-  'FOREGROUND_SERVICE_LOCATION','POST_NOTIFICATIONS','WAKE_LOCK'].map(x=>'android.permission.'+x)
+  'FOREGROUND_SERVICE_LOCATION','POST_NOTIFICATIONS','WAKE_LOCK','INTERNET','ACCESS_NETWORK_STATE'].map(x=>'android.permission.'+x)
 
 export function metadane(m,sha,cert){
   wymagaj(typeof sha==='string'&&/^[0-9a-f]{40}$/.test(sha)&&m?.sha===sha,'SHA')
